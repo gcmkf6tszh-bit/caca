@@ -49,14 +49,14 @@
   @keyframes twinkle { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
 
   .header { position: relative; z-index: 10; width: 100%; max-width: 420px; text-align: center; margin-bottom: 16px; }
-  .header h1 { font-size: 28px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
 
-  /* Тёмные полупрозрачные карточки — текст читается всегда */
+  /* Тёмные матовые карточки — текст читается идеально */
   .glass {
     position: relative; z-index: 10;
-    background: rgba(15, 25, 45, 0.62);
+    background: rgba(15, 25, 45, 0.68);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255,255,255,0.25);
+    border: 1px solid rgba(255,255,255,0.22);
     border-radius: 20px; padding: 16px; margin-bottom: 14px;
     width: 100%; max-width: 420px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.25);
@@ -68,7 +68,7 @@
 
   .main-content { display: none; flex-direction: column; align-items: center; width: 100%; }
   .btn {
-    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
     color: #fff; border-radius: 14px; padding: 12px 20px;
     font-size: 14px; font-weight: 600; cursor: pointer;
     transition: transform 0.15s; width: 100%;
@@ -78,9 +78,9 @@
   .nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
     display: flex; justify-content: space-around;
-    background: rgba(10, 15, 30, 0.75);
+    background: rgba(10, 15, 30, 0.82);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(255,255,255,0.2);
+    border-top: 1px solid rgba(255,255,255,0.18);
     padding: 10px 0;
   }
   .nav button {
@@ -94,25 +94,25 @@
   .section { display: none; width: 100%; max-width: 420px; }
   .section.active { display: flex; flex-direction: column; gap: 12px; padding-bottom: 80px; }
 
-  .post-text { font-size: 15px; margin-bottom: 8px; line-height: 1.45; font-weight: 600; color: #fff; }
+  .post-text { font-size: 15px; margin-bottom: 8px; line-height: 1.45; font-weight: 500; color: #fff; }
   .comment-box { display: flex; gap: 8px; margin-top: 10px; }
   .comment-box input {
-    flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.12); padding: 8px 12fffpx; font-size: 13px;; }
- color: #fff ;
+    flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.1); padding: 8px 12px; font-size: 13px; color: #fff;
   }
-  .comment-box input::placeholder { color: rgba(255,255,255,0.6); }
+  .comment-box input::placeholder { color: rgba(255,255,255,0.55); }
   .comment-box button {
-    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); color: #fff;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32); color: #fff;
     border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
   }
 
   .question-card {
-    background: rgba(15, 25, 45, 0.7);
-    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(15, 25, 45, 0.75);
+    border: 1px solid rgba(255,255,255,0.28);
     border-radius: 20px; padding: 24px; text-align: center;
   }
-  .question-card .q-text { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: # .question-card .q-label { font-size: 11px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+  .question-card .q-text { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #fff; }
+  .question-card .q-label { font-size: 11px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
 </style>
 </head>
 <body class="night">
@@ -153,7 +153,7 @@
         <div class="q-label">Анонимный вопрос</div>
       </div>
       <div class="glass">
-        <input placeholder="Задать свой вопрос..." style="width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.12); color:#fff;">
+        <input placeholder="Задать свой вопрос..." style="width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,0.28); background:rgba(255,255,255,0.1); color:#fff;">
       </div>
     </div>
 
