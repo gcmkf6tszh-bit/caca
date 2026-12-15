@@ -10,65 +10,107 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100vh; padding: 16px; overflow-x: hidden; position: relative;
-    transition: background 0.5s; color: #fff;
+    color: #fff;
+    background: #05070f;
   }
-  body.day { background: linear-gradient(180deg, #6EC6FF 0%, #A8D8EA 35%, #FFE4B5 100%); }
-  body.night { background: linear-gradient(180deg, #0b1026 0%, #1a1f3a 50%, #2a2f4a 100%); }
 
-  .sun {
-    position: fixed; top: 24px; right: 24px; width: 80px; height: 80px; border-radius: 50%;
-    background: radial-gradient(circle, #FFF3B0, #FFD700 60%, #FFA500);
-    box-shadow: 0 0 50px 15px rgba(255,215,0,0.55);
-    animation: pulse 4s ease-in-out infinite; z-index: 1;
+  /* === ФОН: НОЧНАЯ ДОРОГА С ФОНАРЯМИ === */
+  .road-bg {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%);
   }
-  body.night .sun { display: none; }
+  /* Звёзды */
+  .stars { position: absolute; inset: 0; }
+  .stars span {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: #fff; opacity: 0.6; animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle { 0%,100% { opacity: 0.2; } 50% { opacity: 0.9; } }
+
+  /* Луна */
   .moon {
-    position: fixed; top: 24px; right: 24px; width: 70px; height: 70px; border-radius: 50%;
-    background: radial-gradient(circle, #f5f5dc, #d0d0c0);
-    box-shadow: 0 0 30px 10px rgba(255,255,200,0.25);
-    z-index: 1; display: none;
+    position: absolute; top: 60px; right: 40px;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe6, #d8d4b8);
+    box-shadow: 0 0 40px 12px rgba(255,250,220,0.25);
   }
-  body.night .moon { display: block; }
-  @keyframes pulse {
-    0%,100% { transform: scale(1); box-shadow: 0 0 50px 15px rgba(255,215,0,0.55); }
-    50% { transform: scale(1.07); box-shadow: 0 0 65px 22px rgba(255,215,0,0.7); }
-  }
-  .cloud { position: fixed; background: rgba(255,255,255,0.9); border-radius: 60px; filter: blur(0.5px); z-index: 1; }
-  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-  .c1 { width:100px; height:30px; top:100px; left:-130px; animation: drift 28s linear infinite; }
-  .c1::before { width:50px; height:50px; top:-25px; left:16px; }
-  .c1::after { width:40px; height:40px; top:-18px; left:50px; }
-  .c2 { width:80px; height:26px; top:220px; left:-110px; animation: drift 38s linear infinite 6s; }
-  .c2::before { width:40px; height:40px; top:-20px; left:10px; }
-  .c2::after { width:34px; height:34px; top:-15px; left:40px; }
-  body.night .cloud { opacity: 0.1; }
-  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 250px)); } }
-  .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
-  body.night .stars { display: block; }
-  .stars span { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0.7; animation: twinkle 3s infinite; }
-  @keyframes twinkle { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
 
+  /* Дорога (перспектива) */
+  .road {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100vw; height: 55vh;
+    background: linear-gradient(180deg, rgba(30,35,50,0.0) 0%, rgba(25,28,40,0.9) 30%, #151822 100%);
+    clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
+    opacity: 0.9;
+  }
+  /* Разметка дороги */
+  .road::after {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 3px; transform: translateX(-50%);
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(255,240,180,0.85) 0px,
+      rgba(255,240,180,0.85) 14px,
+      transparent 14px,
+      transparent 30px
+    );
+    opacity: 0.8;
+  }
+  /* Горизонт (свечение вдали) */
+  .horizon-glow {
+    position: absolute; left: 50%; bottom: 55vh; transform: translate(-50%, 50%);
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,210,120,0.55), rgba(255,180,80,0.15) 50%, transparent 70%);
+    filter: blur(10px);
+  }
+
+  /* Фонари по бокам, уходящие вдаль */
+  .lamp {
+    position: absolute; bottom: 0;
+    width: 2px; background: linear-gradient(180deg, #c9d2e0, #6c7686);
+    transform-origin: bottom center;
+    opacity: 0.85;
+  }
+  .lamp::before {
+    content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    width: 16px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle, #fff6cc, #ffcc55);
+    box-shadow: 0 0 18px 6px rgba(255,210,120,0.55);
+  }
+
+  /* Левые фонари: 4 штуки, уменьшаются к центру */
+  .lamp.left { left: 8%; height: 42vh; }
+  .lamp.left.l2 { left: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
+  .lamp.left.l3 { left: 34%; height: 18vh; width: 1px; bottom: 42vh; }
+  .lamp.left.l4 { left: 42%; height: 11vh; width: 1px; bottom: 52vh; }
+
+  /* Правые фонари */
+  .lamp.right { right: 8%; height: 42vh; }
+  .lamp.right.l2 { right: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
+  .lamp.right.l3 { right: 34%; height: 18vh; width: 1px; bottom: 42vh; }
+  .lamp.right.l4 { right: 42%; height: 11vh; width: 1px; bottom: 52vh; }
+
+  /* === КОНТЕНТ === */
   .header { position: relative; z-index: 10; width: 100%; max-width: 420px; text-align: center; margin-bottom: 16px; }
-  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
 
-  /* Тёмные матовые карточки — текст читается идеально */
   .glass {
     position: relative; z-index: 10;
-    background: rgba(15, 25, 45, 0.68);
+    background: rgba(15, 22, 38, 0.72);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.18);
     border-radius: 20px; padding: 16px; margin-bottom: 14px;
     width: 100%; max-width: 420px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
   }
 
   .blocked { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; gap: 14px; }
   .blocked h2 { font-size: 20px; font-weight: 700; color: #fff; }
-  .blocked p { font-size: 14px; max-width: 280px; color: #e0e8f0; }
+  .blocked p { font-size: 14px; max-width: 280px; color: #d6e0ee; }
 
   .main-content { display: none; flex-direction: column; align-items: center; width: 100%; }
   .btn {
-    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
     color: #fff; border-radius: 14px; padding: 12px 20px;
     font-size: 14px; font-weight: 600; cursor: pointer;
     transition: transform 0.15s; width: 100%;
@@ -78,15 +120,15 @@
   .nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
     display: flex; justify-content: space-around;
-    background: rgba(10, 15, 30, 0.82);
+    background: rgba(8, 12, 22, 0.85);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(255,255,255,0.18);
+    border-top: 1px solid rgba(255,255,255,0.15);
     padding: 10px 0;
   }
   .nav button {
     background: none; border: none; color: #fff; font-size: 12px; font-weight: 600;
     display: flex; flex-direction: column; align-items: center; gap: 4px;
-    opacity: 0.7; cursor: pointer;
+    opacity: 0.65; cursor: pointer;
   }
   .nav button.active { opacity: 1; }
   .nav button span { font-size: 20px; }
@@ -97,30 +139,40 @@
   .post-text { font-size: 15px; margin-bottom: 8px; line-height: 1.45; font-weight: 500; color: #fff; }
   .comment-box { display: flex; gap: 8px; margin-top: 10px; }
   .comment-box input {
-    flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.28);
+    flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
     background: rgba(255,255,255,0.1); padding: 8px 12px; font-size: 13px; color: #fff;
   }
-  .comment-box input::placeholder { color: rgba(255,255,255,0.55); }
+  .comment-box input::placeholder { color: rgba(255,255,255,0.5); }
   .comment-box button {
-    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32); color: #fff;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fff;
     border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
   }
 
   .question-card {
-    background: rgba(15, 25, 45, 0.75);
-    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(15, 22, 38, 0.78);
+    border: 1px solid rgba(255,255,255,0.22);
     border-radius: 20px; padding: 24px; text-align: center;
   }
   .question-card .q-text { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #fff; }
   .question-card .q-label { font-size: 11px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
 </style>
 </head>
-<body class="night">
-  <div class="sun"></div>
-  <div class="moon"></div>
-  <div class="cloud c1"></div>
-  <div class="cloud c2"></div>
-  <div class="stars" id="stars"></div>
+<body>
+  <!-- ФОН: НОЧНАЯ ДОРОГА -->
+  <div class="road-bg">
+    <div class="stars" id="starsBg"></div>
+    <div class="moon"></div>
+    <div class="horizon-glow"></div>
+    <div class="road"></div>
+    <div class="lamp left"></div>
+    <div class="lamp left l2"></div>
+    <div class="lamp left l3"></div>
+    <div class="lamp left l4"></div>
+    <div class="lamp right"></div>
+    <div class="lamp right l2"></div>
+    <div class="lamp right l3"></div>
+    <div class="lamp right l4"></div>
+  </div>
 
   <div class="header"><h1>caca</h1></div>
 
@@ -153,7 +205,7 @@
         <div class="q-label">Анонимный вопрос</div>
       </div>
       <div class="glass">
-        <input placeholder="Задать свой вопрос..." style="width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,0.28); background:rgba(255,255,255,0.1); color:#fff;">
+        <input placeholder="Задать свой вопрос..." style="width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.1); color:#fff;">
       </div>
     </div>
 
@@ -178,31 +230,27 @@
 
   const SECRET_KEY = 'caca_secret_123';
   const user = tg.initDataUnsafe?.user;
-  const body = document.body;
 
-  const starsContainer = document.getElementById('stars');
-  for (let i = 0; i < 60; i++) {
+  // Звёзды на фоне
+  const starsBg = document.getElementById('starsBg');
+  for (let i = 0; i < 70; i++) {
     const s = document.createElement('span');
     s.style.left = Math.random() * 100 + '%';
-    s.style.top = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 55 + '%';
     s.style.animationDelay = (Math.random() * 3) + 's';
-    starsContainer.appendChild(s);
+    starsBg.appendChild(s);
   }
 
   const urlParams = new URLSearchParams(window.location.search);
   const access = urlParams.get('access');
 
   if (access === SECRET_KEY && user) {
-    body.classList.remove('night');
-    body.classList.add('day');
     document.getElementById('blocked').style.display = 'none';
     document.getElementById('mainContent').style.display = 'flex';
     document.getElementById('nav').style.display = 'flex';
     document.getElementById('profileName').textContent = (user.first_name || '') + ' ' + (user.last_name || '');
     document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
   } else {
-    body.classList.remove('day');
-    body.classList.add('night');
     document.getElementById('blocked').style.display = 'flex';
     document.getElementById('mainContent').style.display = 'none';
     document.getElementById('nav').style.display = 'none';
