@@ -6,205 +6,120 @@
 <title>caca</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    min-height: 100vh; padding: 0 0 24px; overflow-x: hidden; position: relative;
-    color: #fff; background: #05070f;
-  }
-  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
-  .bg-road { background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%); opacity: 0; }
-  .bg-clouds { background: linear-gradient(180deg, #05070f 0%, #0d1428 45%, #1a2038 100%); opacity: 0; }
-  body.state-nobody .bg-road { opacity: 1; }
-  body.state-member .bg-clouds { opacity: 1; }
-  .stars { position: absolute; inset: 0; }
-  .stars span { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0.6; animation: twinkle 3s infinite; }
-  @keyframes twinkle { 0%,100% { opacity: 0.2; } 50% { opacity: 0.9; } }
-  .moon { position: absolute; top: 60px; right: 40px; width: 60px; height: 60px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fffbe6, #d8d4b8); box-shadow: 0 0 40px 12px rgba(255,250,220,0.25); }
-  .road { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100vw; height: 55vh;
-    background: linear-gradient(180deg, rgba(30,35,50,0.0) 0%, rgba(25,28,40,0.9) 30%, #151822 100%);
-    clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%); opacity: 0.9; }
-  .road::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%);
-    background: repeating-linear-gradient(180deg, rgba(255,240,180,0.85) 0px, rgba(255,240,180,0.85) 14px, transparent 14px, transparent 30px); opacity: 0.8; }
-  .horizon-glow { position: absolute; left: 50%; bottom: 55vh; transform: translate(-50%, 50%); width: 160px; height: 160px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,210,120,0.55), rgba(255,180,80,0.15) 50%, transparent 70%); filter: blur(10px); }
-  .lamp { position: absolute; bottom: 0; width: 2px; background: linear-gradient(180deg, #c9d2e0, #6c7686); opacity: 0.85; }
-  .lamp::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 16px; height: 8px; border-radius: 50%;
-    background: radial-gradient(circle, #fff6cc, #ffcc55); box-shadow: 0 0 18px 6px rgba(255,210,120,0.55); }
-  .lamp.left { left: 8%; height: 42vh; }
-  .lamp.left.l2 { left: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
-  .lamp.left.l3 { left: 34%; height: 18vh; width: 1px; bottom: 42vh; }
-  .lamp.left.l4 { left: 42%; height: 11vh; width: 1px; bottom: 52vh; }
-  .lamp.right { right: 8%; height: 42vh; }
-  .lamp.right.l2 { right: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
-  .lamp.right.l3 { right: 34%; height: 18vh; width: 1px; bottom: 42vh; }
-  .lamp.right.l4 { right: 42%; height: 11vh; width: 1px; bottom: 52vh; }
-  .cloud { position: absolute; background: rgba(180, 195, 230, 0.18); border-radius: 60px; filter: blur(1px); }
-  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-  .cl1 { width:110px; height:34px; top:110px; left:-140px; animation: drift 30s linear infinite; }
-  .cl1::before { width:55px; height:55px; top:-27px; left:18px; }
-  .cl1::after { width:44px; height:44px; top:-20px; left:55px; }
-  .cl2 { width:90px; height:28px; top:230px; left:-120px; animation: drift 42s linear infinite 8s; }
-  .cl2::before { width:45px; height:45px; top:-22px; left:12px; }
-  .cl2::after { width:38px; height:38px; top:-16px; left:45px; }
-  .cl3 { width:130px; height:40px; top:360px; left:-160px; animation: drift 50s linear infinite 14s; }
-  .cl3::before { width:65px; height:65px; top:-32px; left:20px; }
-  .cl3::after { width:52px; height:52px; top:-24px; left:65px; }
-  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 250px)); } }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding-bottom:24px;overflow-x:hidden;color:#fff;background:#05070f}
+  .bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+  .bg-road{background:linear-gradient(180deg,#05070f 0%,#0a1020 40%,#111827 70%,#1a1f2e 100%);opacity:0}
+  .bg-clouds{background:linear-gradient(180deg,#05070f 0%,#0d1428 45%,#1a2038 100%);opacity:0}
+  body.state-nobody .bg-road{opacity:1}
+  body.state-member .bg-clouds{opacity:1}
+  .stars{position:absolute;inset:0}
+  .stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;animation:tw 3s infinite}
+  @keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}
+  .moon{position:absolute;top:60px;right:40px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#d8d4b8);box-shadow:0 0 40px 12px rgba(255,250,220,.25)}
+  .road{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100vw;height:55vh;background:linear-gradient(180deg,rgba(30,35,50,0) 0%,rgba(25,28,40,.9) 30%,#151822 100%);clip-path:polygon(42% 0%,58% 0%,100% 100%,0% 100%)}
+  .road::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,rgba(255,240,180,.85) 0 14px,transparent 14px 30px)}
+  .hglow{position:absolute;left:50%;bottom:55vh;transform:translate(-50%,50%);width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,120,.55),rgba(255,180,80,.15) 50%,transparent 70%);filter:blur(10px)}
+  .lamp{position:absolute;bottom:0;width:2px;background:linear-gradient(180deg,#c9d2e0,#6c7686)}
+  .lamp::before{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:16px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff6cc,#ffcc55);box-shadow:0 0 18px 6px rgba(255,210,120,.55)}
+  .l1{left:8%;height:42vh}.l2{left:22%;height:28vh;width:1.5px;bottom:28vh}.l3{left:34%;height:18vh;width:1px;bottom:42vh}.l4{left:42%;height:11vh;width:1px;bottom:52vh}
+  .r1{right:8%;height:42vh}.r2{right:22%;height:28vh;width:1.5px;bottom:28vh}.r3{right:34%;height:18vh;width:1px;bottom:42vh}.r4{right:42%;height:11vh;width:1px;bottom:52vh}
+  .cloud{position:absolute;background:rgba(180,195,230,.18);border-radius:60px;filter:blur(1px)}
+  .cloud::before,.cloud::after{content:'';position:absolute;background:inherit;border-radius:50%}
+  .cl1{width:110px;height:34px;top:110px;left:-140px;animation:dr 30s linear infinite}
+  .cl1::before{width:55px;height:55px;top:-27px;left:18px}
+  .cl1::after{width:44px;height:44px;top:-20px;left:55px}
+  .cl2{width:90px;height:28px;top:230px;left:-120px;animation:dr 42s linear infinite 8s}
+  .cl2::before{width:45px;height:45px;top:-22px;left:12px}
+  .cl2::after{width:38px;height:38px;top:-16px;left:45px}
+  @keyframes dr{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 250px))}}
 
-  .header { position: relative; z-index: 10; width: 100%; max-width: 420px; text-align: center; margin: 14px auto 8px; }
-  .header h1 { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .header{position:relative;z-index:10;width:100%;max-width:420px;text-align:center;margin:14px auto 8px}
+  .header h1{font-size:26px;font-weight:800;letter-spacing:1px}
 
-  .nav { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between;
-    background: rgba(8, 12, 22, 0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255,255,255,0.15); padding: 6px 4px; max-width: 420px; margin: 0 auto 10px;
-    border-radius: 0 0 16px 16px; }
-  .nav button { background: none; border: none; color: #fff; font-size: 10px; font-weight: 600;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.55; cursor: pointer;
-    padding: 4px 6px; border-radius: 10px; transition: opacity 0.2s, background 0.25s; flex: 1; }
-  .nav button.active { opacity: 1; background: rgba(255,255,255,0.12); }
-  .nav button span { font-size: 17px; }
+  .nav{position:sticky;top:0;z-index:30;display:flex;background:rgba(8,12,22,.82);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.15);padding:6px 4px;max-width:420px;margin:0 auto 10px;border-radius:0 0 16px 16px}
+  .nav button{background:none;border:none;color:#fff;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55;cursor:pointer;padding:4px 6px;border-radius:10px;flex:1}
+  .nav button.active{opacity:1;background:rgba(255,255,255,.12)}
+  .nav button span{font-size:17px}
 
-  .glass {
-    position: relative; z-index: 10;
-    background: rgba(15, 22, 38, 0.72);
-    border: 1.5px solid rgba(255,255,255,0.28);
-    border-radius: 18px; padding: 12px 14px; margin-bottom: 10px;
-    width: 100%; max-width: 420px;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
-    margin-left: auto; margin-right: auto;
-  }
-  .blocked { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; gap: 14px; }
-  .blocked h2 { font-size: 20px; font-weight: 700; color: #fff; }
-  .blocked p { font-size: 14px; max-width: 280px; color: #d6e0ee; }
+  .glass{position:relative;z-index:10;background:rgba(15,22,38,.72);border:1.5px solid rgba(255,255,255,.28);border-radius:18px;padding:12px 14px;margin:0 auto 10px;width:100%;max-width:420px;box-shadow:0 6px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+  .blocked{display:none;flex-direction:column;align-items:center;text-align:center;padding:40px 20px;gap:14px}
+  .blocked h2{font-size:20px;font-weight:700}
+  .blocked p{font-size:14px;max-width:280px;color:#d6e0ee}
 
-  .main-content { display: none; flex-direction: column; align-items: center; width: 100%; padding: 0 12px; }
-  .pages-wrap { width: 100%; max-width: 420px; overflow: hidden; position: relative; }
-  .pages-track { display: flex; width: 500%; transition: transform 0.32s cubic-bezier(.25,.8,.25,1); }
-  .section { width: 20%; flex-shrink: 0; padding: 0 2px; opacity: 0.2; transition: opacity 0.3s; }
-  .section.active { opacity: 1; }
-  .section-inner { display: flex; flex-direction: column; gap: 8px; }
+  .main-content{display:none;flex-direction:column;align-items:center;width:100%;padding:0 12px}
+  .pages-wrap{width:100%;max-width:420px;overflow:hidden}
+  .pages-track{display:flex;width:500%;transition:transform .32s cubic-bezier(.25,.8,.25,1)}
+  .section{width:20%;flex-shrink:0;padding:0 2px;opacity:.2;transition:opacity .3s}
+  .section.active{opacity:1}
+  .section-inner{display:flex;flex-direction:column;gap:8px}
 
-  .post-text { font-size: 14px; margin-bottom: 6px; line-height: 1.4; font-weight: 600; color: #fff; }
-  .author-line { font-size: 11px; color: #9ecbff; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .author-left { display: flex; align-items: center; gap: 6px; }
-  .msg-time { font-size: 10px; color: rgba(255,255,255,0.5); }
-  .mini-avatar { width: 22px; height: 22px; border-radius: 50%; background: #2a3550; object-fit: cover;
-    display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .post-text{font-size:14px;margin-bottom:6px;line-height:1.4;font-weight:600}
+  .author-line{font-size:11px;color:#9ecbff;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+  .author-left{display:flex;align-items:center;gap:6px}
+  .msg-time{font-size:10px;color:rgba(255,255,255,.5)}
+  .mini-avatar{width:22px;height:22px;border-radius:50%;background:#2a3550;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
 
-  .comment-trigger { display: flex; align-items: center; justify-content: space-between;
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 10px; padding: 8px 12px; margin-top: 6px; cursor: pointer;
-    font-size: 13px; font-weight: 600; color: #fff; transition: background 0.2s; }
-  .comment-trigger:active { background: rgba(255,255,255,0.16); }
+  .comment-trigger{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 12px;margin-top:6px;cursor:pointer;font-size:13px;font-weight:600;color:#fff}
+  .question-card{background:rgba(15,22,38,.78);border:1.5px solid rgba(255,255,255,.28);border-radius:18px;padding:12px 14px;text-align:left}
+  .question-card .q-text{font-size:14px;font-weight:600;margin-bottom:2px;line-height:1.4}
 
-  .question-card { background: rgba(15, 22, 38, 0.78);
-    border: 1.5px solid rgba(255,255,255,0.28);
-    border-radius: 18px; padding: 12px 14px; text-align: left; }
-  .question-card .q-text { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: #fff; line-height: 1.4; }
+  .chat-view{display:none;position:fixed;inset:0;z-index:50;background:rgba(5,7,15,.98);padding:12px;flex-direction:column;max-width:420px;margin:0 auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.25,.8,.25,1)}
+  .chat-view.open{display:flex;transform:translateY(0)}
+  .chat-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .chat-back{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+  .chat-title{font-size:15px;font-weight:700}
+  .chat-post-preview{background:rgba(15,22,38,.78);border:1.5px solid rgba(255,255,255,.28);border-radius:16px;padding:10px 12px;margin-bottom:10px;font-size:13px}
 
-  .chat-view { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(5,7,15,0.98);
-    padding: 12px; flex-direction: column; max-width: 420px; margin: 0 auto;
-    transform: translateY(100%); transition: transform 0.3s cubic-bezier(.25,.8,.25,1); }
-  .chat-view.open { display: flex; transform: translateY(0); }
-  .chat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .chat-back { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 50%;
-    width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
-  .chat-title { font-size: 15px; font-weight: 700; }
+  .chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;padding:12px;border:1.5px solid rgba(255,255,255,.28);border-radius:20px;background:rgba(12,18,32,.82)}
+  .chat-msg{position:relative;background:rgba(22,30,50,.9);border:1.5px solid rgba(255,255,255,.22);padding:10px 12px;border-radius:16px;font-size:13px;display:flex;gap:10px;align-items:flex-start;transition:transform .2s,background .35s,box-shadow .35s,border-color .35s}
+  .chat-msg.swiped{transform:translateX(-56px)}
+  .chat-msg .reply-indicator{position:absolute;right:-52px;top:50%;transform:translateY(-50%);background:rgba(110,198,255,.25);border:1px solid rgba(110,198,255,.4);color:#fff;border-radius:10px;padding:6px 8px;font-size:11px;display:none}
+  .chat-msg.swiped .reply-indicator{display:block}
+  .chat-msg b{font-size:12px;color:#9ecbff;display:block;margin-bottom:2px}
+  .msg-body{flex:1}
+  .chat-reply-quote{font-size:11px;color:#cfdcf0;border-left:3px solid #6EC6FF;margin-bottom:6px;background:rgba(110,198,255,.12);border-radius:8px;padding:5px 8px;cursor:pointer;display:flex;gap:6px}
+  .chat-msg.flash{background:rgba(110,198,255,.35)!important;border-color:#6EC6FF!important;box-shadow:0 0 20px rgba(110,198,255,.55)}
+  .chat-empty{opacity:.55;text-align:center;margin-top:20px;font-size:13px}
 
-  .chat-post-preview {
-    background: rgba(15, 22, 38, 0.78);
-    border: 1.5px solid rgba(255,255,255,0.28);
-    border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-  }
+  .chat-input-row{display:flex;gap:8px}
+  .chat-input-row input{flex:1;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(15,22,38,.85);padding:10px 12px;font-size:13px;color:#fff}
+  .chat-input-row button{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .reply-preview{font-size:11px;color:#cfe5ff;margin-bottom:6px;display:none;background:rgba(110,198,255,.12);border:1px solid rgba(110,198,255,.35);border-radius:10px;padding:6px 10px}
 
-  .chat-messages {
-    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
-    margin-bottom: 10px; padding: 12px;
-    border: 1.5px solid rgba(255,255,255,0.28);
-    border-radius: 20px;
-    background: rgba(12, 18, 32, 0.82);
-    box-shadow: 0 8px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-
-  .chat-msg { position: relative;
-    background: rgba(22, 30, 50, 0.9);
-    border: 1.5px solid rgba(255,255,255,0.22);
-    padding: 10px 12px; border-radius: 16px; font-size: 13px;
-    display: flex; gap: 10px; align-items: flex-start;
-    transition: transform 0.2s, background 0.35s, box-shadow 0.35s, border-color 0.35s; }
-  .chat-msg.swiped { transform: translateX(-56px); }
-  .chat-msg .reply-indicator { position: absolute; right: -52px; top: 50%; transform: translateY(-50%);
-    background: rgba(110,198,255,0.25); border: 1px solid rgba(110,198,255,0.4);
-    color: #fff; border-radius: 10px; padding: 6px 8px; font-size: 11px; display: none; }
-  .chat-msg.swiped .reply-indicator { display: block; }
-  .chat-msg b { font-size: 12px; color: #9ecbff; display: block; margin-bottom: 2px; }
-  .chat-msg .msg-body { flex: 1; }
-
-  .chat-reply-quote {
-    font-size: 11px; color: #cfdcf0;
-    border-left: 3px solid #6EC6FF;
-    margin-bottom: 6px;
-    background: rgba(110,198,255,0.12);
-    border-radius: 8px; padding: 5px 8px;
-    cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    transition: background 0.2s;
-  }
-  .chat-reply-quote:active { background: rgba(110,198,255,0.25); }
-  .chat-msg.flash {
-    background: rgba(110,198,255,0.35) !important;
-    border-color: #6EC6FF !important;
-    box-shadow: 0 0 20px rgba(110,198,255,0.55);
-  }
-  .chat-empty { opacity: 0.55; text-align: center; margin-top: 20px; font-size: 13px; }
-
-  .chat-input-row { display: flex; gap: 8px; }
-  .chat-input-row input { flex: 1; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.28);
-    background: rgba(15,22,38,0.85); padding: 10px 12px; font-size: 13px; color: #fff; }
-  .chat-input-row button { background: rgba(255,255,255,0.2); border: 1.5px solid rgba(255,255,255,0.35); color: #fff;
-    border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .reply-preview { font-size: 11px; color: #cfe5ff; margin-bottom: 6px; display: none;
-    background: rgba(110,198,255,0.12); border: 1px solid rgba(110,198,255,0.35); border-radius: 10px; padding: 6px 10px; }
-
-  .profile-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 10px; text-align: center; flex: 1; }
-  .profile-stat .num { font-size: 20px; font-weight: 800; }
-  .profile-stat .lbl { font-size: 11px; opacity: 0.75; }
-  .profile-avatar { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.5); margin: 0 auto 8px; display: block; background: #2a3550; }
-  .profile-avatar-ph { width: 78px; height: 78px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 30px; font-weight: 700; color: #fff; border: 3px solid rgba(255,255,255,0.5); margin: 0 auto 8px;
-    background: linear-gradient(135deg, #6EC6FF, #4A9FE0); }
-
-  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  .fade-in { animation: fadeInUp 0.28s ease; }
+  .profile-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px;text-align:center;flex:1}
+  .profile-stat .num{font-size:20px;font-weight:800}
+  .profile-stat .lbl{font-size:11px;opacity:.75}
+  .profile-avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.5);margin:0 auto 8px;display:block;background:#2a3550}
+  .profile-avatar-ph{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.5);margin:0 auto 8px;background:linear-gradient(135deg,#6EC6FF,#4A9FE0)}
+  @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fi .28s ease}
 </style>
 </head>
 <body class="state-nobody">
   <div class="bg bg-road">
     <div class="stars" id="starsRoad"></div>
     <div class="moon"></div>
-    <div class="horizon-glow"></div>
+    <div class="hglow"></div>
     <div class="road"></div>
-    <div class="lamp left"></div><div class="lamp left l2"></div><div class="lamp left l3"></div><div class="lamp left l4"></div>
-    <div class="lamp right"></div><div class="lamp right l2"></div><div class="lamp right l3"></div><div class="lamp right l4"></div>
+    <div class="lamp l1"></div><div class="lamp l2"></div><div class="lamp l3"></div><div class="lamp l4"></div>
+    <div class="lamp r1"></div><div class="lamp r2"></div><div class="lamp r3"></div><div class="lamp r4"></div>
   </div>
   <div class="bg bg-clouds">
     <div class="stars" id="starsClouds"></div>
     <div class="moon"></div>
-    <div class="cloud cl1"></div><div class="cloud cl2"></div><div class="cloud cl3"></div>
+    <div class="cloud cl1"></div><div class="cloud cl2"></div>
   </div>
 
   <div class="header"><h1>caca</h1></div>
 
-  <div class="glass blocked" id="blocked" style="display:flex;">
+  <div class="glass blocked" id="blocked" style="display:flex">
     <h2>🔒 Закрытый клуб</h2>
     <p>Ты не состоишь в канале «caca». Подпишись, чтобы войти.</p>
   </div>
 
   <div class="main-content" id="mainContent">
-    <div class="nav" id="nav" style="display:none;">
+    <div class="nav" id="nav" style="display:none">
       <button class="active" data-tab="0"><span>🏠</span>Лента</button>
       <button data-tab="1"><span>❓</span>Вопросы</button>
       <button data-tab="2"><span>💬</span>Чаты</button>
@@ -217,12 +132,12 @@
         <div class="section active"><div class="section-inner" id="feedContainer"></div></div>
         <div class="section">
           <div class="section-inner">
-            <div id="questionsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div id="questionsContainer" style="display:flex;flex-direction:column;gap:8px"></div>
             <div class="glass">
               <div class="author-line"><span class="author-left">Анонимно</span></div>
-              <div style="display:flex; gap:6px;">
-                <input id="newQuestionInput" placeholder="Задать свой вопрос..." style="flex:1; border-radius:10px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.1); padding:8px 10px; font-size:13px; color:#fff;">
-                <button id="newQuestionBtn" style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.35); color:#fff; border-radius:10px; padding:8px 14px; font-size:13px; font-weight:600;">→</button>
+              <div style="display:flex;gap:6px">
+                <input id="newQuestionInput" placeholder="Задать свой вопрос..." style="flex:1;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);padding:8px 10px;font-size:13px;color:#fff">
+                <button id="newQuestionBtn" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600">→</button>
               </div>
             </div>
           </div>
@@ -230,26 +145,22 @@
         <div class="section"><div class="section-inner" id="chatsContainer"></div></div>
         <div class="section">
           <div class="section-inner">
-            <div class="glass" style="text-align:center;">
+            <div class="glass" style="text-align:center">
               <div id="profileAvatarBox"></div>
-              <h2 id="profileName" style="font-size:18px; margin-bottom:2px;">Загрузка...</h2>
-              <p id="profileUsername" style="opacity:0.8; margin-bottom:12px; font-size:13px;"></p>
-              <div style="display:flex; gap:10px; justify-content:center;">
+              <h2 id="profileName" style="font-size:18px;margin-bottom:2px">Загрузка...</h2>
+              <p id="profileUsername" style="opacity:.8;margin-bottom:12px;font-size:13px"></p>
+              <div style="display:flex;gap:10px;justify-content:center">
                 <div class="profile-stat"><div class="num" id="statComments">0</div><div class="lbl">Комментариев</div></div>
                 <div class="profile-stat"><div class="num" id="statLikes">0</div><div class="lbl">Лайков</div></div>
               </div>
-            </div>
-            <div class="glass">
-              <div class="author-line"><span class="author-left">Активность</span></div>
-              <div style="font-size:13px; opacity:0.85; line-height:1.4;">Чем больше ты отвечаешь на вопросы и комментируешь посты, тем заметнее твой профиль.</div>
             </div>
           </div>
         </div>
         <div class="section">
           <div class="section-inner">
             <div class="glass">
-              <h2 style="font-size:16px; margin-bottom:6px;">О канале caca</h2>
-              <p style="font-size:13px; opacity:0.85; line-height:1.45;">Закрытое пространство для своих. Читай посты, задавай анонимные вопросы и общайся в комментариях.</p>
+              <h2 style="font-size:16px;margin-bottom:6px">О канале caca</h2>
+              <p style="font-size:13px;opacity:.85;line-height:1.45">Закрытое пространство для своих. Читай посты, задавай анонимные вопросы и общайся в комментариях.</p>
             </div>
           </div>
         </div>
@@ -272,346 +183,336 @@
   </div>
 
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
 
-  const SECRET_KEY = 'caca_secret_123';
-  const BIN_ID = '6b218c6c26847e55ce5bbbbc';
-  const API_KEY = '$2a$10$2fwtl5PfJexsZyfVWLBHM.entNAvGyYzCRUqkhLjDic8gSnlKx1O2';
-  const API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+const SECRET_KEY = 'caca_secret_123';
+const BIN_ID = '6b218c6c26847e55ce5bbbbc';
+const API_KEY = '$2a$10$2fwtl5PfJexsZyfVWLBHM.entNAvGyYzCRUqkhLjDic8gSnlKx1O2';
+const API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+const user = tg.initDataUnsafe?.user;
 
-  const user = tg.initDataUnsafe?.user;
+function makeStars(id, count) {
+  const c = document.getElementById(id);
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 55 + '%';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    c.appendChild(s);
+  }
+}
+makeStars('starsRoad', 70);
+makeStars('starsClouds', 70);
 
-  function makeStars(container, count) {
-    for (let i = 0; i < count; i++) {
-      const s = document.createElement('span');
-      s.style.left = Math.random() * 100 + '%';
-      s.style.top = Math.random() * 55 + '%';
-      s.style.animationDelay = (Math.random() * 3) + 's';
-      container.appendChild(s);
+let db = { comments: {}, questions: {}, likes: {} };
+let activePostId = null;
+let replyTo = null;
+
+function fmtTime(ts) {
+  const d = new Date(ts || Date.now());
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+async function loadDB() {
+  try {
+    const res = await fetch(API_URL + '/latest', { headers: { 'X-Master-Key': API_KEY } });
+    const data = await res.json();
+    if (data.record) {
+      db.comments = data.record.comments || {};
+      db.questions = data.record.questions || {};
+      db.likes = data.record.likes || {};
     }
+  } catch (e) { console.error(e); }
+}
+
+async function saveDB() {
+  await fetch(API_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+    body: JSON.stringify(db)
+  });
+}
+
+const posts = [
+  { id: 'p1', text: 'Привет, это первый пост канала «caca».', createdAt: Date.now() - 3600000 },
+  { id: 'p2', text: 'Второй пост. Нажми «Ответить», чтобы открыть чат.', createdAt: Date.now() - 1800000 }
+];
+
+function countComments(id) { return (db.comments[id] || []).length; }
+
+function buildCommentButton(id, container, isAnon) {
+  const btn = document.createElement('div');
+  btn.className = 'comment-trigger';
+  const cnt = countComments(id);
+  btn.innerHTML = `<span>💬 ${cnt > 0 ? 'Комментариев: ' + cnt : (isAnon ? 'Ответить анонимно' : 'Ответить')}</span><span>›</span>`;
+  btn.addEventListener('click', () => openChat(id));
+  container.appendChild(btn);
+}
+
+function attachSwipe(card, item) {
+  let sx = 0, moved = false;
+  card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; moved = false; }, { passive: true });
+  card.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - sx;
+    if (dx < -40) { moved = true; card.style.transform = `translateX(${Math.max(dx, -60)}px)`; }
+  }, { passive: true });
+  card.addEventListener('touchend', () => {
+    card.style.transform = '';
+    if (moved) {
+      openChat(item.id);
+      replyTo = { author: item.id.startsWith('q') ? 'Аноним' : 'caca', text: item.text, idx: -1 };
+      const rp = document.getElementById('replyPreview');
+      rp.style.display = 'block';
+      rp.textContent = `↩ Ответ на: ${item.text}`;
+      document.getElementById('chatInput').focus();
+    }
+  });
+}
+
+function renderFeed() {
+  const c = document.getElementById('feedContainer');
+  c.innerHTML = '';
+  posts.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'glass fade-in';
+    card.innerHTML = `
+      <div class="author-line">
+        <span class="author-left"><span class="mini-avatar">c</span>caca</span>
+        <span class="msg-time">${fmtTime(p.createdAt)}</span>
+      </div>
+      <div class="post-text">${p.text}</div>`;
+    buildCommentButton(p.id, card, false);
+    attachSwipe(card, p);
+    c.appendChild(card);
+  });
+}
+
+function renderQuestions() {
+  const c = document.getElementById('questionsContainer');
+  c.innerHTML = '';
+  Object.values(db.questions).reverse().forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'question-card glass fade-in';
+    card.innerHTML = `
+      <div class="author-line">
+        <span class="author-left"><span class="mini-avatar">?</span>Анонимно</span>
+        <span class="msg-time">${fmtTime(q.createdAt)}</span>
+      </div>
+      <div class="q-text">${q.text}</div>`;
+    buildCommentButton(q.id, card, true);
+    attachSwipe(card, q);
+    c.appendChild(card);
+  });
+}
+
+document.getElementById('newQuestionBtn').addEventListener('click', async () => {
+  const inp = document.getElementById('newQuestionInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const id = 'q' + Date.now();
+  db.questions[id] = { id, text: txt, createdAt: Date.now() };
+  inp.value = '';
+  await saveDB();
+  renderQuestions();
+  renderChats();
+});
+
+function openChat(id) {
+  activePostId = id;
+  replyTo = null;
+  const q = db.questions[id];
+  const p = posts.find(x => x.id === id);
+  document.getElementById('chatPostPreview').textContent = q ? '❓ ' + q.text : (p ? p.text : 'Пост');
+  document.getElementById('replyPreview').style.display = 'none';
+  renderChatMessages();
+  document.getElementById('chatView').classList.add('open');
+}
+
+function renderChatMessages() {
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = '';
+  const list = db.comments[activePostId] || [];
+  if (!list.length) {
+    box.innerHTML = '<div class="chat-empty">Комментариев пока нет...</div>';
+    return;
   }
-  makeStars(document.getElementById('starsRoad'), 70);
-  makeStars(document.getElementById('starsClouds'), 70);
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const access = urlParams.get('access');
-
-  let db = { comments: {}, questions: [], likes: {} };
-  let activePostId = null;
-  let replyTo = null;
-
-  function fmtTime(ts) {
-    const d = new Date(ts || Date.now());
-    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-  }
-
-  async function loadDB() {
-    try {
-      const res = await fetch(API_URL + '/latest', { headers: { 'X-Master-Key': API_KEY } });
-      const data = await res.json();
-      if (data.record) {
-        db.comments = data.record.comments || {};
-        db.questions = data.record.questions || [];
-        db.likes = data.record.likes || {};
-      }
-    } catch (e) { console.error(e); }
-  }
-
-  async function saveDB() {
-    await fetch(API_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
-      body: JSON.stringify(db)
-    });
-  }
-
-  const posts = [
-    { id: 'p1', text: 'Привет, это первый пост канала «caca».', createdAt: Date.now() - 3600000 },
-    { id: 'p2', text: 'Второй пост. Нажми «Ответить», чтобы открыть чат.', createdAt: Date.now() - 1800000 }
-  ];
-
-  function countComments(id) { return (db.comments[id] || []).length; }
-
-  function buildCommentButton(id, container, isAnonymous) {
-    const trigger = document.createElement('div');
-    trigger.className = 'comment-trigger';
-    const cnt = countComments(id);
-    trigger.innerHTML = `<span>💬 ${cnt > 0 ? 'Комментариев: ' + cnt : (isAnonymous ? 'Ответить анонимно' : 'Ответить')}</span><span>›</span>`;
-    trigger.addEventListener('click', () => openChat(id));
-    container.appendChild(trigger);
-  }
-
-  function attachCardSwipe(card, item) {
-    let startX = 0, moved = false;
-    card.addEventListener('touchstart', e => { startX = e.touches[0].clientX; moved = false; }, { passive: true });
-    card.addEventListener('touchmove', e => {
-      const dx = e.touches[0].clientX - startX;
-      if (dx < -40) { moved = true; card.style.transform = `translateX(${Math.max(dx, -60)}px)`; }
+  const isQ = activePostId.startsWith('q');
+  list.forEach((c, idx) => {
+    const div = document.createElement('div');
+    div.className = 'chat-msg';
+    div.dataset.idx = idx;
+    const isAnon = isQ ? (c.anonymous !== false) : false;
+    const name = isAnon ? 'Аноним' : (c.author || 'Участник');
+    const avatar = isAnon ? '?' : (name[0] || '?').toUpperCase();
+    let quote = '';
+    if (c.replyTo) {
+      const t = c.replyTo.idx >= 0 ? `data-target="${c.replyTo.idx}"` : '';
+      quote = `<div class="chat-reply-quote" ${t}>↩ ${c.replyTo.author}: ${c.replyTo.text}</div>`;
+    }
+    div.innerHTML = `
+      <span class="mini-avatar">${avatar}</span>
+      <div class="msg-body">
+        ${quote}
+        <b>${name} <span style="font-weight:400;color:rgba(255,255,255,.5);font-size:10px">${fmtTime(c.createdAt)}</span></b>
+        ${c.text}
+      </div>
+      <div class="reply-indicator">↩</div>`;
+    const qEl = div.querySelector('.chat-reply-quote');
+    if (qEl && qEl.dataset.target != null) {
+      qEl.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const target = box.querySelector(`.chat-msg[data-idx="${qEl.dataset.target}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('flash');
+          setTimeout(() => target.classList.remove('flash'), 1000);
+        }
+      });
+    }
+    let sx = 0, sw = false;
+    div.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    div.addEventListener('touchmove', e => {
+      const dx = e.touches[0].clientX - sx;
+      if (dx < -30) { div.classList.add('swiped'); sw = true; }
+      if (dx > 10 && sw) { div.classList.remove('swiped'); sw = false; }
     }, { passive: true });
-    card.addEventListener('touchend', () => {
-      card.style.transform = '';
-      if (moved) {
-        openChat(item.id);
-        replyTo = { author: item.id.startsWith('q') ? 'Аноним' : 'caca', text: item.text, idx: -1 };
-        document.getElementById('replyPreview').style.display = 'block';
-        document.getElementById('replyPreview').textContent = `↩ Ответ на: ${item.text}`;
+    div.addEventListener('touchend', () => {
+      if (sw) {
+        replyTo = { author: name, text: c.text, idx };
+        const rp = document.getElementById('replyPreview');
+        rp.style.display = 'block';
+        rp.textContent = `↩ Ответ для ${name}: ${c.text}`;
         document.getElementById('chatInput').focus();
       }
+      setTimeout(() => div.classList.remove('swiped'), 300);
     });
-  }
-
-  function renderFeed() {
-    const container = document.getElementById('feedContainer');
-    container.innerHTML = '';
-    posts.forEach(p => {
-      const card = document.createElement('div');
-      card.className = 'glass fade-in';
-      card.innerHTML = `
-        <div class="author-line">
-          <span class="author-left"><span class="mini-avatar">c</span>caca</span>
-          <span class="msg-time">${fmtTime(p.createdAt)}</span>
-        </div>
-        <div class="post-text">${p.text}</div>`;
-      buildCommentButton(p.id, card, false);
-      attachCardSwipe(card, p);
-      container.appendChild(card);
-    });
-  }
-
-  function renderQuestions() {
-    const container = document.getElementById('questionsContainer');
-    container.innerHTML = '';
-    db.questions.forEach(q => {
-      const card = document.createElement('div');
-      card.className = 'question-card glass fade-in';
-      card.innerHTML = `
-        <div class="author-line">
-          <span class="author-left"><span class="mini-avatar">?</span>Анонимно</span>
-          <span class="msg-time">${fmtTime(q.createdAt)}</span>
-        </div>
-        <div class="q-text">${q.text}</div>`;
-      buildCommentButton(q.id, card, true);
-      attachCardSwipe(card, q);
-      container.appendChild(card);
-    });
-  }
-
-  document.getElementById('newQuestionBtn').addEventListener('click', async () => {
-    const inp = document.getElementById('newQuestionInput');
-    const txt = inp.value.trim();
-    if (!txt) return;
-    db.questions.push({ id: 'q' + Date.now(), text: txt, createdAt: Date.now() });
-    inp.value = '';
-    await saveDB();
-    renderQuestions();
-    renderChats();
+    box.appendChild(div);
   });
+  box.scrollTop = box.scrollHeight;
+}
 
-  function openChat(postId) {
-    activePostId = postId;
-    replyTo = null;
-    const q = db.questions.find(x => x.id === postId);
-    const p = posts.find(x => x.id === postId);
-    document.getElementById('chatPostPreview').textContent = q ? '❓ ' + q.text : (p ? p.text : 'Пост');
-    document.getElementById('replyPreview').style.display = 'none';
-    renderChatMessages();
-    document.getElementById('chatView').classList.add('open');
-  }
+document.getElementById('chatBackBtn').addEventListener('click', () => {
+  document.getElementById('chatView').classList.remove('open');
+});
 
-  function renderChatMessages() {
-    const box = document.getElementById('chatMessages');
-    box.innerHTML = '';
-    const list = db.comments[activePostId] || [];
-    if (!list.length) {
-      box.innerHTML = '<div class="chat-empty">Комментариев пока нет...</div>';
-      return;
-    }
-    list.forEach((c, idx) => {
-      const div = document.createElement('div');
-      div.className = 'chat-msg';
-      div.dataset.idx = idx;
-
-      const isAnon = !!c.anonymous;
-      const displayName = isAnon ? 'Аноним' : (c.author || 'Участник');
-      const avatarLetter = isAnon ? '?' : (displayName[0] || '?').toUpperCase();
-
-      let quoteHtml = '';
-      if (c.replyTo) {
-        const targetAttr = c.replyTo.idx >= 0 ? `data-target="${c.replyTo.idx}"` : '';
-        quoteHtml = `<div class="chat-reply-quote" ${targetAttr}>↩ ${c.replyTo.author}: ${c.replyTo.text}</div>`;
-      }
-
-      div.innerHTML = `
-        <span class="mini-avatar">${avatarLetter}</span>
-        <div class="msg-body">
-          ${quoteHtml}
-          <b>${displayName} <span style="font-weight:400;color:rgba(255,255,255,0.5);font-size:10px;">${fmtTime(c.createdAt)}</span></b>
-          ${c.text}
-        </div>
-        <div class="reply-indicator">↩</div>`;
-
-      const quoteEl = div.querySelector('.chat-reply-quote');
-      if (quoteEl && quoteEl.dataset.target != null) {
-        quoteEl.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          const target = box.querySelector(`.chat-msg[data-idx="${quoteEl.dataset.target}"]`);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            target.classList.add('flash');
-            setTimeout(() => target.classList.remove('flash'), 1000);
-          }
-        });
-      }
-
-      let startX = 0, swiped = false;
-      div.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-      div.addEventListener('touchmove', e => {
-        const dx = e.touches[0].clientX - startX;
-        if (dx < -30) { div.classList.add('swiped'); swiped = true; }
-        if (dx > 10 && swiped) { div.classList.remove('swiped'); swiped = false; }
-      }, { passive: true });
-      div.addEventListener('touchend', () => {
-        if (swiped) {
-          replyTo = { author: displayName, text: c.text, idx };
-          document.getElementById('replyPreview').style.display = 'block';
-          document.getElementById('replyPreview').textContent = `↩ Ответ для ${displayName}: ${c.text}`;
-          document.getElementById('chatInput').focus();
-        }
-        setTimeout(() => div.classList.remove('swiped'), 300);
-      });
-
-      box.appendChild(div);
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  document.getElementById('chatBackBtn').addEventListener('click', () => {
-    document.getElementById('chatView').classList.remove('open');
+document.getElementById('chatSendBtn').addEventListener('click', async () => {
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if (!txt || !activePostId) return;
+  if (!db.comments[activePostId]) db.comments[activePostId] = [];
+  const isQ = activePostId.startsWith('q');
+  db.comments[activePostId].push({
+    author: user.first_name || 'Участник',
+    userId: user.id,
+    text: txt,
+    anonymous: isQ,
+    replyTo: replyTo ? { author: replyTo.author, text: replyTo.text, idx: replyTo.idx } : null,
+    createdAt: Date.now()
   });
+  inp.value = '';
+  replyTo = null;
+  document.getElementById('replyPreview').style.display = 'none';
+  await saveDB();
+  renderChatMessages();
+  renderFeed();
+  renderQuestions();
+  renderChats();
+  updateProfileStats();
+});
 
-  document.getElementById('chatSendBtn').addEventListener('click', async () => {
-    const inp = document.getElementById('chatInput');
-    const txt = inp.value.trim();
-    if (!txt || !activePostId) return;
-    if (!db.comments[activePostId]) db.comments[activePostId] = [];
+function renderChats() {
+  const c = document.getElementById('chatsContainer');
+  if (!c) return;
+  c.innerHTML = '';
+  const all = [...Object.values(db.questions).reverse(), ...posts];
+  all.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'glass fade-in';
+    const cnt = countComments(item.id);
+    const isQ = item.id.startsWith('q');
+    card.innerHTML = `
+      <div class="author-line">
+        <span class="author-left"><span class="mini-avatar">${isQ ? '?' : 'c'}</span>${isQ ? 'Анонимно' : 'caca'}</span>
+        <span class="msg-time">${fmtTime(item.createdAt)}</span>
+      </div>
+      <div class="post-text">${item.text}</div>
+      <div class="comment-trigger"><span>💬 ${cnt > 0 ? 'Комментариев: ' + cnt : (isQ ? 'Ответить анонимно' : 'Ответить')}</span><span>›</span></div>`;
+    card.querySelector('.comment-trigger').addEventListener('click', () => openChat(item.id));
+    c.appendChild(card);
+  });
+}
 
-    const isQuestionChat = activePostId.startsWith('q');
-    const anon = isQuestionChat ? true : false;
+function updateProfileStats() {
+  let cnt = 0;
+  Object.values(db.comments).forEach(arr => arr.forEach(c => { if (c.userId === user.id) cnt++; }));
+  document.getElementById('statComments').textContent = cnt;
+  document.getElementById('statLikes').textContent = 0;
+}
 
-    db.comments[activePostId].push({
-      author: (user.first_name || 'Участник'),
-      userId: user.id,
-      text: txt,
-      anonymous: anon,
-      replyTo: replyTo ? { author: replyTo.author, text: replyTo.text, idx: replyTo.idx } : null,
-      createdAt: Date.now()
-    });
-    inp.value = '';
-    replyTo = null;
-    document.getElementById('replyPreview').style.display = 'none';
-    await saveDB();
-    renderChatMessages();
+const pagesTrack = document.getElementById('pagesTrack');
+const sections = document.querySelectorAll('.section');
+let currentTab = 0;
+
+function switchTab(i) {
+  currentTab = i;
+  pagesTrack.style.transform = `translateX(-${i * 20}%)`;
+  sections.forEach((s, idx) => s.classList.toggle('active', idx === i));
+  document.querySelectorAll('.nav button').forEach((b, idx) => b.classList.toggle('active', idx === i));
+}
+
+document.querySelectorAll('.nav button').forEach(b => {
+  b.addEventListener('click', () => switchTab(parseInt(b.dataset.tab, 10)));
+});
+
+let tsx = 0;
+const wrap = document.getElementById('pagesWrap');
+wrap.addEventListener('touchstart', e => { tsx = e.touches[0].clientX; }, { passive: true });
+wrap.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tsx;
+  if (Math.abs(dx) > 50) {
+    if (dx < 0 && currentTab < 4) switchTab(currentTab + 1);
+    if (dx > 0 && currentTab > 0) switchTab(currentTab - 1);
+  }
+}, { passive: true });
+
+const urlParams = new URLSearchParams(window.location.search);
+const access = urlParams.get('access');
+
+if (access === SECRET_KEY && user) {
+  document.body.classList.remove('state-nobody');
+  document.body.classList.add('state-member');
+  document.getElementById('blocked').style.display = 'none';
+  document.getElementById('mainContent').style.display = 'flex';
+  document.getElementById('nav').style.display = 'flex';
+  document.getElementById('profileName').textContent = ((user.first_name || '') + ' ' + (user.last_name || '')).trim() || 'Участник';
+  document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
+  const avBox = document.getElementById('profileAvatarBox');
+  if (user.photo_url) {
+    const img = document.createElement('img');
+    img.src = user.photo_url;
+    img.className = 'profile-avatar';
+    avBox.appendChild(img);
+  } else {
+    const ph = document.createElement('div');
+    ph.className = 'profile-avatar-ph';
+    ph.textContent = (user.first_name || '?')[0].toUpperCase();
+    avBox.appendChild(ph);
+  }
+  loadDB().then(() => {
     renderFeed();
     renderQuestions();
     renderChats();
     updateProfileStats();
   });
-
-  function renderChats() {
-    const container = document.getElementById('chatsContainer');
-    if (!container) return;
-    container.innerHTML = '';
-    const all = [...db.questions.slice().reverse(), ...posts];
-    all.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'glass fade-in';
-      const cnt = countComments(item.id);
-      const isQ = item.id.startsWith('q');
-      card.innerHTML = `
-        <div class="author-line">
-          <span class="author-left"><span class="mini-avatar">${isQ ? '?' : 'c'}</span>${isQ ? 'Анонимно' : 'caca'}</span>
-          <span class="msg-time">${fmtTime(item.createdAt)}</span>
-        </div>
-        <div class="post-text">${item.text}</div>
-        <div class="comment-trigger"><span>💬 ${cnt > 0 ? 'Комментариев: ' + cnt : (isQ ? 'Ответить анонимно' : 'Ответить')}</span><span>›</span></div>`;
-      card.querySelector('.comment-trigger').addEventListener('click', () => openChat(item.id));
-      container.appendChild(card);
-    });
-  }
-
-  function updateProfileStats() {
-    let myComments = 0;
-    Object.values(db.comments).forEach(arr => {
-      arr.forEach(c => { if (c.userId === user.id) myComments++; });
-    });
-    document.getElementById('statComments').textContent = myComments;
-    document.getElementById('statLikes').textContent = 0;
-  }
-
-  const pagesTrack = document.getElementById('pagesTrack');
-  const sections = document.querySelectorAll('.section');
-  let currentTab = 0;
-
-  function switchTab(index) {
-    currentTab = index;
-    pagesTrack.style.transform = `translateX(-${index * 20}%)`;
-    sections.forEach((s, i) => s.classList.toggle('active', i === index));
-    document.querySelectorAll('.nav button').forEach((b, i) => b.classList.toggle('active', i === index));
-  }
-
-  document.querySelectorAll('.nav button').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(parseInt(btn.dataset.tab, 10)));
-  });
-
-  let touchStartX = 0;
-  const wrap = document.getElementById('pagesWrap');
-  wrap.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
-  wrap.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 50) {
-      if (dx < 0 && currentTab < 4) switchTab(currentTab + 1);
-      if (dx > 0 && currentTab > 0) switchTab(currentTab - 1);
-    }
-  }, { passive: true });
-
-  if (access === SECRET_KEY && user) {
-    document.body.classList.remove('state-nobody');
-    document.body.classList.add('state-member');
-    document.getElementById('blocked').style.display = 'none';
-    document.getElementById('mainContent').style.display = 'flex';
-    document.getElementById('nav').style.display = 'flex';
-
-    document.getElementById('profileName').textContent = ((user.first_name || '') + ' ' + (user.last_name || '')).trim() || 'Участник';
-    document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
-
-    const avBox = document.getElementById('profileAvatarBox');
-    if (user.photo_url) {
-      const img = document.createElement('img');
-      img.src = user.photo_url;
-      img.className = 'profile-avatar';
-      avBox.appendChild(img);
-    } else {
-      const ph = document.createElement('div');
-      ph.className = 'profile-avatar-ph';
-      ph.textContent = (user.first_name || '?')[0].toUpperCase();
-      avBox.appendChild(ph);
-    }
-
-    loadDB().then(() => {
-      renderFeed();
-      renderQuestions();
-      renderChats();
-      updateProfileStats();
-    });
-  } else {
-    document.body.classList.remove('state-member');
-    document.body.classList.add('state-nobody');
-    document.getElementById('blocked').style.display = 'flex';
-    document.getElementById('mainContent').style.display = 'none';
-    document.getElementById('nav').style.display = 'none';
-  }
+} else {
+  document.body.classList.remove('state-member');
+  document.body.classList.add('state-nobody');
+  document.getElementById('blocked').style.display = 'flex';
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('nav').style.display = 'none';
+}
 </script>
 </body>
 </html>
