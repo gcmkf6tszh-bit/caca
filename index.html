@@ -10,84 +10,32 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100vh; padding: 16px; overflow-x: hidden; position: relative;
-    color: #fff;
-    background: #05070f;
+    color: #fff; background: #05070f;
   }
-
-  /* === ФОНЫ === */
-  .bg {
-    position: fixed; inset: 0; z-index: 0; overflow: hidden;
-    transition: opacity 0.5s;
-  }
-  /* Ночь с дорогой (не в канале) */
-  .bg-road {
-    background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%);
-    opacity: 0;
-  }
-  /* Ночь с облаками (в канале) */
-  .bg-clouds {
-    background: linear-gradient(180deg, #05070f 0%, #0d1428 45%, #1a2038 100%);
-    opacity: 0;
-  }
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; transition: opacity 0.5s; }
+  .bg-road { background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%); opacity: 0; }
+  .bg-clouds { background: linear-gradient(180deg, #05070f 0%, #0d1428 45%, #1a2038 100%); opacity: 0; }
   body.state-nobody .bg-road { opacity: 1; }
   body.state-member .bg-clouds { opacity: 1; }
 
-  /* Звёзды (общие для обоих) */
   .stars { position: absolute; inset: 0; }
-  .stars span {
-    position: absolute; width: 2px; height: 2px; border-radius: 50%;
-    background: #fff; opacity: 0.6; animation: twinkle 3s infinite;
-  }
+  .stars span { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0.6; animation: twinkle 3s infinite; }
   @keyframes twinkle { 0%,100% { opacity: 0.2; } 50% { opacity: 0.9; } }
 
-  /* Луна */
-  .moon {
-    position: absolute; top: 60px; right: 40px;
-    width: 60px; height: 60px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fffbe6, #d8d4b8);
-    box-shadow: 0 0 40px 12px rgba(255,250,220,0.25);
-  }
+  .moon { position: absolute; top: 60px; right: 40px; width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe6, #d8d4b8); box-shadow: 0 0 40px 12px rgba(255,250,220,0.25); }
 
-  /* Дорога */
-  .road {
-    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100vw; height: 55vh;
+  .road { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100vw; height: 55vh;
     background: linear-gradient(180deg, rgba(30,35,50,0.0) 0%, rgba(25,28,40,0.9) 30%, #151822 100%);
-    clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
-    opacity: 0.9;
-  }
-  .road::after {
-    content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
-    width: 3px; transform: translateX(-50%);
-    background: repeating-linear-gradient(
-      180deg,
-      rgba(255,240,180,0.85) 0px,
-      rgba(255,240,180,0.85) 14px,
-      transparent 14px,
-      transparent 30px
-    );
-    opacity: 0.8;
-  }
-  .horizon-glow {
-    position: absolute; left: 50%; bottom: 55vh; transform: translate(-50%, 50%);
-    width: 160px; height: 160px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,210,120,0.55), rgba(255,180,80,0.15) 50%, transparent 70%);
-    filter: blur(10px);
-  }
+    clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%); opacity: 0.9; }
+  .road::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%);
+    background: repeating-linear-gradient(180deg, rgba(255,240,180,0.85) 0px, rgba(255,240,180,0.85) 14px, transparent 14px, transparent 30px); opacity: 0.8; }
+  .horizon-glow { position: absolute; left: 50%; bottom: 55vh; transform: translate(-50%, 50%); width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,210,120,0.55), rgba(255,180,80,0.15) 50%, transparent 70%); filter: blur(10px); }
 
-  /* Фонари */
-  .lamp {
-    position: absolute; bottom: 0;
-    width: 2px; background: linear-gradient(180deg, #c9d2e0, #6c7686);
-    transform-origin: bottom center;
-    opacity: 0.85;
-  }
-  .lamp::before {
-    content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
-    width: 16px; height: 8px; border-radius: 50%;
-    background: radial-gradient(circle, #fff6cc, #ffcc55);
-    box-shadow: 0 0 18px 6px rgba(255,210,120,0.55);
-  }
+  .lamp { position: absolute; bottom: 0; width: 2px; background: linear-gradient(180deg, #c9d2e0, #6c7686); opacity: 0.85; }
+  .lamp::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 16px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle, #fff6cc, #ffcc55); box-shadow: 0 0 18px 6px rgba(255,210,120,0.55); }
   .lamp.left { left: 8%; height: 42vh; }
   .lamp.left.l2 { left: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
   .lamp.left.l3 { left: 34%; height: 18vh; width: 1px; bottom: 42vh; }
@@ -97,11 +45,7 @@
   .lamp.right.l3 { right: 34%; height: 18vh; width: 1px; bottom: 42vh; }
   .lamp.right.l4 { right: 42%; height: 11vh; width: 1px; bottom: 52vh; }
 
-  /* Облака (ночные, для участников) */
-  .cloud {
-    position: absolute; background: rgba(180, 195, 230, 0.18);
-    border-radius: 60px; filter: blur(1px);
-  }
+  .cloud { position: absolute; background: rgba(180, 195, 230, 0.18); border-radius: 60px; filter: blur(1px); }
   .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
   .cl1 { width:110px; height:34px; top:110px; left:-140px; animation: drift 30s linear infinite; }
   .cl1::before { width:55px; height:55px; top:-27px; left:18px; }
@@ -114,46 +58,26 @@
   .cl3::after { width:52px; height:52px; top:-24px; left:65px; }
   @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 250px)); } }
 
-  /* === КОНТЕНТ === */
   .header { position: relative; z-index: 10; width: 100%; max-width: 420px; text-align: center; margin-bottom: 16px; }
   .header h1 { font-size: 28px; font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
 
-  .glass {
-    position: relative; z-index: 10;
-    background: rgba(15, 22, 38, 0.72);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 20px; padding: 16px; margin-bottom: 14px;
-    width: 100%; max-width: 420px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-  }
+  .glass { position: relative; z-index: 10; background: rgba(15, 22, 38, 0.72); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; padding: 16px; margin-bottom: 14px;
+    width: 100%; max-width: 420px; box-shadow: 0 8px 32px rgba(0,0,0,0.35); }
 
   .blocked { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; gap: 14px; }
   .blocked h2 { font-size: 20px; font-weight: 700; color: #fff; }
   .blocked p { font-size: 14px; max-width: 280px; color: #d6e0ee; }
 
   .main-content { display: none; flex-direction: column; align-items: center; width: 100%; }
-  .btn {
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
-    color: #fff; border-radius: 14px; padding: 12px 20px;
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: transform 0.15s; width: 100%;
-  }
+  .btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); color: #fff;
+    border-radius: 14px; padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
   .btn:active { transform: scale(0.97); }
 
-  .nav {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-    display: flex; justify-content: space-around;
-    background: rgba(8, 12, 22, 0.85);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(255,255,255,0.15);
-    padding: 10px 0;
-  }
-  .nav button {
-    background: none; border: none; color: #fff; font-size: 12px; font-weight: 600;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    opacity: 0.65; cursor: pointer;
-  }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-around;
+    background: rgba(8, 12, 22, 0.85); backdrop-filter: blur(16px); border-top: 1px solid rgba(255,255,255,0.15); padding: 10px 0; }
+  .nav button { background: none; border: none; color: #fff; font-size: 12px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0.65; cursor: pointer; }
   .nav button.active { opacity: 1; }
   .nav button span { font-size: 20px; }
 
@@ -162,49 +86,36 @@
 
   .post-text { font-size: 15px; margin-bottom: 8px; line-height: 1.45; font-weight: 500; color: #fff; }
   .comment-box { display: flex; gap: 8px; margin-top: 10px; }
-  .comment-box input {
-    flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(255,255,255,0.1); padding: 8px 12px; font-size: 13px; color: #fff;
-  }
+  .comment-box input { flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.1); padding: 8px 12px; font-size: 13px; color: #fff; }
   .comment-box input::placeholder { color: rgba(255,255,255,0.5); }
-  .comment-box button {
-    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fff;
-    border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
+  .comment-box button { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fff;
+    border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
-  .question-card {
-    background: rgba(15, 22, 38, 0.78);
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 20px; padding: 24px; text-align: center;
-  }
+  .chat-messages { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 200px; overflow-y: auto; }
+  .chat-msg { font-size: 13px; background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 10px; }
+  .chat-msg b { font-size: 12px; color: #9ecbff; }
+
+  .question-card { background: rgba(15, 22, 38, 0.78); border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 20px; padding: 24px; text-align: center; }
   .question-card .q-text { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #fff; }
   .question-card .q-label { font-size: 11px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
 </style>
 </head>
 <body class="state-nobody">
-  <!-- Фон 1: дорога (не в канале) -->
   <div class="bg bg-road">
     <div class="stars" id="starsRoad"></div>
     <div class="moon"></div>
     <div class="horizon-glow"></div>
     <div class="road"></div>
-    <div class="lamp left"></div>
-    <div class="lamp left l2"></div>
-    <div class="lamp left l3"></div>
-    <div class="lamp left l4"></div>
-    <div class="lamp right"></div>
-    <div class="lamp right l2"></div>
-    <div class="lamp right l3"></div>
-    <div class="lamp right l4"></div>
+    <div class="lamp left"></div><div class="lamp left l2"></div><div class="lamp left l3"></div><div class="lamp left l4"></div>
+    <div class="lamp right"></div><div class="lamp right l2"></div><div class="lamp right l3"></div><div class="lamp right l4"></div>
   </div>
 
-  <!-- Фон 2: облака (в канале) -->
   <div class="bg bg-clouds">
     <div class="stars" id="starsClouds"></div>
     <div class="moon"></div>
-    <div class="cloud cl1"></div>
-    <div class="cloud cl2"></div>
-    <div class="cloud cl3"></div>
+    <div class="cloud cl1"></div><div class="cloud cl2"></div><div class="cloud cl3"></div>
   </div>
 
   <div class="header"><h1>caca</h1></div>
@@ -216,29 +127,16 @@
 
   <div class="main-content" id="mainContent">
     <div class="section active" id="feedSection">
-      <div class="glass">
-        <div class="post-text">Привет, это тестовый пост. Скоро здесь будут посты из канала.</div>
-        <div class="comment-box">
-          <input placeholder="Комментарий...">
-          <button>→</button>
-        </div>
-      </div>
-      <div class="glass">
-        <div class="post-text">Второй пост. Комментарии сохраняются в базе.</div>
-        <div class="comment-box">
-          <input placeholder="Комментарий...">
-          <button>→</button>
-        </div>
-      </div>
+      <div id="feedContainer"></div>
     </div>
 
     <div class="section" id="questionsSection">
-      <div class="glass question-card">
-        <div class="q-text">Как тебе новая аватарка?</div>
-        <div class="q-label">Анонимный вопрос</div>
-      </div>
+      <div id="questionsContainer"></div>
       <div class="glass">
-        <input placeholder="Задать свой вопрос..." style="width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.1); color:#fff;">
+        <div class="comment-box">
+          <input id="newQuestionInput" placeholder="Задать свой вопрос...">
+          <button id="newQuestionBtn">→</button>
+        </div>
       </div>
     </div>
 
@@ -262,6 +160,10 @@
   tg.expand();
 
   const SECRET_KEY = 'caca_secret_123';
+  const BIN_ID = '6b218c6c26847e55ce5bbbbc';
+  const API_KEY = '$2a$10$2fwtl5PfJexsZyfVWLBHM.entNAvGyYzCRUqkhLjDic8gSnlKx1O2';
+  const API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+
   const user = tg.initDataUnsafe?.user;
 
   function makeStars(container, count) {
@@ -279,6 +181,93 @@
   const urlParams = new URLSearchParams(window.location.search);
   const access = urlParams.get('access');
 
+  let db = { photos: [], comments: {}, questions: [] };
+
+  async function loadDB() {
+    try {
+      const res = await fetch(API_URL + '/latest', { headers: { 'X-Master-Key': API_KEY } });
+      const data = await res.json();
+      if (data.record) {
+        db.comments = data.record.comments || {};
+        db.questions = data.record.questions || [];
+        db.photos = data.record.photos || [];
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  async function saveDB() {
+    await fetch(API_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+      body: JSON.stringify(db)
+    });
+  }
+
+  // Лента (пока тестовые посты; потом бот будет класть сюда посты канала)
+  const posts = [
+    { id: 1, text: 'Привет, это тестовый пост. Скоро здесь будут посты из канала.' },
+    { id: 2, text: 'Второй пост. Комментарии сохраняются в базе.' }
+  ];
+
+  function renderFeed() {
+    const container = document.getElementById('feedContainer');
+    container.innerHTML = '';
+    posts.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'glass';
+      card.innerHTML = `<div class="post-text">${p.text}</div>`;
+      const comments = db.comments[p.id] || [];
+      if (comments.length) {
+        const cm = document.createElement('div');
+        cm.className = 'chat-messages';
+        comments.forEach(c => {
+          cm.innerHTML += `<div class="chat-msg"><b>${c.author}:</b> ${c.text}</div>`;
+        });
+        card.appendChild(cm);
+      }
+      const box = document.createElement('div');
+      box.className = 'comment-box';
+      const inp = document.createElement('input');
+      inp.placeholder = 'Комментарий...';
+      const btn = document.createElement('button');
+      btn.textContent = '→';
+      btn.addEventListener('click', async () => {
+        const txt = inp.value.trim();
+        if (!txt) return;
+        if (!db.comments[p.id]) db.comments[p.id] = [];
+        db.comments[p.id].push({ author: (user.first_name || 'Участник'), text: txt });
+        inp.value = '';
+        await saveDB();
+        renderFeed();
+      });
+      box.appendChild(inp);
+      box.appendChild(btn);
+      card.appendChild(box);
+      container.appendChild(card);
+    });
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+    db.questions.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'glass question-card';
+      card.innerHTML = `<div class="q-text">${q.text}</div><div class="q-label">Анонимный вопрос</div>`;
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('newQuestionBtn').addEventListener('click', async () => {
+    const inp = document.getElementById('newQuestionInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    db.questions.push({ text: txt, authorId: user.id });
+    inp.value = '';
+    await saveDB();
+    renderQuestions();
+  });
+
   if (access === SECRET_KEY && user) {
     document.body.classList.remove('state-nobody');
     document.body.classList.add('state-member');
@@ -287,6 +276,8 @@
     document.getElementById('nav').style.display = 'flex';
     document.getElementById('profileName').textContent = (user.first_name || '') + ' ' + (user.last_name || '');
     document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
+
+    loadDB().then(() => { renderFeed(); renderQuestions(); });
   } else {
     document.body.classList.remove('state-member');
     document.body.classList.add('state-nobody');
