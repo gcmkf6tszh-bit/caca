@@ -14,12 +14,25 @@
     background: #05070f;
   }
 
-  /* === ФОН: НОЧНАЯ ДОРОГА С ФОНАРЯМИ === */
-  .road-bg {
+  /* === ФОНЫ === */
+  .bg {
     position: fixed; inset: 0; z-index: 0; overflow: hidden;
-    background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%);
+    transition: opacity 0.5s;
   }
-  /* Звёзды */
+  /* Ночь с дорогой (не в канале) */
+  .bg-road {
+    background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%);
+    opacity: 0;
+  }
+  /* Ночь с облаками (в канале) */
+  .bg-clouds {
+    background: linear-gradient(180deg, #05070f 0%, #0d1428 45%, #1a2038 100%);
+    opacity: 0;
+  }
+  body.state-nobody .bg-road { opacity: 1; }
+  body.state-member .bg-clouds { opacity: 1; }
+
+  /* Звёзды (общие для обоих) */
   .stars { position: absolute; inset: 0; }
   .stars span {
     position: absolute; width: 2px; height: 2px; border-radius: 50%;
@@ -35,7 +48,7 @@
     box-shadow: 0 0 40px 12px rgba(255,250,220,0.25);
   }
 
-  /* Дорога (перспектива) */
+  /* Дорога */
   .road {
     position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 100vw; height: 55vh;
@@ -43,7 +56,6 @@
     clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
     opacity: 0.9;
   }
-  /* Разметка дороги */
   .road::after {
     content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
     width: 3px; transform: translateX(-50%);
@@ -56,7 +68,6 @@
     );
     opacity: 0.8;
   }
-  /* Горизонт (свечение вдали) */
   .horizon-glow {
     position: absolute; left: 50%; bottom: 55vh; transform: translate(-50%, 50%);
     width: 160px; height: 160px; border-radius: 50%;
@@ -64,7 +75,7 @@
     filter: blur(10px);
   }
 
-  /* Фонари по бокам, уходящие вдаль */
+  /* Фонари */
   .lamp {
     position: absolute; bottom: 0;
     width: 2px; background: linear-gradient(180deg, #c9d2e0, #6c7686);
@@ -77,18 +88,31 @@
     background: radial-gradient(circle, #fff6cc, #ffcc55);
     box-shadow: 0 0 18px 6px rgba(255,210,120,0.55);
   }
-
-  /* Левые фонари: 4 штуки, уменьшаются к центру */
   .lamp.left { left: 8%; height: 42vh; }
   .lamp.left.l2 { left: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
   .lamp.left.l3 { left: 34%; height: 18vh; width: 1px; bottom: 42vh; }
   .lamp.left.l4 { left: 42%; height: 11vh; width: 1px; bottom: 52vh; }
-
-  /* Правые фонари */
   .lamp.right { right: 8%; height: 42vh; }
   .lamp.right.l2 { right: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
   .lamp.right.l3 { right: 34%; height: 18vh; width: 1px; bottom: 42vh; }
   .lamp.right.l4 { right: 42%; height: 11vh; width: 1px; bottom: 52vh; }
+
+  /* Облака (ночные, для участников) */
+  .cloud {
+    position: absolute; background: rgba(180, 195, 230, 0.18);
+    border-radius: 60px; filter: blur(1px);
+  }
+  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
+  .cl1 { width:110px; height:34px; top:110px; left:-140px; animation: drift 30s linear infinite; }
+  .cl1::before { width:55px; height:55px; top:-27px; left:18px; }
+  .cl1::after { width:44px; height:44px; top:-20px; left:55px; }
+  .cl2 { width:90px; height:28px; top:230px; left:-120px; animation: drift 42s linear infinite 8s; }
+  .cl2::before { width:45px; height:45px; top:-22px; left:12px; }
+  .cl2::after { width:38px; height:38px; top:-16px; left:45px; }
+  .cl3 { width:130px; height:40px; top:360px; left:-160px; animation: drift 50s linear infinite 14s; }
+  .cl3::before { width:65px; height:65px; top:-32px; left:20px; }
+  .cl3::after { width:52px; height:52px; top:-24px; left:65px; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 250px)); } }
 
   /* === КОНТЕНТ === */
   .header { position: relative; z-index: 10; width: 100%; max-width: 420px; text-align: center; margin-bottom: 16px; }
@@ -157,10 +181,10 @@
   .question-card .q-label { font-size: 11px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
 </style>
 </head>
-<body>
-  <!-- ФОН: НОЧНАЯ ДОРОГА -->
-  <div class="road-bg">
-    <div class="stars" id="starsBg"></div>
+<body class="state-nobody">
+  <!-- Фон 1: дорога (не в канале) -->
+  <div class="bg bg-road">
+    <div class="stars" id="starsRoad"></div>
     <div class="moon"></div>
     <div class="horizon-glow"></div>
     <div class="road"></div>
@@ -172,6 +196,15 @@
     <div class="lamp right l2"></div>
     <div class="lamp right l3"></div>
     <div class="lamp right l4"></div>
+  </div>
+
+  <!-- Фон 2: облака (в канале) -->
+  <div class="bg bg-clouds">
+    <div class="stars" id="starsClouds"></div>
+    <div class="moon"></div>
+    <div class="cloud cl1"></div>
+    <div class="cloud cl2"></div>
+    <div class="cloud cl3"></div>
   </div>
 
   <div class="header"><h1>caca</h1></div>
@@ -231,26 +264,32 @@
   const SECRET_KEY = 'caca_secret_123';
   const user = tg.initDataUnsafe?.user;
 
-  // Звёзды на фоне
-  const starsBg = document.getElementById('starsBg');
-  for (let i = 0; i < 70; i++) {
-    const s = document.createElement('span');
-    s.style.left = Math.random() * 100 + '%';
-    s.style.top = Math.random() * 55 + '%';
-    s.style.animationDelay = (Math.random() * 3) + 's';
-    starsBg.appendChild(s);
+  function makeStars(container, count) {
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 55 + '%';
+      s.style.animationDelay = (Math.random() * 3) + 's';
+      container.appendChild(s);
+    }
   }
+  makeStars(document.getElementById('starsRoad'), 70);
+  makeStars(document.getElementById('starsClouds'), 70);
 
   const urlParams = new URLSearchParams(window.location.search);
   const access = urlParams.get('access');
 
   if (access === SECRET_KEY && user) {
+    document.body.classList.remove('state-nobody');
+    document.body.classList.add('state-member');
     document.getElementById('blocked').style.display = 'none';
     document.getElementById('mainContent').style.display = 'flex';
     document.getElementById('nav').style.display = 'flex';
     document.getElementById('profileName').textContent = (user.first_name || '') + ' ' + (user.last_name || '');
     document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
   } else {
+    document.body.classList.remove('state-member');
+    document.body.classList.add('state-nobody');
     document.getElementById('blocked').style.display = 'flex';
     document.getElementById('mainContent').style.display = 'none';
     document.getElementById('nav').style.display = 'none';
