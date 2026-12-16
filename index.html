@@ -627,7 +627,7 @@ let feedDiagnostic="";
 async function loadChannelPosts(){try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/posts",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("posts_http_"+response.status);const data=await response.json();serverPosts=Array.isArray(data.posts)?data.posts:[];const d=data.diagnostics||{};if(!serverPosts.length){const wh=d.webhook||{};feedDiagnostic=wh.url?(wh.last_error_message?"Telegram сообщает об ошибке вебхука: "+wh.last_error_message:"Вебхук подключён, сохранённых публикаций пока нет. Опубликуй новый пост в канале."):"Вебхук Telegram пока не зарегистрирован. Проверь права администратора канала и секрет WEBHOOK_SECRET.";}else feedDiagnostic="";for(const p of serverPosts){let media={};try{media=JSON.parse(p.media_json||"{}")}catch(e){}const photos=media.photo;if(Array.isArray(photos)&&photos.length){const fileId=photos[photos.length-1]?.file_id;if(fileId){try{const mr=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/media/"+encodeURIComponent(fileId),{headers:{"x-telegram-init-data":telegramInitData}});if(mr.ok)p.media_url=URL.createObjectURL(await mr.blob());}catch(e){console.warn("Cabot photo load failed",e)}}}}}catch(error){serverPosts=[];feedDiagnostic="Не удалось загрузить ленту ("+(error?.message||"ошибка сети")+").";console.warn("Cabot feed load failed",error)}}
 function renderQuestions(){
   const all=serverQuestions;
-  const admin=!!authenticatedUser?.isAdmin;
+  const admin=!!authenticatedUser?.isOwner;
   $("question-list").innerHTML=all.map(q=>{
     const replies=q.replies||[],id=String(q.id);
     return '<div class="question-swipe-wrap" data-swipe-wrap="'+escapeHtml(id)+'">'+
@@ -850,7 +850,7 @@ questionList.addEventListener("pointerup",finishQuestionSwipe);
 questionList.addEventListener("pointercancel",e=>{if(questionPointer?.pointerId===e.pointerId){questionPointer.card.style.transition="";questionPointer=null;}});
 async function deleteQuestionMessage(button){
   const id=button?.dataset.questionDelete;if(!id)return;
-  if(!authenticatedUser?.isAdmin)return toast("Удаление доступно только владельцу канала.");
+  if(!authenticatedUser?.isOwner)return toast("Удаление доступно только владельцу канала.");
   if(!confirm("Удалить это анонимное сообщение?"))return;
   const buttons=[...questionList.querySelectorAll('[data-question-delete="'+CSS.escape(id)+'"]')];
   buttons.forEach(b=>{b.disabled=true;b.dataset.oldLabel=b.textContent;b.textContent="Удаляем…"});
