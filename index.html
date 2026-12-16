@@ -649,7 +649,7 @@ async function loadLovedPosts(){
  const data=await response.json();lovedPosts=Array.isArray(data.posts)?data.posts:[];renderLovedPosts();
 }
 function renderLovedPosts(){
- const target=$("loved-post-list"),admin=!!authenticatedUser?.isAdmin;
+ const target=$("loved-post-list"),admin=!!authenticatedUser?.isOwner;
  target.innerHTML=lovedPosts.map(post=>{
   const id=String(post.id);
   const replies=(post.replies||[]).map(reply=>'<div class="loved-reply"><div class="loved-post-meta"><b>'+escapeHtml(reply.author_label)+'</b><span>'+new Date(reply.created_at*1000).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</span></div><p>'+escapeHtml(reply.text)+'</p></div>').join("");
@@ -756,7 +756,7 @@ lovedPostList.addEventListener("pointerup",finishLovedPostSwipe);
 lovedPostList.addEventListener("pointercancel",e=>{if(lovedPostPointer?.pointerId===e.pointerId){lovedPostPointer.card.style.transition="";lovedPostPointer=null;}});
 async function deleteLovedPost(button){
  const id=button?.dataset.lovedDelete;if(!id)return;
- if(!authenticatedUser?.isAdmin)return toast("Удаление доступно только владельцу канала.");
+ if(!authenticatedUser?.isOwner)return toast("Удаление доступно только владельцу канала.");
  if(!confirm("Удалить эту запись и все её ответы?"))return;
  const buttons=[...lovedPostList.querySelectorAll('[data-loved-delete="'+CSS.escape(id)+'"]')];
  buttons.forEach(b=>{b.disabled=true;b.dataset.oldLabel=b.textContent;b.textContent="Удаляем…"});
