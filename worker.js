@@ -113,6 +113,36 @@ async function handleApi(request, env) {
       username: auth.user.username || null, photo_url: auth.user.photo_url || null
     }});
   }
+  if (path === "/telegram/webhook" && request.method === "POST") {
+    if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
+      return json({ error: "webhook_forbidden" }, 403);
+    }
+    if (!env.DB) return json({ error: "database_not_configured" }, 503);
+    let update;
+    try { update = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const post = update.channel_post || update.edited_channel_post;
+    if (!post || String(post.chat?.id) !== CHANNEL_ID || !Number.isInteger(post.message_id)) {
+      return json({ ok: true, ignored: true });
+    }
+    const text = post.text || post.caption || "";
+    const media = {
+      photo: post.photo || null,
+      video: post.video || null,
+      animation: post.animation || null,
+      document: post.document || null
+    };
+    const hasMedia = Object.values(media).some(Boolean);
+    const id = "tg-" + post.message_id;
+    const publishedAt = Number(post.date) || Math.floor(Date.now() / 1000);
+    const channelNumericId = CHANNEL_ID.replace("-100", "");
+    const telegramUrl = "https://t.me/c/" + channelNumericId + "/" + post.message_id;
+    await env.DB.prepare(`INSERT INTO posts (id, telegram_message_id, text, media_json, telegram_url, published_at, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(telegram_message_id) DO UPDATE SET text=excluded.text, media_json=excluded.media_json,
+      telegram_url=excluded.telegram_url, published_at=excluded.published_at`)
+      .bind(id, post.message_id, text, hasMedia ? JSON.stringify(media) : null, telegramUrl, publishedAt, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, stored: true, message_id: post.message_id });
+  }
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
   const dbError = await requireDb(env);
   if (dbError) return dbError;
@@ -133,7 +163,7 @@ async function handleApi(request, env) {
     return json({ ok: true, displayName: displayName || null });
   }
   if (path === "/api/posts" && request.method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, text, media_json, telegram_url, published_at FROM posts ORDER BY published_at DESC LIMIT 50").all();
+    const rows = await env.DB.prepare("SELECT id, text, media_json, telegram_url, published_at FROM posts ORDER BY published_at DESC LIMIT 3").all();
     return json({ posts: rows.results || [] });
   }
   if (path === "/api/questions" && request.method === "GET") {
