@@ -308,6 +308,13 @@ body[data-mood="bad"]{
 @media(max-width:390px){.auth-preview-controls{grid-template-columns:1fr}.auth-preview-controls button{min-height:39px}}
 
 </style>
+
+/* Minimal admin-only delete dot in the message corner. */
+.question-card-tools{display:flex;align-items:center;gap:10px}
+.question-delete-dot{flex:0 0 17px;width:17px;height:17px;min-width:17px;padding:0;border:2px solid #fff;border-radius:50%;background:#d94840;box-shadow:0 1px 5px rgba(90,25,20,.25);cursor:pointer}
+.question-delete-dot:active{transform:scale(.88);background:#ad302b}
+.question-delete-dot:disabled{opacity:.55}
+
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -434,7 +441,7 @@ function renderQuestions(){
       '<div class="question-actions"><button type="button" class="question-action question-cancel-action" data-question-cancel="'+escapeHtml(id)+'" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2"/></svg></button>'+
       '<button type="button" class="question-action question-delete-action" data-question-delete="'+escapeHtml(id)+'" aria-label="Удалить сообщение" title="Удалить сообщение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 4v5m6-5v5"/></svg></button></div>'+
       '<article class="card question-card" data-question-id="'+escapeHtml(id)+'"><div class="card-top"><span class="chip">АНОНИМНОЕ СООБЩЕНИЕ</span><div class="question-card-tools"><span class="time">'+new Date(q.created_at*1000).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</span>'+
-      (admin?'<button type="button" class="question-delete-inline" data-question-delete="'+escapeHtml(id)+'">Удалить</button>':'')+
+      (admin?'<button type="button" class="question-delete-dot" data-question-delete="'+escapeHtml(id)+'" aria-label="Удалить анонимное сообщение" title="Удалить сообщение"></button>':'')+
       '</div></div><div class="post-copy">'+escapeHtml(q.text)+'</div><div class="reply-area"><button type="button" class="soft-btn" data-reply-toggle="'+escapeHtml(id)+'">↩ Ответить анонимно</button><div class="reply-form" id="reply-form-'+escapeHtml(id)+'"><div class="reply-label">Твой анонимный ответ</div><textarea maxlength="500" placeholder="Напиши ответ участникам…"></textarea><button type="button" class="primary-btn" data-reply-send="'+escapeHtml(id)+'">Опубликовать ответ ↗</button></div></div>'+
       (replies.length?'<div class="thread"><div class="reply-label">АНОНИМНЫЕ ОТВЕТЫ · '+replies.length+'</div>'+replies.map(reply=>'<div class="thread-reply"><span class="anon-dot">Анонимно</span><p>'+escapeHtml(reply.text)+'</p></div>').join("")+'</div>':'')+
       (admin?'<div class="swipe-hint">Или смахни сообщение влево, чтобы открыть действия.</div>':'')+'</article></div>';
