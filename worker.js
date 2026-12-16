@@ -121,9 +121,14 @@ async function handleApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const auth = await authenticate(body?.initData, env);
     if (auth.response) return auth.response;
+    let isAdmin = false;
+    try {
+      const member = await getChannelMember(auth.user.id, env.BOT_TOKEN);
+      isAdmin = ["creator", "administrator"].includes(member.status);
+    } catch {}
     return json({ ok: true, user: {
       id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
-      username: auth.user.username || null, photo_url: auth.user.photo_url || null
+      username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin
     }});
   }
   if (path === "/api/admin/register-webhook" && request.method === "POST") {
@@ -327,6 +332,37 @@ async function handleApi(request, env) {
     const options = await env.DB.prepare("SELECT o.id, o.text, COUNT(v.telegram_id) AS votes FROM poll_options o LEFT JOIN poll_votes v ON v.option_id=o.id WHERE o.poll_id=? GROUP BY o.id ORDER BY o.sort_order").bind(poll.id).all();
     const myVote = await env.DB.prepare("SELECT option_id FROM poll_votes WHERE poll_id=? AND telegram_id=?").bind(poll.id, uid).first();
     return json({ poll: { ...poll, options: options.results || [], myVote: myVote?.option_id || null } });
+  }
+  if (path === "/api/poll" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch { return json({ error: "admin_check_failed" }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "channel_admin_required" }, 403);
+    const title = typeof body.title === "string" ? body.title.trim().slice(0, 180) : "";
+    const description = typeof body.description === "string" ? body.description.trim().slice(0, 300) : "";
+    const options = Array.isArray(body.options) ? body.options.map(x => String(x).trim()).filter(Boolean).slice(0, 8) : [];
+    if (title.length < 3 || options.length < 2 || options.some(x => x.length > 100)) return json({ error: "invalid_poll" }, 400);
+    const now = Math.floor(Date.now()/1000), pollId = crypto.randomUUID();
+    const statements = [
+      env.DB.prepare("UPDATE polls SET active=0 WHERE active=1"),
+      env.DB.prepare("INSERT INTO polls (id, title, description, active, created_at) VALUES (?, ?, ?, 1, ?)").bind(pollId, title, description, now),
+      ...options.map((option, index) => env.DB.prepare("INSERT INTO poll_options (id, poll_id, text, sort_order) VALUES (?, ?, ?, ?)").bind(crypto.randomUUID(), pollId, option, index))
+    ];
+    await env.DB.batch(statements);
+    return json({ ok: true, pollId });
+  }
+  if (path === "/api/poll/voters" && request.method === "GET") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch { return json({ error: "admin_check_failed" }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "channel_admin_required" }, 403);
+    const pollId = url.searchParams.get("pollId");
+    if (!pollId) return json({ error: "poll_id_required" }, 400);
+    const rows = await env.DB.prepare(`SELECT o.id AS option_id, o.text AS option_text, p.telegram_id, p.username, p.first_name, p.last_name, p.display_name
+      FROM poll_options o LEFT JOIN poll_votes v ON v.option_id=o.id LEFT JOIN profiles p ON p.telegram_id=v.telegram_id
+      WHERE o.poll_id=? ORDER BY o.sort_order, v.created_at`).bind(pollId).all();
+    return json({ voters: rows.results || [] });
   }
   if (path === "/api/poll/vote" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
