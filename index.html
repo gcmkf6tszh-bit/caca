@@ -576,6 +576,20 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <div class="post-title">Инфо</div>
 <p class="post-copy">Этот раздел — инструкция по возможностям Cabot. Если появятся новые функции, описание здесь будет обновляться.</p>
 </div>
+<div class="card" style="margin-top:10px" id="font-size-settings">
+<div class="post-title">Размер шрифта</div>
+<p class="post-copy">Настрой размер текста приложения так, как тебе удобнее.</p>
+<div class="field" style="margin-top:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<label for="font-size-range">Размер текста</label>
+<strong id="font-size-value" style="font-size:12px;color:var(--cyan)">Стандарт · 100%</strong>
+</div>
+<input id="font-size-range" type="range" min="85" max="115" step="5" value="100" aria-label="Размер шрифта">
+<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
+</div>
+<button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
+<p class="notice">Стандарт — нынешний размер текста. Выбранный размер сохранится на этом устройстве.</p>
+</div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">В планах добавить</div>
 <div class="list-row"><span class="chip">01</span><div><b style="font-size:13px">Мини-игра</b><div class="muted" style="font-size:11px">Хотим добавить небольшую игру, в которую можно будет зайти прямо внутри Cabot.</div></div></div>
@@ -684,6 +698,24 @@ async function renderPoll(){
 }
 function renderProfile(){const user=authenticatedUser;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
 function render(){renderFeed();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();}
+function initFontSizeControl(){
+ const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
+ if(!slider||!label||!reset)return;
+ const standard=100;
+ let saved=100;
+ try{const parsed=Number(localStorage.getItem("cabot-font-size"));if(Number.isFinite(parsed)&&parsed>=85&&parsed<=115)saved=parsed;}catch{}
+ function apply(value,persist){
+  const size=Math.max(85,Math.min(115,Number(value)||standard));
+  slider.value=String(size);
+  document.body.style.zoom=String(size/standard);
+  label.textContent=(size===standard?"Стандарт":size<standard?"Меньше":"Больше")+" · "+size+"%";
+  if(persist){try{localStorage.setItem("cabot-font-size",String(size));}catch{}}
+ }
+ slider.addEventListener("input",()=>apply(slider.value,true));
+ reset.addEventListener("click",()=>{apply(standard,true);toast("Размер шрифта сброшен");});
+ apply(saved,false);
+}
+initFontSizeControl();
 function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelector(".shell")?.classList.toggle("questions-active",name==="questions");document.querySelector(".shell")?.classList.toggle("loved-active",name==="loved");window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
