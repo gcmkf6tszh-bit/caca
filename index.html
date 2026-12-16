@@ -227,6 +227,56 @@ button:active,.soft-btn:active,.primary-btn:active{transform:scale(.975)}
 .reply-form.open{animation:cabot-expand .32s var(--motion-ease) both}
 @keyframes cabot-expand{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Distinctive, low-contrast editorial background texture */
+body{
+  background-image:
+    radial-gradient(circle at 12% 18%,rgba(126,139,103,.17) 0 1.2px,transparent 1.8px),
+    radial-gradient(circle at 88% 72%,rgba(166,93,66,.14) 0 1.2px,transparent 1.8px),
+    radial-gradient(ellipse at 8% 12%,rgba(126,139,103,.15),transparent 30%),
+    radial-gradient(ellipse at 94% 84%,rgba(166,93,66,.11),transparent 32%),
+    repeating-linear-gradient(135deg,rgba(86,99,72,.035) 0 1px,transparent 1px 13px),
+    linear-gradient(180deg,#efede4 0%,#e9e6dc 52%,#efede5 100%);
+  background-attachment:fixed;
+  background-size:22px 22px,28px 28px,auto,auto,auto,auto;
+}
+body[data-mood="sunny"]{
+  background-image:
+    radial-gradient(circle,rgba(139,119,70,.2) 0 1.25px,transparent 1.8px),
+    radial-gradient(ellipse at 8% 12%,rgba(199,151,87,.22),transparent 32%),
+    radial-gradient(ellipse at 94% 82%,rgba(171,104,75,.14),transparent 34%),
+    repeating-linear-gradient(135deg,rgba(139,119,70,.045) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,#f3ead8,#eee2d0 55%,#f4ecdf);
+  background-size:24px 24px,auto,auto,auto,auto;background-attachment:fixed;
+}
+body[data-mood="normal"]{
+  background-image:
+    radial-gradient(circle,rgba(83,112,111,.2) 0 1.25px,transparent 1.8px),
+    radial-gradient(ellipse at 10% 12%,rgba(117,154,148,.2),transparent 32%),
+    radial-gradient(ellipse at 92% 84%,rgba(106,133,145,.15),transparent 34%),
+    repeating-linear-gradient(135deg,rgba(83,112,111,.045) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,#e4eeea,#dce8e4 55%,#e9efeb);
+  background-size:24px 24px,auto,auto,auto,auto;background-attachment:fixed;
+}
+body[data-mood="tired"]{
+  background-image:
+    radial-gradient(circle,rgba(110,105,126,.19) 0 1.25px,transparent 1.8px),
+    radial-gradient(ellipse at 10% 12%,rgba(145,134,157,.19),transparent 32%),
+    radial-gradient(ellipse at 92% 84%,rgba(122,130,151,.14),transparent 34%),
+    repeating-linear-gradient(135deg,rgba(93,89,116,.045) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,#e9e7ee,#e1e0e9 55%,#eeebf0);
+  background-size:24px 24px,auto,auto,auto,auto;background-attachment:fixed;
+}
+body[data-mood="bad"]{
+  background-image:
+    radial-gradient(circle,rgba(113,64,126,.2) 0 1.25px,transparent 1.8px),
+    radial-gradient(ellipse at 10% 12%,rgba(166,113,179,.2),transparent 32%),
+    radial-gradient(ellipse at 92% 84%,rgba(128,80,145,.16),transparent 34%),
+    repeating-linear-gradient(135deg,rgba(113,64,126,.05) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,#eee2f0,#e6d9e9 55%,#f0e5f1);
+  background-size:24px 24px,auto,auto,auto,auto;background-attachment:fixed;
+}
+@media(prefers-reduced-motion:no-preference){body{transition:background-color .45s ease,background-image .45s ease}}
 </style>
 </head>
 <body>
