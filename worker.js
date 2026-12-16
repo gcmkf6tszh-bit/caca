@@ -108,7 +108,7 @@ async function handleApi(request, env) {
   if (request.method === "OPTIONS" && path.startsWith("/api/")) {
     return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET, POST, OPTIONS",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
       "access-control-allow-headers": "content-type, x-telegram-init-data",
       "access-control-max-age": "86400", "vary": "Origin"
     }});
@@ -236,6 +236,50 @@ async function handleApi(request, env) {
         "access-control-allow-origin": "*"
       }});
     } catch { return json({ error: "telegram_file_request_failed" }, 502); }
+  }
+
+  if (path === "/api/photos" && request.method === "GET") {
+    const rows = await env.DB.prepare(`SELECT ph.id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
+    return json({ photos: rows.results || [] });
+  }
+  if (path === "/api/photos" && request.method === "POST") {
+    if (!env.PHOTOS) return json({ error: "photo_storage_not_configured" }, 503);
+    let form; try { form = await request.formData(); } catch { return json({ error: "invalid_form" }, 400); }
+    const file = form.get("photo"); const caption = String(form.get("caption") || "").trim().slice(0, 240);
+    if (!file || typeof file.arrayBuffer !== "function") return json({ error: "photo_required" }, 400);
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) return json({ error: "unsupported_image_type" }, 415);
+    if (!file.size || file.size > 8 * 1024 * 1024) return json({ error: "photo_too_large" }, 413);
+    const id = crypto.randomUUID(); const key = "community/" + id;
+    await env.PHOTOS.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type }, customMetadata: { author: uid } });
+    try { await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, uid, caption, key, Math.floor(Date.now()/1000)).run(); }
+    catch (error) { await env.PHOTOS.delete(key); throw error; }
+    return json({ ok: true, id }, 201);
+  }
+  const photoImageMatch = path.match(/^\\/api\\/photos\\/([a-f0-9-]+)\\/image$/i);
+  if (photoImageMatch && request.method === "GET") {
+    if (!env.PHOTOS) return json({ error: "photo_storage_not_configured" }, 503);
+    const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND status='published'").bind(photoImageMatch[1]).first();
+    if (!row) return json({ error: "photo_not_found" }, 404);
+    const object = await env.PHOTOS.get(row.object_key); if (!object) return json({ error: "photo_file_not_found" }, 404);
+    return new Response(object.body, { headers: { "content-type": object.httpMetadata?.contentType || "application/octet-stream", "cache-control": "private, max-age=3600", "access-control-allow-origin": "*" } });
+  }
+  const photoLikeMatch = path.match(/^\\/api\\/photos\\/([a-f0-9-]+)\\/like$/i);
+  if (photoLikeMatch && request.method === "POST") {
+    const photoId = photoLikeMatch[1]; const exists = await env.DB.prepare("SELECT id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
+    if (!exists) return json({ error: "photo_not_found" }, 404);
+    const prior = await env.DB.prepare("SELECT telegram_id FROM photo_likes WHERE photo_id=? AND telegram_id=?").bind(photoId, uid).first();
+    if (prior) await env.DB.prepare("DELETE FROM photo_likes WHERE photo_id=? AND telegram_id=?").bind(photoId, uid).run();
+    else await env.DB.prepare("INSERT INTO photo_likes (photo_id, telegram_id, created_at) VALUES (?, ?, ?)").bind(photoId, uid, Math.floor(Date.now()/1000)).run();
+    const count = await env.DB.prepare("SELECT COUNT(*) AS likes FROM photo_likes WHERE photo_id=?").bind(photoId).first();
+    return json({ ok: true, liked: !prior, likes: count?.likes || 0 });
+  }
+  const photoDeleteMatch = path.match(/^\\/api\\/photos\\/([a-f0-9-]+)$/i);
+  if (photoDeleteMatch && request.method === "DELETE") {
+    const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND author_telegram_id=?").bind(photoDeleteMatch[1], uid).first();
+    if (!row) return json({ error: "photo_not_found_or_not_owner" }, 404);
+    await env.DB.prepare("UPDATE photos SET status='deleted' WHERE id=?").bind(photoDeleteMatch[1]).run();
+    if (env.PHOTOS) await env.PHOTOS.delete(row.object_key);
+    return json({ ok: true });
   }
   if (path === "/api/questions" && request.method === "GET") {
     const rows = await env.DB.prepare("SELECT id, text, created_at FROM questions WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
