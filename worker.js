@@ -253,7 +253,7 @@ async function handleApi(request, env) {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
     catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
-    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    if (member.status !== "creator") return json({ error: "owner_required" }, 403);
     let rows;
     try {
       rows = await env.DB.prepare("SELECT lr.id, lr.text AS reply_text, lr.visibility AS reply_visibility, lr.created_at, lp.id AS post_id, lp.text AS post_text, lp.visibility AS post_visibility, COALESCE(NULLIF(rp.display_name,''), NULLIF(rp.username,''), NULLIF(trim(rp.first_name || ' ' || rp.last_name),''), 'Участник') AS reply_author, rp.username AS reply_username, lr.author_telegram_id, COALESCE(NULLIF(pp.display_name,''), NULLIF(pp.username,''), NULLIF(trim(pp.first_name || ' ' || pp.last_name),''), 'Участник') AS post_author, lp.author_telegram_id AS post_author_telegram_id FROM loved_replies lr JOIN loved_posts lp ON lp.id=lr.post_id LEFT JOIN profiles rp ON rp.telegram_id=lr.author_telegram_id LEFT JOIN profiles pp ON pp.telegram_id=lp.author_telegram_id WHERE lr.status='pending' AND lp.status='published' ORDER BY lr.created_at ASC LIMIT 100").all();
@@ -268,7 +268,7 @@ async function handleApi(request, env) {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
     catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
-    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    if (member.status !== "creator") return json({ error: "owner_required" }, 403);
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     if (!["published", "rejected"].includes(body?.decision)) return json({ error: "invalid_decision" }, 400);
     const replyId = lovedDecisionParts[5];
