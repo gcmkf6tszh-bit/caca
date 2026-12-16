@@ -9,142 +9,217 @@ function json(data, status = 200) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "access-control-allow-origin": "*",
+      "access-control-allow-headers": "content-type, x-telegram-init-data",
       "vary": "Origin"
     }
   });
 }
 
 async function hmacSha256(keyBytes, message) {
-  const key = await crypto.subtle.importKey(
-    "raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-  );
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, message));
 }
-
-function toHex(bytes) {
-  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-}
-
+function toHex(bytes) { return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(""); }
 function safeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-
 async function verifyTelegramInitData(initData, botToken) {
-  if (!initData || initData.length > 8192) {
-    return { ok: false, reason: "missing_or_oversized_init_data" };
-  }
-
+  if (!initData || initData.length > 8192) return { ok: false, reason: "missing_or_oversized_init_data" };
   const params = new URLSearchParams(initData);
   const receivedHash = params.get("hash");
-  if (!receivedHash || !/^[a-f0-9]{64}$/i.test(receivedHash)) {
-    return { ok: false, reason: "invalid_hash" };
-  }
-
+  if (!receivedHash || !/^[a-f0-9]{64}$/i.test(receivedHash)) return { ok: false, reason: "invalid_hash" };
   params.delete("hash");
   const entries = Array.from(params.entries()).sort(([a], [b]) => a.localeCompare(b));
   const dataCheckString = entries.map(([key, value]) => key + "=" + value).join("\n");
-
   const encoder = new TextEncoder();
   const secretKey = await hmacSha256(encoder.encode("WebAppData"), encoder.encode(botToken));
   const calculatedHash = toHex(await hmacSha256(secretKey, encoder.encode(dataCheckString)));
-  if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) {
-    return { ok: false, reason: "signature_mismatch" };
-  }
-
+  if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) return { ok: false, reason: "signature_mismatch" };
   const authDate = Number(params.get("auth_date"));
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isInteger(authDate) || authDate > now + FUTURE_CLOCK_TOLERANCE_SECONDS ||
-      now - authDate > MAX_AUTH_AGE_SECONDS) {
+  if (!Number.isInteger(authDate) || authDate > now + FUTURE_CLOCK_TOLERANCE_SECONDS || now - authDate > MAX_AUTH_AGE_SECONDS) {
     return { ok: false, reason: "auth_date_expired" };
   }
-
   let user;
-  try { user = JSON.parse(params.get("user") || "null"); } catch {
-    return { ok: false, reason: "invalid_user" };
-  }
-  if (!user || !Number.isSafeInteger(user.id)) {
-    return { ok: false, reason: "invalid_user" };
-  }
+  try { user = JSON.parse(params.get("user") || "null"); } catch { return { ok: false, reason: "invalid_user" }; }
+  if (!user || !Number.isSafeInteger(user.id)) return { ok: false, reason: "invalid_user" };
   return { ok: true, user, authDate };
 }
-
 async function checkChannelMembership(userId, botToken) {
-  const url = "https://api.telegram.org/bot" + botToken + "/getChatMember";
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
+  const response = await fetch("https://api.telegram.org/bot" + botToken + "/getChatMember", {
+    method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId })
   });
   let result;
-  try { result = await response.json(); } catch {
-    throw new Error("telegram_invalid_response_http_" + response.status);
-  }
+  try { result = await response.json(); } catch { throw new Error("telegram_invalid_response_http_" + response.status); }
   if (!response.ok) throw new Error("telegram_http_" + response.status);
-  if (!result.ok || !result.result) {
-    const code = Number.isInteger(result.error_code) ? result.error_code : "unknown";
-    throw new Error("telegram_api_" + code);
-  }
-
+  if (!result.ok || !result.result) throw new Error("telegram_api_" + (Number.isInteger(result.error_code) ? result.error_code : "unknown"));
   const member = result.result;
-  const isMember = ["creator", "administrator", "member"].includes(member.status) ||
+  return [ "creator", "administrator", "member" ].includes(member.status) ||
     (member.status === "restricted" && member.is_member === true);
-  return { isMember, status: member.status };
 }
-
+async function authenticate(initData, env) {
+  if (!env.BOT_TOKEN) return { response: json({ error: "server_not_configured", diagnostic: "server_not_configured" }, 503) };
+  let verified;
+  try { verified = await verifyTelegramInitData(initData, env.BOT_TOKEN); }
+  catch { return { response: json({ error: "auth_verification_failed" }, 500) }; }
+  if (!verified.ok) return { response: json({ error: "unauthorized", reason: verified.reason }, 401) };
+  try {
+    const isMember = await checkChannelMembership(verified.user.id, env.BOT_TOKEN);
+    if (!isMember) return { response: json({ error: "channel_subscription_required" }, 403) };
+  } catch (error) {
+    const diagnostic = typeof error?.message === "string" && /^telegram_(?:http_\d+|api_\d+|invalid_response_http_\d+)$/.test(error.message)
+      ? error.message : "telegram_request_failed";
+    return { response: json({ error: "membership_check_unavailable", diagnostic }, 502) };
+  }
+  return { user: verified.user };
+}
+async function ensureProfile(db, user) {
+  const now = Math.floor(Date.now() / 1000);
+  await db.prepare(`INSERT INTO profiles (telegram_id, username, first_name, last_name, photo_url, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(telegram_id) DO UPDATE SET username=excluded.username, first_name=excluded.first_name,
+    last_name=excluded.last_name, photo_url=excluded.photo_url, updated_at=excluded.updated_at`)
+    .bind(String(user.id), user.username || null, user.first_name || "", user.last_name || "", user.photo_url || null, now, now).run();
+}
+async function requireDb(env) {
+  if (!env.DB) return json({ error: "database_not_configured", diagnostic: "D1 binding DB is missing" }, 503);
+  return null;
+}
 async function handleApi(request, env) {
   const url = new URL(request.url);
-  if (request.method === "OPTIONS" && url.pathname.startsWith("/api/")) {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        "access-control-allow-origin": "*",
-        "access-control-allow-methods": "GET, POST, OPTIONS",
-        "access-control-allow-headers": "content-type",
-        "access-control-max-age": "86400",
-        "vary": "Origin"
-      }
-    });
+  const path = url.pathname;
+  if (request.method === "OPTIONS" && path.startsWith("/api/")) {
+    return new Response(null, { status: 204, headers: {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
+      "access-control-allow-headers": "content-type, x-telegram-init-data",
+      "access-control-max-age": "86400", "vary": "Origin"
+    }});
   }
-  if (url.pathname === "/api/health" && request.method === "GET") {
-    return json({ ok: true, service: "cabot-api", stage: "telegram-auth" });
+  if (path === "/api/health" && request.method === "GET") {
+    return json({ ok: true, service: "cabot-api", stage: "telegram-auth-and-community-api" });
   }
-  if (url.pathname !== "/api/auth") return json({ error: "not_found" }, 404);
-  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  if (!env.BOT_TOKEN) return json({ error: "server_not_configured", diagnostic: "server_not_configured" }, 503);
+  if (path === "/api/auth" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const auth = await authenticate(body?.initData, env);
+    if (auth.response) return auth.response;
+    return json({ ok: true, user: {
+      id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
+      username: auth.user.username || null, photo_url: auth.user.photo_url || null
+    }});
+  }
+  if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
+  const dbError = await requireDb(env);
+  if (dbError) return dbError;
+  const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
+  if (auth.response) return auth.response;
+  const user = auth.user;
+  const uid = String(user.id);
+  await ensureProfile(env.DB, user);
 
-  let body;
-  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-  let verified;
-  try {
-    verified = await verifyTelegramInitData(body?.initData, env.BOT_TOKEN);
-  } catch {
-    return json({ error: "auth_verification_failed", diagnostic: "telegram_auth_verification_failed" }, 500);
+  if (path === "/api/profile" && request.method === "GET") {
+    const row = await env.DB.prepare("SELECT telegram_id, username, first_name, last_name, display_name, photo_url FROM profiles WHERE telegram_id=?").bind(uid).first();
+    return json({ profile: row });
   }
-  if (!verified.ok) return json({ error: "unauthorized", reason: verified.reason }, 401);
-
-  try {
-    const membership = await checkChannelMembership(verified.user.id, env.BOT_TOKEN);
-    if (!membership.isMember) return json({ error: "channel_subscription_required" }, 403);
-    return json({
-      ok: true,
-      user: {
-        id: verified.user.id,
-        first_name: verified.user.first_name || "",
-        last_name: verified.user.last_name || "",
-        username: verified.user.username || null,
-        photo_url: verified.user.photo_url || null
-      }
-    });
-  } catch (error) {
-    const diagnostic = typeof error?.message === "string" &&
-      /^telegram_(?:http_\d+|api_\d+|invalid_response_http_\d+)$/.test(error.message)
-      ? error.message
-      : "telegram_request_failed";
-    return json({ error: "membership_check_unavailable", diagnostic }, 502);
+  if (path === "/api/profile" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0, 40) : "";
+    await env.DB.prepare("UPDATE profiles SET display_name=?, updated_at=? WHERE telegram_id=?").bind(displayName || null, Math.floor(Date.now()/1000), uid).run();
+    return json({ ok: true, displayName: displayName || null });
   }
+  if (path === "/api/posts" && request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT id, text, media_json, telegram_url, published_at FROM posts ORDER BY published_at DESC LIMIT 50").all();
+    return json({ posts: rows.results || [] });
+  }
+  if (path === "/api/questions" && request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT id, text, created_at FROM questions WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
+    const questions = [];
+    for (const q of (rows.results || [])) {
+      const replies = await env.DB.prepare("SELECT id, text, created_at FROM question_replies WHERE question_id=? ORDER BY created_at ASC").bind(q.id).all();
+      questions.push({ ...q, replies: replies.results || [] });
+    }
+    return json({ questions });
+  }
+  if (path === "/api/questions" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 500) return json({ error: "invalid_question" }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO questions (id, author_telegram_id, text, created_at) VALUES (?, ?, ?, ?)").bind(id, uid, text, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, id }, 201);
+  }
+  const replyMatch = path.match(/^\/api\/questions\/([a-zA-Z0-9-]+)\/replies$/);
+  if (replyMatch && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 500) return json({ error: "invalid_reply" }, 400);
+    const exists = await env.DB.prepare("SELECT id FROM questions WHERE id=? AND status='published'").bind(replyMatch[1]).first();
+    if (!exists) return json({ error: "question_not_found" }, 404);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO question_replies (id, question_id, author_telegram_id, text, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, replyMatch[1], uid, text, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, id }, 201);
+  }
+  if (path === "/api/ideas" && request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT id, text, created_at FROM ideas WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
+    return json({ ideas: rows.results || [] });
+  }
+  if (path === "/api/ideas" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 400) return json({ error: "invalid_idea" }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO ideas (id, author_telegram_id, text, status, created_at) VALUES (?, ?, ?, 'published', ?)").bind(id, uid, text, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, id }, 201);
+  }
+  if (path === "/api/poll" && request.method === "GET") {
+    const poll = await env.DB.prepare("SELECT id, title, description FROM polls WHERE active=1 ORDER BY created_at DESC LIMIT 1").first();
+    if (!poll) return json({ poll: null });
+    const options = await env.DB.prepare("SELECT o.id, o.text, COUNT(v.telegram_id) AS votes FROM poll_options o LEFT JOIN poll_votes v ON v.option_id=o.id WHERE o.poll_id=? GROUP BY o.id ORDER BY o.sort_order").bind(poll.id).all();
+    const myVote = await env.DB.prepare("SELECT option_id FROM poll_votes WHERE poll_id=? AND telegram_id=?").bind(poll.id, uid).first();
+    return json({ poll: { ...poll, options: options.results || [], myVote: myVote?.option_id || null } });
+  }
+  if (path === "/api/poll/vote" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    if (typeof body.pollId !== "string" || typeof body.optionId !== "string") return json({ error: "invalid_vote" }, 400);
+    const option = await env.DB.prepare("SELECT id FROM poll_options WHERE id=? AND poll_id=?").bind(body.optionId, body.pollId).first();
+    if (!option) return json({ error: "option_not_found" }, 404);
+    try {
+      await env.DB.prepare("INSERT INTO poll_votes (poll_id, option_id, telegram_id, created_at) VALUES (?, ?, ?, ?)").bind(body.pollId, body.optionId, uid, Math.floor(Date.now()/1000)).run();
+    } catch { return json({ error: "already_voted" }, 409); }
+    return json({ ok: true });
+  }
+  if (path === "/api/events" && request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT e.id, e.title, e.description, e.starts_at, e.location, COUNT(i.telegram_id) AS interested FROM events e LEFT JOIN event_interests i ON i.event_id=e.id WHERE e.status='published' GROUP BY e.id ORDER BY e.starts_at ASC LIMIT 50").all();
+    return json({ events: rows.results || [] });
+  }
+  const interestMatch = path.match(/^\/api\/events\/([a-zA-Z0-9-]+)\/interest$/);
+  if (interestMatch && request.method === "POST") {
+    const existing = await env.DB.prepare("SELECT event_id FROM event_interests WHERE event_id=? AND telegram_id=?").bind(interestMatch[1], uid).first();
+    if (existing) await env.DB.prepare("DELETE FROM event_interests WHERE event_id=? AND telegram_id=?").bind(interestMatch[1], uid).run();
+    else await env.DB.prepare("INSERT INTO event_interests (event_id, telegram_id, created_at) VALUES (?, ?, ?)").bind(interestMatch[1], uid, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, interested: !existing });
+  }
+  if (path === "/api/chat/messages" && request.method === "GET") {
+    const before = Math.max(0, Number(url.searchParams.get("before")) || Math.floor(Date.now()/1000) + 1);
+    const rows = await env.DB.prepare("SELECT m.id, m.text, m.created_at, p.display_name, p.username, p.first_name, p.photo_url FROM chat_messages m JOIN profiles p ON p.telegram_id=m.author_telegram_id WHERE m.created_at < ? ORDER BY m.created_at DESC LIMIT 50").bind(before).all();
+    return json({ messages: (rows.results || []).reverse() });
+  }
+  if (path === "/api/chat/messages" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 1000) return json({ error: "invalid_message" }, 400);
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM chat_messages WHERE author_telegram_id=? AND created_at > ?").bind(uid, Math.floor(Date.now()/1000)-10).first();
+    if ((recent?.count || 0) >= 3) return json({ error: "rate_limited" }, 429);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO chat_messages (id, author_telegram_id, text, created_at) VALUES (?, ?, ?, ?)").bind(id, uid, text, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, id }, 201);
+  }
+  return json({ error: "not_found" }, 404);
 }
 
 export default {
