@@ -394,6 +394,25 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 /* Loved community tab */
 .nav-inner{grid-template-columns:repeat(6,minmax(0,1fr))}.nav-btn{font-size:9px;min-width:0}.loved-compose textarea,.loved-reply-box textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:#ffffff08;color:inherit;padding:12px;font:inherit;font-size:13px;outline:none}.loved-compose-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.loved-visibility{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:99px;background:#ffffff70;font-size:10px;color:var(--muted);white-space:nowrap}.loved-visibility input{width:13px;height:13px;margin:0;accent-color:#66785b}.loved-compose-hint{margin-left:auto;font-size:9px;color:var(--muted)}#page-loved{padding-bottom:160px}#loved-composer{display:none;position:fixed;z-index:40;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-width:728px;margin:0 auto;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.16)}.shell.loved-active + #question-composer + #loved-composer{display:block}.loved-compose-row{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:end;gap:8px}.loved-compose-row textarea{display:block;min-width:0;min-height:46px;height:46px;max-height:100px;resize:none;margin:0;padding:10px 12px}.loved-compose-row button{width:46px;height:46px;min-width:46px;padding:0;border-radius:13px;display:grid;place-items:center;font-size:21px;line-height:1}.loved-post-card{padding:16px}.loved-post-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:10px;margin-bottom:10px}.loved-post-text{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.loved-replies{border-top:1px solid var(--line);margin-top:13px;padding-top:12px;display:grid;gap:10px}.loved-reply{padding:10px 12px;border-radius:13px;background:#ffffff08}.loved-reply p{margin:5px 0 0;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.loved-reply-box{display:none;margin-top:12px}.loved-reply-box.open{display:block}.loved-reply-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.loved-reply-toggle{margin-top:12px}.loved-admin-launch{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:61;width:54px;height:54px;border:2px solid #fffdf8;border-radius:50%;background:linear-gradient(145deg,#b58d65,#72543c);color:#fffdf8;font-size:23px;box-shadow:0 6px 22px #38281955;display:none}.loved-admin-launch{touch-action:none;user-select:none;-webkit-user-select:none}.loved-admin-overlay{display:none;position:fixed;inset:0;z-index:110;background:#17231bd9;backdrop-filter:blur(8px);padding:18px;overflow:auto;align-items:flex-start;justify-content:center}.loved-admin-overlay.open{display:flex}.loved-admin-panel{width:100%;max-width:620px;margin:auto;padding:17px;border-radius:22px;background:#f3f0e8;color:#273426;max-height:92vh;overflow:auto}.loved-admin-item{padding:14px;border:1px solid #ded9cd;border-radius:15px;background:#fffdf8;margin-top:10px}.loved-admin-item p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}.loved-admin-actions{display:flex;gap:8px;margin-top:12px}.loved-admin-actions button{flex:1;min-height:40px;border-radius:11px;border:0;font-weight:700}.loved-approve{background:#dcebd8;color:#345333}.loved-reject{background:#f1dfdc;color:#873f37}.loved-admin-close{width:100%;margin-top:12px;min-height:42px;border:0;border-radius:12px;background:#344532;color:white}
 </style>
+<style>
+/* Feed compact pass 1 */
+#page-feed .hero{padding:16px 17px 17px;margin-bottom:13px}
+#page-feed .hero h1{font-size:25px;line-height:1.16;margin:7px 0 7px}
+#page-feed .hero p{font-size:12px;line-height:1.45}
+#page-feed .section-head{margin:18px 2px 8px}
+#page-feed .section-head h2{font-size:16px}
+#page-feed .stack{gap:9px}
+#page-feed .card{padding:12px}
+#page-feed .card-top{margin-bottom:8px;gap:9px}
+#page-feed .post-title{font-size:15px;line-height:1.25;margin:2px 0 5px}
+#page-feed .post-copy{font-size:12px;line-height:1.45}
+#page-feed .post-art{height:112px;margin:9px 0;padding:11px}
+#page-feed .actions{gap:7px;margin-top:10px}
+#page-feed .soft-btn,#page-feed .primary-btn{padding:8px 11px;font-size:11px}
+#page-feed .field{gap:6px}
+#page-feed #idea-text{min-height:72px;padding:10px}
+#page-feed .notice{font-size:10px;margin-top:7px}
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
