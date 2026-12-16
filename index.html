@@ -111,7 +111,14 @@ async function authenticate(){
       else message.textContent="Сервер временно не смог проверить доступ ("+(result?.diagnostic||result?.error||result?.reason||"ошибка сервера")+"). Попробуй ещё раз.";
       retry.style.display="inline-block";return;
     }
-    authenticatedUser=result.user;telegramInitData=tg.initData;await loadChannelPosts();gate.style.display="none";shell.classList.add("authed");render();
+    authenticatedUser=result.user;telegramInitData=tg.initData;
+    try{
+      const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
+      const hookResult=await hookResponse.json();
+      if(!hookResponse.ok)console.warn("Cabot webhook registration:",hookResult?.diagnostic||hookResult?.error||hookResponse.status);
+      else console.info("Cabot Telegram webhook registered");
+    }catch(hookError){console.warn("Cabot webhook registration request failed",hookError);}
+    await loadChannelPosts();gate.style.display="none";shell.classList.add("authed");render();
   }catch(error){message.textContent="Ошибка соединения: "+(error?.name||"Error")+" — "+(error?.message||"неизвестная ошибка")+". Проверь интернет и повтори.";retry.style.display="inline-block";}
 }
 $("auth-retry").addEventListener("click",authenticate);
