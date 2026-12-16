@@ -425,7 +425,21 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&am
 function renderFeed(){const posts=serverPosts;$("feed-list").innerHTML=posts.length?posts.map(p=>{const date=p.published_at?new Date(p.published_at*1000).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";let m={};try{m=JSON.parse(p.media_json||"{}")}catch(e){}const media=Object.values(m).some(Boolean);const body=escapeHtml(p.text||"");const visual=p.media_url?'<img src="'+p.media_url+'" alt="Фото из публикации канала" style="display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:14px;margin-top:12px;background:#111">':(media?'<div class="post-art">Медиа в публикации</div>':"");return '<article class="card"><div class="card-top"><div class="channel"><span class="avatar">c</span>Канал · cabot</div><span class="time">'+date+'</span></div><div class="post-copy">'+(body|| (media?"Медиа-публикация":"Публикация без текста"))+'</div>'+visual+'<div class="actions"><span class="muted" style="font-size:11px">Из Telegram-канала</span>'+(p.telegram_url?'<a class="soft-btn" href="'+escapeHtml(p.telegram_url)+'" target="_blank" rel="noopener">Оригинал ↗</a>':"")+'</div></article>'}).join(""):'<div class="card empty">'+(feedDiagnostic||"Новых публикаций пока нет. Новые посты из канала появятся здесь автоматически.")+'</div>'}
 let feedDiagnostic="";
 async function loadChannelPosts(){try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/posts",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("posts_http_"+response.status);const data=await response.json();serverPosts=Array.isArray(data.posts)?data.posts:[];const d=data.diagnostics||{};if(!serverPosts.length){const wh=d.webhook||{};feedDiagnostic=wh.url?(wh.last_error_message?"Telegram сообщает об ошибке вебхука: "+wh.last_error_message:"Вебхук подключён, сохранённых публикаций пока нет. Опубликуй новый пост в канале."):"Вебхук Telegram пока не зарегистрирован. Проверь права администратора канала и секрет WEBHOOK_SECRET.";}else feedDiagnostic="";for(const p of serverPosts){let media={};try{media=JSON.parse(p.media_json||"{}")}catch(e){}const photos=media.photo;if(Array.isArray(photos)&&photos.length){const fileId=photos[photos.length-1]?.file_id;if(fileId){try{const mr=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/media/"+encodeURIComponent(fileId),{headers:{"x-telegram-init-data":telegramInitData}});if(mr.ok)p.media_url=URL.createObjectURL(await mr.blob());}catch(e){console.warn("Cabot photo load failed",e)}}}}}catch(error){serverPosts=[];feedDiagnostic="Не удалось загрузить ленту ("+(error?.message||"ошибка сети")+").";console.warn("Cabot feed load failed",error)}}
-function renderQuestions(){const all=serverQuestions;$("question-list").innerHTML=all.map(q=>{const replies=q.replies||[];const id=String(q.id);return '<div class="question-swipe-wrap" data-swipe-wrap="'+escapeHtml(id)+'"><div class="question-actions"><button type="button" class="question-action question-cancel-action" data-question-cancel="'+escapeHtml(id)+'" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2"/></svg></button><button type="button" class="question-action question-delete-action" data-question-delete="'+escapeHtml(id)+'" aria-label="Удалить сообщение" title="Удалить сообщение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 4v5m6-5v5"/></svg></button></div><article class="card question-card" data-question-id="'+escapeHtml(id)+'"><div class="card-top"><span class="chip">АНОНИМНОЕ СООБЩЕНИЕ</span><span class="time">'+new Date(q.created_at*1000).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</span></div><div class="post-copy">'+escapeHtml(q.text)+'</div><div class="reply-area"><button type="button" class="soft-btn" data-reply-toggle="'+escapeHtml(id)+'">↩ Ответить анонимно</button><div class="reply-form" id="reply-form-'+escapeHtml(id)+'"><div class="reply-label">Твой анонимный ответ</div><textarea maxlength="500" placeholder="Напиши ответ участникам…"></textarea><button type="button" class="primary-btn" data-reply-send="'+escapeHtml(id)+'">Опубликовать ответ ↗</button></div></div>'+(replies.length?'<div class="thread"><div class="reply-label">АНОНИМНЫЕ ОТВЕТЫ · '+replies.length+'</div>'+replies.map(reply=>'<div class="thread-reply"><span class="anon-dot">Анонимно</span><p>'+escapeHtml(reply.text)+'</p></div>').join("")+'</div>':'')+'</article></div>'}).join("")||'<div class="card empty">Пока вопросов нет. Можно начать первым.</div>'}
+function renderQuestions(){
+  const all=serverQuestions;
+  const admin=!!authenticatedUser?.isAdmin;
+  $("question-list").innerHTML=all.map(q=>{
+    const replies=q.replies||[],id=String(q.id);
+    return '<div class="question-swipe-wrap" data-swipe-wrap="'+escapeHtml(id)+'">'+
+      '<div class="question-actions"><button type="button" class="question-action question-cancel-action" data-question-cancel="'+escapeHtml(id)+'" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2"/></svg></button>'+
+      '<button type="button" class="question-action question-delete-action" data-question-delete="'+escapeHtml(id)+'" aria-label="Удалить сообщение" title="Удалить сообщение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 4v5m6-5v5"/></svg></button></div>'+
+      '<article class="card question-card" data-question-id="'+escapeHtml(id)+'"><div class="card-top"><span class="chip">АНОНИМНОЕ СООБЩЕНИЕ</span><div class="question-card-tools"><span class="time">'+new Date(q.created_at*1000).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</span>'+
+      (admin?'<button type="button" class="question-delete-inline" data-question-delete="'+escapeHtml(id)+'">Удалить</button>':'')+
+      '</div></div><div class="post-copy">'+escapeHtml(q.text)+'</div><div class="reply-area"><button type="button" class="soft-btn" data-reply-toggle="'+escapeHtml(id)+'">↩ Ответить анонимно</button><div class="reply-form" id="reply-form-'+escapeHtml(id)+'"><div class="reply-label">Твой анонимный ответ</div><textarea maxlength="500" placeholder="Напиши ответ участникам…"></textarea><button type="button" class="primary-btn" data-reply-send="'+escapeHtml(id)+'">Опубликовать ответ ↗</button></div></div>'+
+      (replies.length?'<div class="thread"><div class="reply-label">АНОНИМНЫЕ ОТВЕТЫ · '+replies.length+'</div>'+replies.map(reply=>'<div class="thread-reply"><span class="anon-dot">Анонимно</span><p>'+escapeHtml(reply.text)+'</p></div>').join("")+'</div>':'')+
+      (admin?'<div class="swipe-hint">Или смахни сообщение влево, чтобы открыть действия.</div>':'')+'</article></div>';
+  }).join("")||'<div class="card empty">Пока вопросов нет. Можно начать первым.</div>';
+}
 async function loadQuestions(){const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("questions_http_"+response.status);const data=await response.json();serverQuestions=Array.isArray(data.questions)?data.questions:[];renderQuestions()}
 
 function renderIdeas(){}
@@ -471,11 +485,55 @@ $("go-to-questions").addEventListener("click",()=>switchPage("questions"));
 const dailyPrompts=["Какой маленький момент сегодня сделал твой день лучше?","Что сегодня заставило тебя улыбнуться?","Какую песню ты бы поставил(а) на повтор прямо сейчас?","Какой спонтанный план тебе давно хочется осуществить?","Что из простых вещей всегда поднимает тебе настроение?"];
 const promptIndex=Math.floor(Date.now()/86400000)%dailyPrompts.length;$("daily-question").textContent=dailyPrompts[promptIndex];
 $("send-question").addEventListener("click",async()=>{const text=$("question-text").value.trim();if(!text)return toast("Сначала напиши вопрос");const button=$("send-question");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"questions_send_failed");$("question-text").value="";await loadQuestions();toast("Вопрос опубликован анонимно")}catch(error){toast("Не удалось отправить вопрос: "+error.message)}finally{button.disabled=false}});
-const questionList=$("question-list");let questionPointer=null;let ignoreQuestionClickUntil=0;
-questionList.addEventListener("pointerdown",e=>{if(e.target.closest("button,a,textarea,input"))return;const card=e.target.closest(".question-card");if(!card)return;questionPointer={card,wrap:card.closest(".question-swipe-wrap"),x:e.clientX,y:e.clientY};card.style.transition="none";});
-questionList.addEventListener("pointerup",e=>{if(!questionPointer)return;const p=questionPointer;questionPointer=null;p.card.style.transition="";const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)<18||Math.abs(dx)<Math.abs(dy)*1.25)return;if(dx>42){p.wrap.classList.add("is-open");ignoreQuestionClickUntil=Date.now()+450;}else if(dx< -30){p.wrap.classList.remove("is-open");ignoreQuestionClickUntil=Date.now()+450;}});
-questionList.addEventListener("pointercancel",()=>{if(questionPointer){questionPointer.card.style.transition="";questionPointer=null;}});
-$("question-list").addEventListener("click",async e=>{if(Date.now()<ignoreQuestionClickUntil){e.preventDefault();e.stopPropagation();return}const cancel=e.target.closest("[data-question-cancel]");if(cancel){e.preventDefault();e.stopPropagation();cancel.closest(".question-swipe-wrap")?.classList.remove("is-open");return}const del=e.target.closest("[data-question-delete]");if(del){const id=del.dataset.questionDelete;if(!id)return;del.disabled=true;const original=del.textContent;del.textContent="Удаляем…";try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id),{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});let result={};try{result=await response.json()}catch{}if(!response.ok){const reason=result.error||("HTTP "+response.status);throw new Error(reason==="admin_required"?"Удаление доступно только администратору канала.":reason+(result.diagnostic?": "+result.diagnostic:"")+(result.telegram_status?": "+result.telegram_status:""))}serverQuestions=serverQuestions.filter(q=>String(q.id)!==String(id));renderQuestions();toast("Сообщение удалено");}catch(error){del.disabled=false;del.textContent=original;toast("Не удалось удалить: "+(error?.message||"ошибка сервера"))}return}const tappedCard=e.target.closest(".question-card");if(tappedCard&&tappedCard.closest(".question-swipe-wrap")?.classList.contains("is-open")&&!e.target.closest("[data-reply-toggle],[data-reply-send]")){tappedCard.closest(".question-swipe-wrap").classList.remove("is-open");return}const toggle=e.target.closest("[data-reply-toggle]");if(toggle){const form=$("reply-form-"+toggle.dataset.replyToggle);form?.classList.toggle("open");form?.querySelector("textarea")?.focus({preventScroll:true});return}const send=e.target.closest("[data-reply-send]");if(send){const id=send.dataset.replySend;const form=$("reply-form-"+id);const field=form?.querySelector("textarea");const answer=field?.value.trim();if(!answer)return toast("Напиши текст ответа");send.disabled=true;fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text:answer})}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||"reply_send_failed");await loadQuestions();toast("Анонимный ответ опубликован")}).catch(error=>toast("Не удалось отправить ответ: "+error.message)).finally(()=>{send.disabled=false})}});
+const questionList=$("question-list");
+let questionPointer=null;
+function finishQuestionSwipe(e){
+  if(!questionPointer||questionPointer.pointerId!==e.pointerId)return;
+  const p=questionPointer;questionPointer=null;
+  try{if(p.card.hasPointerCapture(e.pointerId))p.card.releasePointerCapture(e.pointerId)}catch{}
+  p.card.style.transition="";
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  if(dx<0)p.wrap.classList.add("is-open");
+  else p.wrap.classList.remove("is-open");
+}
+questionList.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button,a,textarea,input"))return;
+  const card=e.target.closest(".question-card");if(!card)return;
+  questionPointer={card,wrap:card.closest(".question-swipe-wrap"),x:e.clientX,y:e.clientY,pointerId:e.pointerId};
+  try{card.setPointerCapture(e.pointerId)}catch{}
+},{passive:true});
+questionList.addEventListener("pointerup",finishQuestionSwipe);
+questionList.addEventListener("pointercancel",e=>{if(questionPointer?.pointerId===e.pointerId){questionPointer.card.style.transition="";questionPointer=null;}});
+async function deleteQuestionMessage(button){
+  const id=button?.dataset.questionDelete;if(!id)return;
+  if(!authenticatedUser?.isAdmin)return toast("Удаление доступно только владельцу канала.");
+  if(!confirm("Удалить это анонимное сообщение?"))return;
+  const buttons=[...questionList.querySelectorAll('[data-question-delete="'+CSS.escape(id)+'"]')];
+  buttons.forEach(b=>{b.disabled=true;b.dataset.oldLabel=b.textContent;b.textContent="Удаляем…"});
+  try{
+    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id),{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
+    let result={};try{result=await response.json()}catch{}
+    if(!response.ok){const reason=result.error||("HTTP "+response.status);throw new Error(reason==="admin_required"?"Сервер не распознал права владельца. Перезагрузи Cabot и попробуй снова.":reason+(result.diagnostic?": "+result.diagnostic:"")+(result.telegram_status?": "+result.telegram_status:""))}
+    serverQuestions=serverQuestions.filter(q=>String(q.id)!==String(id));
+    renderQuestions();toast("Сообщение удалено");
+  }catch(error){
+    buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.oldLabel||"Удалить"});
+    toast("Не удалось удалить: "+(error?.message||"ошибка сервера"));
+  }
+}
+questionList.addEventListener("click",async e=>{
+  const del=e.target.closest("[data-question-delete]");
+  if(del){e.preventDefault();e.stopPropagation();await deleteQuestionMessage(del);return;}
+  const cancel=e.target.closest("[data-question-cancel]");
+  if(cancel){e.preventDefault();e.stopPropagation();cancel.closest(".question-swipe-wrap")?.classList.remove("is-open");return;}
+  const tappedCard=e.target.closest(".question-card");
+  if(tappedCard&&tappedCard.closest(".question-swipe-wrap")?.classList.contains("is-open")&&!e.target.closest("[data-reply-toggle],[data-reply-send]")){tappedCard.closest(".question-swipe-wrap").classList.remove("is-open");return;}
+  const toggle=e.target.closest("[data-reply-toggle]");
+  if(toggle){const form=$("reply-form-"+toggle.dataset.replyToggle);form?.classList.toggle("open");form?.querySelector("textarea")?.focus({preventScroll:true});return;}
+  const send=e.target.closest("[data-reply-send]");
+  if(send){const id=send.dataset.replySend,form=$("reply-form-"+id),field=form?.querySelector("textarea"),answer=field?.value.trim();if(!answer)return toast("Напиши текст ответа");send.disabled=true;fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text:answer})}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||"reply_send_failed");await loadQuestions();toast("Анонимный ответ опубликован")}).catch(error=>toast("Не удалось отправить ответ: "+error.message)).finally(()=>{send.disabled=false});}
+});
 $("send-idea").addEventListener("click",async()=>{const text=$("idea-text").value.trim();if(!text)return toast("Добавь текст идеи");const button=$("send-idea");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"idea_send_failed");$("idea-text").value="";toast("Идея отправлена команде Cabot")}catch(error){toast("Не удалось отправить идею: "+error.message)}finally{button.disabled=false}});
 $("poll-options").addEventListener("click",async e=>{
   const b=e.target.closest("[data-vote-option]");if(!b||!activePoll||activePoll.myVote)return;
@@ -591,25 +649,20 @@ authenticate();
 </body>
 </html>
 <style>
-/* Compact swipe-to-reveal deletion */
-.question-swipe-wrap{position:relative;overflow:hidden;border-radius:20px;margin:12px 0;isolation:isolate}
-.question-actions{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none}
-.question-actions{transition:opacity .18s ease}
+/* Reliable admin delete control and left-swipe actions. */
+.question-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.question-card .post-copy,.question-card .reply-area,.question-card .thread{user-select:text;-webkit-user-select:text}
+.question-card-tools{display:flex;align-items:center;gap:9px}
+.question-delete-inline{border:1px solid #d9b8b2;background:#fbefed;color:#9a4138;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:750;white-space:nowrap}
+.question-delete-inline:disabled,.question-action:disabled{opacity:.55}
+.question-actions{position:absolute;right:9px;left:auto;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:row;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .18s ease}
 .question-swipe-wrap.is-open .question-actions{opacity:1;pointer-events:auto}
-.question-card{position:relative;z-index:2;margin:0;touch-action:pan-y;transform:translateX(0);transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s ease;will-change:transform}
-.question-swipe-wrap.is-open .question-card{transform:translateX(62px);box-shadow:0 7px 20px rgba(40,35,25,.12)}
-.question-action{width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #a34f43;border-radius:13px;background:#a34f43;color:#fff;box-shadow:0 4px 12px rgba(70,35,28,.16);transition:transform .22s cubic-bezier(.22,1,.36,1),background .2s ease,opacity .22s ease}
-.question-cancel-action{width:34px;height:34px;border-radius:50%;background:#fffdf8;border:1px solid #b9b4a8;color:#59634f;box-shadow:0 3px 10px rgba(40,35,25,.12);opacity:0;transform:translateY(8px) scale(.78)}
-.question-delete-action{opacity:0;transform:translateY(8px) scale(.78)}
-.question-swipe-wrap.is-open .question-cancel-action{opacity:1;transform:translateY(0) scale(1);transition-delay:.04s}
-.question-swipe-wrap.is-open .question-delete-action{opacity:1;transform:translateY(0) scale(1);transition-delay:.1s}
-.question-action:active{transform:scale(.92);background:#873e34}
-.question-cancel-action:active{background:#eeece4}
-.question-action svg{width:17px;height:17px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.question-cancel-action svg{width:16px;height:16px}
-.question-card.removing{transform:translateX(105%) scale(.97);opacity:0;transition:transform .34s cubic-bezier(.4,0,.2,1),opacity .24s ease}
+.question-swipe-wrap.is-open .question-card{transform:translateX(-104px);box-shadow:0 7px 20px rgba(40,35,25,.12)}
+.question-action{width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid #a34f43;border-radius:13px;background:#a34f43;color:#fff;box-shadow:0 4px 12px rgba(70,35,28,.16)}
+.question-cancel-action{background:#fffdf8;border-color:#b9b4a8;color:#59634f}
+.question-action svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.swipe-hint{font-size:10px;color:#8f8b7e;margin-top:10px;opacity:.85}
 @media(prefers-reduced-motion:reduce){.question-card,.question-actions,.question-action{transition:none!important}}
-
 /* Subscription gate: oversized animated status orb and matching muted atmosphere. */
 body[data-auth-state="loading"]{background:radial-gradient(ellipse at 50% 12%,#dceafa 0,transparent 58%),#edf2f8}
 body[data-auth-state="failed"]{background:radial-gradient(ellipse at 50% 12%,#f2dedd 0,transparent 58%),#f4eceb}
