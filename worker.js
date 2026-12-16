@@ -78,10 +78,15 @@ async function checkChannelMembership(userId, botToken) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId })
   });
-  if (!response.ok) throw new Error("telegram_api_http_" + response.status);
-
-  const result = await response.json();
-  if (!result.ok || !result.result) throw new Error("telegram_membership_check_failed");
+  let result;
+  try { result = await response.json(); } catch {
+    throw new Error("telegram_invalid_response_http_" + response.status);
+  }
+  if (!response.ok) throw new Error("telegram_http_" + response.status);
+  if (!result.ok || !result.result) {
+    const code = Number.isInteger(result.error_code) ? result.error_code : "unknown";
+    throw new Error("telegram_api_" + code);
+  }
 
   const member = result.result;
   const isMember = ["creator", "administrator", "member"].includes(member.status) ||
@@ -128,8 +133,12 @@ async function handleApi(request, env) {
         photo_url: verified.user.photo_url || null
       }
     });
-  } catch {
-    return json({ error: "membership_check_unavailable" }, 502);
+  } catch (error) {
+    const diagnostic = typeof error?.message === "string" &&
+      /^telegram_(?:http_\d+|api_\d+|invalid_response_http_\d+)$/.test(error.message)
+      ? error.message
+      : "telegram_request_failed";
+    return json({ error: "membership_check_unavailable", diagnostic }, 502);
   }
 }
 
