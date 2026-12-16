@@ -1,9 +1,11 @@
 {
   "$schema": "https://schema.cloudflare.com/wrangler/config-schema.json",
   "name": "cabot-ip",
+  "main": "./worker.js",
   "compatibility_date": "2026-12-16",
   "assets": {
     "directory": "./",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   }
 }
