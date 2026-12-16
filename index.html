@@ -252,7 +252,7 @@ body[data-mood] .list-row{border-width:.5px!important}
 <button class="mood-choice" data-mood="bad"><span>🌧️</span><b>Плохое</b></button>
 </div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
 <div class="section-head"><h2>Выбор дня</h2><span class="chip">ГОЛОСОВАНИЕ</span></div>
-<div class="card moment-poll" id="poll-card"><div class="post-title">Что больше всего хочется увидеть в канале?</div><p class="post-copy">Выбери вариант — результат твоего выбора сохранится в приложении.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div></div>
+<div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 </section>
 <section class="page" id="page-profile">
 <div class="hero"><div class="eyebrow">твой аккаунт</div><h1>Твой профиль.</h1><p>Личное пространство участника сообщества.</p></div>
@@ -293,7 +293,38 @@ function renderQuestions(){const all=serverQuestions;$("question-list").innerHTM
 async function loadQuestions(){const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("questions_http_"+response.status);const data=await response.json();serverQuestions=Array.isArray(data.questions)?data.questions:[];renderQuestions()}
 
 function renderIdeas(){}
-function renderPoll(){const voted=state.votes.weekly;const total=poll.reduce((n,x)=>n+x.votes,0);$("poll-options").innerHTML=poll.map((o,i)=>{const count=o.votes+(voted===i?1:0);return '<button class="poll-option '+(voted===i?'selected':'')+'" data-vote="'+i+'">'+escapeHtml(o.text)+(voted!==undefined?'<div class="poll-result"><span style="width:'+Math.round(count/(total+(voted!==undefined?1:0))*100)+'%"></span></div><div class="hint" style="margin-top:5px">'+Math.round(count/(total+1)*100)+'%</div>':'')+'</button>'}).join("");$("poll-count").textContent=voted===undefined?"Демо-результаты · "+total+" голосов":"Твой выбор сохранён только на этом устройстве"}
+let activePoll=null;
+async function renderPoll(){
+  const admin=!!authenticatedUser?.isAdmin;
+  $("poll-admin").style.display=admin?"block":"none";
+  try{
+    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll",{headers:{"x-telegram-init-data":telegramInitData}});
+    if(!response.ok)throw new Error("poll_http_"+response.status);
+    const data=await response.json();activePoll=data.poll||null;
+    $("poll-voters").innerHTML="";
+    if(!activePoll){
+      $("poll-title").textContent="Пока нет активного опроса";
+      $("poll-description").textContent=admin?"Создай первый опрос ниже.":"Загляни позже — скоро появится новый выбор.";
+      $("poll-options").innerHTML="";$("poll-count").textContent="";
+      return;
+    }
+    $("poll-title").textContent=activePoll.title;
+    $("poll-description").textContent=activePoll.description||"Выбери один вариант.";
+    const total=activePoll.options.reduce((n,o)=>n+Number(o.votes||0),0);
+    $("poll-options").innerHTML=activePoll.options.map(o=>{
+      const selected=activePoll.myVote===o.id;
+      const count=Number(o.votes||0),pct=total?Math.round(count/total*100):0;
+      return '<button class="poll-option '+(selected?'selected':'')+'" data-vote-option="'+escapeHtml(o.id)+'" '+(activePoll.myVote?'disabled':'')+'>'+escapeHtml(o.text)+'<div class="poll-result"><span style="width:'+pct+'%"></span></div><div class="hint" style="margin-top:5px">'+count+' голосов · '+pct+'%</div></button>';
+    }).join("");
+    $("poll-count").textContent=activePoll.myVote?"Твой голос учтён. Владелец может видеть, кто как проголосовал.": "Всего голосов: "+total;
+    if(admin)$("poll-voters").innerHTML='<button class="soft-btn" id="poll-show-voters">Посмотреть, кто за что проголосовал</button><div id="poll-voter-list"></div>';
+  }catch(error){
+    activePoll=null;$("poll-title").textContent="Не удалось загрузить опрос";
+    $("poll-description").textContent="Проверь соединение и попробуй обновить страницу.";
+    $("poll-options").innerHTML="";$("poll-count").textContent="";
+    console.warn("Cabot poll load failed",error);
+  }
+}
 function renderProfile(){const user=authenticatedUser;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
 function render(){renderFeed();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();}
 function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelector(".shell")?.classList.toggle("questions-active",name==="questions");window.scrollTo({top:0,behavior:"smooth"})}
@@ -306,7 +337,44 @@ const promptIndex=Math.floor(Date.now()/86400000)%dailyPrompts.length;$("daily-q
 $("send-question").addEventListener("click",async()=>{const text=$("question-text").value.trim();if(!text)return toast("Сначала напиши вопрос");const button=$("send-question");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"questions_send_failed");$("question-text").value="";await loadQuestions();toast("Вопрос опубликован анонимно")}catch(error){toast("Не удалось отправить вопрос: "+error.message)}finally{button.disabled=false}});
 let swipeStart=null;$("question-list").addEventListener("touchstart",e=>{const card=e.target.closest(".question-card");if(!card)return;const t=e.touches[0];swipeStart={id:card.dataset.questionId,x:t.clientX,y:t.clientY}},{passive:true});$("question-list").addEventListener("touchend",e=>{if(!swipeStart)return;const t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;if(dx<-65&&Math.abs(dx)>Math.abs(dy)){const form=$("reply-form-"+swipeStart.id);form?.classList.add("open");form?.querySelector("textarea")?.focus({preventScroll:true});}swipeStart=null},{passive:true});$("question-list").addEventListener("click",e=>{const toggle=e.target.closest("[data-reply-toggle]");if(toggle){const form=$("reply-form-"+toggle.dataset.replyToggle);form?.classList.toggle("open");form?.querySelector("textarea")?.focus({preventScroll:true});return}const send=e.target.closest("[data-reply-send]");if(send){const id=send.dataset.replySend;const form=$("reply-form-"+id);const field=form?.querySelector("textarea");const answer=field?.value.trim();if(!answer)return toast("Напиши текст ответа");send.disabled=true;fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text:answer})}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||"reply_send_failed");await loadQuestions();toast("Анонимный ответ опубликован")}).catch(error=>toast("Не удалось отправить ответ: "+error.message)).finally(()=>{send.disabled=false})}});
 $("send-idea").addEventListener("click",async()=>{const text=$("idea-text").value.trim();if(!text)return toast("Добавь текст идеи");const button=$("send-idea");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"idea_send_failed");$("idea-text").value="";toast("Идея отправлена команде Cabot")}catch(error){toast("Не удалось отправить идею: "+error.message)}finally{button.disabled=false}});
-$("poll-options").addEventListener("click",e=>{const b=e.target.closest("[data-vote]");if(!b)return;if(state.votes.weekly!==undefined)return toast("В демо можно выбрать один вариант");state.votes.weekly=Number(b.dataset.vote);save();renderPoll();toast("Голос сохранён локально")});
+$("poll-options").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-vote-option]");if(!b||!activePoll||activePoll.myVote)return;
+  b.disabled=true;
+  try{
+    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll/vote",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({pollId:activePoll.id,optionId:b.dataset.voteOption})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"vote_failed");
+    await renderPoll();toast("Голос учтён");
+  }catch(error){toast(error.message==="already_voted"?"Ты уже голосовал(а) в этом опросе":"Не удалось сохранить голос: "+error.message);await renderPoll();}
+});
+$("poll-create").addEventListener("click",async()=>{
+  if(!authenticatedUser?.isAdmin)return toast("Создание опросов доступно только владельцу канала");
+  const title=$("poll-new-title").value.trim(),description=$("poll-new-description").value.trim();
+  const options=$("poll-new-options").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(title.length<3||options.length<2)return toast("Добавь вопрос и минимум два варианта");
+  if(options.length>8)return toast("Можно добавить не больше 8 вариантов");
+  const button=$("poll-create");button.disabled=true;
+  try{
+    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({title,description,options})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"poll_create_failed");
+    $("poll-new-title").value="";$("poll-new-description").value="";$("poll-new-options").value="";
+    await renderPoll();toast("Новый опрос опубликован");
+  }catch(error){toast("Не удалось создать опрос: "+error.message)}
+  finally{button.disabled=false}
+});
+$("poll-voters").addEventListener("click",async e=>{
+  if(!e.target.closest("#poll-show-voters")||!activePoll)return;
+  const target=$("poll-voter-list");target.textContent="Загружаем список…";
+  try{
+    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll/voters?pollId="+encodeURIComponent(activePoll.id),{headers:{"x-telegram-init-data":telegramInitData}});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"voters_load_failed");
+    const rows=data.voters||[];
+    target.innerHTML=activePoll.options.map(option=>{
+      const people=rows.filter(row=>row.option_id===option.id&&row.telegram_id);
+      return '<div style="padding:10px 0;border-top:1px solid var(--line)"><b style="font-size:12px">'+escapeHtml(option.text)+' · '+people.length+'</b>'+
+        (people.length?people.map(person=>'<div class="muted" style="font-size:12px;margin-top:5px">'+escapeHtml(person.display_name||[person.first_name,person.last_name].filter(Boolean).join(" ")||(person.username?"@"+person.username:"Участник"))+'</div>').join(""):'<div class="muted" style="font-size:11px;margin-top:5px">Пока никто не выбрал этот вариант</div>')+'</div>';
+    }).join("");
+  }catch(error){target.textContent="Не удалось загрузить голоса: "+error.message}
+});
 $("clear-demo").addEventListener("click",()=>{if(!confirm("Сбросить все локальные демо-данные?"))return;state={questions:[],ideas:[],answers:{},votes:{},interested:false,mood:""};save();render();toast("Демо-данные сброшены")});
 async function authenticate(){
   const gate=$("auth-gate"), message=$("auth-message"), retry=$("auth-retry"), shell=document.querySelector(".shell");
