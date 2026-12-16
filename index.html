@@ -111,7 +111,7 @@ async function authenticate(){
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;gate.style.display="none";shell.classList.add("authed");render();
-  }catch(error){message.textContent="Не удалось связаться с сервером. Проверь интернет и повтори.";retry.style.display="inline-block";}
+  }catch(error){message.textContent="Ошибка соединения: "+(error?.name||"Error")+" — "+(error?.message||"неизвестная ошибка")+". Проверь интернет и повтори.";retry.style.display="inline-block";}
 }
 $("auth-retry").addEventListener("click",authenticate);
 authenticate();
