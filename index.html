@@ -206,7 +206,8 @@ body[data-mood] .list-row{border-width:.5px!important}
 
 /* Keep anonymous question composer reachable while the community list scrolls. */
 #page-questions{padding-bottom:180px}
-#question-composer{position:fixed;z-index:40;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(728px,calc(100% - 32px));margin:0;padding:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.14);}
+#question-composer{display:none;position:fixed;z-index:40;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(728px,calc(100% - 32px));margin:0;padding:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.14);}
+.shell.questions-active + #question-composer{display:block}
 #question-composer textarea{min-height:54px;max-height:110px}
 /* Compact send control inline with the anonymous question field. */
 #question-composer .field{grid-template-columns:minmax(0,1fr) 48px;align-items:end;gap:8px}
@@ -237,7 +238,7 @@ body[data-mood] .list-row{border-width:.5px!important}
 <section class="page" id="page-questions">
 <div class="hero"><div class="eyebrow">связь с автором</div><h1>Есть вопрос?</h1><p>Оставь вопрос анонимно. Он появится в общей ленте сообщества.</p></div>
 <div class="section-head"><h2>Вопросы сообщества</h2><span class="hint">общая лента</span></div><div class="stack" id="question-list"></div>
-<div class="card" id="question-composer"><div class="field"><label for="question-text">Твой вопрос</label><textarea id="question-text" maxlength="500" placeholder="Напиши, что давно хотел спросить…"></textarea><button class="primary-btn" id="send-question" aria-label="Отправить анонимно" title="Отправить анонимно">↗</button></div><div class="notice">Твой Telegram-профиль не показывается рядом с вопросом.</div></div>
+
 </section>
 <section class="page" id="page-activity">
 <div class="hero moment-hero"><div class="eyebrow">небольшая пауза</div><h1>Лови момент.</h1><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
@@ -266,6 +267,7 @@ body[data-mood] .list-row{border-width:.5px!important}
 </section>
 </main>
 </div>
+<div class="card" id="question-composer"><div class="field"><label for="question-text">Твой вопрос</label><textarea id="question-text" maxlength="500" placeholder="Напиши, что давно хотел спросить…"></textarea><button class="primary-btn" id="send-question" aria-label="Отправить анонимно" title="Отправить анонимно">↗</button></div><div class="notice">Твой Telegram-профиль не показывается рядом с вопросом.</div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (()=>{
@@ -294,7 +296,7 @@ function renderIdeas(){}
 function renderPoll(){const voted=state.votes.weekly;const total=poll.reduce((n,x)=>n+x.votes,0);$("poll-options").innerHTML=poll.map((o,i)=>{const count=o.votes+(voted===i?1:0);return '<button class="poll-option '+(voted===i?'selected':'')+'" data-vote="'+i+'">'+escapeHtml(o.text)+(voted!==undefined?'<div class="poll-result"><span style="width:'+Math.round(count/(total+(voted!==undefined?1:0))*100)+'%"></span></div><div class="hint" style="margin-top:5px">'+Math.round(count/(total+1)*100)+'%</div>':'')+'</button>'}).join("");$("poll-count").textContent=voted===undefined?"Демо-результаты · "+total+" голосов":"Твой выбор сохранён только на этом устройстве"}
 function renderProfile(){const user=authenticatedUser;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
 function render(){renderFeed();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();}
-function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));window.scrollTo({top:0,behavior:"smooth"})}
+function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelector(".shell")?.classList.toggle("questions-active",name==="questions");window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 $("mood-grid").addEventListener("click",e=>{const b=e.target.closest("[data-mood]");if(!b)return;state.mood=b.dataset.mood;save();renderMood();toast("Настроение отмечено на этом устройстве");});
