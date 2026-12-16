@@ -415,8 +415,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 </style>
 
 <style>
-/* Hide page-level section headings; keep page descriptions */
-.page > .section-head{display:none!important}
+/* Section headings are removed from page markup. */
 </style>
 
 <style>
@@ -487,7 +486,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
   </div>
 </div>
 <button id="loved-admin-launch" class="loved-admin-launch" type="button" aria-label="Открыть модерацию ответов" title="Модерация">✉</button>
-<div id="loved-admin-overlay" class="loved-admin-overlay" aria-hidden="true"><div class="loved-admin-panel"><div class="section-head"><h2>Ответы на проверке</h2><span class="hint" id="loved-pending-count"></span></div><div id="loved-pending-list"></div><button id="loved-admin-close" class="loved-admin-close" type="button">Закрыть</button></div></div>
+<div id="loved-admin-overlay" class="loved-admin-overlay" aria-hidden="true"><div class="loved-admin-panel"><div id="loved-pending-list"></div><button id="loved-admin-close" class="loved-admin-close" type="button">Закрыть</button></div></div>
 <div class="shell">
 <header class="top"><div class="brand"><div class="logo">c</div><div><div class="brand-name">cabot</div><div class="brand-sub">пространство канала</div></div></div><div class="demo">BETA</div></header>
 <nav class="bottom-nav"><div class="nav-inner">
@@ -501,40 +500,40 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <main>
 <section class="page active" id="page-feed">
 <div class="hero"><p>Свежие публикации, разговоры и маленькие моменты сообщества.</p></div>
-<div class="section-head"><h2>Последние публикации</h2><span class="hint">из канала</span></div>
+
 <div class="stack" id="feed-list"></div>
-<div class="section-head"><h2>Есть идея?</h2><span class="hint">в самом низу</span></div>
+
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Поделись своим предложением</label><textarea id="idea-text" maxlength="400" placeholder="Что можно улучшить в Cabot?"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div>
 </section>
 <section class="page" id="page-questions">
 <div class="hero"><p>Оставь вопрос анонимно. Он появится в общей ленте сообщества.</p></div>
-<div class="section-head"><h2>Вопросы сообщества</h2><span class="hint">общая лента</span></div><div class="stack" id="question-list"></div>
+<div class="stack" id="question-list"></div>
 
 </section>
 <section class="page" id="page-loved">
 <div class="hero"><p>Здесь можно поделиться добрыми словами, поддержать друг друга или просто написать то, что давно хотелось.</p></div>
-<div class="section-head"><h2>Тёплые слова сообщества</h2><button class="soft-btn" id="loved-refresh">Обновить</button></div>
+<button class="soft-btn" id="loved-refresh" style="display:block;margin:0 0 8px auto">Обновить</button>
 <div class="stack" id="loved-post-list"><div class="card empty">Загружаем записи…</div></div>
 </section>
 <section class="page" id="page-activity">
 <div class="hero moment-hero"><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
-<div class="section-head"><h2>Вопрос дня</h2><span class="hint">подумай на минуту</span></div>
+
 <div class="moment-question"><div class="moment-mark">“</div><div class="moment-kicker">ВОПРОС СЕГОДНЯ</div><h2 id="daily-question">Какой маленький момент сегодня сделал твой день лучше?</h2><p>Можно ответить себе или поделиться мыслью в разделе общения.</p><button class="soft-btn" id="go-to-questions">Поделиться ответом ↗</button></div>
-<div class="section-head"><h2>Твоё настроение</h2><span class="hint">отметь для себя</span></div>
+
 <div class="mood-grid" id="mood-grid">
 <button class="mood-choice" data-mood="sunny"><span>☀️</span><b>Хорошее</b></button>
 <button class="mood-choice" data-mood="normal"><span>☁️</span><b>Нормально</b></button>
 <button class="mood-choice" data-mood="tired"><span>☁️</span><b>Усталое</b></button>
 <button class="mood-choice" data-mood="bad"><span>🌧️</span><b>Плохое</b></button>
 </div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
-<div class="section-head"><h2>Выбор дня</h2><span class="chip">ГОЛОСОВАНИЕ</span></div>
+
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 </section>
 <section class="page" id="page-profile">
 <div class="hero"><p>Личное пространство участника сообщества.</p></div>
 <div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
-<div class="section-head"><h2>Твоя активность</h2></div><div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
-<div class="section-head"><h2>Настройки</h2></div><div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
+<div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
+<div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
 </section>
 <section class="page" id="page-info">
 <div class="hero"><p>cabot объединяет твой канал, разговоры подписчиков и спонтанные идеи в одном пространстве.</p></div>
