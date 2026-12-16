@@ -202,6 +202,19 @@ async function handleApi(request, env) {
   await ensureProfile(env.DB, user);
 
 
+  const lovedPostDeleteMatch = path.match(/^\/api\/loved\/posts\/([a-zA-Z0-9-]+)$/);
+  if (lovedPostDeleteMatch && request.method === "DELETE") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required", telegram_status: member.status || "unknown" }, 403);
+    const postId = lovedPostDeleteMatch[1];
+    const post = await env.DB.prepare("SELECT id FROM loved_posts WHERE id=? AND status='published'").bind(postId).first();
+    if (!post) return json({ error: "loved_post_not_found" }, 404);
+    await env.DB.prepare("DELETE FROM loved_replies WHERE post_id=?").bind(postId).run();
+    await env.DB.prepare("UPDATE loved_posts SET status='deleted' WHERE id=?").bind(postId).run();
+    return json({ ok: true, id: postId });
+  }
   if (path === "/api/loved/posts" && request.method === "GET") {
     const rows = await env.DB.prepare("SELECT lp.id, lp.text, lp.visibility, lp.created_at, CASE WHEN lp.visibility='anonymous' THEN 'Анонимно' ELSE COALESCE(NULLIF(p.display_name,''), NULLIF(p.username,''), NULLIF(trim(p.first_name || ' ' || p.last_name),''), 'Участник') END AS author_label FROM loved_posts lp LEFT JOIN profiles p ON p.telegram_id=lp.author_telegram_id WHERE lp.status='published' ORDER BY lp.created_at DESC LIMIT 100").all();
     const posts = [];
