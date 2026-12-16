@@ -201,6 +201,62 @@ async function handleApi(request, env) {
   const uid = String(user.id);
   await ensureProfile(env.DB, user);
 
+
+  if (path === "/api/loved/posts" && request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT lp.id, lp.text, lp.visibility, lp.created_at, CASE WHEN lp.visibility='anonymous' THEN 'Анонимно' ELSE COALESCE(NULLIF(p.display_name,''), NULLIF(p.username,''), NULLIF(trim(p.first_name || ' ' || p.last_name),''), 'Участник') END AS author_label FROM loved_posts lp LEFT JOIN profiles p ON p.telegram_id=lp.author_telegram_id WHERE lp.status='published' ORDER BY lp.created_at DESC LIMIT 100").all();
+    const posts = [];
+    for (const post of (rows.results || [])) {
+      const replies = await env.DB.prepare("SELECT lr.id, lr.text, lr.visibility, lr.created_at, CASE WHEN lr.visibility='anonymous' THEN 'Анонимно' ELSE COALESCE(NULLIF(rp.display_name,''), NULLIF(rp.username,''), NULLIF(trim(rp.first_name || ' ' || rp.last_name),''), 'Участник') END AS author_label FROM loved_replies lr LEFT JOIN profiles rp ON rp.telegram_id=lr.author_telegram_id WHERE lr.post_id=? AND lr.status='published' ORDER BY lr.created_at ASC").bind(post.id).all();
+      posts.push({ ...post, replies: replies.results || [] });
+    }
+    return json({ posts });
+  }
+  if (path === "/api/loved/posts" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    const visibility = body.visibility === "open" ? "open" : body.visibility === "anonymous" ? "anonymous" : "";
+    if (!text || text.length > 1000 || !visibility) return json({ error: "invalid_post" }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO loved_posts (id, author_telegram_id, text, visibility, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, uid, text, visibility, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, id }, 201);
+  }
+  const lovedReplyMatch = path.split("/");
+  if (lovedReplyMatch.length === 6 && lovedReplyMatch[1] === "api" && lovedReplyMatch[2] === "loved" && lovedReplyMatch[3] === "posts" && lovedReplyMatch[5] === "replies" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    const visibility = body.visibility === "open" ? "open" : body.visibility === "anonymous" ? "anonymous" : "";
+    if (!text || text.length > 1000 || !visibility) return json({ error: "invalid_reply" }, 400);
+    const postId = lovedReplyMatch[4];
+    const exists = await env.DB.prepare("SELECT id FROM loved_posts WHERE id=? AND status='published'").bind(postId).first();
+    if (!exists) return json({ error: "post_not_found" }, 404);
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM loved_replies WHERE author_telegram_id=? AND created_at>?").bind(uid, Math.floor(Date.now()/1000)-60).first();
+    if (Number(recent?.n || 0) >= 5) return json({ error: "rate_limited" }, 429);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO loved_replies (id, post_id, author_telegram_id, text, visibility, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)").bind(id, postId, uid, text, visibility, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, id, status: "pending" }, 201);
+  }
+  if (path === "/api/admin/loved/pending" && request.method === "GET") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    const rows = await env.DB.prepare("SELECT lr.id, lr.text AS reply_text, lr.visibility AS reply_visibility, lr.created_at, lp.id AS post_id, lp.text AS post_text, lp.visibility AS post_visibility, COALESCE(NULLIF(rp.display_name,''), NULLIF(rp.username,''), NULLIF(trim(rp.first_name || ' ' || rp.last_name),''), 'Участник') AS reply_author, rp.username AS reply_username, lr.author_telegram_id FROM loved_replies lr JOIN loved_posts lp ON lp.id=lr.post_id LEFT JOIN profiles rp ON rp.telegram_id=lr.author_telegram_id WHERE lr.status='pending' AND lp.status='published' ORDER BY lr.created_at ASC LIMIT 100").all();
+    return json({ pending: rows.results || [] });
+  }
+  const lovedDecisionParts = path.split("/");
+  if (lovedDecisionParts.length === 6 && lovedDecisionParts[1] === "api" && lovedDecisionParts[2] === "admin" && lovedDecisionParts[3] === "loved" && lovedDecisionParts[4] === "replies" && lovedDecisionParts[5] && request.method === "POST") {
+    const replyId = lovedDecisionParts[5].replace(/\/decision$/, "");
+    if (replyId === lovedDecisionParts[5]) return json({ error: "not_found" }, 404);
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    if (!["published", "rejected"].includes(body?.decision)) return json({ error: "invalid_decision" }, 400);
+    const result = await env.DB.prepare("UPDATE loved_replies SET status=?, reviewed_at=? WHERE id=? AND status='pending'").bind(body.decision, Math.floor(Date.now()/1000), replyId).run();
+    if (!result.meta?.changes) return json({ error: "pending_reply_not_found" }, 404);
+    return json({ ok: true, status: body.decision });
+  }
   if (path === "/api/profile" && request.method === "GET") {
     const row = await env.DB.prepare("SELECT telegram_id, username, first_name, last_name, display_name, photo_url FROM profiles WHERE telegram_id=?").bind(uid).first();
     return json({ profile: row });
