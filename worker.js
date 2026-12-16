@@ -113,11 +113,16 @@ async function handleApi(request, env) {
   }
   if (url.pathname !== "/api/auth") return json({ error: "not_found" }, 404);
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  if (!env.BOT_TOKEN) return json({ error: "server_not_configured" }, 503);
+  if (!env.BOT_TOKEN) return json({ error: "server_not_configured", diagnostic: "server_not_configured" }, 503);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-  const verified = await verifyTelegramInitData(body?.initData, env.BOT_TOKEN);
+  let verified;
+  try {
+    verified = await verifyTelegramInitData(body?.initData, env.BOT_TOKEN);
+  } catch {
+    return json({ error: "auth_verification_failed", diagnostic: "telegram_auth_verification_failed" }, 500);
+  }
   if (!verified.ok) return json({ error: "unauthorized", reason: verified.reason }, 401);
 
   try {
