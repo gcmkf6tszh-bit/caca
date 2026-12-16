@@ -8,5 +8,12 @@
     "binding": "ASSETS",
     "run_worker_first": true,
     "not_found_handling": "single-page-application"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cabot-db",
+      "database_id": "422b32cf-fbe7-4ede-a3fa-512b2ce0ed3d"
+    }
+  ]
 }
