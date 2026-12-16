@@ -61,6 +61,19 @@ async function checkChannelMembership(userId, botToken) {
   return [ "creator", "administrator", "member" ].includes(member.status) ||
     (member.status === "restricted" && member.is_member === true);
 }
+
+async function getChannelMember(userId, botToken) {
+  const response = await fetch("https://api.telegram.org/bot" + botToken + "/getChatMember", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId })
+  });
+  let result;
+  try { result = await response.json(); } catch { throw new Error("telegram_invalid_response_http_" + response.status); }
+  if (!response.ok) throw new Error("telegram_http_" + response.status);
+  if (!result.ok || !result.result) throw new Error("telegram_api_" + (Number.isInteger(result.error_code) ? result.error_code : "unknown"));
+  return result.result;
+}
+
 async function authenticate(initData, env) {
   if (!env.BOT_TOKEN) return { response: json({ error: "server_not_configured", diagnostic: "server_not_configured" }, 503) };
   let verified;
@@ -112,6 +125,37 @@ async function handleApi(request, env) {
       id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
       username: auth.user.username || null, photo_url: auth.user.photo_url || null
     }});
+  }
+  if (path === "/api/admin/register-webhook" && request.method === "POST") {
+    if (!env.WEBHOOK_SECRET) return json({ error: "server_not_configured", diagnostic: "webhook_secret_missing" }, 503);
+    const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
+    if (auth.response) return auth.response;
+    let member;
+    try { member = await getChannelMember(auth.user.id, env.BOT_TOKEN); }
+    catch (error) {
+      const diagnostic = typeof error?.message === "string" && /^telegram_(?:http_\d+|api_\d+|invalid_response_http_\d+)$/.test(error.message)
+        ? error.message : "telegram_request_failed";
+      return json({ error: "admin_check_failed", diagnostic }, 502);
+    }
+    if (!["creator", "administrator"].includes(member.status)) {
+      return json({ error: "channel_admin_required" }, 403);
+    }
+    const webhookResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/setWebhook", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        url: "https://cabot-ip.gcmkf6tszh.workers.dev/telegram/webhook",
+        secret_token: env.WEBHOOK_SECRET,
+        allowed_updates: ["channel_post", "edited_channel_post"],
+        drop_pending_updates: false
+      })
+    });
+    let webhookResult;
+    try { webhookResult = await webhookResponse.json(); }
+    catch { return json({ error: "webhook_registration_failed", diagnostic: "telegram_invalid_response_http_" + webhookResponse.status }, 502); }
+    if (!webhookResponse.ok || !webhookResult.ok) {
+      return json({ error: "webhook_registration_failed", diagnostic: "telegram_api_" + (Number.isInteger(webhookResult.error_code) ? webhookResult.error_code : webhookResponse.status) }, 502);
+    }
+    return json({ ok: true, webhook: "registered" });
   }
   if (path === "/telegram/webhook" && request.method === "POST") {
     if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
