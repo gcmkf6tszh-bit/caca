@@ -121,14 +121,15 @@ async function handleApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const auth = await authenticate(body?.initData, env);
     if (auth.response) return auth.response;
-    let isAdmin = false;
+    let isAdmin = false, isOwner = false;
     try {
       const member = await getChannelMember(auth.user.id, env.BOT_TOKEN);
       isAdmin = ["creator", "administrator"].includes(member.status);
+      isOwner = member.status === "creator";
     } catch {}
     return json({ ok: true, user: {
       id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
-      username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin
+      username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin, isOwner
     }});
   }
   if (path === "/api/admin/register-webhook" && request.method === "POST") {
@@ -207,7 +208,7 @@ async function handleApi(request, env) {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
     catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
-    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required", telegram_status: member.status || "unknown" }, 403);
+    if (member.status !== "creator") return json({ error: "owner_required", telegram_status: member.status || "unknown" }, 403);
     const postId = lovedPostDeleteMatch[1];
     const post = await env.DB.prepare("SELECT id FROM loved_posts WHERE id=? AND status='published'").bind(postId).first();
     if (!post) return json({ error: "loved_post_not_found" }, 404);
