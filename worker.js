@@ -286,7 +286,7 @@ async function handleApi(request, env) {
     if (env.PHOTOS) await env.PHOTOS.delete(row.object_key);
     return json({ ok: true });
   }
-  const questionDeleteMatch = path.match(/^\\/api\\/questions\\/([a-zA-Z0-9-]+)$/);
+  const questionDeleteMatch = path.match(/^\/api\/questions\/([a-zA-Z0-9-]+)$/);
   if (questionDeleteMatch && request.method === "DELETE") {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
