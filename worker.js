@@ -244,15 +244,14 @@ async function handleApi(request, env) {
     return json({ pending: rows.results || [] });
   }
   const lovedDecisionParts = path.split("/");
-  if (lovedDecisionParts.length === 6 && lovedDecisionParts[1] === "api" && lovedDecisionParts[2] === "admin" && lovedDecisionParts[3] === "loved" && lovedDecisionParts[4] === "replies" && lovedDecisionParts[5] && request.method === "POST") {
-    const replyId = lovedDecisionParts[5].replace(/\/decision$/, "");
-    if (replyId === lovedDecisionParts[5]) return json({ error: "not_found" }, 404);
+  if (lovedDecisionParts.length === 7 && lovedDecisionParts[1] === "api" && lovedDecisionParts[2] === "admin" && lovedDecisionParts[3] === "loved" && lovedDecisionParts[4] === "replies" && lovedDecisionParts[6] === "decision" && request.method === "POST") {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
     catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
     if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     if (!["published", "rejected"].includes(body?.decision)) return json({ error: "invalid_decision" }, 400);
+    const replyId = lovedDecisionParts[5];
     const result = await env.DB.prepare("UPDATE loved_replies SET status=?, reviewed_at=? WHERE id=? AND status='pending'").bind(body.decision, Math.floor(Date.now()/1000), replyId).run();
     if (!result.meta?.changes) return json({ error: "pending_reply_not_found" }, 404);
     return json({ ok: true, status: body.decision });
