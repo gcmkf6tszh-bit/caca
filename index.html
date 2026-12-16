@@ -454,7 +454,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .stat-grid{gap:8px}
 .stat{padding:13px}
 </style>
-</head>
+\n<style>\n.nav-btn .nav-drawing{width:22px;height:22px;display:grid;place-items:center}\n.nav-btn .nav-drawing svg{width:22px;height:22px;display:block}\n</style>\n</head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
   <div class="auth-orb" aria-hidden="true">
@@ -506,9 +506,9 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <header class="top"><div class="brand"><div class="logo">c</div><div><div class="brand-name">cabot</div><div class="brand-sub">пространство канала</div></div></div><div class="demo">BETA</div></header>
 <nav class="bottom-nav"><div class="nav-inner">
 <button class="nav-btn active" data-page="feed"><span class="ico">⌂</span>Лента</button>
-<button class="nav-btn" data-page="questions"><span class="ico">✳</span>Вопросы</button>
+<button class="nav-btn" data-page="questions"><span class="ico nav-drawing" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 13.5 9 6h14l4 7.5H5Z" fill="currentColor" opacity=".22"/><path d="M5 13.5 9 6h14l4 7.5H5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 15.5h8l3 2 3-2h8M5 15.5l2 5h7l2-3 2 3h7l2-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15.5h6" stroke="currentColor" stroke-width="1.8"/></svg></span>Анон</button>
 <button class="nav-btn" data-page="loved"><span class="ico">♡</span>Тебя любят</button>
-<button class="nav-btn" data-page="activity"><span class="ico">✳</span>Момент</button>
+<button class="nav-btn" data-page="activity"><span class="ico nav-drawing" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 3 3.4 8.7L28 15l-8.6 3.3L16 27l-3.4-8.7L4 15l8.6-3.3L16 3Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m25 3 .9 2.3L28 6l-2.1.8L25 9l-.9-2.2L22 6l2.1-.7L25 3Z" fill="currentColor"/></svg></span>Момент</button>
 <button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
 <button class="nav-btn" data-page="info"><span class="ico">ⓘ</span>Инфо</button>
 </div></nav>
@@ -521,7 +521,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Поделись своим предложением</label><textarea id="idea-text" maxlength="400" placeholder="Что можно улучшить в Cabot?"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div>
 </section>
 <section class="page" id="page-questions">
-<div class="hero"><p>Оставь вопрос анонимно. Он появится в общей ленте сообщества.</p></div>
+<div class="hero"><p>Оставь сообщение анонимно — другие участники увидят его без твоего имени.</p></div>
 <div class="stack" id="question-list"></div>
 
 </section>
@@ -557,7 +557,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <p class="post-copy">Здесь появляются новые публикации из Telegram-канала. Если у поста есть ссылка, нажми «Оригинал», чтобы открыть его в Telegram. Внизу ленты можно отправить идею по улучшению Cabot — она уйдёт владельцу приложения и не публикуется в общей ленте.</p>
 </div>
 <div class="card" style="margin-top:10px">
-<div class="post-title">Вопросы</div>
+<div class="post-title">Анон</div>
 <p class="post-copy">Здесь можно задать вопрос автору канала или сообществу. Вопрос публикуется анонимно. Другие участники могут написать ответ под ним, тоже анонимно. Владелец канала может управлять сообщениями.</p>
 </div>
 <div class="card" style="margin-top:10px">
