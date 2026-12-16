@@ -1,606 +1,99 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>caca</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<title>cabot — пространство канала</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding-bottom: 24px; overflow-x: hidden; color: #fff; background: #05070f; }
-  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
-  .bg-road { background: linear-gradient(180deg, #05070f 0%, #0a1020 40%, #111827 70%, #1a1f2e 100%); opacity: 0; }
-  .bg-clouds { background: linear-gradient(180deg, #05070f 0%, #0d1428 45%, #1a2038 100%); opacity: 0; }
-  body.state-nobody .bg-road { opacity: 1; }
-  body.state-member .bg-clouds { opacity: 1; }
-  .stars { position: absolute; inset: 0; }
-  .stars span { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0.6; animation: twinkle 3s infinite; }
-  @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }
-  .moon { position: absolute; top: 60px; right: 40px; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe6, #d8d4b8); box-shadow: 0 0 40px 12px rgba(255,250,220,0.25); }
-  .road { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100vw; height: 55vh; background: linear-gradient(180deg, rgba(30,35,50,0) 0%, rgba(25,28,40,0.9) 30%, #151822 100%); clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%); }
-  .road::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%); background: repeating-linear-gradient(180deg, rgba(255,240,180,0.85) 0 14px, transparent 14px 30px); }
-  .horizon-glow { position: absolute; left: 50%; bottom: 55vh; transform: translate(-50%, 50%); width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(255,210,120,0.55), rgba(255,180,80,0.15) 50%, transparent 70%); filter: blur(10px); }
-  .lamp { position: absolute; bottom: 0; width: 2px; background: linear-gradient(180deg, #c9d2e0, #6c7686); }
-  .lamp::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 16px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fff6cc, #ffcc55); box-shadow: 0 0 18px 6px rgba(255,210,120,0.55); }
-  .l1 { left: 8%; height: 42vh; } .l2 { left: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
-  .l3 { left: 34%; height: 18vh; width: 1px; bottom: 42vh; } .l4 { left: 42%; height: 11vh; width: 1px; bottom: 52vh; }
-  .r1 { right: 8%; height: 42vh; } .r2 { right: 22%; height: 28vh; width: 1.5px; bottom: 28vh; }
-  .r3 { right: 34%; height: 18vh; width: 1px; bottom: 42vh; } .r4 { right: 42%; height: 11vh; width: 1px; bottom: 52vh; }
-  .cloud { position: absolute; background: rgba(180,195,230,0.18); border-radius: 60px; filter: blur(1px); }
-  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-  .cl1 { width: 110px; height: 34px; top: 110px; left: -140px; animation: drift 30s linear infinite; }
-  .cl1::before { width: 55px; height: 55px; top: -27px; left: 18px; } .cl1::after { width: 44px; height: 44px; top: -20px; left: 55px; }
-  .cl2 { width: 90px; height: 28px; top: 230px; left: -120px; animation: drift 42s linear infinite 8s; }
-  .cl2::before { width: 45px; height: 45px; top: -22px; left: 12px; } .cl2::after { width: 38px; height: 38px; top: -16px; left: 45px; }
-  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 250px)); } }
-  .header { position: relative; z-index: 10; width: 100%; max-width: 420px; text-align: center; margin: 14px auto 8px; }
-  .header h1 { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
-  .nav { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; background: rgba(8,12,22,0.82); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.15); padding: 6px 4px; max-width: 420px; margin: 0 auto 10px; border-radius: 0 0 16px 16px; }
-  .nav button { background: none; border: none; color: #fff; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.55; cursor: pointer; padding: 4px 6px; border-radius: 10px; flex: 1; transition: opacity 0.2s, background 0.25s; }
-  .nav button.active { opacity: 1; background: rgba(255,255,255,0.12); }
-  .nav button span { font-size: 17px; }
-  .glass { position: relative; z-index: 10; background: rgba(15,22,38,0.72); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 18px; padding: 12px 14px; margin: 0 auto 10px; width: 100%; max-width: 420px; box-shadow: 0 6px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08); }
-  .blocked { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; gap: 14px; }
-  .blocked h2 { font-size: 20px; font-weight: 700; color: #fff; }
-  .blocked p { font-size: 14px; max-width: 280px; color: #d6e0ee; }
-  .main-content { display: none; flex-direction: column; align-items: center; width: 100%; padding: 0 12px; }
-  .pages-wrap { width: 100%; max-width: 420px; overflow: hidden; position: relative; }
-  .pages-track { display: flex; width: 500%; transition: transform 0.32s cubic-bezier(.25,.8,.25,1); }
-  .section { width: 20%; flex-shrink: 0; padding: 0 2px; opacity: 0.2; transition: opacity 0.3s; }
-  .section.active { opacity: 1; }
-  .section-inner { display: flex; flex-direction: column; gap: 8px; }
-
-  /* ОБЩАЯ РАМКА ВОКРУГ ВСЕХ СООБЩЕНИЙ */
-  .list-frame {
-    border: 1.5px solid rgba(255,255,255,0.22);
-    border-radius: 24px;
-    padding: 8px;
-    background: rgba(18,26,48,0.45);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .post-text { font-size: 13px; margin-bottom: 5px; line-height: 1.35; font-weight: 600; color: #fff; }
-  .author-line { font-size: 10px; color: #9ecbff; margin-bottom: 3px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .author-left { display: flex; align-items: center; gap: 5px; }
-  .msg-time { font-size: 9px; color: rgba(255,255,255,0.5); }
-  .mini-avatar { width: 20px; height: 20px; border-radius: 50%; background: #2a3550; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
-  .comment-trigger { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 6px 10px; margin-top: 5px; cursor: pointer; font-size: 12px; font-weight: 600; color: #fff; transition: background 0.2s; }
-  .comment-trigger:active { background: rgba(255,255,255,0.16); }
-
-  .question-card { background: rgba(15,22,38,0.78); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 14px; padding: 8px 10px; text-align: left; }
-  .question-card .q-text { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; color: #fff; line-height: 1.3; }
-  .question-card .comment-trigger { padding: 5px 8px; font-size: 11px; border-radius: 8px; margin-top: 4px; }
-  .question-card .mini-avatar { width: 17px; height: 17px; font-size: 8px; }
-  .question-card .author-line { font-size: 9.5px; margin-bottom: 2px; }
-
-  .chat-view { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(5,7,15,0.98); padding: 12px; flex-direction: column; max-width: 420px; margin: 0 auto; transform: translateY(100%); transition: transform 0.3s cubic-bezier(.25,.8,.25,1); }
-  .chat-view.open { display: flex; transform: translateY(0); }
-  .chat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .chat-back { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 50%; width: 36px; height: 36px; font-size: 17px; cursor: pointer; }
-  .chat-title { font-size: 14px; font-weight: 700; }
-  .chat-post-preview { background: rgba(15,22,38,0.78); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
-  .chat-frame { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 2px solid rgba(255,255,255,0.35); border-radius: 22px; padding: 8px; background: rgba(10,15,28,0.55); box-shadow: 0 10px 40px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.05); margin-bottom: 8px; }
-  .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; background: rgba(12,18,32,0.82); }
-  .chat-msg { position: relative; background: rgba(22,30,50,0.9); border: 1.5px solid rgba(255,255,255,0.22); padding: 8px 10px; border-radius: 14px; font-size: 12px; display: flex; gap: 8px; align-items: flex-start; transition: transform 0.2s, background 0.35s, box-shadow 0.35s, border-color 0.35s; }
-  .chat-msg.swiped { transform: translateX(-56px); }
-  .chat-msg .reply-indicator { position: absolute; right: -52px; top: 50%; transform: translateY(-50%); background: rgba(110,198,255,0.25); border: 1px solid rgba(110,198,255,0.4); color: #fff; border-radius: 10px; padding: 5px 7px; font-size: 10px; display: none; }
-  .chat-msg.swiped .reply-indicator { display: block; }
-  .chat-msg b { font-size: 11px; color: #9ecbff; display: block; margin-bottom: 1px; }
-  .msg-body { flex: 1; }
-  .chat-reply-quote { font-size: 10px; color: #cfdcf0; border-left: 3px solid #6EC6FF; margin-bottom: 4px; background: rgba(110,198,255,0.12); border-radius: 6px; padding: 4px 6px; cursor: pointer; display: flex; gap: 5px; }
-  .chat-msg.flash { background: rgba(110,198,255,0.35) !important; border-color: #6EC6FF !important; box-shadow: 0 0 18px rgba(110,198,255,0.55); }
-  .chat-msg.starred { background: rgba(255,215,0,0.28) !important; border-color: #FFD700 !important; box-shadow: 0 0 18px rgba(255,215,0,0.55); }
-  .chat-empty { opacity: 0.55; text-align: center; margin-top: 20px; font-size: 12px; }
-  .chat-input-row { display: flex; gap: 6px; }
-  .chat-input-row input { flex: 1; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.28); background: rgba(15,22,38,0.85); padding: 8px 10px; font-size: 12px; color: #fff; }
-  .chat-input-row button { background: rgba(255,255,255,0.2); border: 1.5px solid rgba(255,255,255,0.35); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .reply-preview { font-size: 10px; color: #cfe5ff; margin-bottom: 5px; display: none; background: rgba(110,198,255,0.12); border: 1px solid rgba(110,198,255,0.35); border-radius: 8px; padding: 5px 8px; }
-  .profile-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 8px; text-align: center; flex: 1; }
-  .profile-stat .num { font-size: 18px; font-weight: 800; }
-  .profile-stat .lbl { font-size: 10px; opacity: 0.75; }
-  .profile-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.5); margin: 0 auto 6px; display: block; background: #2a3550; }
-  .profile-avatar-ph { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; border: 3px solid rgba(255,255,255,0.5); margin: 0 auto 6px; background: linear-gradient(135deg, #6EC6FF, #4A9FE0); }
-  .admin-del, .admin-star { background: rgba(255,80,80,0.18); border: 1px solid rgba(255,80,80,0.45); color: #ffb3b3; border-radius: 6px; padding: 2px 6px; font-size: 11px; cursor: pointer; margin-left: 4px; }
-  .admin-del:active { background: rgba(255,80,80,0.35); }
-  .admin-star { background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.45); color: #ffe680; }
-  .admin-star:active { background: rgba(255,215,0,0.35); }
-  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  .fade-in { animation: fadeInUp 0.28s ease; }
+:root{color-scheme:dark;--bg:#090b14;--panel:#121625;--panel2:#171d30;--line:rgba(255,255,255,.09);--muted:#929bb2;--text:#f4f6ff;--accent:#a88bff;--cyan:#83d8e8;--radius:22px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29234a 0,transparent 42%),radial-gradient(ellipse at 0% 50%,#142b3b 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}.shell{max-width:760px;margin:auto;padding:20px 16px 30px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 24px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#b49cff,#6b83e9);display:grid;place-items:center;color:#0c1020;font-weight:900;font-size:21px;box-shadow:0 8px 30px #8f7af044}.brand-name{font-size:22px;font-weight:800;letter-spacing:-.7px}.brand-sub{font-size:11px;color:var(--muted);margin-top:-3px}.demo{font-size:10px;letter-spacing:.7px;text-transform:uppercase;padding:7px 10px;border:1px solid #d5b36c55;border-radius:99px;color:#e8c987;background:#d5b36c12}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.hero{padding:22px 21px 24px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#242342dd,#131c2ddd 70%);position:relative;overflow:hidden;margin-bottom:20px}.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-65px;top:-95px;background:#a88bff20;filter:blur(3px)}h1{font-size:29px;line-height:1.13;letter-spacing:-1.1px;margin:9px 0 10px;max-width:420px}.hero p{color:#b8bfd2;font-size:13px;margin:0;max-width:420px}.section-head{display:flex;justify-content:space-between;align-items:end;margin:25px 2px 12px}.section-head h2{font-size:18px;margin:0;letter-spacing:-.4px}.hint{font-size:11px;color:var(--muted)}
+.stack{display:grid;gap:12px}.card{background:linear-gradient(145deg,#171d2dF2,#111625F2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 12px 35px #0002}.card-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.channel{display:flex;gap:9px;align-items:center;font-size:12px;font-weight:650}.avatar{width:29px;height:29px;border-radius:11px;background:linear-gradient(140deg,#9b8cff,#5d9bb8);display:grid;place-items:center;color:#0c1220;font-weight:800}.time{font-size:10px;color:var(--muted)}.post-title{font-size:17px;font-weight:750;line-height:1.25;margin:3px 0 7px}.post-copy{font-size:13px;color:#c4cad9;white-space:pre-wrap}.post-art{height:142px;border-radius:16px;margin:13px 0;background:radial-gradient(circle at 75% 30%,#e0c2ff66,transparent 20%),linear-gradient(125deg,#2c4260,#26213e 55%,#111827);display:flex;align-items:end;padding:14px;font-size:11px;letter-spacing:1px;color:#e7e2ff;text-transform:uppercase}.actions{display:flex;gap:9px;align-items:center;margin-top:14px}.soft-btn,.primary-btn{border:1px solid var(--line);background:#ffffff0b;padding:9px 13px;border-radius:13px;font-size:12px}.primary-btn{background:linear-gradient(120deg,#a991ff,#7dc9d8);border:0;color:#101321;font-weight:750}.soft-btn:active,.primary-btn:active{transform:scale(.98)}
+textarea,input{width:100%;border:1px solid var(--line);background:#0b1020;color:var(--text);border-radius:14px;padding:12px;outline:none;font-size:13px}textarea{resize:vertical;min-height:92px}input:focus,textarea:focus{border-color:#a88bff88}.field{display:grid;gap:8px}.field label{font-size:12px;color:#c3c9d8}.notice{font-size:11px;color:var(--muted);margin-top:9px}
+.tabs{display:none}.page{display:none}.page.active{display:block;animation:appear .24s ease}@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#0c101deF;backdrop-filter:blur(22px);border-top:1px solid var(--line);display:flex;justify-content:center}.nav-inner{width:min(100%,560px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:#818ba5;padding:7px 2px 5px;border-radius:14px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav-btn .ico{font-size:18px;line-height:1.2}.nav-btn.active{color:#d8ceff;background:#a88bff18}.nav-btn.active .ico{filter:drop-shadow(0 0 8px #a88bff88)}
+.chip{display:inline-flex;padding:5px 9px;border-radius:99px;background:#a88bff18;color:#c9baff;font-size:10px;font-weight:700}.poll-option{display:block;width:100%;text-align:left;background:#ffffff08;border:1px solid var(--line);padding:11px 12px;border-radius:13px;margin-top:8px;font-size:12px}.poll-option.selected{border-color:#a88bff;background:#a88bff18}.poll-result{height:5px;background:#ffffff12;border-radius:9px;margin-top:8px;overflow:hidden}.poll-result span{display:block;height:100%;background:linear-gradient(90deg,#a88bff,#7dc9d8);border-radius:9px}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:15px;border-radius:17px;background:#ffffff08;border:1px solid var(--line)}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}.list-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}.datebox{min-width:48px;height:50px;border-radius:14px;background:#a88bff18;display:grid;place-content:center;text-align:center;color:#d4c8ff;font-size:10px}.datebox b{font-size:18px;line-height:1.1}.muted{color:var(--muted)}.profile-head{text-align:center;padding:24px}.profile-avatar{width:66px;height:66px;margin:0 auto 10px;border-radius:23px;background:linear-gradient(140deg,#b69aff,#71c9d9);display:grid;place-items:center;color:#101321;font-size:25px;font-weight:800}.toast{position:fixed;z-index:30;left:50%;bottom:100px;transform:translateX(-50%);background:#e8e5f6;color:#111426;padding:10px 16px;border-radius:13px;font-size:12px;font-weight:700;box-shadow:0 10px 30px #0006;display:none;max-width:90%;text-align:center}
+@media(min-width:700px){.shell{padding-top:30px}.hero{padding:28px}.bottom-nav{top:0;bottom:auto;background:#090b14aa;border-top:0;border-bottom:1px solid var(--line)}body{padding-top:75px}.shell{max-width:720px}}
 </style>
 </head>
-<body class="state-nobody">
-  <div class="bg bg-road">
-    <div class="stars" id="starsRoad"></div>
-    <div class="moon"></div>
-    <div class="horizon-glow"></div>
-    <div class="road"></div>
-    <div class="lamp l1"></div><div class="lamp l2"></div><div class="lamp l3"></div><div class="lamp l4"></div>
-    <div class="lamp r1"></div><div class="lamp r2"></div><div class="lamp r3"></div><div class="lamp r4"></div>
-  </div>
-  <div class="bg bg-clouds">
-    <div class="stars" id="starsClouds"></div>
-    <div class="moon"></div>
-    <div class="cloud cl1"></div><div class="cloud cl2"></div>
-  </div>
-
-  <div class="header"><h1>caca</h1></div>
-
-  <div class="glass blocked" id="blocked" style="display:flex">
-    <h2>🔒 Закрытый клуб</h2>
-    <p>Ты не состоишь в канале «caca». Подпишись, чтобы войти.</p>
-  </div>
-
-  <div class="main-content" id="mainContent">
-    <div class="nav" id="nav" style="display:none">
-      <button class="active" data-tab="0"><span>🏠</span>Лента</button>
-      <button data-tab="1"><span>❓</span>Вопросы</button>
-      <button data-tab="2"><span>💬</span>Чаты</button>
-      <button data-tab="3"><span>👤</span>Профиль</button>
-      <button data-tab="4"><span>ℹ️</span>О</button>
-    </div>
-
-    <div class="pages-wrap" id="pagesWrap">
-      <div class="pages-track" id="pagesTrack">
-        <div class="section active"><div class="section-inner"><div class="list-frame" id="feedContainer"></div></div></div>
-        <div class="section">
-          <div class="section-inner">
-            <div class="list-frame" id="questionsContainer"></div>
-            <div class="glass">
-              <div class="author-line"><span class="author-left">Анонимно</span></div>
-              <div style="display:flex; gap:6px">
-                <input id="newQuestionInput" placeholder="Задать свой вопрос..." style="flex:1; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); padding:8px 10px; font-size:12px; color:#fff">
-                <button id="newQuestionBtn" style="background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.35); color:#fff; border-radius:10px; padding:8px 14px; font-size:12px; font-weight:600">→</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="section"><div class="section-inner"><div class="list-frame" id="chatsContainer"></div></div></div>
-        <div class="section">
-          <div class="section-inner">
-            <div class="glass" style="text-align:center">
-              <div id="profileAvatarBox"></div>
-              <h2 id="profileName" style="font-size:17px; margin-bottom:2px">Загрузка...</h2>
-              <p id="profileUsername" style="opacity:.8; margin-bottom:10px; font-size:12px"></p>
-              <div style="display:flex; gap:8px; justify-content:center">
-                <div class="profile-stat"><div class="num" id="statComments">0</div><div class="lbl">Комментариев</div></div>
-                <div class="profile-stat"><div class="num" id="statLikes">0</div><div class="lbl">Лайков</div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="section">
-          <div class="section-inner">
-            <div class="glass">
-              <h2 style="font-size:15px; margin-bottom:6px">О канале caca</h2>
-              <p style="font-size:12px; opacity:.85; line-height:1.45">Закрытое пространство для своих. Читай посты, задавай анонимные вопросы и общайся в комментариях.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="chat-view" id="chatView">
-    <div class="chat-header">
-      <button class="chat-back" id="chatBackBtn">←</button>
-      <div class="chat-title" id="chatTitle">Комментарии</div>
-    </div>
-    <div class="chat-post-preview" id="chatPostPreview"></div>
-    <div class="chat-frame">
-      <div class="chat-messages" id="chatMessages"></div>
-    </div>
-    <div class="reply-preview" id="replyPreview"></div>
-    <div class="chat-input-row">
-      <input id="chatInput" placeholder="Написать комментарий...">
-      <button id="chatSendBtn">→</button>
-    </div>
-  </div>
-
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><div class="logo">c</div><div><div class="brand-name">cabot</div><div class="brand-sub">пространство канала</div></div></div><div class="demo">DEMO MODE</div></header>
+<main>
+<section class="page active" id="page-feed">
+<div class="hero"><div class="eyebrow">твоё пространство</div><h1>Всё важное —<br>в одном месте.</h1><p>Публикации канала, вопросы и события сообщества. Без лишнего шума.</p></div>
+<div class="section-head"><h2>Последние публикации</h2><span class="hint">из канала</span></div>
+<div class="stack" id="feed-list"></div>
+</section>
+<section class="page" id="page-questions">
+<div class="hero"><div class="eyebrow">связь с автором</div><h1>Есть вопрос?</h1><p>Оставь его анонимно. В демо-режиме запись сохраняется только на этом устройстве.</p></div>
+<div class="card"><div class="field"><label for="question-text">Твой вопрос</label><textarea id="question-text" maxlength="500" placeholder="Напиши, что давно хотел спросить…"></textarea><button class="primary-btn" id="send-question">Отправить анонимно ↗</button></div><div class="notice">Не указывай личные данные — вопрос будет виден владельцу после подключения серверной части.</div></div>
+<div class="section-head"><h2>Примеры вопросов</h2><span class="hint">демо</span></div><div class="stack" id="question-list"></div>
+</section>
+<section class="page" id="page-activity">
+<div class="hero"><div class="eyebrow">участвуй</div><h1>Жизнь сообщества.</h1><p>Голосования, встречи и идеи — здесь можно влиять на то, что происходит дальше.</p></div>
+<div class="section-head"><h2>Опрос недели</h2><span class="chip">ОПРОС</span></div>
+<div class="card" id="poll-card"><div class="post-title">Что добавить в cabot в первую очередь?</div><p class="post-copy">Выбери вариант — результаты обновятся прямо здесь.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div></div>
+<div class="section-head"><h2>Ближайшее событие</h2><span class="chip">СОБЫТИЕ</span></div>
+<div class="card"><div class="list-row"><div class="datebox"><b>24</b>ЯНВ</div><div><div class="post-title" style="font-size:14px">Открытая встреча сообщества</div><div class="muted" style="font-size:11px">Онлайн · пример события</div></div></div><p class="post-copy">Демо-карточка будущего события. Реальное расписание появится после подключения.</p><button class="soft-btn" id="event-interest">Мне интересно ☆</button></div>
+<div class="section-head"><h2>Предложить идею</h2><span class="hint">вклад каждого важен</span></div>
+<div class="card"><div class="field"><label for="idea-text">Что можно улучшить или организовать?</label><textarea id="idea-text" maxlength="400" placeholder="Поделись идеей…"></textarea><button class="primary-btn" id="send-idea">Предложить идею ↗</button></div><div class="notice">В демо-режиме идея сохраняется локально на устройстве.</div></div>
+<div class="section-head"><h2>Идеи сообщества</h2></div><div class="stack" id="idea-list"></div>
+</section>
+<section class="page" id="page-profile">
+<div class="hero"><div class="eyebrow">твой аккаунт</div><h1>Твой профиль.</h1><p>Личное пространство участника сообщества.</p></div>
+<div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
+<div class="section-head"><h2>Твоя активность</h2></div><div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
+<div class="section-head"><h2>Настройки</h2></div><div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
+</section>
+<section class="page" id="page-info">
+<div class="hero"><div class="eyebrow">о проекте</div><h1>Больше, чем лента.</h1><p>cabot — интерактивное пространство вокруг Telegram-канала. Здесь читают публикации, задают вопросы и участвуют в жизни сообщества.</p></div>
+<div class="card"><div class="post-title">Что здесь есть</div><div class="list-row"><span class="chip">01</span><div><b style="font-size:13px">Лента</b><div class="muted" style="font-size:11px">Публикации канала и переход к оригиналу.</div></div></div><div class="list-row"><span class="chip">02</span><div><b style="font-size:13px">Вопросы</b><div class="muted" style="font-size:11px">Анонимная связь с автором.</div></div></div><div class="list-row"><span class="chip">03</span><div><b style="font-size:13px">Активность</b><div class="muted" style="font-size:11px">Опросы, события и предложения.</div></div></div></div>
+<div class="card" style="margin-top:12px"><div class="post-title">Подключение канала</div><p class="post-copy">Сейчас показаны демонстрационные материалы. Для реальной синхронизации публикаций, проверки подписки и отправки вопросов потребуется серверная часть с Telegram Bot API и проверкой initData. Секреты будут храниться только на сервере.</p><div class="notice">Версия интерфейса: 0.1 · cabot</div></div>
+</section>
+</main>
+</div>
+<nav class="bottom-nav"><div class="nav-inner">
+<button class="nav-btn active" data-page="feed"><span class="ico">⌂</span>Лента</button>
+<button class="nav-btn" data-page="questions"><span class="ico">✳</span>Вопросы</button>
+<button class="nav-btn" data-page="activity"><span class="ico">◈</span>Активность</button>
+<button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
+<button class="nav-btn" data-page="info"><span class="ico">ⓘ</span>Инфо</button>
+</div></nav><div class="toast" id="toast" role="status"></div>
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
-
-  const SECRET_KEY = 'caca_secret_123';
-  const BIN_ID = '6b218c6c26847e55ce5bbbbc';
-  const API_KEY = '$2a$10$2fwtl5PfJexsZyfVWLBHM.entNAvGyYzCRUqkhLjDic8gSnlKx1O2';
-  const API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
-
-  const user = tg.initDataUnsafe?.user;
-  const ADMIN_IDS = [user?.id];
-
-  function isAdmin() { return user && ADMIN_IDS.includes(user.id); }
-
-  function makeStars(container, count) {
-    for (let i = 0; i < count; i++) {
-      const s = document.createElement('span');
-      s.style.left = Math.random() * 100 + '%';
-      s.style.top = Math.random() * 55 + '%';
-      s.style.animationDelay = (Math.random() * 3) + 's';
-      container.appendChild(s);
-    }
-  }
-  makeStars(document.getElementById('starsRoad'), 70);
-  makeStars(document.getElementById('starsClouds'), 70);
-
-  let db = { comments: {}, questions: {}, likes: {}, starred: {} };
-  let activePostId = null;
-  let replyTo = null;
-
-  function fmtTime(ts) {
-    const d = new Date(ts || Date.now());
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  }
-
-  async function loadDB() {
-    try {
-      const res = await fetch(API_URL + '/latest', { headers: { 'X-Master-Key': API_KEY } });
-      const data = await res.json();
-      if (data.record) {
-        db.comments = data.record.comments || {};
-        db.questions = data.record.questions || {};
-        db.likes = data.record.likes || {};
-        db.starred = data.record.starred || {};
-      }
-    } catch (e) { console.error(e); }
-  }
-
-  async function saveDB() {
-    await fetch(API_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
-      body: JSON.stringify(db)
-    });
-  }
-
-  const posts = [
-    { id: 'p1', text: 'Привет, это первый пост канала «caca».', createdAt: Date.now() - 3600000 },
-    { id: 'p2', text: 'Второй пост. Нажми «Ответить», чтобы открыть чат.', createdAt: Date.now() - 1800000 }
-  ];
-
-  function countComments(id) { return (db.comments[id] || []).length; }
-
-  function buildCommentButton(id, container, isAnon) {
-    const btn = document.createElement('div');
-    btn.className = 'comment-trigger';
-    const cnt = countComments(id);
-    btn.innerHTML = `<span>💬 ${cnt > 0 ? 'Комментариев: ' + cnt : (isAnon ? 'Ответить анонимно' : 'Ответить')}</span><span>›</span>`;
-    btn.addEventListener('click', () => openChat(id));
-    container.appendChild(btn);
-  }
-
-  function addDeleteButton(card, item) {
-    if (!isAdmin()) return;
-    const del = document.createElement('button');
-    del.className = 'admin-del';
-    del.textContent = '🗑';
-    del.addEventListener('click', async (ev) => {
-      ev.stopPropagation();
-      if (!confirm('Удалить этот пост/вопрос вместе с комментариями?')) return;
-      if (db.questions[item.id]) {
-        delete db.questions[item.id];
-        delete db.comments[item.id];
-      } else {
-        const idx = posts.findIndex(p => p.id === item.id);
-        if (idx >= 0) posts.splice(idx, 1);
-        delete db.comments[item.id];
-      }
-      await saveDB();
-      renderFeed();
-      renderQuestions();
-      renderChats();
-      if (activePostId === item.id) {
-        document.getElementById('chatView').classList.remove('open');
-        activePostId = null;
-      }
-    });
-    card.appendChild(del);
-  }
-
-  function attachSwipe(card, item) {
-    let sx = 0, moved = false;
-    card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; moved = false; }, { passive: true });
-    card.addEventListener('touchmove', e => {
-      const dx = e.touches[0].clientX - sx;
-      if (dx < -40) { moved = true; card.style.transform = `translateX(${Math.max(dx, -60)}px)`; }
-    }, { passive: true });
-    card.addEventListener('touchend', () => {
-      card.style.transform = '';
-      if (moved) {
-        openChat(item.id);
-        replyTo = { author: item.id.startsWith('q') ? 'Аноним' : 'caca', text: item.text, idx: -1 };
-        const rp = document.getElementById('replyPreview');
-        rp.style.display = 'block';
-        rp.textContent = `↩ Ответ на: ${item.text}`;
-        document.getElementById('chatInput').focus();
-      }
-    });
-  }
-
-  function renderFeed() {
-    const c = document.getElementById('feedContainer');
-    c.innerHTML = '';
-    posts.forEach(p => {
-      const card = document.createElement('div');
-      card.className = 'glass fade-in';
-      card.innerHTML = `
-        <div class="author-line">
-          <span class="author-left"><span class="mini-avatar">c</span>caca</span>
-          <span class="msg-time">${fmtTime(p.createdAt)}</span>
-        </div>
-        <div class="post-text">${p.text}</div>`;
-      buildCommentButton(p.id, card, false);
-      addDeleteButton(card, p);
-      attachSwipe(card, p);
-      c.appendChild(card);
-    });
-  }
-
-  function renderQuestions() {
-    const c = document.getElementById('questionsContainer');
-    c.innerHTML = '';
-    Object.values(db.questions).reverse().forEach(q => {
-      const card = document.createElement('div');
-      card.className = 'question-card glass fade-in';
-      card.innerHTML = `
-        <div class="author-line">
-          <span class="author-left"><span class="mini-avatar">?</span>Анонимно</span>
-          <span class="msg-time">${fmtTime(q.createdAt)}</span>
-        </div>
-        <div class="q-text">${q.text}</div>`;
-      buildCommentButton(q.id, card, true);
-      addDeleteButton(card, q);
-      attachSwipe(card, q);
-      c.appendChild(card);
-    });
-  }
-
-  document.getElementById('newQuestionBtn').addEventListener('click', async () => {
-    const inp = document.getElementById('newQuestionInput');
-    const txt = inp.value.trim();
-    if (!txt) return;
-    const id = 'q' + Date.now();
-    db.questions[id] = { id, text: txt, createdAt: Date.now() };
-    inp.value = '';
-    await saveDB();
-    renderQuestions();
-    renderChats();
-  });
-
-  function openChat(id) {
-    activePostId = id;
-    replyTo = null;
-    const q = db.questions[id];
-    const p = posts.find(x => x.id === id);
-    document.getElementById('chatPostPreview').textContent = q ? '❓ ' + q.text : (p ? p.text : 'Пост');
-    document.getElementById('replyPreview').style.display = 'none';
-    renderChatMessages();
-    document.getElementById('chatView').classList.add('open');
-  }
-
-  function renderChatMessages() {
-    const box = document.getElementById('chatMessages');
-    box.innerHTML = '';
-    const list = db.comments[activePostId] || [];
-    if (!list.length) {
-      box.innerHTML = '<div class="chat-empty">Комментариев пока нет...</div>';
-      return;
-    }
-    list.forEach((c, idx) => {
-      const div = document.createElement('div');
-      div.className = 'chat-msg';
-      div.dataset.idx = idx;
-
-      const name = c.author || 'Участник';
-      const avatar = (name[0] || '?').toUpperCase();
-      const starKey = activePostId + ':' + idx;
-      const isStarred = db.starred[starKey] === true;
-
-      if (isStarred) div.classList.add('starred');
-
-      let quote = '';
-      if (c.replyTo) {
-        const t = c.replyTo.idx >= 0 ? `data-target="${c.replyTo.idx}"` : '';
-        quote = `<div class="chat-reply-quote" ${t}>↩ ${c.replyTo.author}: ${c.replyTo.text}</div>`;
-      }
-
-      div.innerHTML = `
-        <span class="mini-avatar">${avatar}</span>
-        <div class="msg-body">
-          ${quote}
-          <b>${name} <span style="font-weight:400;color:rgba(255,255,255,.5);font-size:9px">${fmtTime(c.createdAt)}</span></b>
-          ${c.text}
-        </div>
-        <div class="reply-indicator">↩</div>`;
-
-      // Кнопка ⭐ (видна всем, но нажимать может админ — можно разрешить всем, если нужно)
-      const starBtn = document.createElement('button');
-      starBtn.className = 'admin-star';
-      starBtn.textContent = '⭐';
-      starBtn.addEventListener('click', async (ev) => {
-        ev.stopPropagation();
-        db.starred[starKey] = !db.starred[starKey];
-        await saveDB();
-        renderChatMessages();
-      });
-      div.querySelector('.msg-body').appendChild(starBtn);
-
-      // Кнопка удаления (только админ)
-      if (isAdmin()) {
-        const del = document.createElement('button');
-        del.className = 'admin-del';
-        del.textContent = '🗑';
-        del.addEventListener('click', async (ev) => {
-          ev.stopPropagation();
-          if (!confirm('Удалить это сообщение?')) return;
-          db.comments[activePostId].splice(idx, 1);
-          await saveDB();
-          renderChatMessages();
-          renderChats();
-          updateProfileStats();
-        });
-        div.querySelector('.msg-body').appendChild(del);
-      }
-
-      const qEl = div.querySelector('.chat-reply-quote');
-      if (qEl && qEl.dataset.target != null) {
-        qEl.addEventListener('click', ev => {
-          ev.stopPropagation();
-          const target = box.querySelector(`.chat-msg[data-idx="${qEl.dataset.target}"]`);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            target.classList.add('flash');
-            setTimeout(() => target.classList.remove('flash'), 1000);
-          }
-        });
-      }
-
-      let sx = 0, sw = false;
-      div.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-      div.addEventListener('touchmove', e => {
-        const dx = e.touches[0].clientX - sx;
-        if (dx < -30) { div.classList.add('swiped'); sw = true; }
-        if (dx > 10 && sw) { div.classList.remove('swiped'); sw = false; }
-      }, { passive: true });
-      div.addEventListener('touchend', () => {
-        if (sw) {
-          replyTo = { author: name, text: c.text, idx };
-          const rp = document.getElementById('replyPreview');
-          rp.style.display = 'block';
-          rp.textContent = `↩ Ответ для ${name}: ${c.text}`;
-          document.getElementById('chatInput').focus();
-        }
-        setTimeout(() => div.classList.remove('swiped'), 300);
-      });
-
-      box.appendChild(div);
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  document.getElementById('chatBackBtn').addEventListener('click', () => {
-    document.getElementById('chatView').classList.remove('open');
-  });
-
-  document.getElementById('chatSendBtn').addEventListener('click', async () => {
-    const inp = document.getElementById('chatInput');
-    const txt = inp.value.trim();
-    if (!txt || !activePostId) return;
-    if (!db.comments[activePostId]) db.comments[activePostId] = [];
-    db.comments[activePostId].push({
-      author: user.first_name || 'Участник',
-      userId: user.id,
-      text: txt,
-      replyTo: replyTo ? { author: replyTo.author, text: replyTo.text, idx: replyTo.idx } : null,
-      createdAt: Date.now()
-    });
-    inp.value = '';
-    replyTo = null;
-    document.getElementById('replyPreview').style.display = 'none';
-    await saveDB();
-    renderChatMessages();
-    renderFeed();
-    renderQuestions();
-    renderChats();
-    updateProfileStats();
-  });
-
-  function renderChats() {
-    const c = document.getElementById('chatsContainer');
-    if (!c) return;
-    c.innerHTML = '';
-    const all = [...Object.values(db.questions).reverse(), ...posts];
-    all.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'glass fade-in';
-      const cnt = countComments(item.id);
-      const isQ = item.id.startsWith('q');
-      card.innerHTML = `
-        <div class="author-line">
-          <span class="author-left"><span class="mini-avatar">${isQ ? '?' : 'c'}</span>${isQ ? 'Анонимно' : 'caca'}</span>
-          <span class="msg-time">${fmtTime(item.createdAt)}</span>
-        </div>
-        <div class="post-text">${item.text}</div>
-        <div class="comment-trigger"><span>💬 ${cnt > 0 ? 'Комментариев: ' + cnt : (isQ ? 'Ответить анонимно' : 'Ответить')}</span><span>›</span></div>`;
-      card.querySelector('.comment-trigger').addEventListener('click', () => openChat(item.id));
-      addDeleteButton(card, item);
-      c.appendChild(card);
-    });
-  }
-
-  function updateProfileStats() {
-    let cnt = 0;
-    Object.values(db.comments).forEach(arr => arr.forEach(c => { if (c.userId === user.id) cnt++; }));
-    document.getElementById('statComments').textContent = cnt;
-    document.getElementById('statLikes').textContent = 0;
-  }
-
-  const pagesTrack = document.getElementById('pagesTrack');
-  const sections = document.querySelectorAll('.section');
-  let currentTab = 0;
-
-  function switchTab(i) {
-    currentTab = i;
-    pagesTrack.style.transform = `translateX(-${i * 20}%)`;
-    sections.forEach((s, idx) => s.classList.toggle('active', idx === i));
-    document.querySelectorAll('.nav button').forEach((b, idx) => b.classList.toggle('active', idx === i));
-  }
-
-  document.querySelectorAll('.nav button').forEach(b => {
-    b.addEventListener('click', () => switchTab(parseInt(b.dataset.tab, 10)));
-  });
-
-  let tsx = 0;
-  const wrap = document.getElementById('pagesWrap');
-  wrap.addEventListener('touchstart', e => { tsx = e.touches[0].clientX; }, { passive: true });
-  wrap.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - tsx;
-    if (Math.abs(dx) > 50) {
-      if (dx < 0 && currentTab < 4) switchTab(currentTab + 1);
-      if (dx > 0 && currentTab > 0) switchTab(currentTab - 1);
-    }
-  }, { passive: true });
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const access = urlParams.get('access');
-
-  if (access === SECRET_KEY && user) {
-    document.body.classList.remove('state-nobody');
-    document.body.classList.add('state-member');
-    document.getElementById('blocked').style.display = 'none';
-    document.getElementById('mainContent').style.display = 'flex';
-    document.getElementById('nav').style.display = 'flex';
-    document.getElementById('profileName').textContent = ((user.first_name || '') + ' ' + (user.last_name || '')).trim() || 'Участник';
-    document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
-    const avBox = document.getElementById('profileAvatarBox');
-    if (user.photo_url) {
-      const img = document.createElement('img');
-      img.src = user.photo_url;
-      img.className = 'profile-avatar';
-      avBox.appendChild(img);
-    } else {
-      const ph = document.createElement('div');
-      ph.className = 'profile-avatar-ph';
-      ph.textContent = (user.first_name || '?')[0].toUpperCase();
-      avBox.appendChild(ph);
-    }
-    loadDB().then(() => {
-      renderFeed();
-      renderQuestions();
-      renderChats();
-      updateProfileStats();
-    });
-  } else {
-    document.body.classList.remove('state-member');
-    document.body.classList.add('state-nobody');
-    document.getElementById('blocked').style.display = 'flex';
-    document.getElementById('mainContent').style.display = 'none';
-    document.getElementById('nav').style.display = 'none';
-  }
+(()=>{
+const tg=window.Telegram?.WebApp;
+try{tg?.ready();tg?.expand();}catch(e){}
+const $=id=>document.getElementById(id);
+const demoPosts=[
+{id:"demo-01",title:"Добро пожаловать в cabot",text:"Это новое пространство нашего канала. Здесь будут появляться публикации, обсуждения и всё самое интересное для сообщества.",time:"Сегодня",art:"НОВОЕ ПРОСТРАНСТВО",url:""},
+{id:"demo-02",title:"Что будет внутри?",text:"Не только посты: задавай вопросы, участвуй в опросах, предлагай идеи и следи за событиями сообщества.",time:"Вчера",art:"СООБЩЕСТВО · ИДЕИ · СОБЫТИЯ",url:""}
+];
+const demoQuestions=[{text:"Можно ли предложить тему для следующего поста?",time:"Пример"}];
+const poll=[{text:"Больше интерактивных опросов",votes:12},{text:"Календарь событий",votes:8},{text:"Подборки и материалы",votes:17}];
+const read=()=>{try{return JSON.parse(localStorage.getItem("cabot-demo-v1")||'{"questions":[],"ideas":[],"votes":{},"interested":false}')}catch(e){return {questions:[],ideas:[],votes:{},interested:false}}};
+let state=read();
+const save=()=>localStorage.setItem("cabot-demo-v1",JSON.stringify(state));
+function toast(message){const el=$("toast");el.textContent=message;el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",2300)}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderFeed(){$("feed-list").innerHTML=demoPosts.map(p=>'<article class="card"><div class="card-top"><div class="channel"><span class="avatar">c</span>Канал · cabot</div><span class="time">'+p.time+'</span></div><div class="post-title">'+p.title+'</div><div class="post-copy">'+p.text+'</div><div class="post-art">'+p.art+'</div><div class="actions"><span class="muted" style="font-size:11px">Демонстрационная публикация</span>'+(p.url?'<a class="soft-btn" href="'+p.url+'" target="_blank" rel="noopener">Оригинал ↗</a>':'')+'</div></article>').join("")}
+function renderQuestions(){const all=[...demoQuestions,...state.questions.map(q=>({text:q.text,time:"Только у вас"}))];$("question-list").innerHTML=all.map(q=>'<div class="card"><div class="card-top"><span class="chip">ВОПРОС</span><span class="time">'+q.time+'</span></div><div class="post-copy">'+escapeHtml(q.text)+'</div></div>').join("")||'<div class="card empty">Пока вопросов нет. Можно начать первым.</div>'}
+function renderIdeas(){$("idea-list").innerHTML=state.ideas.map(t=>'<div class="card"><span class="chip">ИДЕЯ</span><p class="post-copy">'+escapeHtml(t)+'</p></div>').join("")||'<div class="card empty">Идей пока нет — предложи первую.</div>'}
+function renderPoll(){const voted=state.votes.weekly;const total=poll.reduce((n,x)=>n+x.votes,0);$("poll-options").innerHTML=poll.map((o,i)=>{const count=o.votes+(voted===i?1:0);return '<button class="poll-option '+(voted===i?'selected':'')+'" data-vote="'+i+'">'+escapeHtml(o.text)+(voted!==undefined?'<div class="poll-result"><span style="width:'+Math.round(count/(total+(voted!==undefined?1:0))*100)+'%"></span></div><div class="hint" style="margin-top:5px">'+Math.round(count/(total+1)*100)+'%</div>':'')+'</button>'}).join("");$("poll-count").textContent=voted===undefined?"Демо-голоса: "+total:"Твой голос учтён в локальном демо-режиме"}
+function renderProfile(){const user=tg?.initDataUnsafe?.user;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Демо-профиль · Telegram не подключён";$("profile-avatar").textContent=(user?.first_name||"Г")[0].toUpperCase();$("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
+function render(){renderFeed();renderQuestions();renderIdeas();renderPoll();renderProfile();$("event-interest").textContent=state.interested?"Отмечено ✓":"Мне интересно ☆"}
+function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
+$("send-question").addEventListener("click",()=>{const text=$("question-text").value.trim();if(!text)return toast("Сначала напиши вопрос");state.questions.push({text,createdAt:Date.now()});save();$("question-text").value="";render();toast("Сохранено в демо-режиме")});
+$("send-idea").addEventListener("click",()=>{const text=$("idea-text").value.trim();if(!text)return toast("Добавь текст идеи");state.ideas.unshift(text);save();$("idea-text").value="";render();toast("Идея сохранена локально")});
+$("poll-options").addEventListener("click",e=>{const b=e.target.closest("[data-vote]");if(!b)return;if(state.votes.weekly!==undefined)return toast("В демо можно выбрать один вариант");state.votes.weekly=Number(b.dataset.vote);save();renderPoll();toast("Голос сохранён локально")});
+$("event-interest").addEventListener("click",()=>{state.interested=!state.interested;save();render();toast(state.interested?"Добавлено в интересное":"Отметка снята")});
+$("clear-demo").addEventListener("click",()=>{if(!confirm("Сбросить все локальные демо-данные?"))return;state={questions:[],ideas:[],votes:{},interested:false};save();render();toast("Демо-данные сброшены")});
+render();
+})();
 </script>
 </body>
 </html>
