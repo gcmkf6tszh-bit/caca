@@ -593,7 +593,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <label for="font-size-range">Размер текста</label>
 <strong id="font-size-value" style="font-size:12px;color:var(--cyan)">Стандарт · 100%</strong>
 </div>
-<input id="font-size-range" type="range" min="85" max="115" step="5" value="100" aria-label="Размер шрифта">
+<input id="font-size-range" type="range" min="85" max="135" step="5" value="100" aria-label="Размер шрифта">
 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
 </div>
 <button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
@@ -706,9 +706,9 @@ function initFontSizeControl(){
  if(!slider||!label||!reset)return;
  const standard=100;
  let saved=100;
- try{const parsed=Number(localStorage.getItem("cabot-font-size"));if(Number.isFinite(parsed)&&parsed>=85&&parsed<=115)saved=parsed;}catch{}
+ try{const parsed=Number(localStorage.getItem("cabot-font-size"));if(Number.isFinite(parsed)&&parsed>=85&&parsed<=135)saved=parsed;}catch{}
  function apply(value,persist){
-  const size=Math.max(85,Math.min(115,Number(value)||standard));
+  const size=Math.max(85,Math.min(135,Number(value)||standard));
   slider.value=String(size);
   document.body.style.zoom=String(size/standard);
   label.textContent=(size===standard?"Стандарт":size<standard?"Меньше":"Больше")+" · "+size+"%";
