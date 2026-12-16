@@ -9,7 +9,7 @@
     "run_worker_first": true,
     "not_found_handling": "single-page-application"
   },
-  "d1_databases": [
+  "r2_buckets": [\n    { "binding": "PHOTOS", "bucket_name": "cabot-photos" }\n  ],\n  "d1_databases": [
     {
       "binding": "DB",
       "database_name": "cabot-db",
