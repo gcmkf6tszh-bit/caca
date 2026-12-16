@@ -286,6 +286,19 @@ async function handleApi(request, env) {
     if (env.PHOTOS) await env.PHOTOS.delete(row.object_key);
     return json({ ok: true });
   }
+  const questionDeleteMatch = path.match(/^\\/api\\/questions\\/([a-zA-Z0-9-]+)$/);
+  if (questionDeleteMatch && request.method === "DELETE") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch { return json({ error: "admin_check_failed" }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    const questionId = questionDeleteMatch[1];
+    const question = await env.DB.prepare("SELECT id FROM questions WHERE id=? AND status='published'").bind(questionId).first();
+    if (!question) return json({ error: "question_not_found" }, 404);
+    await env.DB.prepare("DELETE FROM question_replies WHERE question_id=?").bind(questionId).run();
+    await env.DB.prepare("UPDATE questions SET status='deleted' WHERE id=?").bind(questionId).run();
+    return json({ ok: true, id: questionId });
+  }
   if (path === "/api/questions" && request.method === "GET") {
     const rows = await env.DB.prepare("SELECT id, text, created_at FROM questions WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
     const questions = [];
