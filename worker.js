@@ -290,8 +290,8 @@ async function handleApi(request, env) {
   if (questionDeleteMatch && request.method === "DELETE") {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
-    catch { return json({ error: "admin_check_failed" }, 502); }
-    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required", telegram_status: member.status || "unknown" }, 403);
     const questionId = questionDeleteMatch[1];
     const question = await env.DB.prepare("SELECT id FROM questions WHERE id=? AND status='published'").bind(questionId).first();
     if (!question) return json({ error: "question_not_found" }, 404);
