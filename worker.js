@@ -255,7 +255,7 @@ async function handleApi(request, env) {
     catch (error) { await env.PHOTOS.delete(key); throw error; }
     return json({ ok: true, id }, 201);
   }
-  const photoImageMatch = path.match(/^\\/api\\/photos\\/([a-f0-9-]+)\\/image$/i);
+  const photoImageMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/image$/i);
   if (photoImageMatch && request.method === "GET") {
     if (!env.PHOTOS) return json({ error: "photo_storage_not_configured" }, 503);
     const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND status='published'").bind(photoImageMatch[1]).first();
@@ -263,7 +263,7 @@ async function handleApi(request, env) {
     const object = await env.PHOTOS.get(row.object_key); if (!object) return json({ error: "photo_file_not_found" }, 404);
     return new Response(object.body, { headers: { "content-type": object.httpMetadata?.contentType || "application/octet-stream", "cache-control": "private, max-age=3600", "access-control-allow-origin": "*" } });
   }
-  const photoLikeMatch = path.match(/^\\/api\\/photos\\/([a-f0-9-]+)\\/like$/i);
+  const photoLikeMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/like$/i);
   if (photoLikeMatch && request.method === "POST") {
     const photoId = photoLikeMatch[1]; const exists = await env.DB.prepare("SELECT id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
     if (!exists) return json({ error: "photo_not_found" }, 404);
@@ -273,7 +273,7 @@ async function handleApi(request, env) {
     const count = await env.DB.prepare("SELECT COUNT(*) AS likes FROM photo_likes WHERE photo_id=?").bind(photoId).first();
     return json({ ok: true, liked: !prior, likes: count?.likes || 0 });
   }
-  const photoDeleteMatch = path.match(/^\\/api\\/photos\\/([a-f0-9-]+)$/i);
+  const photoDeleteMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)$/i);
   if (photoDeleteMatch && request.method === "DELETE") {
     const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND author_telegram_id=?").bind(photoDeleteMatch[1], uid).first();
     if (!row) return json({ error: "photo_not_found_or_not_owner" }, 404);
