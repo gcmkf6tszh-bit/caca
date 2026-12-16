@@ -480,17 +480,17 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Поделись своим предложением</label><textarea id="idea-text" maxlength="400" placeholder="Что можно улучшить в Cabot?"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div>
 </section>
 <section class="page" id="page-questions">
-<div class="hero"><div class="eyebrow">связь с автором</div><h1>Есть вопрос?</h1><p>Оставь вопрос анонимно. Он появится в общей ленте сообщества.</p></div>
+<div class="hero"><p>Оставь вопрос анонимно. Он появится в общей ленте сообщества.</p></div>
 <div class="section-head"><h2>Вопросы сообщества</h2><span class="hint">общая лента</span></div><div class="stack" id="question-list"></div>
 
 </section>
 <section class="page" id="page-loved">
-<div class="hero"><div class="eyebrow">cabot / тёплое место</div><h1>Тебя любят.</h1><p>Здесь можно поделиться добрыми словами, поддержать друг друга или просто написать то, что давно хотелось.</p></div>
+<div class="hero"><p>Здесь можно поделиться добрыми словами, поддержать друг друга или просто написать то, что давно хотелось.</p></div>
 <div class="section-head"><h2>Тёплые слова сообщества</h2><button class="soft-btn" id="loved-refresh">Обновить</button></div>
 <div class="stack" id="loved-post-list"><div class="card empty">Загружаем записи…</div></div>
 </section>
 <section class="page" id="page-activity">
-<div class="hero moment-hero"><div class="eyebrow">небольшая пауза</div><h1>Лови момент.</h1><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
+<div class="hero moment-hero"><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
 <div class="section-head"><h2>Вопрос дня</h2><span class="hint">подумай на минуту</span></div>
 <div class="moment-question"><div class="moment-mark">“</div><div class="moment-kicker">ВОПРОС СЕГОДНЯ</div><h2 id="daily-question">Какой маленький момент сегодня сделал твой день лучше?</h2><p>Можно ответить себе или поделиться мыслью в разделе общения.</p><button class="soft-btn" id="go-to-questions">Поделиться ответом ↗</button></div>
 <div class="section-head"><h2>Твоё настроение</h2><span class="hint">отметь для себя</span></div>
@@ -504,13 +504,13 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 </section>
 <section class="page" id="page-profile">
-<div class="hero"><div class="eyebrow">твой аккаунт</div><h1>Твой профиль.</h1><p>Личное пространство участника сообщества.</p></div>
+<div class="hero"><p>Личное пространство участника сообщества.</p></div>
 <div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
 <div class="section-head"><h2>Твоя активность</h2></div><div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
 <div class="section-head"><h2>Настройки</h2></div><div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
 </section>
 <section class="page" id="page-info">
-<div class="hero"><div class="eyebrow">о проекте</div><h1>Небольшое место для своих.</h1><p>cabot объединяет твой канал, разговоры подписчиков и спонтанные идеи в одном пространстве.</p></div>
+<div class="hero"><p>cabot объединяет твой канал, разговоры подписчиков и спонтанные идеи в одном пространстве.</p></div>
 <div class="card"><div class="post-title">Что здесь есть</div><div class="list-row"><span class="chip">01</span><div><b style="font-size:13px">Лента</b><div class="muted" style="font-size:11px">Публикации канала и переход к оригиналу.</div></div></div><div class="list-row"><span class="chip">02</span><div><b style="font-size:13px">Вопросы</b><div class="muted" style="font-size:11px">Анонимная связь с автором.</div></div></div><div class="list-row"><span class="chip">03</span><div><b style="font-size:13px">Активность</b><div class="muted" style="font-size:11px">Опросы, события и предложения.</div></div></div></div>
 <div class="card" style="margin-top:12px"><div class="post-title">Подключение канала</div><p class="post-copy">Сейчас показаны демонстрационные материалы. Для реальной синхронизации публикаций, проверки подписки и отправки вопросов потребуется серверная часть с Telegram Bot API и проверкой initData. Секреты будут храниться только на сервере.</p><div class="notice">Версия интерфейса: 0.1 · cabot</div></div>
 </section>
