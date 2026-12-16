@@ -297,7 +297,7 @@ body[data-mood="bad"]{
   color:#edf3ed!important;
 }
 /* Owner-only visual preview. It never changes authentication or app access. */
-.auth-preview-launch{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;padding:11px 14px;border:1px solid #c9d2c2;border-radius:999px;background:#344532;color:#fffdf8;font-size:12px;font-weight:700;box-shadow:0 6px 22px rgba(35,55,35,.2)}
+.auth-preview-launch{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;display:grid;place-items:center;padding:0;border:2px solid #fffdf8;border-radius:50%;background:linear-gradient(145deg,#526b4c,#263d2b);color:#fffdf8;box-shadow:0 6px 22px rgba(35,55,35,.28),inset 0 1px 3px #ffffff55;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.auth-preview-launch::before{content:"";width:25px;height:25px;border:2px solid #e8f0df;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f8fff0 0 8%,#b7d39d 10% 27%,#76976a 55%,#3e5b3b 100%);box-shadow:0 0 12px #d9edbd88}.auth-preview-launch:active{cursor:grabbing;transform:scale(.96)}
 .auth-preview-overlay{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:18px;background:rgba(31,39,34,.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .auth-preview-overlay.open{display:flex}
 .auth-preview-panel{width:100%;max-width:590px;max-height:92vh;overflow:auto;padding:16px;border-radius:26px;background:#f3f0e8;box-shadow:0 24px 80px rgba(0,0,0,.24)}
@@ -394,7 +394,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
   </div>
   <button class="primary-btn" id="auth-retry" style="display:none;margin:18px auto 0">Повторить проверку</button>
 </div>
-<button id="auth-preview-launch" class="auth-preview-launch" type="button" style="display:none">Предпросмотр проверки</button>
+<button id="auth-preview-launch" class="auth-preview-launch" type="button" style="display:none" aria-label="Открыть предпросмотр проверки" title="Предпросмотр проверки"></button>
 <div id="auth-preview-overlay" class="auth-preview-overlay" aria-hidden="true">
   <div class="auth-preview-panel">
     <div class="auth-check-card" id="auth-preview-card" data-state="loading">
@@ -696,7 +696,45 @@ function setAuthPreview(state){
   $("auth-preview-message").textContent=copy[1];
   $("auth-preview-status").textContent=copy[2];
 }
-$("auth-preview-launch").addEventListener("click",()=>{
+const authPreviewLauncher=$("auth-preview-launch");
+let authPreviewDragged=false,authPreviewPointer=null;
+try{
+  const saved=JSON.parse(localStorage.getItem("cabot-auth-preview-position")||"null");
+  if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+    authPreviewLauncher.style.left=Math.max(0,Math.min(innerWidth-58,saved.x))+"px";
+    authPreviewLauncher.style.top=Math.max(0,Math.min(innerHeight-58,saved.y))+"px";
+    authPreviewLauncher.style.right="auto";authPreviewLauncher.style.bottom="auto";
+  }
+}catch{}
+authPreviewLauncher.addEventListener("pointerdown",e=>{
+  if(!authenticatedUser?.isAdmin)return;
+  authPreviewPointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:authPreviewLauncher.getBoundingClientRect().left,top:authPreviewLauncher.getBoundingClientRect().top,moved:false};
+  try{authPreviewLauncher.setPointerCapture(e.pointerId)}catch{}
+  e.preventDefault();
+});
+authPreviewLauncher.addEventListener("pointermove",e=>{
+  const p=authPreviewPointer;if(!p||p.id!==e.pointerId)return;
+  const dx=e.clientX-p.startX,dy=e.clientY-p.startY;
+  if(!p.moved&&Math.hypot(dx,dy)<5)return;
+  p.moved=true;authPreviewDragged=true;
+  const x=Math.max(0,Math.min(innerWidth-authPreviewLauncher.offsetWidth,p.left+dx));
+  const y=Math.max(0,Math.min(innerHeight-authPreviewLauncher.offsetHeight,p.top+dy));
+  authPreviewLauncher.style.left=x+"px";authPreviewLauncher.style.top=y+"px";
+  authPreviewLauncher.style.right="auto";authPreviewLauncher.style.bottom="auto";
+  e.preventDefault();
+});
+function finishAuthPreviewDrag(e){
+  const p=authPreviewPointer;if(!p||p.id!==e.pointerId)return;
+  authPreviewPointer=null;
+  if(p.moved){
+    try{localStorage.setItem("cabot-auth-preview-position",JSON.stringify({x:authPreviewLauncher.getBoundingClientRect().left,y:authPreviewLauncher.getBoundingClientRect().top}))}catch{}
+    setTimeout(()=>{authPreviewDragged=false},0);
+  }
+}
+authPreviewLauncher.addEventListener("pointerup",finishAuthPreviewDrag);
+authPreviewLauncher.addEventListener("pointercancel",finishAuthPreviewDrag);
+authPreviewLauncher.addEventListener("click",()=>{
+  if(authPreviewDragged)return;
   if(!authenticatedUser?.isAdmin)return;
   setAuthPreview("loading");
   $("auth-preview-overlay").classList.add("open");
