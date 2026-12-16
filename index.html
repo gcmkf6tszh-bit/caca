@@ -208,6 +208,11 @@ body[data-mood] .list-row{border-width:.5px!important}
 #page-questions{padding-bottom:180px}
 #question-composer{position:fixed;z-index:40;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(728px,calc(100% - 32px));margin:0;padding:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.14);}
 #question-composer textarea{min-height:54px;max-height:110px}
+/* Compact send control inline with the anonymous question field. */
+#question-composer .field{grid-template-columns:minmax(0,1fr) 48px;align-items:end;gap:8px}
+#question-composer .field label{grid-column:1/-1}
+#question-composer #question-text{width:100%;min-width:0;min-height:48px;height:48px;max-height:100px;resize:vertical}
+#question-composer #send-question{width:48px;height:48px;min-width:48px;padding:0;margin:0;border-radius:13px;display:grid;place-items:center;font-size:21px;line-height:1}
 </style>
 </head>
 <body>
@@ -232,7 +237,7 @@ body[data-mood] .list-row{border-width:.5px!important}
 <section class="page" id="page-questions">
 <div class="hero"><div class="eyebrow">связь с автором</div><h1>Есть вопрос?</h1><p>Оставь вопрос анонимно. Он появится в общей ленте сообщества.</p></div>
 <div class="section-head"><h2>Вопросы сообщества</h2><span class="hint">общая лента</span></div><div class="stack" id="question-list"></div>
-<div class="card" id="question-composer"><div class="field"><label for="question-text">Твой вопрос</label><textarea id="question-text" maxlength="500" placeholder="Напиши, что давно хотел спросить…"></textarea><button class="primary-btn" id="send-question">Отправить анонимно ↗</button></div><div class="notice">Твой Telegram-профиль не показывается рядом с вопросом.</div></div>
+<div class="card" id="question-composer"><div class="field"><label for="question-text">Твой вопрос</label><textarea id="question-text" maxlength="500" placeholder="Напиши, что давно хотел спросить…"></textarea><button class="primary-btn" id="send-question" aria-label="Отправить анонимно" title="Отправить анонимно">↗</button></div><div class="notice">Твой Telegram-профиль не показывается рядом с вопросом.</div></div>
 </section>
 <section class="page" id="page-activity">
 <div class="hero moment-hero"><div class="eyebrow">небольшая пауза</div><h1>Лови момент.</h1><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
