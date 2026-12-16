@@ -107,7 +107,7 @@ async function authenticate(){
     if(!response.ok){
       if(response.status===403) message.textContent="Доступ только для подписчиков закрытого канала.";
       else if(response.status===401) message.textContent="Не удалось подтвердить данные Telegram. Закрой и заново открой приложение.";
-      else message.textContent="Сервер временно не смог проверить доступ. Попробуй ещё раз.";
+      else message.textContent="Сервер временно не смог проверить доступ ("+(result?.diagnostic||"ошибка сервера")+"). Попробуй ещё раз.";
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;gate.style.display="none";shell.classList.add("authed");render();
