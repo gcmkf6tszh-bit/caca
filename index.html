@@ -302,8 +302,8 @@ body[data-mood="bad"]{
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
   <div class="auth-orb" aria-hidden="true">
     <svg class="auth-symbol auth-wave" viewBox="0 0 200 200" preserveAspectRatio="none">
-      <path class="wave-shape wave-back" d="M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z"/>
-      <path class="wave-shape wave-front" d="M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z"/>
+      <path class="wave-shape wave-back" d="M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z"><animate attributeName="d" dur="4.8s" repeatCount="indefinite" values="M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z;M-10 111 C18 147 42 147 70 111 S122 75 150 111 S190 147 210 111 L210 210 L-10 210 Z;M-10 78 C18 34 42 34 70 78 S122 122 150 78 S190 34 210 78 L210 210 L-10 210 Z;M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z"/></path>
+      <path class="wave-shape wave-front" d="M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z"><animate attributeName="d" dur="3.8s" repeatCount="indefinite" values="M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z;M-10 92 C18 48 45 48 73 92 S127 136 155 92 S190 48 210 92 L210 210 L-10 210 Z;M-10 125 C18 169 45 169 73 125 S127 81 155 125 S190 169 210 125 L210 210 L-10 210 Z;M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z"/></path>
     </svg>
     <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
     <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
@@ -554,10 +554,8 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .auth-symbol{position:absolute;inset:0;width:100%;height:100%;display:block}
 .auth-wave{opacity:1;transition:opacity .35s ease}
 .wave-shape{transform-box:fill-box;transform-origin:center;fill:#b8e3ff}
-.wave-back{fill:#8bc9ff;opacity:.72;animation:wave-drift-back 4.8s ease-in-out infinite alternate}
-.wave-front{fill:#d7efff;opacity:.94;animation:wave-drift-front 3.8s ease-in-out infinite alternate}
-@keyframes wave-drift-back{0%{d:path("M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z")}50%{d:path("M-10 111 C18 147 42 147 70 111 S122 75 150 111 S190 147 210 111 L210 210 L-10 210 Z")}100%{d:path("M-10 78 C18 34 42 34 70 78 S122 122 150 78 S190 34 210 78 L210 210 L-10 210 Z")}}
-@keyframes wave-drift-front{0%{d:path("M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z")}50%{d:path("M-10 92 C18 48 45 48 73 92 S127 136 155 92 S190 48 210 92 L210 210 L-10 210 Z")}100%{d:path("M-10 125 C18 169 45 169 73 125 S127 81 155 125 S190 169 210 125 L210 210 L-10 210 Z")}}
+.wave-back{fill:#8bc9ff;opacity:.72}
+.wave-front{fill:#d7efff;opacity:.94}
 .auth-cross,.auth-check{opacity:0;pointer-events:none}
 .auth-cross path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330}
 .auth-check path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230}
