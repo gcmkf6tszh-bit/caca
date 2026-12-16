@@ -311,10 +311,70 @@ body[data-mood="bad"]{
 
 /* Minimal admin-only delete dot in the message corner. */
 .question-card-tools{display:flex;align-items:center;gap:10px}
-.question-delete-dot{flex:0 0 17px;width:17px;height:17px;min-width:17px;padding:0;border:2px solid #fff;border-radius:50%;background:#d94840;box-shadow:0 1px 5px rgba(90,25,20,.25);cursor:pointer}
+.question-delete-dot{position:relative;display:inline-grid;place-items:center;flex:0 0 19px;width:19px;height:19px;min-width:19px;padding:0;border:0;border-radius:50%;background:#d93636;box-shadow:0 1px 5px rgba(90,25,20,.25);cursor:pointer}.question-delete-dot::after{content:"";width:5px;height:5px;border-radius:50%;background:#fff;display:block}
 .question-delete-dot:active{transform:scale(.88);background:#ad302b}
 .question-delete-dot:disabled{opacity:.55}
 
+<style>
+
+/* Reliable admin delete control and left-swipe actions. */
+.question-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.question-card .post-copy,.question-card .reply-area,.question-card .thread{user-select:text;-webkit-user-select:text}
+.question-card-tools{display:flex;align-items:center;gap:9px}
+.question-delete-inline{border:1px solid #d9b8b2;background:#fbefed;color:#9a4138;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:750;white-space:nowrap}
+.question-delete-inline:disabled,.question-action:disabled{opacity:.55}
+.question-actions{position:absolute;right:9px;left:auto;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:row;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.question-swipe-wrap.is-open .question-actions{opacity:1;pointer-events:auto}
+.question-swipe-wrap.is-open .question-card{transform:translateX(-104px);box-shadow:0 7px 20px rgba(40,35,25,.12)}
+.question-action{width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid #a34f43;border-radius:13px;background:#a34f43;color:#fff;box-shadow:0 4px 12px rgba(70,35,28,.16)}
+.question-cancel-action{background:#fffdf8;border-color:#b9b4a8;color:#59634f}
+.question-action svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.swipe-hint{font-size:10px;color:#8f8b7e;margin-top:10px;opacity:.85}
+@media(prefers-reduced-motion:reduce){.question-card,.question-actions,.question-action{transition:none!important}}
+/* Subscription gate: oversized animated status orb and matching muted atmosphere. */
+body[data-auth-state="loading"]{background:radial-gradient(ellipse at 50% 12%,#dceafa 0,transparent 58%),#edf2f8}
+body[data-auth-state="failed"]{background:radial-gradient(ellipse at 50% 12%,#f2dedd 0,transparent 58%),#f4eceb}
+body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#dceee2 0,transparent 58%),#edf3ee}
+.auth-check-card{width:min(100% - 32px,560px);margin:clamp(28px,8vh,76px) auto 0;padding:clamp(22px,5vw,34px);border:1px solid #dce1e8;border-radius:28px;background:rgba(255,255,255,.82);box-shadow:0 18px 55px rgba(48,65,84,.09);text-align:center;transition:background .65s ease,border-color .65s ease,box-shadow .65s ease}
+.auth-orb{position:relative;width:min(66vw, min(330px, 42vh));aspect-ratio:1;margin:0 auto 25px;border-radius:50%;overflow:hidden;background:#287fe5;box-shadow:0 18px 48px rgba(40,127,229,.23),inset 0 2px 9px rgba(255,255,255,.2);transition:background .65s ease,box-shadow .65s ease}
+.auth-symbol{position:absolute;inset:0;width:100%;height:100%;display:block}
+.auth-wave{opacity:1;transition:opacity .35s ease}
+.wave-shape{transform-box:fill-box;transform-origin:center;fill:#b8e3ff}
+.wave-back{fill:#8bc9ff;opacity:.72}
+.wave-front{fill:#d7efff;opacity:.94}
+.auth-cross,.auth-check{opacity:0;pointer-events:none}
+.auth-cross path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330}
+.auth-check path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230}
+.auth-check-card[data-state="failed"] .auth-orb{background:#d94b50;box-shadow:0 18px 48px rgba(217,75,80,.22),inset 0 2px 9px rgba(255,255,255,.18)}
+.auth-check-card[data-state="failed"] .auth-wave{opacity:0}
+.auth-check-card[data-state="failed"] .auth-cross{opacity:1}
+.auth-check-card[data-state="failed"] .auth-cross path{animation:cross-draw .42s ease-out forwards,cross-pulse-turn 2.2s .42s ease-in-out infinite}
+@keyframes cross-draw{to{stroke-dashoffset:0}}
+@keyframes cross-pulse-turn{0%,100%{transform:rotate(0) scale(1)}17%{transform:rotate(9deg) scale(1.035)}35%{transform:rotate(0) scale(1)}58%{transform:rotate(-8deg) scale(1.025)}76%{transform:rotate(0) scale(1)}}
+.auth-check-card[data-state="success"] .auth-orb{background:#279b68;box-shadow:0 18px 48px rgba(39,155,104,.22),inset 0 2px 9px rgba(255,255,255,.18)}
+.auth-check-card[data-state="success"] .auth-wave{opacity:0}
+.auth-check-card[data-state="success"] .auth-check{opacity:1}
+.auth-check-card[data-state="success"] .auth-check path{animation:check-draw .72s cubic-bezier(.22,1,.36,1) forwards,check-settle .48s .72s cubic-bezier(.22,1,.36,1) both}
+@keyframes check-draw{to{stroke-dashoffset:0}}
+@keyframes check-settle{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+.auth-copy{transition:color .5s ease}
+.auth-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#7a8796}
+.auth-check-card h1{max-width:none;margin:8px 0 10px;font:600 clamp(25px,6vw,32px)/1.12 Georgia,"Times New Roman",serif;color:#273443}
+.auth-check-card p{max-width:390px;margin:0 auto;color:#687687;font-size:13px;line-height:1.55}
+.auth-check-card .auth-status{margin-top:11px;color:#8390a0;font-size:11px;min-height:17px}
+.auth-check-card[data-state="failed"]{background:#fbf0ef;border-color:#e8c9c7;box-shadow:0 18px 55px rgba(144,66,66,.08)}
+.auth-check-card[data-state="failed"] h1{color:#783d3d}
+.auth-check-card[data-state="failed"] .auth-kicker,.auth-check-card[data-state="failed"] .auth-status{color:#a76b68}
+.auth-check-card[data-state="success"]{background:#eff7f1;border-color:#c8e1d0;box-shadow:0 18px 55px rgba(47,112,73,.08)}
+.auth-check-card[data-state="success"] h1{color:#285b3e}
+.auth-check-card[data-state="success"] .auth-kicker,.auth-check-card[data-state="success"] .auth-status{color:#5d8a6c}
+.auth-check-card[data-state="failed"] .primary-btn{background:#b94b4e;border-color:#b94b4e;color:#fff}
+.auth-check-card[data-state="success"] .auth-copy{animation:success-copy-in .48s .22s both}
+@keyframes success-copy-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){.auth-check-card{padding:22px 18px}.auth-orb{width:min(72vw,290px);margin-bottom:22px}}
+@media(prefers-reduced-motion:reduce){.wave-back,.wave-front,.auth-cross path,.auth-check path,.auth-copy{animation:none!important}.auth-check-card,.auth-orb,.auth-wave{transition:none!important}.auth-check-card[data-state="success"] .auth-check path{stroke-dashoffset:0}.auth-check-card[data-state="failed"] .auth-cross path{stroke-dashoffset:0}}
+
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -655,61 +715,3 @@ authenticate();
 </script>
 </body>
 </html>
-<style>
-/* Reliable admin delete control and left-swipe actions. */
-.question-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.question-card .post-copy,.question-card .reply-area,.question-card .thread{user-select:text;-webkit-user-select:text}
-.question-card-tools{display:flex;align-items:center;gap:9px}
-.question-delete-inline{border:1px solid #d9b8b2;background:#fbefed;color:#9a4138;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:750;white-space:nowrap}
-.question-delete-inline:disabled,.question-action:disabled{opacity:.55}
-.question-actions{position:absolute;right:9px;left:auto;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:row;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .18s ease}
-.question-swipe-wrap.is-open .question-actions{opacity:1;pointer-events:auto}
-.question-swipe-wrap.is-open .question-card{transform:translateX(-104px);box-shadow:0 7px 20px rgba(40,35,25,.12)}
-.question-action{width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid #a34f43;border-radius:13px;background:#a34f43;color:#fff;box-shadow:0 4px 12px rgba(70,35,28,.16)}
-.question-cancel-action{background:#fffdf8;border-color:#b9b4a8;color:#59634f}
-.question-action svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.swipe-hint{font-size:10px;color:#8f8b7e;margin-top:10px;opacity:.85}
-@media(prefers-reduced-motion:reduce){.question-card,.question-actions,.question-action{transition:none!important}}
-/* Subscription gate: oversized animated status orb and matching muted atmosphere. */
-body[data-auth-state="loading"]{background:radial-gradient(ellipse at 50% 12%,#dceafa 0,transparent 58%),#edf2f8}
-body[data-auth-state="failed"]{background:radial-gradient(ellipse at 50% 12%,#f2dedd 0,transparent 58%),#f4eceb}
-body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#dceee2 0,transparent 58%),#edf3ee}
-.auth-check-card{width:min(100% - 32px,560px);margin:clamp(28px,8vh,76px) auto 0;padding:clamp(22px,5vw,34px);border:1px solid #dce1e8;border-radius:28px;background:rgba(255,255,255,.82);box-shadow:0 18px 55px rgba(48,65,84,.09);text-align:center;transition:background .65s ease,border-color .65s ease,box-shadow .65s ease}
-.auth-orb{position:relative;width:min(66vw, min(330px, 42vh));aspect-ratio:1;margin:0 auto 25px;border-radius:50%;overflow:hidden;background:#287fe5;box-shadow:0 18px 48px rgba(40,127,229,.23),inset 0 2px 9px rgba(255,255,255,.2);transition:background .65s ease,box-shadow .65s ease}
-.auth-symbol{position:absolute;inset:0;width:100%;height:100%;display:block}
-.auth-wave{opacity:1;transition:opacity .35s ease}
-.wave-shape{transform-box:fill-box;transform-origin:center;fill:#b8e3ff}
-.wave-back{fill:#8bc9ff;opacity:.72}
-.wave-front{fill:#d7efff;opacity:.94}
-.auth-cross,.auth-check{opacity:0;pointer-events:none}
-.auth-cross path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330}
-.auth-check path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230}
-.auth-check-card[data-state="failed"] .auth-orb{background:#d94b50;box-shadow:0 18px 48px rgba(217,75,80,.22),inset 0 2px 9px rgba(255,255,255,.18)}
-.auth-check-card[data-state="failed"] .auth-wave{opacity:0}
-.auth-check-card[data-state="failed"] .auth-cross{opacity:1}
-.auth-check-card[data-state="failed"] .auth-cross path{animation:cross-draw .42s ease-out forwards,cross-pulse-turn 2.2s .42s ease-in-out infinite}
-@keyframes cross-draw{to{stroke-dashoffset:0}}
-@keyframes cross-pulse-turn{0%,100%{transform:rotate(0) scale(1)}17%{transform:rotate(9deg) scale(1.035)}35%{transform:rotate(0) scale(1)}58%{transform:rotate(-8deg) scale(1.025)}76%{transform:rotate(0) scale(1)}}
-.auth-check-card[data-state="success"] .auth-orb{background:#279b68;box-shadow:0 18px 48px rgba(39,155,104,.22),inset 0 2px 9px rgba(255,255,255,.18)}
-.auth-check-card[data-state="success"] .auth-wave{opacity:0}
-.auth-check-card[data-state="success"] .auth-check{opacity:1}
-.auth-check-card[data-state="success"] .auth-check path{animation:check-draw .72s cubic-bezier(.22,1,.36,1) forwards,check-settle .48s .72s cubic-bezier(.22,1,.36,1) both}
-@keyframes check-draw{to{stroke-dashoffset:0}}
-@keyframes check-settle{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
-.auth-copy{transition:color .5s ease}
-.auth-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#7a8796}
-.auth-check-card h1{max-width:none;margin:8px 0 10px;font:600 clamp(25px,6vw,32px)/1.12 Georgia,"Times New Roman",serif;color:#273443}
-.auth-check-card p{max-width:390px;margin:0 auto;color:#687687;font-size:13px;line-height:1.55}
-.auth-check-card .auth-status{margin-top:11px;color:#8390a0;font-size:11px;min-height:17px}
-.auth-check-card[data-state="failed"]{background:#fbf0ef;border-color:#e8c9c7;box-shadow:0 18px 55px rgba(144,66,66,.08)}
-.auth-check-card[data-state="failed"] h1{color:#783d3d}
-.auth-check-card[data-state="failed"] .auth-kicker,.auth-check-card[data-state="failed"] .auth-status{color:#a76b68}
-.auth-check-card[data-state="success"]{background:#eff7f1;border-color:#c8e1d0;box-shadow:0 18px 55px rgba(47,112,73,.08)}
-.auth-check-card[data-state="success"] h1{color:#285b3e}
-.auth-check-card[data-state="success"] .auth-kicker,.auth-check-card[data-state="success"] .auth-status{color:#5d8a6c}
-.auth-check-card[data-state="failed"] .primary-btn{background:#b94b4e;border-color:#b94b4e;color:#fff}
-.auth-check-card[data-state="success"] .auth-copy{animation:success-copy-in .48s .22s both}
-@keyframes success-copy-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:420px){.auth-check-card{padding:22px 18px}.auth-orb{width:min(72vw,290px);margin-bottom:22px}}
-@media(prefers-reduced-motion:reduce){.wave-back,.wave-front,.auth-cross path,.auth-check path,.auth-copy{animation:none!important}.auth-check-card,.auth-orb,.auth-wave{transition:none!important}.auth-check-card[data-state="success"] .auth-check path{stroke-dashoffset:0}.auth-check-card[data-state="failed"] .auth-cross path{stroke-dashoffset:0}}
-</style>
