@@ -7,7 +7,9 @@ function json(data, status = 200) {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store"
+      "cache-control": "no-store",
+      "access-control-allow-origin": "https://gcmkf6tszh-bit.github.io",
+      "vary": "Origin"
     }
   });
 }
@@ -89,6 +91,18 @@ async function checkChannelMembership(userId, botToken) {
 
 async function handleApi(request, env) {
   const url = new URL(request.url);
+  if (request.method === "OPTIONS" && url.pathname.startsWith("/api/")) {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-origin": "https://gcmkf6tszh-bit.github.io",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "access-control-max-age": "86400",
+        "vary": "Origin"
+      }
+    });
+  }
   if (url.pathname === "/api/health" && request.method === "GET") {
     return json({ ok: true, service: "cabot-api", stage: "telegram-auth" });
   }
