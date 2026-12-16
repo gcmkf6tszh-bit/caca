@@ -8,7 +8,7 @@ function json(data, status = 200) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-      "access-control-allow-origin": "https://gcmkf6tszh-bit.github.io",
+      "access-control-allow-origin": "*",
       "vary": "Origin"
     }
   });
@@ -95,7 +95,7 @@ async function handleApi(request, env) {
     return new Response(null, {
       status: 204,
       headers: {
-        "access-control-allow-origin": "https://gcmkf6tszh-bit.github.io",
+        "access-control-allow-origin": "*",
         "access-control-allow-methods": "GET, POST, OPTIONS",
         "access-control-allow-headers": "content-type",
         "access-control-max-age": "86400",
