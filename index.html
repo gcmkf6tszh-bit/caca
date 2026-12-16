@@ -296,6 +296,17 @@ body[data-mood="bad"]{
   background-attachment:fixed!important;
   color:#edf3ed!important;
 }
+/* Owner-only visual preview. It never changes authentication or app access. */
+.auth-preview-launch{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;padding:11px 14px;border:1px solid #c9d2c2;border-radius:999px;background:#344532;color:#fffdf8;font-size:12px;font-weight:700;box-shadow:0 6px 22px rgba(35,55,35,.2)}
+.auth-preview-overlay{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:18px;background:rgba(31,39,34,.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.auth-preview-overlay.open{display:flex}
+.auth-preview-panel{width:100%;max-width:590px;max-height:92vh;overflow:auto;padding:16px;border-radius:26px;background:#f3f0e8;box-shadow:0 24px 80px rgba(0,0,0,.24)}
+.auth-preview-panel .auth-check-card{margin:0 auto;width:100%}
+.auth-preview-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.auth-preview-controls button,.auth-preview-close{min-height:43px;padding:9px 7px;border:1px solid #d6d2c7;border-radius:13px;background:#fffdf8;color:#344532;font-size:11px;font-weight:700}
+.auth-preview-close{display:block;width:100%;margin-top:9px;background:#344532;color:#fffdf8;border-color:#344532}
+@media(max-width:390px){.auth-preview-controls{grid-template-columns:1fr}.auth-preview-controls button{min-height:39px}}
+
 </style>
 </head>
 <body>
@@ -315,6 +326,33 @@ body[data-mood="bad"]{
     <div class="auth-status" id="auth-status">Это займёт несколько секунд</div>
   </div>
   <button class="primary-btn" id="auth-retry" style="display:none;margin:18px auto 0">Повторить проверку</button>
+</div>
+<button id="auth-preview-launch" class="auth-preview-launch" type="button" style="display:none">Предпросмотр проверки</button>
+<div id="auth-preview-overlay" class="auth-preview-overlay" aria-hidden="true">
+  <div class="auth-preview-panel">
+    <div class="auth-check-card" id="auth-preview-card" data-state="loading">
+      <div class="auth-orb" aria-hidden="true">
+        <svg class="auth-symbol auth-wave" viewBox="0 0 200 200" preserveAspectRatio="none">
+          <path class="wave-shape wave-back" d="M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z"><animate attributeName="d" dur="4.8s" repeatCount="indefinite" values="M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z;M-10 111 C18 147 42 147 70 111 S122 75 150 111 S190 147 210 111 L210 210 L-10 210 Z;M-10 78 C18 34 42 34 70 78 S122 122 150 78 S190 34 210 78 L210 210 L-10 210 Z;M-10 91 C18 45 42 45 70 91 S122 137 150 91 S190 45 210 91 L210 210 L-10 210 Z"/></path>
+          <path class="wave-shape wave-front" d="M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z"><animate attributeName="d" dur="3.8s" repeatCount="indefinite" values="M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z;M-10 92 C18 48 45 48 73 92 S127 136 155 92 S190 48 210 92 L210 210 L-10 210 Z;M-10 125 C18 169 45 169 73 125 S127 81 155 125 S190 169 210 125 L210 210 L-10 210 Z;M-10 112 C18 68 45 68 73 112 S127 156 155 112 S190 68 210 112 L210 210 L-10 210 Z"/></path>
+        </svg>
+        <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
+        <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
+      </div>
+      <div class="auth-copy">
+        <div class="auth-kicker">CABOT · ПРЕДПРОСМОТР</div>
+        <h1 id="auth-preview-title">Проверяем подписку</h1>
+        <p id="auth-preview-message">Это только демонстрация внешнего вида экрана.</p>
+        <div class="auth-status" id="auth-preview-status">Настоящая проверка доступа не меняется</div>
+      </div>
+    </div>
+    <div class="auth-preview-controls" aria-label="Состояния для предпросмотра">
+      <button type="button" data-auth-preview="loading">🔵 Проверка</button>
+      <button type="button" data-auth-preview="failed">🔴 Не пройдена</button>
+      <button type="button" data-auth-preview="success">🟢 Пройдена</button>
+    </div>
+    <button type="button" id="auth-preview-close" class="auth-preview-close">Закрыть предпросмотр</button>
+  </div>
 </div>
 <div class="shell">
 <header class="top"><div class="brand"><div class="logo">c</div><div><div class="brand-name">cabot</div><div class="brand-sub">пространство канала</div></div></div><div class="demo">BETA</div></header>
@@ -504,6 +542,7 @@ async function authenticate(){
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
+    if(authenticatedUser?.isAdmin) $("auth-preview-launch").style.display="block";
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
     try{
       const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
@@ -520,6 +559,32 @@ async function authenticate(){
   }
 }
 $("auth-retry").addEventListener("click",authenticate);
+function setAuthPreview(state){
+  const card=$("auth-preview-card");
+  card.dataset.state=state;
+  const copy={
+    loading:["Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд"],
+    failed:["Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку"],
+    success:["Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…"]
+  }[state];
+  $("auth-preview-title").textContent=copy[0];
+  $("auth-preview-message").textContent=copy[1];
+  $("auth-preview-status").textContent=copy[2];
+}
+$("auth-preview-launch").addEventListener("click",()=>{
+  if(!authenticatedUser?.isAdmin)return;
+  setAuthPreview("loading");
+  $("auth-preview-overlay").classList.add("open");
+  $("auth-preview-overlay").setAttribute("aria-hidden","false");
+});
+$("auth-preview-overlay").addEventListener("click",e=>{
+  if(e.target.id==="auth-preview-overlay"||e.target.id==="auth-preview-close"){
+    $("auth-preview-overlay").classList.remove("open");
+    $("auth-preview-overlay").setAttribute("aria-hidden","true");
+  }
+  const choice=e.target.closest("[data-auth-preview]");
+  if(choice)setAuthPreview(choice.dataset.authPreview);
+});
 authenticate();
 })();
 </script>
