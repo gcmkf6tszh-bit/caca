@@ -495,6 +495,7 @@ authenticate();
 /* Compact swipe-to-reveal deletion */
 .question-swipe-wrap{position:relative;overflow:hidden;border-radius:20px;margin:12px 0;isolation:isolate}
 .question-actions{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none}
+.question-actions{transition:opacity .18s ease}
 .question-swipe-wrap.is-open .question-actions{opacity:1;pointer-events:auto}
 .question-card{position:relative;z-index:2;margin:0;touch-action:pan-y;transform:translateX(0);transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s ease;will-change:transform}
 .question-swipe-wrap.is-open .question-card{transform:translateX(62px);box-shadow:0 7px 20px rgba(40,35,25,.12)}
