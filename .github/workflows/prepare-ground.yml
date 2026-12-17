@@ -1,0 +1,71 @@
+name: Prepare Cabot Run ground texture
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prepare-ground.yml"
+permissions:
+  contents: write
+jobs:
+  prepare-ground:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recolor only the connected dark matte above and around the grass
+        run: |
+          python -m pip install --quiet pillow numpy
+          python - <<'PY'
+          from urllib.request import urlopen
+          from io import BytesIO
+          from collections import deque
+          import numpy as np
+          from PIL import Image
+
+          source = "https://github.com/user-attachments/assets/c2cac29a-ad4d-4801-8b35-010a14c0b3e7"
+          req = urlopen(source, timeout=30)
+          image = Image.open(BytesIO(req.read())).convert("RGB")
+          pixels = np.array(image)
+          h, w, _ = pixels.shape
+          if (w, h) != (1280, 720):
+              raise SystemExit(f"Unexpected source dimensions: {w}x{h}")
+
+          y0, y1 = 120, 650
+          region = pixels[y0:y1]
+          high = region.max(axis=2)
+          low = region.min(axis=2)
+          eligible = (high < 65) & ((high - low) < 28)
+          seen = np.zeros(eligible.shape, dtype=np.bool_)
+          queue = deque()
+
+          for x in range(w):
+              if eligible[0, x]: seen[0, x] = True; queue.append((0, x))
+              if eligible[-1, x] and not seen[-1, x]: seen[-1, x] = True; queue.append((y1-y0-1, x))
+          for y in range(y1-y0):
+              if eligible[y, 0] and not seen[y, 0]: seen[y, 0] = True; queue.append((y, 0))
+              if eligible[y, -1] and not seen[y, -1]: seen[y, -1] = True; queue.append((y, w-1))
+
+          while queue:
+              y, x = queue.popleft()
+              if y and eligible[y-1, x] and not seen[y-1, x]:
+                  seen[y-1, x] = True; queue.append((y-1, x))
+              if y+1 < y1-y0 and eligible[y+1, x] and not seen[y+1, x]:
+                  seen[y+1, x] = True; queue.append((y+1, x))
+              if x and eligible[y, x-1] and not seen[y, x-1]:
+                  seen[y, x-1] = True; queue.append((y, x-1))
+              if x+1 < w and eligible[y, x+1] and not seen[y, x+1]:
+                  seen[y, x+1] = True; queue.append((y, x+1))
+
+          region[seen] = (190, 226, 250)
+          Image.fromarray(pixels, "RGB").save("assets/ground.png", optimize=True)
+          print(f"Saved assets/ground.png; recolored {int(seen.sum())} pixels; bottom strip and green pixels preserved.")
+          PY
+      - name: Commit prepared texture
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ground.png
+          git commit -m "Add pastel-sky Cabot Run ground texture" || echo "No texture changes"
+          git push
