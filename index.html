@@ -15,15 +15,7 @@ input,textarea,select{font-size:16px!important}
 .game-launch-crate{bottom:38px!important}
 </style>
 <script>
-(function(){
-  let lastTouchEnd=0;
-  document.addEventListener("touchend",function(event){
-    const now=Date.now();
-    if(now-lastTouchEnd<=300)event.preventDefault();
-    lastTouchEnd=now;
-  },{passive:false});
-  document.addEventListener("dblclick",function(event){event.preventDefault();},{passive:false});
-})();
+/* Keep mobile tap/click events intact for Telegram WebView controls. */
 </script>
 <meta name="theme-color" content="#f3f0e8">
 <title>cabot — пространство канала</title>
