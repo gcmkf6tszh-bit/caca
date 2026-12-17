@@ -1046,7 +1046,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=3"
  };
- function load(url,cors=false){return new Promise(resolve=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
+ function load(url,cors=false){return new Promise(resolve=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>{if(!cors){resolve(null);return}const fallback=new Image();fallback.onload=()=>resolve(fallback);fallback.onerror=()=>resolve(null);fallback.src=url};im.src=url})}
  function keyImage(im,mode){
   if(!im)return null;
   try{
@@ -1054,15 +1054,23 @@ document.addEventListener("DOMContentLoaded",()=>{
    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
    if(mode==="edgeBlack"){
-    // Recolor only neutral near-black background at the very top of the source.
-    // Keep every pixel below this band unchanged, including the black bottom strip and dark green grass.
-    const w=c.width,h=c.height,topLimit=Math.min(140,h);
-    for(let y=0;y<topLimit;y++){
-     for(let xx=0;xx<w;xx++){
-      const i=(y*w+xx)*4,r=p[i],g=p[i+1],b=p[i+2];
-      const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-      if(hi<55&&hi-lo<27){p[i]=190;p[i+1]=226;p[i+2]=250;}
-     }
+    // Recolor neutral near-black matte connected to the visible terrain crop edges.
+    // The game draws source rows 120..720; keep the lower black strip (650+) untouched.
+    const w=c.width,h=c.height,y0=Math.min(120,h),y1=Math.min(650,h);
+    const seen=new Uint8Array(w*h),stack=[];
+    const isBg=(n)=>{
+     const y=Math.floor(n/w);if(y<y0||y>=y1)return false;
+     const i=n*4,hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]);
+     return hi<65&&hi-lo<28;
+    };
+    for(let xx=0;xx<w;xx++){stack.push(y0*w+xx,(y1-1)*w+xx);}
+    for(let yy=y0;yy<y1;yy++){stack.push(yy*w,yy*w+w-1);}
+    while(stack.length){
+     const n=stack.pop();if(n<0||n>=w*h||seen[n]||!isBg(n))continue;
+     seen[n]=1;const i=n*4;p[i]=190;p[i+1]=226;p[i+2]=250;
+     const xx=n%w,yy=Math.floor(n/w);
+     if(xx>0)stack.push(n-1);if(xx<w-1)stack.push(n+1);
+     if(yy>y0)stack.push(n-w);if(yy<y1-1)stack.push(n+w);
     }
    }else for(let i=0;i<p.length;i+=4){
     const r=p[i],g=p[i+1],b=p[i+2];
