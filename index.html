@@ -1085,7 +1085,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220;
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
- let objects=[],last=0,animTick=0,walkFrame=0;
+ let objects=[],last=0,animTick=0,walkFrame=0,groundScroll=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
   {x:0,y:0,w:64,h:80},
@@ -1095,9 +1095,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  ];
  function drawGround(){
   if(groundArt){
-   // Use only the lower terrain portion of the source image; leave the sky transparent.
-   // One terrain pass only: the source already contains its grass edge.
-   ctx.drawImage(groundArt,0,120,1280,600,0,ground,960,420-ground);
+   // Tile the terrain and scroll it at the same speed as the obstacles.
+   const tileW=960,offset=groundScroll%tileW,x=-offset;
+   ctx.drawImage(groundArt,0,120,1280,600,x,ground,tileW,420-ground);
+   ctx.drawImage(groundArt,0,120,1280,600,x+tileW,ground,tileW,420-ground);
   }else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground)}
  }
  function drawCactus(o){
@@ -1147,6 +1148,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);
+  groundScroll=(groundScroll+speed*dt)%960;
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
    const height=[145,114,152,118][variant],width=[136,140,146,140][variant];
