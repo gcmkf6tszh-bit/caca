@@ -1088,13 +1088,21 @@ document.addEventListener("DOMContentLoaded",()=>{
   }else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground)}
  }
  function drawCactus(o){
-  if(cactusArt){
-   const r=cactusRects[o.variant%cactusRects.length];
-   ctx.drawImage(cactusArt,r.x,r.y,r.w,r.h,o.x,o.y,o.w,o.h);
-  }else{
-   ctx.fillStyle="#2e7a37";ctx.fillRect(o.x+o.w/2-8,o.y,16,o.h);
-   ctx.fillRect(o.x+4,o.y+o.h/2,10,12);ctx.fillRect(o.x+o.w-14,o.y+o.h/3,10,12);
-  }
+  // Detailed cactus artwork drawn locally so it does not depend on a remote sprite.
+  const x=o.x,y=o.y,w=o.w,h=o.h,v=o.variant%4;
+  ctx.save();ctx.translate(x,y);ctx.scale(w/100,h/140);
+  const body=ctx.createLinearGradient(22,0,78,0);
+  body.addColorStop(0,"#174d2b");body.addColorStop(.28,"#3d9147");body.addColorStop(.58,"#68ad58");body.addColorStop(1,"#205b32");
+  ctx.fillStyle=body;
+  if(v!==1){ctx.beginPath();ctx.moveTo(66,86);ctx.lineTo(66,58);ctx.quadraticCurveTo(66,47,77,47);ctx.quadraticCurveTo(88,47,88,58);ctx.lineTo(88,78);ctx.lineTo(75,78);ctx.lineTo(75,91);ctx.closePath();ctx.fill();}
+  if(v===1||v===3){ctx.beginPath();ctx.moveTo(28,78);ctx.lineTo(13,78);ctx.lineTo(13,54);ctx.quadraticCurveTo(13,43,23,43);ctx.quadraticCurveTo(33,43,33,54);ctx.lineTo(33,65);ctx.lineTo(40,65);ctx.lineTo(40,83);ctx.lineTo(28,83);ctx.closePath();ctx.fill();}
+  ctx.beginPath();ctx.moveTo(35,137);ctx.lineTo(35,18);ctx.quadraticCurveTo(35,3,50,3);ctx.quadraticCurveTo(65,3,65,18);ctx.lineTo(65,137);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(12,65,31,.42)";ctx.lineWidth=2;
+  for(let k=0;k<4;k++){const xx=40+k*7;ctx.beginPath();ctx.moveTo(xx,18);ctx.quadraticCurveTo(xx-3,72,xx,135);ctx.stroke();}
+  ctx.strokeStyle="rgba(205,232,153,.78)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(45,17);ctx.quadraticCurveTo(42,65,45,128);ctx.stroke();
+  ctx.strokeStyle="rgba(230,239,177,.85)";ctx.lineWidth=1;
+  for(let yy=24;yy<130;yy+=13){for(const xx of [38,49,60]){ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-3,yy-4);ctx.stroke();}}
+  ctx.restore();
  }
  function drawPlayer(){
   if(playerArt){
