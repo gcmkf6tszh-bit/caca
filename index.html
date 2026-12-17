@@ -1149,13 +1149,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects.forEach(o=>o.x-=speed*dt);
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
-   const height=[83,65,88,68][variant],width=[77,90,81,90][variant];
+   const height=[105,82,110,85][variant],width=[98,115,105,115][variant];
    objects.push({x:990,y:ground-height,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x>-110);
   score+=Math.floor(dt);speed=Math.min(11.5,5.5+score/1100);scoreLabel.textContent=score;
   for(const o of objects){
-   if(player.x+player.w-38>o.x+32&&player.x+38<o.x+o.w-32&&player.y+player.h-34>o.y+30){
+   if(player.x+player.w-10>o.x+4&&player.x+10<o.x+o.w-4&&player.y+player.h-8>o.y+4){
     running=false;hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";
     start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
    }
