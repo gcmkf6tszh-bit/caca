@@ -1155,7 +1155,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects=objects.filter(o=>o.x>-110);
   score+=Math.floor(dt);speed=Math.min(11.5,5.5+score/1100);scoreLabel.textContent=score;
   for(const o of objects){
-   if(player.x+player.w-13>o.x+7&&player.x+13<o.x+o.w-7&&player.y+player.h-7>o.y+7){
+   if(player.x+player.w-18>o.x+14&&player.x+18<o.x+o.w-14&&player.y+player.h-12>o.y+12){
     running=false;hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";
     start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
    }
