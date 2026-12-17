@@ -81,18 +81,7 @@ async function authenticate(initData, env) {
   try { verified = await verifyTelegramInitData(initData, env.BOT_TOKEN); }
   catch { return { response: json({ error: "auth_verification_failed" }, 500) }; }
   if (!verified.ok) return { response: json({ error: "unauthorized", reason: verified.reason }, 401) };
-  try {
-    const member = await checkChannelMembership(verified.user.id, env.BOT_TOKEN);
-    const isMember = [ "creator", "administrator", "member" ].includes(member.status) ||
-      (member.status === "restricted" && member.is_member === true);
-    if (!isMember) return { response: json({ error: "channel_subscription_required" }, 403) };
-    verified.member = member;
-  } catch (error) {
-    const diagnostic = typeof error?.message === "string" && /^telegram_(?:http_\d+|api_\d+|invalid_response_http_\d+)$/.test(error.message)
-      ? error.message : "telegram_request_failed";
-    return { response: json({ error: "membership_check_unavailable", diagnostic }, 502) };
-  }
-  return { user: verified.user, member: verified.member };
+  return { user: verified.user };
 }
 async function ensureProfile(db, user) {
   const now = Math.floor(Date.now() / 1000);
@@ -133,16 +122,17 @@ async function handleApi(request, env) {
       username: verified.user.username || null, photo_url: verified.user.photo_url || null
     }});
   }
-  if (path === "/api/subscription" && request.method === "POST") {
+  if (path === "/api/roles" && request.method === "POST") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-    const auth = await authenticate(body?.initData, env);
-    if (auth.response) return auth.response;
-    const isAdmin = ["creator", "administrator"].includes(auth.member?.status);
-    const isOwner = auth.member?.status === "creator";
-    return json({ ok: true, stage: "channel_membership", isMember: true, user: {
-      id: auth.user.id, isAdmin, isOwner
-    }});
+    const identity = await authenticate(body?.initData, env);
+    if (identity.response) return identity.response;
+    try {
+      const member = await getChannelMember(identity.user.id, env.BOT_TOKEN);
+      return json({ ok: true, isAdmin: ["creator", "administrator"].includes(member.status), isOwner: member.status === "creator" });
+    } catch {
+      return json({ ok: true, isAdmin: false, isOwner: false, roleLookupUnavailable: true });
+    }
   }
   if (path === "/api/admin/register-webhook" && request.method === "POST") {
     if (!env.WEBHOOK_SECRET) return json({ error: "server_not_configured", diagnostic: "webhook_secret_missing" }, 503);
