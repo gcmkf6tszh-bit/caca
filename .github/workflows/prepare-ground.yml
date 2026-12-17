@@ -32,7 +32,7 @@ jobs:
           if (w, h) != (1280, 720):
               raise SystemExit(f"Unexpected source dimensions: {w}x{h}")
 
-          y0, y1 = 120, 650
+          y0, y1 = 0, 650
           region = pixels[y0:y1]
           high = region.max(axis=2)
           low = region.min(axis=2)
