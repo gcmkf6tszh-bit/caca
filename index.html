@@ -1084,7 +1084,7 @@ $("auth-preview-overlay").addEventListener("click",e=>{
  }
  function drawPlayer(){
   if(playerArt){
-   const frame=player.jump?12:running?(4+(walkFrame%4)):0;
+   const frame=player.jump?12:running?(8+(walkFrame%4)):0;
    const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;
    ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,player.x,player.y,player.w,player.h);
   }else{
