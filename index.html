@@ -1107,9 +1107,12 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.globalCompositeOperation="screen";
    ctx.fillStyle="#52783f";
    ctx.fillRect(0,ground,960,420-ground);
+   // Keep the terrain texture visible without bringing back its black matte.
+   ctx.globalAlpha=0.55;
    // Tile the terrain image and shift both tiles each animation frame.
    ctx.drawImage(groundArt,0,120,1280,600,-offset,ground,terrainWidth,420-ground);
    ctx.drawImage(groundArt,0,120,1280,600,terrainWidth-offset,ground,terrainWidth,420-ground);
+   ctx.globalAlpha=1;
    ctx.restore();
   }else{
    // Visible moving detail even if the terrain image fails to load.
@@ -1164,8 +1167,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.globalCompositeOperation="screen";
    ctx.fillStyle="#52783f";
    ctx.fillRect(0,ground,960,18);
+   ctx.globalAlpha=0.55;
    ctx.drawImage(groundArt,0,120,1280,52,-offset,ground,terrainWidth,18);
    ctx.drawImage(groundArt,0,120,1280,52,terrainWidth-offset,ground,terrainWidth,18);
+   ctx.globalAlpha=1;
    ctx.restore();
   }else{
    ctx.fillStyle="#6e9d50";ctx.fillRect(0,ground,960,5);
