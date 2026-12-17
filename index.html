@@ -1057,17 +1057,21 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(mode==="dark"){
      if(r<48&&g<52&&b<58)p[i+3]=0;
      else if(r<75&&g<78&&b<85)p[i+3]=Math.max(0,Math.min(255,(Math.max(r,g,b)-45)*8));
-    }else if(r<12&&g<12&&b<12){p[i+3]=0}
+    }else if(mode==="black"){
+     const v=Math.max(r,g,b);
+     if(v<24&&Math.min(r,g,b)<20)p[i+3]=0;
+     else if(v<48&&Math.min(r,g,b)<34)p[i+3]=Math.round(p[i+3]*(v-24)/24);
+    }
    }
    x.putImageData(d,0,0);return c;
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
  let groundArt=null,cactusArt=null,playerArt=null;
  Promise.all([load(urls.ground),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
-  groundArt=g;cactusArt=keyImage(c,"black");playerArt=p;draw();
+  groundArt=keyImage(g,"black");cactusArt=keyImage(c,"black");playerArt=p;draw();
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220;
- const player={x:125,y:8,w:58,h:60,vy:0,jump:false};
+ const player={x:120,y:8,w:65,h:67,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
@@ -1079,9 +1083,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGround(){
   if(groundArt){
    // Use only the lower terrain portion of the source image; leave the sky transparent.
+   // One terrain pass only: the source already contains its grass edge.
    ctx.drawImage(groundArt,0,120,1280,600,0,ground,960,420-ground);
-   // Draw the grass edge separately from the same texture to replace the old green baseline.
-   ctx.drawImage(groundArt,0,125,1280,105,0,ground-34,960,38);
   }else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground)}
  }
  function drawCactus(o){
@@ -1103,8 +1106,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
  }
  function draw(){
-  ctx.clearRect(0,0,960,420);ctx.fillStyle="#dbe8d4";ctx.fillRect(0,0,960,420);
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
+  ctx.setTransform(1.06,0,0,1.06,-28.8,-12.6);
+  ctx.fillStyle="#dbe8d4";ctx.fillRect(0,0,960,420);
   drawGround();objects.forEach(drawCactus);drawPlayer();
+  ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
  }
