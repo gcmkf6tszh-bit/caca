@@ -936,53 +936,43 @@ function setAuthState(state,title,message,status){
   $("auth-status").textContent=status||"";
 }
 let authAttempt=0;
-async function authenticate(){
-  const attempt=++authAttempt;
-  const gate=$("auth-gate"), retry=$("auth-retry"), shell=document.querySelector(".shell");
-  retry.style.display="none";
+function authenticate(){
+  const gate=$("auth-gate"),shell=document.querySelector(".shell");
   const telegramApp=getTelegramWebApp();
   const initData=typeof telegramApp?.initData==="string"?telegramApp.initData:"";
-  const telegramUser=telegramApp?.initDataUnsafe?.user;
-  if(!telegramUser?.id){
-    setAuthState("failed","Не удалось получить профиль Telegram","Закрой Cabot и открой его через меню бота ещё раз.","Telegram user data unavailable");
-    retry.style.display="inline-block";return;
-  }
-  try{telegramApp.ready();telegramApp.expand();}catch(e){}
+  const telegramUser=telegramApp?.initDataUnsafe?.user||{};
+  try{telegramApp?.ready();telegramApp?.expand();}catch(e){}
   authenticatedUser={
-    id:telegramUser.id,
-    first_name:telegramUser.first_name||"",
+    id:telegramUser.id||0,
+    first_name:telegramUser.first_name||"Гость",
     last_name:telegramUser.last_name||"",
     username:telegramUser.username||null,
     photo_url:telegramUser.photo_url||null,
-    isAdmin:false,
-    isOwner:false
+    isAdmin:false,isOwner:false
   };
   telegramInitData=initData;
-  setAuthState("success","Cabot открыт","Добро пожаловать!","Вход без проверки подписки и без ожидания сервера");
+  setAuthState("success","Cabot открыт","Добро пожаловать!","Вход без проверок Telegram и подписки");
   gate.style.display="none";
   shell.classList.add("authed");
   render();
   if(initData){
     fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/roles",{
-      method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({initData}),cache:"no-store"
+      method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData}),cache:"no-store"
     }).then(async response=>response.ok?response.json():null).then(roles=>{
-      if(!roles||attempt!==authAttempt)return;
+      if(!roles)return;
       authenticatedUser={...authenticatedUser,isAdmin:!!roles.isAdmin,isOwner:!!roles.isOwner};
       if(authenticatedUser.isOwner)$("auth-preview-launch").style.display="block";
       if(authenticatedUser.isOwner)$("loved-admin-launch").style.display="block";
     }).catch(error=>console.warn("Cabot optional role lookup failed",error));
     fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{
       method:"POST",headers:{"x-telegram-init-data":initData}
-    }).then(async response=>{
-      const data=await response.json();
-      if(!response.ok)console.warn("Cabot webhook registration:",data?.diagnostic||data?.error||response.status);
     }).catch(error=>console.warn("Cabot webhook registration request failed",error));
   }
   loadChannelPosts().then(()=>renderFeed()).catch(error=>console.warn("Cabot feed load failed",error));
   loadQuestions().catch(error=>{console.warn("Cabot questions load failed",error);serverQuestions=[];});
   loadLovedPosts().catch(error=>{console.warn("Cabot Loved load failed",error);$("loved-post-list").textContent="Не удалось загрузить записи.";});
-}$("auth-retry").addEventListener("click",authenticate);
+}
+$("auth-retry").addEventListener("click",authenticate);
 function setAuthPreview(state){
   const card=$("auth-preview-card");
   card.dataset.state=state;
