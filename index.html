@@ -1155,7 +1155,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   player.y+=player.vy*dt;player.vy+=.68*dt;
-  if(player.y>=ground-player.h+8){player.y=ground-player.h+8;player.vy=0;player.jump=false}
+  if(player.y>=ground-player.h+24){player.y=ground-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;
   if(!objects.length||objects[objects.length-1].x<590){
@@ -1187,7 +1187,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function startGame(){
   cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;objects=[];animTick=0;walkFrame=0;
-  player.y=ground-player.h+8;player.vy=0;player.jump=false;running=true;
+  player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
  }
