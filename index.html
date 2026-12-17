@@ -1052,7 +1052,20 @@ document.addEventListener("DOMContentLoaded",()=>{
    const c=document.createElement("canvas");c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
-   for(let i=0;i<p.length;i+=4){
+   if(mode==="edgeBlack"){
+    // Remove only dark background connected to the image edges, preserving dark details inside the grass.
+    const w=c.width,h=c.height,seen=new Uint8Array(w*h),stack=[];
+    const isBg=(n)=>{const i=n*4;return p[i]<52&&p[i+1]<52&&p[i+2]<52};
+    for(let xx=0;xx<w;xx++){stack.push(xx, (h-1)*w+xx);}
+    for(let yy=0;yy<h;yy++){stack.push(yy*w,yy*w+w-1);}
+    while(stack.length){
+     const n=stack.pop();if(n<0||n>=w*h||seen[n]||!isBg(n))continue;
+     seen[n]=1;const i=n*4;p[i+3]=0;
+     const xx=n%w,yy=Math.floor(n/w);
+     if(xx>0)stack.push(n-1);if(xx<w-1)stack.push(n+1);
+     if(yy>0)stack.push(n-w);if(yy<h-1)stack.push(n+w);
+    }
+   }else for(let i=0;i<p.length;i+=4){
     const r=p[i],g=p[i+1],b=p[i+2];
     if(mode==="dark"){
      if(r<48&&g<52&&b<58)p[i+3]=0;
@@ -1068,7 +1081,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  let groundArt=null,cactusArt=null,playerArt=null;
  Promise.all([load(urls.ground),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
-  groundArt=keyImage(g,"black");cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
+  groundArt=keyImage(g,"edgeBlack");cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220;
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
