@@ -1055,7 +1055,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(mode==="edgeBlack"){
     // Remove only dark background connected to the image edges, preserving dark details inside the grass.
     const w=c.width,h=c.height,seen=new Uint8Array(w*h),stack=[];
-    const isBg=(n)=>{const i=n*4;return p[i]<52&&p[i+1]<52&&p[i+2]<52};
+    const isBg=(n)=>{const i=n*4;return p[i]<90&&p[i+1]<90&&p[i+2]<90};
     for(let xx=0;xx<w;xx++){stack.push(xx, (h-1)*w+xx);}
     for(let yy=0;yy<h;yy++){stack.push(yy*w,yy*w+w-1);}
     while(stack.length){
