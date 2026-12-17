@@ -1084,7 +1084,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   groundArt=keyImage(g,"edgeBlack");cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220;
- const player={x:120,y:8,w:78,h:80,vy:0,jump:false};
+ const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
@@ -1139,7 +1139,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
  }
- function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-18;player.jump=true}}
+ function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-19;player.jump=true}}
  function frame(t){
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
@@ -1149,7 +1149,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects.forEach(o=>o.x-=speed*dt);
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
-   const height=[92,72,98,76][variant],width=[86,100,90,100][variant];
+   const height=[83,65,88,68][variant],width=[77,90,81,90][variant];
    objects.push({x:990,y:ground-height,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x>-110);
