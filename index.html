@@ -617,8 +617,8 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <div class="toast" id="toast" role="status"></div>
 <script>
 (()=>{
-const tg=window.Telegram?.WebApp;
-try{tg?.ready();tg?.expand();}catch(e){}
+const getTelegramWebApp=()=>window.Telegram?.WebApp;
+try{getTelegramWebApp()?.ready();getTelegramWebApp()?.expand();}catch(e){}
 const $=id=>document.getElementById(id);
 let authenticatedUser=null;
 const demoPosts=[
@@ -941,15 +941,18 @@ async function authenticate(){
   const gate=$("auth-gate"), retry=$("auth-retry"), shell=document.querySelector(".shell");
   retry.style.display="none";
   setAuthState("loading","Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд");
-  if(!tg?.initData){
-    setAuthState("failed","Открой через Telegram","Для проверки подписки открой Cabot через кнопку меню бота.","Проверка не выполнена");
+  const telegramApp=getTelegramWebApp();
+  const initData=typeof telegramApp?.initData==="string"?telegramApp.initData:"";
+  if(!initData){
+    setAuthState("failed","Telegram не передал данные","Закрой мини-приложение и открой Cabot через меню бота ещё раз. Если ошибка повторится, проверим запуск Telegram WebApp.","Данные Telegram не получены");
     retry.style.display="inline-block";return;
   }
+  try{telegramApp.ready();telegramApp.expand();}catch(e){}
   const authController=new AbortController();
   let timeoutId;
   try{
     const request=(async()=>{
-      const res=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:authController.signal});
+      const res=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData}),signal:authController.signal});
       return {response:res,result:await res.json()};
     })();
     const timeout=new Promise((_,reject)=>{
@@ -970,7 +973,7 @@ async function authenticate(){
       else setAuthState("failed","Не удалось проверить доступ","Сервер временно не смог завершить проверку ("+(result?.diagnostic||result?.error||result?.reason||"ошибка сервера")+"). Попробуй ещё раз.","Проверка не завершена");
       retry.style.display="inline-block";return;
     }
-    authenticatedUser=result.user;telegramInitData=tg.initData;
+    authenticatedUser=result.user;telegramInitData=initData;
     if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block";
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Открываем Cabot…");
     gate.style.display="none";shell.classList.add("authed");render();
