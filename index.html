@@ -954,16 +954,15 @@ async function authenticate(){
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
     if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block";
-    setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
-    try{
-      const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
-      const hookResult=await hookResponse.json();
-      if(!hookResponse.ok)console.warn("Cabot webhook registration:",hookResult?.diagnostic||hookResult?.error||hookResponse.status);
-      else console.info("Cabot Telegram webhook registered");
-    }catch(hookError){console.warn("Cabot webhook registration request failed",hookError);}
-    await loadChannelPosts();try{await loadQuestions()}catch(questionError){console.warn("Cabot questions load failed",questionError);serverQuestions=[];} try{await loadLovedPosts()}catch(lovedError){console.warn("Cabot Loved load failed",lovedError);$("loved-post-list").textContent="Не удалось загрузить записи."; }
-    await new Promise(resolve=>setTimeout(resolve,950));
+    setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Открываем Cabot…");
     gate.style.display="none";shell.classList.add("authed");render();
+    // Load secondary content after opening the app so it cannot delay subscription verification.
+    fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}})
+      .then(async response=>{const data=await response.json();if(!response.ok)console.warn("Cabot webhook registration:",data?.diagnostic||data?.error||response.status);})
+      .catch(error=>console.warn("Cabot webhook registration request failed",error));
+    loadChannelPosts().then(()=>renderFeed()).catch(error=>console.warn("Cabot feed load failed",error));
+    loadQuestions().catch(error=>{console.warn("Cabot questions load failed",error);serverQuestions=[];});
+    loadLovedPosts().catch(error=>{console.warn("Cabot Loved load failed",error);$("loved-post-list").textContent="Не удалось загрузить записи.";});
   }catch(error){
     setAuthState("failed","Ошибка соединения","Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.","Проверка не завершена");
     retry.style.display="inline-block";
