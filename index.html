@@ -1046,7 +1046,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=3"
  };
- function load(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
+ function load(url,cors=false){return new Promise(resolve=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
  function keyImage(im,mode){
   if(!im)return null;
   try{
@@ -1054,22 +1054,15 @@ document.addEventListener("DOMContentLoaded",()=>{
    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
    if(mode==="edgeBlack"){
-    // Remove only dark background connected to the image edges, preserving dark details inside the grass.
-    const w=c.width,h=c.height,seen=new Uint8Array(w*h),stack=[];
-    // Remove enclosed near-black background pixels too, while preserving dark green grass.
-    for(let i=0;i<p.length;i+=4){
-     const r=p[i],g=p[i+1],b=p[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-     if(hi<105&&hi-lo<30)p[i+3]=0;
-    }
-    const isBg=(n)=>{const i=n*4;const hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]);return hi<125&&hi-lo<42};
-    for(let xx=0;xx<w;xx++){stack.push(xx, (h-1)*w+xx);}
-    for(let yy=0;yy<h;yy++){stack.push(yy*w,yy*w+w-1);}
-    while(stack.length){
-     const n=stack.pop();if(n<0||n>=w*h||seen[n]||!isBg(n))continue;
-     seen[n]=1;const i=n*4;p[i+3]=0;
-     const xx=n%w,yy=Math.floor(n/w);
-     if(xx>0)stack.push(n-1);if(xx<w-1)stack.push(n+1);
-     if(yy>0)stack.push(n-w);if(yy<h-1)stack.push(n+w);
+    // Recolor only neutral near-black background at the very top of the source.
+    // Keep every pixel below this band unchanged, including the black bottom strip and dark green grass.
+    const w=c.width,h=c.height,topLimit=Math.min(140,h);
+    for(let y=0;y<topLimit;y++){
+     for(let xx=0;xx<w;xx++){
+      const i=(y*w+xx)*4,r=p[i],g=p[i+1],b=p[i+2];
+      const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+      if(hi<55&&hi-lo<27){p[i]=190;p[i+1]=226;p[i+2]=250;}
+     }
     }
    }else for(let i=0;i<p.length;i+=4){
     const r=p[i],g=p[i+1],b=p[i+2];
@@ -1086,7 +1079,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
  let groundArt=null,cactusArt=null,playerArt=null;
- Promise.all([load(urls.ground),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
+ Promise.all([load(urls.ground,true),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
   groundArt=keyImage(g,"edgeBlack");cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0;
