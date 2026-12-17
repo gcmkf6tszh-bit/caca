@@ -51,21 +51,22 @@ async function verifyTelegramInitData(initData, botToken) {
 async function checkChannelMembership(userId, botToken) {
   const response = await fetch("https://api.telegram.org/bot" + botToken + "/getChatMember", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId })
+    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId }),
+    signal: AbortSignal.timeout(8000)
   });
   let result;
   try { result = await response.json(); } catch { throw new Error("telegram_invalid_response_http_" + response.status); }
   if (!response.ok) throw new Error("telegram_http_" + response.status);
   if (!result.ok || !result.result) throw new Error("telegram_api_" + (Number.isInteger(result.error_code) ? result.error_code : "unknown"));
   const member = result.result;
-  return [ "creator", "administrator", "member" ].includes(member.status) ||
-    (member.status === "restricted" && member.is_member === true);
+  return member;
 }
 
 async function getChannelMember(userId, botToken) {
   const response = await fetch("https://api.telegram.org/bot" + botToken + "/getChatMember", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId })
+    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId }),
+    signal: AbortSignal.timeout(8000)
   });
   let result;
   try { result = await response.json(); } catch { throw new Error("telegram_invalid_response_http_" + response.status); }
@@ -81,14 +82,17 @@ async function authenticate(initData, env) {
   catch { return { response: json({ error: "auth_verification_failed" }, 500) }; }
   if (!verified.ok) return { response: json({ error: "unauthorized", reason: verified.reason }, 401) };
   try {
-    const isMember = await checkChannelMembership(verified.user.id, env.BOT_TOKEN);
+    const member = await checkChannelMembership(verified.user.id, env.BOT_TOKEN);
+    const isMember = [ "creator", "administrator", "member" ].includes(member.status) ||
+      (member.status === "restricted" && member.is_member === true);
     if (!isMember) return { response: json({ error: "channel_subscription_required" }, 403) };
+    verified.member = member;
   } catch (error) {
     const diagnostic = typeof error?.message === "string" && /^telegram_(?:http_\d+|api_\d+|invalid_response_http_\d+)$/.test(error.message)
       ? error.message : "telegram_request_failed";
     return { response: json({ error: "membership_check_unavailable", diagnostic }, 502) };
   }
-  return { user: verified.user };
+  return { user: verified.user, member: verified.member };
 }
 async function ensureProfile(db, user) {
   const now = Math.floor(Date.now() / 1000);
@@ -121,12 +125,8 @@ async function handleApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const auth = await authenticate(body?.initData, env);
     if (auth.response) return auth.response;
-    let isAdmin = false, isOwner = false;
-    try {
-      const member = await getChannelMember(auth.user.id, env.BOT_TOKEN);
-      isAdmin = ["creator", "administrator"].includes(member.status);
-      isOwner = member.status === "creator";
-    } catch {}
+    const isAdmin = ["creator", "administrator"].includes(auth.member?.status);
+    const isOwner = auth.member?.status === "creator";
     return json({ ok: true, user: {
       id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
       username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin, isOwner
