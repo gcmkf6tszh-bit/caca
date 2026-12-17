@@ -1095,11 +1095,24 @@ document.addEventListener("DOMContentLoaded",()=>{
  ];
  function drawGround(){
   if(groundArt){
-   // Tile the terrain and scroll it at the same speed as the obstacles.
-   const tileW=960,offset=groundScroll%tileW,x=-offset;
+   // Repeat a narrower terrain tile so its movement is easy to notice.
+   const tileW=480,offset=groundScroll%tileW,x=-offset;
    ctx.drawImage(groundArt,0,120,1280,600,x,ground,tileW,420-ground);
    ctx.drawImage(groundArt,0,120,1280,600,x+tileW,ground,tileW,420-ground);
+   ctx.drawImage(groundArt,0,120,1280,600,x+tileW*2,ground,tileW,420-ground);
   }else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground)}
+  // Moving surface marks make the ground's direction and speed clearly visible.
+  ctx.save();
+  ctx.strokeStyle="rgba(48,83,48,.48)";
+  ctx.fillStyle="rgba(48,83,48,.42)";
+  for(let i=0;i<24;i++){
+   const base=i*47;
+   const x=((base-groundScroll*1.35)%1128+1128)%1128-84;
+   const y=ground+9+(i%3)*7;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+13+(i%4)*3,y-2);ctx.stroke();
+   if(i%2===0){ctx.beginPath();ctx.ellipse(x+25,y+9,2,1.4,0,0,Math.PI*2);ctx.fill()}
+  }
+  ctx.restore();
  }
  function drawCactus(o){
   if(cactusArt){
