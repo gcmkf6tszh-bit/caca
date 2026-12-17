@@ -1155,7 +1155,16 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects=objects.filter(o=>o.x>-110);
   score+=Math.floor(dt);speed=Math.min(11.5,5.5+score/1100);scoreLabel.textContent=score;
   for(const o of objects){
-   if(player.x+player.w-12>o.x+12&&player.x+12<o.x+o.w-12&&player.y+player.h-12>o.y+12){
+   const hitboxes=[
+    {left:30,right:30,top:18,bottom:5},
+    {left:38,right:38,top:12,bottom:5},
+    {left:26,right:26,top:20,bottom:5},
+    {left:40,right:40,top:12,bottom:5}
+   ];
+   const hb=hitboxes[o.variant%hitboxes.length];
+   const cactusLeft=o.x+hb.left,cactusRight=o.x+o.w-hb.right;
+   const cactusTop=o.y+hb.top,cactusBottom=o.y+o.h-hb.bottom;
+   if(player.x+player.w-8>cactusLeft&&player.x+8<cactusRight&&player.y+player.h-8>cactusTop&&player.y+8<cactusBottom){
     running=false;hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";
     start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
    }
