@@ -1045,33 +1045,38 @@ document.addEventListener("DOMContentLoaded",()=>{
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"https://github.com/user-attachments/assets/77182dcf-ffec-4ac9-973e-e9fea3b2fe64"
  };
- function load(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
- function keyImage(im,mode){
+ function load(url){return new Promise(resolve=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
+ function removeBlackEdge(im){
   if(!im)return null;
   try{
-   const c=document.createElement("canvas");c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
+   const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+   const c=document.createElement("canvas");c.width=w;c.height=h;
    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
-   const d=x.getImageData(0,0,c.width,c.height),p=d.data;
-   for(let i=0;i<p.length;i+=4){
-    const r=p[i],g=p[i+1],b=p[i+2];
-    if(mode==="dark"){
-     if(r<48&&g<52&&b<58)p[i+3]=0;
-     else if(r<75&&g<78&&b<85)p[i+3]=Math.max(0,Math.min(255,(Math.max(r,g,b)-45)*8));
-    }else if(mode==="black"){
-     const v=Math.max(r,g,b);
-     if(v<24&&Math.min(r,g,b)<20)p[i+3]=0;
-     else if(v<48&&Math.min(r,g,b)<34)p[i+3]=Math.round(p[i+3]*(v-24)/24);
-    }
+   const image=x.getImageData(0,0,w,h),p=image.data,total=w*h;
+   const seen=new Uint8Array(total),queue=new Int32Array(total);
+   let head=0,tail=0;
+   function isBackground(n){
+    const k=n*4,r=p[k],g=p[k+1],b=p[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+    return hi<105 && hi-lo<48;
    }
-   x.putImageData(d,0,0);return c;
-  }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
+   function add(n){if(!seen[n]&&isBackground(n)){seen[n]=1;queue[tail++]=n}}
+   for(let xx=0;xx<w;xx++){add(xx);add((h-1)*w+xx)}
+   for(let yy=1;yy<h-1;yy++){add(yy*w);add(yy*w+w-1)}
+   while(head<tail){
+    const n=queue[head++],k=n*4;p[k+3]=0;
+    const xx=n%w,yy=(n-xx)/w;
+    if(xx>0)add(n-1);if(xx<w-1)add(n+1);
+    if(yy>0)add(n-w);if(yy<h-1)add(n+w);
+   }
+   x.putImageData(image,0,0);return c;
+  }catch(e){console.warn("Cabot Run: не удалось убрать фон текстуры",e);return im}
  }
  let groundArt=null,cactusArt=null,playerArt=null;
  Promise.all([load(urls.ground),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
-  groundArt=keyImage(g,"black");cactusArt=keyImage(c,"black");playerArt=p;draw();
+  groundArt=removeBlackEdge(g);cactusArt=removeBlackEdge(c);playerArt=p;draw();
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220;
- const player={x:120,y:8,w:65,h:67,vy:0,jump:false};
+ const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
@@ -1107,10 +1112,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
-  ctx.setTransform(1.06,0,0,1.06,-28.8,-12.6);
   ctx.fillStyle="#dbe8d4";ctx.fillRect(0,0,960,420);
   drawGround();objects.forEach(drawCactus);drawPlayer();
-  ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
  }
@@ -1124,7 +1127,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects.forEach(o=>o.x-=speed*dt);
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
-   const height=[74,56,78,58][variant],width=[47,58,50,58][variant];
+   const height=[86,65,90,67][variant],width=[55,67,58,67][variant];
    objects.push({x:990,y:ground-height,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x>-110);
