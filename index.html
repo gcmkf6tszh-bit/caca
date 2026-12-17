@@ -940,44 +940,72 @@ async function authenticate(){
   const attempt=++authAttempt;
   const gate=$("auth-gate"), retry=$("auth-retry"), shell=document.querySelector(".shell");
   retry.style.display="none";
-  setAuthState("loading","Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд");
+  setAuthState("loading","Подтверждаем Telegram","Проверяем подлинность данных Telegram…","Этап 1 из 2");
   const telegramApp=getTelegramWebApp();
   const initData=typeof telegramApp?.initData==="string"?telegramApp.initData:"";
   if(!initData){
-    setAuthState("failed","Telegram не передал данные","Закрой мини-приложение и открой Cabot через меню бота ещё раз. Если ошибка повторится, проверим запуск Telegram WebApp.","Данные Telegram не получены");
+    setAuthState("failed","Telegram не передал данные","Закрой мини-приложение и открой Cabot через меню бота ещё раз.","Данные Telegram не получены");
     retry.style.display="inline-block";return;
   }
   try{telegramApp.ready();telegramApp.expand();}catch(e){}
-  const authController=new AbortController();
-  let timeoutId;
+  async function postStage(path,stageLabel,timeoutMs){
+    const controller=new AbortController();
+    let timer;
+    try{
+      const timeout=new Promise((_,reject)=>{
+        timer=setTimeout(()=>{
+          controller.abort();
+          reject(new Error(stageLabel+"_timeout"));
+        },timeoutMs);
+      });
+      const request=(async()=>{
+        const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev"+path,{
+          method:"POST",headers:{"content-type":"application/json"},
+          body:JSON.stringify({initData}),signal:controller.signal,cache:"no-store"
+        });
+        let data;
+        try{data=await response.json()}catch{data={error:"invalid_server_response"}}
+        return {response,data};
+      })();
+      return await Promise.race([request,timeout]);
+    }finally{clearTimeout(timer)}
+  }
   try{
-    const request=(async()=>{
-      const res=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData}),signal:authController.signal});
-      return {response:res,result:await res.json()};
-    })();
-    const timeout=new Promise((_,reject)=>{
-      timeoutId=setTimeout(()=>{
-        authController.abort();
-        if(attempt===authAttempt){
-          setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил за 15 секунд. Проверь подключение и повтори проверку.","Время ожидания истекло");
-          retry.style.display="inline-block";
-        }
-        reject(new DOMException("Authentication timed out","AbortError"));
-      },15000);
-    });
-    let response,result;
-    ({response,result}=await Promise.race([request,timeout]));
-    if(!response.ok){
-      if(response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку");
-      else if(response.status===401) setAuthState("failed","Не удалось подтвердить Telegram","Закрой Cabot и заново открой приложение через Telegram.","Проверка данных не пройдена");
-      else setAuthState("failed","Не удалось проверить доступ","Сервер временно не смог завершить проверку ("+(result?.diagnostic||result?.error||result?.reason||"ошибка сервера")+"). Попробуй ещё раз.","Проверка не завершена");
+    let identity;
+    try{
+      identity=await postStage("/api/auth","identity",10000);
+    }catch(error){
+      if(attempt!==authAttempt)return;
+      setAuthState("failed","Не удалось подтвердить Telegram","Первый этап проверки не получил ответ от сервера. Попробуй повторить проверку.","Этап 1: "+(error.message||"ошибка соединения"));
       retry.style.display="inline-block";return;
     }
-    authenticatedUser=result.user;telegramInitData=initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block";
+    if(attempt!==authAttempt)return;
+    if(!identity.response.ok){
+      const reason=identity.data?.reason||identity.data?.diagnostic||identity.data?.error||"ошибка проверки";
+      setAuthState("failed","Telegram не подтверждён","Не удалось проверить подлинность данных Telegram. Закрой Cabot и открой его заново через бота.","Этап 1: "+reason);
+      retry.style.display="inline-block";return;
+    }
+    setAuthState("loading","Проверяем подписку","Личность Telegram подтверждена. Теперь проверяем подписку на канал…","Этап 2 из 2");
+    let membership;
+    try{
+      membership=await postStage("/api/subscription","membership",12000);
+    }catch(error){
+      if(attempt!==authAttempt)return;
+      setAuthState("failed","Не удалось проверить подписку","Telegram подтвердил аккаунт, но проверка подписки не получила ответ. Повтори попытку чуть позже.","Этап 2: "+(error.message||"ошибка соединения"));
+      retry.style.display="inline-block";return;
+    }
+    if(attempt!==authAttempt)return;
+    if(!membership.response.ok){
+      if(membership.response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Этап 2: подписка не подтверждена");
+      else setAuthState("failed","Не удалось проверить подписку","Сервер не смог подтвердить подписку ("+(membership.data?.diagnostic||membership.data?.error||membership.data?.reason||"ошибка сервера")+"). Попробуй ещё раз.","Этап 2: проверка не завершена");
+      retry.style.display="inline-block";return;
+    }
+    authenticatedUser={...identity.data.user,...membership.data.user};
+    telegramInitData=initData;
+    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block";
+    if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block";
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Открываем Cabot…");
     gate.style.display="none";shell.classList.add("authed");render();
-    // Load secondary content after opening the app so it cannot delay subscription verification.
     fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}})
       .then(async response=>{const data=await response.json();if(!response.ok)console.warn("Cabot webhook registration:",data?.diagnostic||data?.error||response.status);})
       .catch(error=>console.warn("Cabot webhook registration request failed",error));
@@ -986,10 +1014,9 @@ async function authenticate(){
     loadLovedPosts().catch(error=>{console.warn("Cabot Loved load failed",error);$("loved-post-list").textContent="Не удалось загрузить записи.";});
   }catch(error){
     if(attempt!==authAttempt)return;
-    if(error?.name==="AbortError") setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил за 15 секунд. Проверь подключение и повтори проверку.","Время ожидания истекло");
-    else setAuthState("failed","Ошибка соединения","Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.","Проверка не завершена");
+    setAuthState("failed","Ошибка проверки","Не удалось завершить авторизацию. Повтори попытку.","Проверка не завершена");
     retry.style.display="inline-block";
-  }finally{clearTimeout(timeoutId);}
+  }
 }
 $("auth-retry").addEventListener("click",authenticate);
 function setAuthPreview(state){
