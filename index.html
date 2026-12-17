@@ -1224,5 +1224,30 @@ authenticate();
 })();
 </script>
 
+
+<script>
+/* CABOT_AUTH_WATCHDOG_V1 */
+(function(){
+  setTimeout(function(){
+    var gate=document.getElementById("auth-gate");
+    var title=document.getElementById("auth-title");
+    var message=document.getElementById("auth-message");
+    var status=document.getElementById("auth-status");
+    var retry=document.getElementById("auth-retry");
+    if(!gate||!title||!message||!status||!retry)return;
+    if(gate.style.display==="none"||document.body.dataset.authState==="success")return;
+    if(document.body.dataset.authState==="loading"||!document.body.dataset.authState){
+      document.body.dataset.authState="failed";
+      gate.dataset.state="failed";
+      title.textContent="Приложение не завершило проверку";
+      message.textContent="Проверка не ответила за 20 секунд. Закрой Cabot и открой его заново через Telegram.";
+      status.textContent="Сработала дополнительная проверка страницы";
+      retry.style.display="inline-block";
+      retry.onclick=function(){location.reload();};
+    }
+  },20000);
+})();
+</script>
+
 </body>
 </html>
