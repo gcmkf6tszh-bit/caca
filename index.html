@@ -1059,10 +1059,10 @@ $("auth-preview-overlay").addEventListener("click",e=>{
  Promise.all([load(urls.ground),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
   groundArt=keyImage(g,"dark");cactusArt=keyImage(c,"black");playerArt=p;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=132;
- const player={x:125,y:246,w:76,h:80,vy:0,jump:false};
+ let running=false,raf=0,score=0,speed=5.5,ground=88;
+ const player={x:125,y:28,w:52,h:60,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
- const spriteW=242/4,spriteH=253/4;
+ const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
   {x:55,y:350,w:215,h:350},
   {x:280,y:465,w:225,h:235},
@@ -1070,7 +1070,7 @@ $("auth-preview-overlay").addEventListener("click",e=>{
   {x:765,y:455,w:220,h:250}
  ];
  function drawGround(){
-  if(groundArt)ctx.drawImage(groundArt,0,0,960,420);
+  if(groundArt){const scale=960/groundArt.width;ctx.drawImage(groundArt,0,0,960,groundArt.height*scale);}
   else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,94)}
  }
  function drawCactus(o){
@@ -1084,7 +1084,7 @@ $("auth-preview-overlay").addEventListener("click",e=>{
  }
  function drawPlayer(){
   if(playerArt){
-   const frame=running&&!player.jump?walkFrame%8:player.jump?8:0;
+   const frame=player.jump?12:running?(4+(walkFrame%4)):0;
    const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;
    ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,player.x,player.y,player.w,player.h);
   }else{
@@ -1103,7 +1103,7 @@ $("auth-preview-overlay").addEventListener("click",e=>{
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   player.y+=player.vy*dt;player.vy+=.72*dt;
   if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.jump=false}
-  animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%8}
+  animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
