@@ -1043,7 +1043,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const urls={
   ground:"https://github.com/user-attachments/assets/c2cac29a-ad4d-4801-8b35-010a14c0b3e7",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
-  cactus:"https://github.com/user-attachments/assets/77182dcf-ffec-4ac9-973e-9efea3b2fe64"
+  cactus:"./assets/cactus.jpg"
  };
  function load(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
  function keyImage(im,mode){
@@ -1075,10 +1075,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
-  {x:55,y:350,w:215,h:350},
-  {x:280,y:465,w:225,h:235},
-  {x:535,y:355,w:220,h:350},
-  {x:765,y:455,w:220,h:250}
+  {x:0,y:0,w:64,h:80},
+  {x:64,y:0,w:64,h:80},
+  {x:128,y:0,w:64,h:80},
+  {x:192,y:0,w:64,h:80}
  ];
  function drawGround(){
   if(groundArt){
