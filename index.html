@@ -1083,7 +1083,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all([load(urls.ground),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
   groundArt=keyImage(g,"edgeBlack");cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0;
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
@@ -1095,9 +1095,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  ];
  function drawGround(){
   if(groundArt){
-   // Use only the lower terrain portion of the source image; leave the sky transparent.
-   // One terrain pass only: the source already contains its grass edge.
-   ctx.drawImage(groundArt,0,120,1280,600,0,ground,960,420-ground);
+   // Repeat and scroll the terrain horizontally at the same speed as the cacti.
+   const terrainWidth=960,offset=groundScroll%terrainWidth;
+   ctx.drawImage(groundArt,0,120,1280,600,-offset,ground,terrainWidth,420-ground);
+   ctx.drawImage(groundArt,0,120,1280,600,terrainWidth-offset,ground,terrainWidth,420-ground);
   }else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground)}
  }
  function drawCactus(o){
@@ -1146,7 +1147,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   player.y+=player.vy*dt;player.vy+=.68*dt;
   if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*dt);
+  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
    const height=[145,114,152,118][variant],width=[136,140,146,140][variant];
@@ -1175,7 +1176,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;speed=5.5;objects=[];animTick=0;walkFrame=0;
+  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;objects=[];animTick=0;walkFrame=0;
   player.y=ground-player.h;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
