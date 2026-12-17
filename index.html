@@ -1088,7 +1088,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   }else{ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground)}
  }
  function drawCactus(o){
-  // Detailed cactus artwork drawn locally so it does not depend on a remote sprite.
+  if(cactusArt){
+   // Use the original uploaded cactus sprite sheet and its original crop regions.
+   const r=cactusRects[o.variant%cactusRects.length];
+   ctx.drawImage(cactusArt,r.x,r.y,r.w,r.h,o.x,o.y,o.w,o.h);
+   return;
+  }
+  // Fallback only if the original image cannot load.
   const x=o.x,y=o.y,w=o.w,h=o.h,v=o.variant%4;
   ctx.save();ctx.translate(x,y);ctx.scale(w/100,h/140);
   const body=ctx.createLinearGradient(22,0,78,0);
