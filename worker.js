@@ -123,13 +123,25 @@ async function handleApi(request, env) {
   if (path === "/api/auth" && request.method === "POST") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    if (!env.BOT_TOKEN) return json({ error: "server_not_configured", diagnostic: "server_not_configured" }, 503);
+    let verified;
+    try { verified = await verifyTelegramInitData(body?.initData, env.BOT_TOKEN); }
+    catch { return json({ error: "auth_verification_failed", stage: "telegram_identity" }, 500); }
+    if (!verified.ok) return json({ error: "unauthorized", reason: verified.reason, stage: "telegram_identity" }, 401);
+    return json({ ok: true, stage: "telegram_identity", user: {
+      id: verified.user.id, first_name: verified.user.first_name || "", last_name: verified.user.last_name || "",
+      username: verified.user.username || null, photo_url: verified.user.photo_url || null
+    }});
+  }
+  if (path === "/api/subscription" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const auth = await authenticate(body?.initData, env);
     if (auth.response) return auth.response;
     const isAdmin = ["creator", "administrator"].includes(auth.member?.status);
     const isOwner = auth.member?.status === "creator";
-    return json({ ok: true, user: {
-      id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
-      username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin, isOwner
+    return json({ ok: true, stage: "channel_membership", isMember: true, user: {
+      id: auth.user.id, isAdmin, isOwner
     }});
   }
   if (path === "/api/admin/register-webhook" && request.method === "POST") {
