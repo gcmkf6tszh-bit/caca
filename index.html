@@ -1164,8 +1164,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
-  ctx.fillStyle="#dbe8d4";ctx.fillRect(0,0,960,420);
-  drawGround();objects.forEach(drawCactus);drawPlayer();drawGrassFront();objects.forEach(drawCactus);
+  ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
+  drawGround();objects.forEach(drawCactus);drawGrassFront();drawPlayer();
   ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
  }
