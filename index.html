@@ -945,26 +945,25 @@ async function authenticate(){
     setAuthState("failed","Открой через Telegram","Для проверки подписки открой Cabot через кнопку меню бота.","Проверка не выполнена");
     retry.style.display="inline-block";return;
   }
+  const authController=new AbortController();
+  let timeoutId;
   try{
-    const authController=new AbortController();
-    let timedOut=false;
-    const authTimer=setTimeout(()=>{
-      timedOut=true;
-      authController.abort();
-      if(attempt===authAttempt){
-        setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил за 15 секунд. Проверь подключение и повтори проверку.","Время ожидания истекло");
-        retry.style.display="inline-block";
-      }
-    },15000);
+    const request=(async()=>{
+      const res=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:authController.signal});
+      return {response:res,result:await res.json()};
+    })();
+    const timeout=new Promise((_,reject)=>{
+      timeoutId=setTimeout(()=>{
+        authController.abort();
+        if(attempt===authAttempt){
+          setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил за 15 секунд. Проверь подключение и повтори проверку.","Время ожидания истекло");
+          retry.style.display="inline-block";
+        }
+        reject(new DOMException("Authentication timed out","AbortError"));
+      },15000);
+    });
     let response,result;
-    try{
-      const request=async()=>{
-        const res=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:authController.signal});
-        return {response:res,result:await res.json()};
-      };
-      const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new DOMException("Authentication timed out","AbortError")),15000));
-      ({response,result}=await Promise.race([request(),timeout]));
-    }finally{clearTimeout(authTimer);}
+    ({response,result}=await Promise.race([request,timeout]));
     if(!response.ok){
       if(response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку");
       else if(response.status===401) setAuthState("failed","Не удалось подтвердить Telegram","Закрой Cabot и заново открой приложение через Telegram.","Проверка данных не пройдена");
@@ -984,10 +983,10 @@ async function authenticate(){
     loadLovedPosts().catch(error=>{console.warn("Cabot Loved load failed",error);$("loved-post-list").textContent="Не удалось загрузить записи.";});
   }catch(error){
     if(attempt!==authAttempt)return;
-    if(error?.name==="AbortError"||timedOut) setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил за 15 секунд. Проверь подключение и повтори проверку.","Время ожидания истекло");
+    if(error?.name==="AbortError") setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил за 15 секунд. Проверь подключение и повтори проверку.","Время ожидания истекло");
     else setAuthState("failed","Ошибка соединения","Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.","Проверка не завершена");
     retry.style.display="inline-block";
-  }
+  }finally{clearTimeout(timeoutId);}
 }
 $("auth-retry").addEventListener("click",authenticate);
 function setAuthPreview(state){
