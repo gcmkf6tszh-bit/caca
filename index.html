@@ -965,7 +965,7 @@ async function authenticate(){
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isOwner) $("owner-cactus-pass-card").style.display="block"; loadIdeas();
+    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isOwner) $("cabot-game-score-edit").style.display="block"; if(authenticatedUser?.isOwner) $("owner-cactus-pass-card").style.display="block"; loadIdeas();
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
     try{
       const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
