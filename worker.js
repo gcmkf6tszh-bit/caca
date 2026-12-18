@@ -211,7 +211,7 @@ async function handleApi(request, env) {
     if (!username || username.length > 64 || !Number.isSafeInteger(score) || score < 0 || score > 10000000) {
       return json({ error: "invalid_username_or_score" }, 400);
     }
-    const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE lower(COALESCE(username,''))=lower(?) OR lower(COALESCE(display_name,''))=lower(?) OR lower(trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')))=lower(?) LIMIT 1").bind(username, username, username).first();
+    const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE lower(COALESCE(username,''))=lower(?) OR lower(trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')))=lower(?) LIMIT 1").bind(username, username).first();
     if (!profile) return json({ error: "profile_not_found" }, 404);
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
       telegram_id TEXT PRIMARY KEY,
