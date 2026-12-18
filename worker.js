@@ -443,6 +443,15 @@ async function handleApi(request, env) {
     const rows = await env.DB.prepare("SELECT id, text, created_at FROM ideas WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
     return json({ ideas: rows.results || [] });
   }
+  if (path === "/api/admin/ideas" && request.method === "GET") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed" }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    const rows = await env.DB.prepare("SELECT i.id, i.text, i.created_at, COALESCE(NULLIF(p.display_name,''), NULLIF(p.username,''), NULLIF(trim(p.first_name || ' ' || p.last_name),''), 'Участник') AS author, p.username FROM ideas i LEFT JOIN profiles p ON p.telegram_id=i.author_telegram_id ORDER BY i.created_at DESC LIMIT 200").all();
+    return json({ ideas: rows.results || [] });
+  }
+
   if (path === "/api/ideas" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const text = typeof body.text === "string" ? body.text.trim() : "";
