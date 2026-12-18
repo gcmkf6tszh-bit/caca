@@ -1141,7 +1141,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all([load(urls.ground,true),load(urls.caveWall),load(urls.caveScene),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,cw,cs,c,p,...clouds])=>{
   groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1172,8 +1172,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(caveMode&&caveWallArt){
-   ctx.fillStyle="#292d38";ctx.fillRect(0,ground-40,960,420-ground+40);
-   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,0,ground-40,960,460-ground);
+   const caveGroundY=ground+8,caveTileWidth=960,caveOffset=groundScroll%caveTileWidth;
+   ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY-40,960,420-caveGroundY+40);
+   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY-40,caveTileWidth,460-caveGroundY);
+   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY-40,caveTileWidth,460-caveGroundY);
   }else if(groundArt){
    // Fill beneath the irregular lower edge so the sky-colored canvas cannot show through.
    ctx.fillStyle="#3b241d";
@@ -1228,8 +1230,13 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGrassFront(){
   // Cave floor has a dark rocky edge instead of the daytime grass lip.
   if(caveMode){
-   ctx.fillStyle="#343744";ctx.fillRect(0,ground-2,960,5);
-   ctx.fillStyle="#596071";ctx.fillRect(0,ground-2,960,2);
+   const caveGroundY=ground+8,offset=groundScroll%960;
+   ctx.fillStyle="#343744";ctx.fillRect(0,caveGroundY-2,960,5);
+   ctx.fillStyle="#596071";ctx.fillRect(0,caveGroundY-2,960,2);
+   if(caveWallArt){
+    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,Math.min(52,caveWallArt.naturalHeight),-offset,caveGroundY-3,960,12);
+    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,Math.min(52,caveWallArt.naturalHeight),960-offset,caveGroundY-3,960,12);
+   }
    return;
   }
   // Foreground lip: the green top edge overlaps the runner's feet,
@@ -1246,7 +1253,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   if(caveMode&&caveSceneArt){
-   ctx.drawImage(caveSceneArt,0,0,960,420);
+   const bgOffset=caveBackgroundScroll%960;
+   ctx.drawImage(caveSceneArt,-bgOffset,0,960,420);
+   ctx.drawImage(caveSceneArt,960-bgOffset,0,960,420);
   }else{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
@@ -1279,9 +1288,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   player.y+=player.vy*dt;player.vy+=.68*dt;
-  if(player.y>=ground-player.h+24){player.y=ground-player.h+24;player.vy=0;player.jump=false}
+  const activeGround=ground+(caveMode?8:0);
+  if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
+  if(caveMode)caveBackgroundScroll+=speed*.22*dt;
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
@@ -1323,7 +1334,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
+  cancelAnimationFrame(raf);score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
