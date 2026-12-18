@@ -571,6 +571,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
  <button type="button" id="cabot-game-reset" class="game-leaderboard-reset" style="display:none">Сбросить рейтинг</button>
 </div>
 <div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
+<div class="card" id="cabot-game-score-edit" style="display:none;margin-top:12px"><div class="post-title">Изменить рекорд игрока</div><p class="notice">Введи Telegram username игрока без @ и новое количество очков. Будет изменён только его рекорд.</p><div class="field"><label for="cabot-game-score-username">Username игрока</label><input id="cabot-game-score-username" maxlength="32" autocomplete="off" placeholder="username"></div><div class="field" style="margin-top:9px"><label for="cabot-game-score-value">Новое количество очков</label><input id="cabot-game-score-value" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="1950"></div><button type="button" class="primary-btn" id="cabot-game-score-save" style="margin-top:10px;width:100%">Сохранить рекорд</button><div class="notice" id="cabot-game-score-edit-status" role="status" aria-live="polite"></div></div>
 <div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
 </section>
 <section class="page" id="page-info">
@@ -964,7 +965,7 @@ async function authenticate(){
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isOwner) $("owner-cactus-pass-card").style.display="block"; loadIdeas();
+    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isOwner) $("cabot-game-score-edit").style.display="block"; if(authenticatedUser?.isOwner) $("owner-cactus-pass-card").style.display="block"; loadIdeas();
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
     try{
       const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
@@ -1053,6 +1054,37 @@ document.addEventListener("DOMContentLoaded",()=>{
  const ctx=canvas.getContext("2d");
  const leaderboardList=document.getElementById("cabot-game-leaderboard-list");
  const resetLeaderboardButton=document.getElementById("cabot-game-reset");
+ const scoreEditCard=document.getElementById("cabot-game-score-edit");
+ const scoreEditButton=document.getElementById("cabot-game-score-save");
+ const scoreEditStatus=document.getElementById("cabot-game-score-edit-status");
+ scoreEditButton?.addEventListener("click",async()=>{
+  if(!authenticatedUser?.isOwner||!telegramInitData)return;
+  const username=document.getElementById("cabot-game-score-username").value.trim().replace(/^@/,"");
+  const rawScore=document.getElementById("cabot-game-score-value").value.trim();
+  const score=Number(rawScore);
+  if(!/^[A-Za-z0-9_]{5,32}$/.test(username)||rawScore===""||!Number.isSafeInteger(score)||score<0||score>10000000){
+   scoreEditStatus.textContent="Проверь username и целое число от 0 до 10000000.";
+   return;
+  }
+  scoreEditButton.disabled=true;
+  scoreEditStatus.textContent="Сохраняем рекорд…";
+  try{
+   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/game/score",{
+    method:"POST",
+    headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},
+    body:JSON.stringify({username,score})
+   });
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"score_update_failed");
+   scoreEditStatus.textContent="@"+data.username+": теперь "+data.score+" очков. Рейтинг обновлён.";
+   await window.loadCabotLeaderboard();
+  }catch(error){
+   scoreEditStatus.textContent="Не удалось сохранить: "+(error.message||"ошибка сервера");
+  }finally{
+   scoreEditButton.disabled=false;
+  }
+ });
+
  resetLeaderboardButton?.addEventListener("click",async()=>{
   if(!confirm("Точно сбросить рейтинг Cabot Run для всех игроков? Это действие нельзя отменить."))return;
   resetLeaderboardButton.disabled=true;resetLeaderboardButton.textContent="Сбрасываем…";
