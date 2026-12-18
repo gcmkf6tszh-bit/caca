@@ -1136,7 +1136,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all([load(urls.ground,true),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,c,p,...clouds])=>{
   groundArt=g;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudTravel=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1152,7 +1152,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(!art||!art.naturalWidth)return;
    const width=art.naturalWidth*cloud.scale,height=art.naturalHeight*cloud.scale;
    const drift=cloud.scale>=2?0.58:0.32;
-   const x=((cloud.x-cloudScroll*drift+1100)%1100)-100;
+   const cycle=960+width;
+   const x=((cloud.x-cloudTravel*drift+width)%cycle)-width;
    ctx.drawImage(art,x,cloud.y,width,height);
   });
  }
@@ -1244,7 +1245,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   player.y+=player.vy*dt;player.vy+=.68*dt;
   if(player.y>=ground-player.h+24){player.y=ground-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
+  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudTravel+=speed*.12*dt;
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
    const height=[145,114,152,118][variant],width=[136,140,146,140][variant];
@@ -1273,7 +1274,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;
+  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;cloudTravel=0;objects=[];animTick=0;walkFrame=0;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
