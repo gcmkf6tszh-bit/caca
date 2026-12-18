@@ -1076,6 +1076,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(error){console.warn("Cabot Run leaderboard load failed",error);leaderboardList.textContent="Рейтинг временно недоступен."}
  };
  async function saveCabotScore(value){
+  if(ownerCactusPassUsed)return;
   try{
    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/game/leaderboard",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({score:Math.floor(value)})});
    const data=await response.json();
@@ -1140,7 +1141,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all([load(urls.ground,true),load(urls.caveWall),load(urls.caveScene),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,cw,cs,c,p,...clouds])=>{
   groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1262,6 +1263,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(ownerCactusPassButton)ownerCactusPassButton.addEventListener("click",()=>{
   if(!authenticatedUser?.isOwner)return;
   ownerCactusPass=!ownerCactusPass;
+  if(ownerCactusPass)ownerCactusPassUsed=true;
   ownerCactusPassButton.setAttribute("aria-checked",String(ownerCactusPass));
  });
  if(ownerGameDeathButton)ownerGameDeathButton.addEventListener("click",()=>{
@@ -1289,7 +1291,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x+o.w>-5);
-  score+=Math.floor(dt);
+  if(!ownerCactusPass)score+=Math.floor(dt);
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
@@ -1321,7 +1323,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
+  cancelAnimationFrame(raf);score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
