@@ -1188,7 +1188,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x>-110);
-  score+=Math.floor(dt);speed=Math.min(11.5,5.5+score/1100);scoreLabel.textContent=score;
+  score+=Math.floor(dt);speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
   for(const o of objects){
    // Отдельные относительные зоны для каждого спрайта.
    const hitboxes=[
