@@ -1230,15 +1230,16 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of objects){
    // Отдельные относительные зоны для каждого спрайта.
    const hitboxes=[
-    {left:.29,right:.29,top:.33,bottom:.06},
+    // У длинных кактусов сужаем зону до видимой центральной части ствола.
+    {left:.36,right:.36,top:.33,bottom:.06},
     {left:.28,right:.28,top:.29,bottom:.06},
-    {left:.23,right:.23,top:.35,bottom:.06},
+    {left:.33,right:.33,top:.35,bottom:.06},
     {left:.30,right:.30,top:.29,bottom:.06}
    ];
    const hb=hitboxes[o.variant%hitboxes.length];
    const cactusLeft=o.x+o.w*hb.left,cactusRight=o.x+o.w*(1-hb.right);
    const cactusTop=o.y+o.h*hb.top,cactusBottom=o.y+o.h*(1-hb.bottom);
-   if(player.x+player.w-10>cactusLeft&&player.x+10<cactusRight&&player.y+player.h-7>cactusTop&&player.y+7<cactusBottom){
+   if(player.x+player.w-18>cactusLeft&&player.x+18<cactusRight&&player.y+player.h-7>cactusTop&&player.y+7<cactusBottom){
     running=false;hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);
     start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
    }
