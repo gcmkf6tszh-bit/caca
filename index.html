@@ -1141,7 +1141,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all([load(urls.ground,true),load(urls.caveWall),load(urls.caveScene),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,cw,cs,c,p,...clouds])=>{
   groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
+ let running=false,paused=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1283,7 +1283,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   saveCabotScore(score);
   start.textContent="↻ Ещё раз";start.style.display="block";draw();
  });
- function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-14.8;player.jump=true}}
+ function jump(){if(paused)return;if(!running){startGame();return}if(!player.jump){player.vy=-14.8;player.jump=true}}
  function frame(t){
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
@@ -1334,13 +1334,29 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
+  cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
-  start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
+  start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
  }
- launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&start.style.display!=="none")startGame()});
- start.addEventListener("click",e=>{e.stopPropagation();startGame()});
+ function pauseGame(){
+  if(!running)return;
+  running=false;paused=true;cancelAnimationFrame(raf);
+  start.textContent="▶ Дальше";start.style.display="block";
+  hint.textContent="Пауза. Нажми «Дальше», чтобы продолжить с того же места.";
+  draw();
+ }
+ function resumeGame(){
+  if(!paused)return;
+  paused=false;running=true;start.style.display="none";
+  hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
+  last=performance.now();raf=requestAnimationFrame(frame);
+ }
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pauseGame()});
+ window.addEventListener("pagehide",pauseGame);
+ try{window.Telegram?.WebApp?.onEvent?.("deactivated",pauseGame)}catch(error){console.debug("Telegram deactivation event unavailable",error)}
+ launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&!paused&&start.style.display!=="none")startGame()});
+ start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
  window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
  draw();
