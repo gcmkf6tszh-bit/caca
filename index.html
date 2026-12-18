@@ -946,34 +946,48 @@ function setAuthState(state,title,message,status){
 async function authenticate(){
   const gate=$("auth-gate"), retry=$("auth-retry"), shell=document.querySelector(".shell");
   retry.style.display="none";
-  setAuthState("loading","Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд");
+  setAuthState("loading","Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Если проверка затянется, появится сообщение об ошибке.");
   if(!tg?.initData){
     setAuthState("failed","Открой через Telegram","Для проверки подписки открой Cabot через кнопку меню бота.","Проверка не выполнена");
     retry.style.display="inline-block";return;
   }
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData})});
-    const result=await response.json();
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),18000);
+    let response,result;
+    try{
+      response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal,cache:"no-store"});
+      result=await response.json();
+    }finally{clearTimeout(timeout);}
     if(!response.ok){
       if(response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку");
       else if(response.status===401) setAuthState("failed","Не удалось подтвердить Telegram","Закрой Cabot и заново открой приложение через Telegram.","Проверка данных не пройдена");
-      else setAuthState("failed","Не удалось проверить доступ","Сервер временно не смог завершить проверку ("+(result?.diagnostic||result?.error||result?.reason||"ошибка сервера")+"). Попробуй ещё раз.","Проверка не завершена");
+      else setAuthState("failed","Не удалось проверить доступ","Сервер не завершил проверку ("+(result?.diagnostic||result?.error||result?.reason||response.status)+"). Попробуй ещё раз.","Проверка не завершена");
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; loadIdeas();
-    setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
-    try{
-      const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
-      const hookResult=await hookResponse.json();
-      if(!hookResponse.ok)console.warn("Cabot webhook registration:",hookResult?.diagnostic||hookResult?.error||hookResponse.status);
-      else console.info("Cabot Telegram webhook registered");
-    }catch(hookError){console.warn("Cabot webhook registration request failed",hookError);}
-    await loadChannelPosts();try{await window.loadCabotLeaderboard?.()}catch(leaderboardError){console.warn("Cabot Run leaderboard load failed",leaderboardError)}try{await loadQuestions()}catch(questionError){console.warn("Cabot questions load failed",questionError);serverQuestions=[];} try{await loadLovedPosts()}catch(lovedError){console.warn("Cabot Loved load failed",lovedError);$("loved-post-list").textContent="Не удалось загрузить записи."; }
-    await new Promise(resolve=>setTimeout(resolve,950));
+    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block";
+    if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block";
+    if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block";
+    setAuthState("success","Подписка подтверждена","Доступ к Cabot открыт.","Загружаем разделы…");
     gate.style.display="none";shell.classList.add("authed");render();
+    loadIdeas();
+    (async()=>{
+      try{
+        const hookController=new AbortController(),hookTimeout=setTimeout(()=>hookController.abort(),10000);
+        try{
+          const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData},signal:hookController.signal});
+          if(!hookResponse.ok)console.warn("Cabot webhook registration failed:",hookResponse.status);
+        }finally{clearTimeout(hookTimeout);}
+      }catch(error){console.warn("Cabot webhook registration request failed",error);}
+      try{await loadChannelPosts()}catch(error){console.warn("Cabot posts load failed",error);}
+      try{await window.loadCabotLeaderboard?.()}catch(error){console.warn("Cabot Run leaderboard load failed",error);}
+      try{await loadQuestions()}catch(error){console.warn("Cabot questions load failed",error);serverQuestions=[];}
+      try{await loadLovedPosts()}catch(error){console.warn("Cabot Loved load failed",error);$("loved-post-list").textContent="Не удалось загрузить записи.";}
+    })();
   }catch(error){
-    setAuthState("failed","Ошибка соединения","Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.","Проверка не завершена");
+    const timedOut=error?.name==="AbortError";
+    setAuthState("failed",timedOut?"Сервер долго отвечает":"Ошибка соединения",timedOut?"Проверка подписки не ответила за 18 секунд. Попробуй повторить.":"Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.","Проверка не завершена");
     retry.style.display="inline-block";
   }
 }
