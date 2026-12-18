@@ -1103,6 +1103,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(groundArt){
+   // Fill beneath the irregular lower edge so the sky-colored canvas cannot show through.
+   ctx.fillStyle="#3b241d";
+   ctx.fillRect(0,ground+125,960,420-(ground+125));
    // Tile the terrain image and shift both tiles each animation frame.
    ctx.drawImage(groundArt,0,0,1280,720,-offset,ground-40,terrainWidth,460-ground);
    ctx.drawImage(groundArt,0,0,1280,720,terrainWidth-offset,ground-40,terrainWidth,460-ground);
