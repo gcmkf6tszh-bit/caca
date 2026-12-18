@@ -61,13 +61,13 @@ jobs:
           region[seen] = (190, 226, 250)
           # Recolor every neutral dark pixel in the upper sky/grass band, not
           # just edge-connected ones, so isolated black patches are removed too.
-          upper = pixels[:250]
+          upper = pixels[:360]
           upper_high = upper.max(axis=2)
           upper_low = upper.min(axis=2)
           upper_mask = (upper_high < 65) & ((upper_high - upper_low) < 28)
           upper[upper_mask] = (190, 226, 250)
           Image.fromarray(pixels, "RGB").save("assets/ground.png", optimize=True)
-          print(f"Saved assets/ground.png; recolored connected matte and {int(upper_mask.sum())} upper dark pixels; original lower soil and bottom strip preserved.")
+          print(f"Saved assets/ground.png; recolored connected matte and {int(upper_mask.sum())} dark pixels in upper 360px band; lower soil and bottom strip preserved.")
           PY
       - name: Commit prepared texture
         run: |
