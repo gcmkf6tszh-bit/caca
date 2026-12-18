@@ -1234,10 +1234,6 @@ document.addEventListener("DOMContentLoaded",()=>{
    const caveGroundY=ground+12,offset=groundScroll%960;
    ctx.fillStyle="#343744";ctx.fillRect(0,caveGroundY-2,960,5);
    ctx.fillStyle="#596071";ctx.fillRect(0,caveGroundY-2,960,2);
-   if(caveWallArt){
-    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,Math.min(52,caveWallArt.naturalHeight),-offset,caveGroundY-3,960,12);
-    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,Math.min(52,caveWallArt.naturalHeight),960-offset,caveGroundY-3,960,12);
-   }
    return;
   }
   // Foreground lip: the green top edge overlaps the runner's feet,
