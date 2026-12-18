@@ -532,6 +532,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 <div class="stack" id="feed-list"></div>
 
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Поделись своим предложением</label><textarea id="idea-text" maxlength="400" placeholder="Что можно улучшить в Cabot?"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div>
+<div class="card" id="ideas-admin-card" style="margin-top:12px;display:none"><button class="soft-btn" id="ideas-admin-toggle">📥 Просмотреть предложения пользователей</button><div id="ideas-admin-panel" style="display:none;margin-top:12px"><button class="soft-btn" id="ideas-admin-refresh">Обновить список</button><div class="stack" id="ideas-admin-list" style="margin-top:10px"></div></div></div>
 </section>
 <section class="page" id="page-questions">
 <div class="hero"><p>Оставь сообщение анонимно — другие участники увидят его без твоего имени.</p></div>
@@ -893,6 +894,9 @@ questionList.addEventListener("click",async e=>{
   const send=e.target.closest("[data-reply-send]");
   if(send){const id=send.dataset.replySend,form=$("reply-form-"+id),field=form?.querySelector("textarea"),answer=field?.value.trim();if(!answer)return toast("Напиши текст ответа");send.disabled=true;fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text:answer})}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||"reply_send_failed");await loadQuestions();toast("Анонимный ответ опубликован")}).catch(error=>toast("Не удалось отправить ответ: "+error.message)).finally(()=>{send.disabled=false});}
 });
+async function loadAdminIdeas(){const target=$("ideas-admin-list");target.innerHTML='<div class="card empty">Загружаем предложения…</div>';try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/ideas",{headers:{"x-telegram-init-data":telegramInitData}});const data=await response.json();if(!response.ok)throw new Error(data.error||"ideas_http_"+response.status);const items=Array.isArray(data.ideas)?data.ideas:[];target.innerHTML=items.map(item=>'<article class="card"><div class="post-copy">'+escapeHtml(item.text)+'</div><div class="notice">От: '+escapeHtml(item.author||"Участник")+(item.username?" · @"+escapeHtml(item.username):"")+' · '+new Date(item.created_at*1000).toLocaleString("ru-RU")+'</div></article>').join("")||'<div class="card empty">Предложений пока нет.</div>';}catch(error){target.innerHTML='<div class="card empty">Не удалось загрузить: '+escapeHtml(error.message)+'</div>';}}
+$("ideas-admin-toggle").addEventListener("click",async()=>{const panel=$("ideas-admin-panel");const opening=panel.style.display==="none";panel.style.display=opening?"block":"none";if(opening)await loadAdminIdeas();});
+$("ideas-admin-refresh").addEventListener("click",loadAdminIdeas);
 $("send-idea").addEventListener("click",async()=>{const text=$("idea-text").value.trim();if(!text)return toast("Добавь текст идеи");const button=$("send-idea");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"idea_send_failed");$("idea-text").value="";toast("Идея отправлена команде Cabot")}catch(error){toast("Не удалось отправить идею: "+error.message)}finally{button.disabled=false}});
 $("poll-options").addEventListener("click",async e=>{
   const b=e.target.closest("[data-vote-option]");if(!b||!activePoll||activePoll.myVote)return;
@@ -959,7 +963,7 @@ async function authenticate(){
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block";
+    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("ideas-admin-card").style.display="block";
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
     try{
       const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
