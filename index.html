@@ -1291,7 +1291,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x+o.w>-5);
-  if(!ownerCactusPass)score+=Math.floor(dt);
+  score+=Math.floor(dt);
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
