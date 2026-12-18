@@ -956,7 +956,7 @@ async function authenticate(){
     const timeout=setTimeout(()=>controller.abort(),18000);
     let response,result;
     try{
-      response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal,cache:"no-store"});
+      response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal,cache:"no-store"});
       result=await response.json();
     }finally{clearTimeout(timeout);}
     if(!response.ok){
@@ -976,7 +976,7 @@ async function authenticate(){
       try{
         const hookController=new AbortController(),hookTimeout=setTimeout(()=>hookController.abort(),10000);
         try{
-          const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData},signal:hookController.signal});
+          const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData},signal:hookController.signal});
           if(!hookResponse.ok)console.warn("Cabot webhook registration failed:",hookResponse.status);
         }finally{clearTimeout(hookTimeout);}
       }catch(error){console.warn("Cabot webhook registration request failed",error);}
