@@ -213,12 +213,12 @@ async function handleApi(request, env) {
     }
     const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE lower(COALESCE(username,''))=lower(?) OR lower(COALESCE(display_name,''))=lower(?) OR lower(trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')))=lower(?) LIMIT 1").bind(username, username, username).first();
     if (!profile) return json({ error: "profile_not_found" }, 404);
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS game_records (
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
       telegram_id TEXT PRIMARY KEY,
       best_score INTEGER NOT NULL DEFAULT 0,
       updated_at INTEGER NOT NULL,
       FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
-    )").run();
+    )`).run();
     await env.DB.prepare("INSERT INTO game_records (telegram_id, best_score, updated_at) VALUES (?, ?, ?)
       ON CONFLICT(telegram_id) DO UPDATE SET best_score=excluded.best_score, updated_at=excluded.updated_at")
       .bind(profile.telegram_id, score, Math.floor(Date.now()/1000)).run();
