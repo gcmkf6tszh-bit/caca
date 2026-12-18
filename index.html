@@ -569,6 +569,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
  <button type="button" id="cabot-game-reset" class="game-leaderboard-reset" style="display:none">Сбросить рейтинг</button>
 </div>
 <div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
+<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личный режим игры</div><p class="post-copy">Только для владельца: персонаж может проходить сквозь кактусы без столкновений. На аккаунты участников эта настройка не распространяется.</p><button class="soft-btn" id="owner-cactus-pass-toggle" type="button" aria-pressed="false">Включить прохождение сквозь кактусы</button></div>
 </section>
 <section class="page" id="page-info">
 <div class="hero"><p>Короткая инструкция по Cabot: что находится в каждом разделе и как этим пользоваться.</p></div>
@@ -961,7 +962,7 @@ async function authenticate(){
       retry.style.display="inline-block";return;
     }
     authenticatedUser=result.user;telegramInitData=tg.initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; loadIdeas();
+    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isOwner) $("owner-cactus-pass-card").style.display="block"; loadIdeas();
     setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
     try{
       const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
@@ -1138,7 +1139,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all([load(urls.ground,true),load(urls.caveWall),load(urls.caveScene),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,cw,cs,c,p,...clouds])=>{
   groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1255,6 +1256,13 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="rgba(0,0,0,"+(caveFade*.92)+")";ctx.fillRect(0,0,960,420);
   }
  }
+ const ownerCactusPassButton=document.getElementById("owner-cactus-pass-toggle");
+ if(ownerCactusPassButton)ownerCactusPassButton.addEventListener("click",()=>{
+  if(!authenticatedUser?.isOwner)return;
+  ownerCactusPass=!ownerCactusPass;
+  ownerCactusPassButton.textContent=ownerCactusPass?"Выключить прохождение сквозь кактусы":"Включить прохождение сквозь кактусы";
+  ownerCactusPassButton.setAttribute("aria-pressed",String(ownerCactusPass));
+ });
  function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-14.8;player.jump=true}}
  function frame(t){
   if(!running)return;
@@ -1285,7 +1293,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(caveFade===0)caveTransitionPhase=3;
   }
   speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
-  for(const o of objects){
+  if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
     {left:.35,right:.35,top:.20,bottom:.06},
