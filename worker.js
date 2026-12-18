@@ -202,6 +202,38 @@ async function handleApi(request, env) {
   const uid = String(user.id);
   await ensureProfile(env.DB, user);
 
+  if (path === "/api/game/leaderboard" && request.method === "GET") {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
+      telegram_id TEXT PRIMARY KEY,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
+    )`).run();
+    const rows = await env.DB.prepare(`SELECT gr.telegram_id, gr.best_score,
+      COALESCE(NULLIF(p.display_name,''), NULLIF(p.username,''), NULLIF(trim(p.first_name || ' ' || p.last_name),''), 'Игрок') AS name
+      FROM game_records gr JOIN profiles p ON p.telegram_id=gr.telegram_id
+      ORDER BY gr.best_score DESC, gr.updated_at ASC LIMIT 3`).all();
+    return json({ leaderboard: rows.results || [] });
+  }
+  if (path === "/api/game/leaderboard" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const bestScore = Number(body?.score);
+    if (!Number.isSafeInteger(bestScore) || bestScore < 0 || bestScore > 10000000) return json({ error: "invalid_score" }, 400);
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
+      telegram_id TEXT PRIMARY KEY,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
+    )`).run();
+    await env.DB.prepare(`INSERT INTO game_records (telegram_id, best_score, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT(telegram_id) DO UPDATE SET
+      best_score=MAX(game_records.best_score, excluded.best_score),
+      updated_at=CASE WHEN excluded.best_score > game_records.best_score THEN excluded.updated_at ELSE game_records.updated_at END`)
+      .bind(uid, bestScore, now).run();
+    return json({ ok: true });
+  }
 
   const lovedPostDeleteMatch = path.match(/^\/api\/loved\/posts\/([a-zA-Z0-9-]+)$/);
   if (lovedPostDeleteMatch && request.method === "DELETE") {
