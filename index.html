@@ -1192,10 +1192,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of objects){
    // Отдельные относительные зоны для каждого спрайта.
    const hitboxes=[
-    {left:.29,right:.29,top:.16,bottom:.06},
-    {left:.34,right:.34,top:.12,bottom:.06},
-    {left:.23,right:.23,top:.18,bottom:.06},
-    {left:.36,right:.36,top:.12,bottom:.06}
+    {left:.29,right:.29,top:.28,bottom:.06},
+    {left:.34,right:.34,top:.24,bottom:.06},
+    {left:.23,right:.23,top:.30,bottom:.06},
+    {left:.36,right:.36,top:.24,bottom:.06}
    ];
    const hb=hitboxes[o.variant%hitboxes.length];
    const cactusLeft=o.x+o.w*hb.left,cactusRight=o.x+o.w*(1-hb.right);
