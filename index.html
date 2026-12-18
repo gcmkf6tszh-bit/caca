@@ -1084,7 +1084,13 @@ document.addEventListener("DOMContentLoaded",()=>{
  const urls={
   ground:"./assets/ground.png",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
-  cactus:"./assets/cactus.jpg?v=3"
+  cactus:"./assets/cactus.jpg?v=3",
+  clouds:[
+   "./assets/IMG_4111.png","./assets/IMG_4112.png","./assets/IMG_4114.png",
+   "./assets/IMG_4115.png","./assets/IMG_4116.png","./assets/IMG_4117.png",
+   "./assets/IMG_4118.png","./assets/IMG_4119.png","./assets/IMG_4120.png",
+   "./assets/IMG_4121.png","./assets/IMG_4122.png"
+  ]
  };
  function load(url,cors=false){return new Promise(resolve=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>{if(!cors){resolve(null);return}const fallback=new Image();fallback.onload=()=>resolve(fallback);fallback.onerror=()=>resolve(null);fallback.src=url};im.src=url})}
  function keyImage(im,mode){
@@ -1126,11 +1132,29 @@ document.addEventListener("DOMContentLoaded",()=>{
    x.putImageData(d,0,0);return c;
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
- let groundArt=null,cactusArt=null,playerArt=null;
- Promise.all([load(urls.ground,true),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
-  groundArt=g;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
+ let groundArt=null,cactusArt=null,playerArt=null,cloudArt=[];
+ Promise.all([load(urls.ground,true),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,c,p,...clouds])=>{
+  groundArt=g;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0;
+ const cloudLayout=[
+  {x:45,y:52,scale:2.35,image:0},
+  {x:245,y:112,scale:2.15,image:1},
+  {x:465,y:42,scale:2.55,image:7},
+  {x:690,y:94,scale:2.3,image:8},
+  {x:900,y:45,scale:2.25,image:9},
+  {x:365,y:155,scale:1.75,image:10},
+  {x:790,y:158,scale:1.65,image:2}
+ ];
+ function drawClouds(){
+  cloudLayout.forEach(cloud=>{
+   const art=cloudArt[cloud.image];
+   if(!art||!art.naturalWidth)return;
+   const width=art.naturalWidth*cloud.scale,height=art.naturalHeight*cloud.scale;
+   const x=((cloud.x-cloudScroll*.32+1100)%1100)-100;
+   ctx.drawImage(art,x,cloud.y,width,height);
+  });
+ }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
@@ -1208,7 +1232,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
-  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
+  drawClouds();drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
   ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
  }
@@ -1219,7 +1243,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   player.y+=player.vy*dt;player.vy+=.68*dt;
   if(player.y>=ground-player.h+24){player.y=ground-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;
+  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
   if(!objects.length||objects[objects.length-1].x<590){
    const variant=Math.floor(Math.random()*cactusRects.length);
    const height=[145,114,152,118][variant],width=[136,140,146,140][variant];
@@ -1248,7 +1272,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;objects=[];animTick=0;walkFrame=0;
+  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
