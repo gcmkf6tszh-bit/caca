@@ -1083,6 +1083,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  const urls={
   ground:"./assets/ground.png",
+  caveWall:"./assets/IMG_4126.png",
+  caveScene:"./assets/IMG_4128.jpeg",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=4",
   clouds:[
@@ -1132,11 +1134,11 @@ document.addEventListener("DOMContentLoaded",()=>{
    x.putImageData(d,0,0);return c;
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
- let groundArt=null,cactusArt=null,playerArt=null,cloudArt=[];
- Promise.all([load(urls.ground,true),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,c,p,...clouds])=>{
-  groundArt=g;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
+ let groundArt=null,caveWallArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[];
+ Promise.all([load(urls.ground,true),load(urls.caveWall),load(urls.caveScene),load(urls.cactus),load(urls.player),...urls.clouds.map(url=>load(url))]).then(([g,cw,cs,c,p,...clouds])=>{
+  groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
- let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0;
+ let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveMode=false;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1166,7 +1168,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  ];
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
-  if(groundArt){
+  if(caveMode&&caveWallArt){
+   ctx.fillStyle="#292d38";ctx.fillRect(0,ground-40,960,420-ground+40);
+   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,0,ground-40,960,460-ground);
+  }else if(groundArt){
    // Fill beneath the irregular lower edge so the sky-colored canvas cannot show through.
    ctx.fillStyle="#3b241d";
    ctx.fillRect(0,ground+125,960,420-(ground+125));
@@ -1218,6 +1223,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
  }
  function drawGrassFront(){
+  // Cave floor has a dark rocky edge instead of the daytime grass lip.
+  if(caveMode){
+   ctx.fillStyle="#343744";ctx.fillRect(0,ground-2,960,5);
+   ctx.fillStyle="#596071";ctx.fillRect(0,ground-2,960,2);
+   return;
+  }
   // Foreground lip: the green top edge overlaps the runner's feet,
   // while the dirt below remains behind the character.
   const terrainWidth=960,offset=groundScroll%terrainWidth;
@@ -1231,10 +1242,18 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
-  ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
-  drawClouds();drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
-  ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
+  if(caveMode&&caveSceneArt){
+   ctx.drawImage(caveSceneArt,0,0,960,420);
+  }else{
+   ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
+   drawClouds();
+  }
+  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
+  ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
+  if(score>=1970&&score<2050){
+   ctx.fillStyle="rgba(0,0,0,.88)";ctx.fillRect(0,0,960,420);
+  }
  }
  function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-14.8;player.jump=true}}
  function frame(t){
@@ -1244,7 +1263,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(player.y>=ground-player.h+24){player.y=ground-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
-  if(!objects.length||objects[objects.length-1].x<590){
+  // Stop creating new cacti at 1950; already spawned cacti keep moving.
+  if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
    const height=[145,114,152,118][variant],width=[136,140,146,140][variant];
    // Короткие кактусы оставляем на прежнем уровне; длинные опускаем немного ниже.
@@ -1252,7 +1272,9 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x>-110);
-  score+=Math.floor(dt);speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
+  score+=Math.floor(dt);
+  if(score>=2050)caveMode=true;
+  speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
   for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
@@ -1272,7 +1294,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;
+  cancelAnimationFrame(raf);score=0;speed=5.5;groundScroll=0;cloudScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
