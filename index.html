@@ -1256,7 +1256,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&start.style.display!=="none")startGame()});
  start.addEventListener("click",e=>{e.stopPropagation();startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
- window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
+ window.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select,[contenteditable=true]"))return;if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
  draw();
 });
 authenticate();
