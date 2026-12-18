@@ -1342,8 +1342,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  function pauseGame(){
   if(!running)return;
   running=false;paused=true;cancelAnimationFrame(raf);
-  start.textContent="▶ Дальше";start.style.display="block";
-  hint.textContent="Пауза. Нажми «Дальше», чтобы продолжить с того же места.";
+  start.textContent="▶ Продолжить";start.style.display="block";
+  hint.textContent="Пауза. Нажми «Продолжить», чтобы продолжить с того же места.";
   draw();
  }
  function resumeGame(){
