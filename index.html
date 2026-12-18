@@ -1151,7 +1151,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    const art=cloudArt[cloud.image];
    if(!art||!art.naturalWidth)return;
    const width=art.naturalWidth*cloud.scale,height=art.naturalHeight*cloud.scale;
-   const x=((cloud.x-cloudScroll*.32+1100)%1100)-100;
+   const drift=cloud.scale>=2?0.58:0.32;
+   const x=((cloud.x-cloudScroll*drift+1100)%1100)-100;
    ctx.drawImage(art,x,cloud.y,width,height);
   });
  }
