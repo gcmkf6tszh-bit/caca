@@ -219,8 +219,8 @@ async function handleApi(request, env) {
       updated_at INTEGER NOT NULL,
       FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
     )`).run();
-    await env.DB.prepare("INSERT INTO game_records (telegram_id, best_score, updated_at) VALUES (?, ?, ?)
-      ON CONFLICT(telegram_id) DO UPDATE SET best_score=excluded.best_score, updated_at=excluded.updated_at")
+    await env.DB.prepare(`INSERT INTO game_records (telegram_id, best_score, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT(telegram_id) DO UPDATE SET best_score=excluded.best_score, updated_at=excluded.updated_at`)
       .bind(profile.telegram_id, score, Math.floor(Date.now()/1000)).run();
     return json({ ok: true, username, score });
   }
