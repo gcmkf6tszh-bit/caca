@@ -265,6 +265,8 @@ async function handleApi(request, env) {
     return json({ ok: true });
   }
 
+  if (path === "/api/admin/game/score" && request.method === "POST") { let member; try { member = await getChannelMember(user.id, env.BOT_TOKEN); } catch { return json({ error: "admin_check_failed" }, 502); } if (member.status !== "creator") return json({ error: "owner_required" }, 403); let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); } const username = typeof body.username === "string" ? body.username.trim().replace(/^@/, "").slice(0,64) : ""; const score = Number(body.score); if (!username || !Number.isSafeInteger(score) || score < 0 || score > 10000000) return json({ error: "invalid_username_or_score" }, 400); const profile = await env.DB.prepare("SELECT telegram_id, username FROM profiles WHERE lower(username)=lower(?) LIMIT 1").bind(username).first(); if (!profile) return json({ error: "profile_not_found" }, 404); await env.DB.prepare("CREATE TABLE IF NOT EXISTS game_records (telegram_id TEXT PRIMARY KEY, best_score INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run(); await env.DB.prepare("INSERT INTO game_records (telegram_id, best_score, updated_at) VALUES (?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET best_score=excluded.best_score, updated_at=excluded.updated_at").bind(profile.telegram_id, score, Math.floor(Date.now()/1000)).run(); return json({ ok: true, username: profile.username || username, score }); }
+
   const lovedPostDeleteMatch = path.match(/^\/api\/loved\/posts\/([a-zA-Z0-9-]+)$/);
   if (lovedPostDeleteMatch && request.method === "DELETE") {
     let member;
