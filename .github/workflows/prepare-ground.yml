@@ -66,8 +66,13 @@ jobs:
           upper_low = upper.min(axis=2)
           upper_mask = (upper_high < 65) & ((upper_high - upper_low) < 28)
           upper[upper_mask] = (190, 226, 250)
+          # Remove any sky-blue pixels accidentally left in the lower terrain band.
+          # Keep the original bottom dark strip (650px onward) intact.
+          lower = pixels[360:650]
+          blue_mask = (lower[:, :, 0] > 150) & (lower[:, :, 1] > 190) & (lower[:, :, 2] > 220) & ((lower[:, :, 2].astype(int) - lower[:, :, 0].astype(int)) > 35)
+          lower[blue_mask] = (59, 36, 29)
           Image.fromarray(pixels, "RGB").save("assets/ground.png", optimize=True)
-          print(f"Saved assets/ground.png; recolored connected matte and {int(upper_mask.sum())} dark pixels in upper 360px band; lower soil and bottom strip preserved.")
+          print(f"Saved assets/ground.png; recolored connected matte, upper dark pixels, and {int(blue_mask.sum())} sky-blue pixels in lower terrain; bottom strip preserved.")
           PY
       - name: Commit prepared texture
         run: |
