@@ -1126,7 +1126,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  let groundArt=null,cactusArt=null,playerArt=null;
  Promise.all([load(urls.ground,true),load(urls.cactus),load(urls.player)]).then(([g,c,p])=>{
-  groundArt=g;cactusArt=keyImage(c,"black");buildCactusMasks();playerArt=keyImage(p,"dark");draw();
+  groundArt=g;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
  });
  let running=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0;
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
@@ -1138,38 +1138,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   {x:128,y:0,w:64,h:80},
   {x:192,y:0,w:64,h:80}
  ];
- // Строим маски столкновений по непрозрачным пикселям самих текстур кактусов.
- const cactusMasks=[];
- function buildCactusMasks(){
-  if(!cactusArt)return;
-  cactusRects.forEach((r,index)=>{
-   const maskCanvas=document.createElement("canvas");
-   maskCanvas.width=32;maskCanvas.height=40;
-   const maskCtx=maskCanvas.getContext("2d",{willReadFrequently:true});
-   maskCtx.drawImage(cactusArt,r.x,r.y,r.w,r.h,0,0,32,40);
-   const pixels=maskCtx.getImageData(0,0,32,40).data;
-   const mask=new Uint8Array(32*40);
-   for(let i=0;i<mask.length;i++)mask[i]=pixels[i*4+3]>35?1:0;
-   cactusMasks[index]=mask;
-  });
- }
- function cactusTouchesPlayer(o){
-  const mask=cactusMasks[o.variant%cactusMasks.length];
-  if(!mask)return false;
-  const px1=player.x+8,px2=player.x+player.w-8;
-  const py1=player.y+6,py2=player.y+player.h-6;
-  // Проверяем только ячейки маски, соответствующие видимым пикселям кактуса.
-  for(let gy=0;gy<40;gy++){
-   const top=o.y+o.h*gy/40,bottom=o.y+o.h*(gy+1)/40;
-   if(bottom<=py1||top>=py2)continue;
-   for(let gx=0;gx<32;gx++){
-    if(!mask[gy*32+gx])continue;
-    const left=o.x+o.w*gx/32,right=o.x+o.w*(gx+1)/32;
-    if(right>px1&&left<px2)return true;
-   }
-  }
-  return false;
- }
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(groundArt){
@@ -1260,7 +1228,18 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects=objects.filter(o=>o.x>-110);
   score+=Math.floor(dt);speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
   for(const o of objects){
-   if(cactusTouchesPlayer(o)){
+   // Отдельные относительные зоны для каждого спрайта.
+   const hitboxes=[
+    // У длинных кактусов зона столкновения поднята вверх; ширина не меняется.
+    {left:.29,right:.29,top:.12,bottom:.06},
+    {left:.28,right:.28,top:.29,bottom:.06},
+    {left:.23,right:.23,top:.14,bottom:.06},
+    {left:.30,right:.30,top:.29,bottom:.06}
+   ];
+   const hb=hitboxes[o.variant%hitboxes.length];
+   const cactusLeft=o.x+o.w*hb.left,cactusRight=o.x+o.w*(1-hb.right);
+   const cactusTop=o.y+o.h*hb.top,cactusBottom=o.y+o.h*(1-hb.bottom);
+   if(player.x+player.w-10>cactusLeft&&player.x+10<cactusRight&&player.y+player.h-7>cactusTop&&player.y+7<cactusBottom){
     running=false;hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);
     start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
    }
