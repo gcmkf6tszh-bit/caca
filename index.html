@@ -1273,7 +1273,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   objects=objects.filter(o=>o.x+o.w>-5);
   score+=Math.floor(dt);
-  // Start a gradual 2-second fade only after the last cactus has left the screen.
+  // Remove every remaining cactus immediately when the score reaches 1950.
+  if(score>=1950)objects=[];
+  // Start the gradual transition as soon as the screen is clear.
   if(score>=1950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;
   if(caveTransitionPhase===1){
    caveFade=Math.min(1,caveFade+dt/120);
