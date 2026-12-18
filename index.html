@@ -1228,13 +1228,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects=objects.filter(o=>o.x>-110);
   score+=Math.floor(dt);speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
   for(const o of objects){
-   // Отдельные относительные зоны для каждого спрайта.
+   // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
-    // Длинные кактусы: более компактная зона по центральному стволу и видимой высоте.
-    {left:.35,right:.35,top:.32,bottom:.06},
-    {left:.28,right:.28,top:.29,bottom:.06},
-    {left:.31,right:.31,top:.32,bottom:.06},
-    {left:.30,right:.30,top:.29,bottom:.06}
+    {left:.40,right:.40,top:.32,bottom:.06},
+    {left:.30,right:.30,top:.29,bottom:.06},
+    {left:.37,right:.37,top:.32,bottom:.06},
+    {left:.32,right:.32,top:.29,bottom:.06}
    ];
    const hb=hitboxes[o.variant%hitboxes.length];
    const cactusLeft=o.x+o.w*hb.left,cactusRight=o.x+o.w*(1-hb.right);
