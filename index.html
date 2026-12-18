@@ -1172,7 +1172,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(caveMode&&caveWallArt){
-   const caveGroundY=ground+8,caveTileWidth=960,caveOffset=groundScroll%caveTileWidth;
+   const caveGroundY=ground+12,caveTileWidth=960,caveOffset=groundScroll%caveTileWidth;
    ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY-40,960,420-caveGroundY+40);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY-40,caveTileWidth,460-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY-40,caveTileWidth,460-caveGroundY);
@@ -1230,7 +1230,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGrassFront(){
   // Cave floor has a dark rocky edge instead of the daytime grass lip.
   if(caveMode){
-   const caveGroundY=ground+8,offset=groundScroll%960;
+   const caveGroundY=ground+12,offset=groundScroll%960;
    ctx.fillStyle="#343744";ctx.fillRect(0,caveGroundY-2,960,5);
    ctx.fillStyle="#596071";ctx.fillRect(0,caveGroundY-2,960,2);
    if(caveWallArt){
@@ -1288,7 +1288,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   player.y+=player.vy*dt;player.vy+=.68*dt;
-  const activeGround=ground+(caveMode?8:0);
+  const activeGround=ground+(caveMode?12:0);
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
