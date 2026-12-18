@@ -202,6 +202,14 @@ async function handleApi(request, env) {
   const uid = String(user.id);
   await ensureProfile(env.DB, user);
 
+  if (path === "/api/game/leaderboard" && request.method === "DELETE") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed" }, 502); }
+    if (!["creator", "administrator"].includes(member.status)) return json({ error: "admin_required" }, 403);
+    await env.DB.prepare("DELETE FROM game_records").run();
+    return json({ ok: true, reset: true });
+  }
   if (path === "/api/game/leaderboard" && request.method === "GET") {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
       telegram_id TEXT PRIMARY KEY,
