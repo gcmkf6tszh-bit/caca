@@ -1174,9 +1174,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(caveMode&&caveWallArt){
    const caveGroundY=ground+20,caveTileWidth=960,caveOffset=groundScroll%caveTileWidth;
-   ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY-40,960,420-caveGroundY+40);
-   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY-40,caveTileWidth,460-caveGroundY);
-   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY-40,caveTileWidth,460-caveGroundY);
+   ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY,960,420-caveGroundY);
+   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
+   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
   }else if(groundArt){
    // Fill beneath the irregular lower edge so the sky-colored canvas cannot show through.
    ctx.fillStyle="#3b241d";
