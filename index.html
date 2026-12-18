@@ -1354,7 +1354,15 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pauseGame()});
  window.addEventListener("pagehide",pauseGame);
- try{window.Telegram?.WebApp?.onEvent?.("deactivated",pauseGame)}catch(error){console.debug("Telegram deactivation event unavailable",error)}
+ try{
+  const telegramApp=window.Telegram?.WebApp;
+  telegramApp?.onEvent?.("deactivated",pauseGame);
+  telegramApp?.onEvent?.("viewportChanged",()=>{
+   const currentHeight=telegramApp?.viewportHeight||0;
+   const stableHeight=telegramApp?.viewportStableHeight||0;
+   if(currentHeight>0&&stableHeight>0&&currentHeight<stableHeight-30)pauseGame();
+  });
+ }catch(error){console.debug("Telegram viewport pause event unavailable",error)}
  launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&!paused&&start.style.display!=="none")startGame()});
  start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
