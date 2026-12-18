@@ -1143,6 +1143,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");cloudArt=clouds;draw();
  });
  let running=false,paused=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
+ let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1219,6 +1220,19 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(let yy=24;yy<130;yy+=13){for(const xx of [38,49,60]){ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-3,yy-4);ctx.stroke();}}
   ctx.restore();
  }
+ function drawCaveRock(){
+  if(!caveRockActive)return;
+  const x=caveRockX,y=caveRockY,w=250,h=205;
+  ctx.fillStyle="#171b27";ctx.beginPath();ctx.moveTo(x+8,y+178);ctx.lineTo(x+3,y+125);ctx.lineTo(x+35,y+77);ctx.lineTo(x+62,y+43);ctx.lineTo(x+105,y+18);ctx.lineTo(x+153,y+7);ctx.lineTo(x+194,y+38);ctx.lineTo(x+232,y+88);ctx.lineTo(x+w-4,y+153);ctx.lineTo(x+231,y+194);ctx.lineTo(x+47,y+202);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#303747";ctx.beginPath();ctx.moveTo(x+22,y+167);ctx.lineTo(x+44,y+88);ctx.lineTo(x+83,y+49);ctx.lineTo(x+123,y+31);ctx.lineTo(x+166,y+55);ctx.lineTo(x+183,y+113);ctx.lineTo(x+146,y+174);ctx.lineTo(x+74,y+190);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#4a5368";ctx.beginPath();ctx.moveTo(x+44,y+88);ctx.lineTo(x+83,y+49);ctx.lineTo(x+123,y+31);ctx.lineTo(x+108,y+82);ctx.lineTo(x+66,y+117);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#242b3b";ctx.beginPath();ctx.moveTo(x+146,y+174);ctx.lineTo(x+183,y+113);ctx.lineTo(x+232,y+88);ctx.lineTo(x+246,y+153);ctx.lineTo(x+231,y+194);ctx.lineTo(x+178,y+199);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#50cfe6";ctx.beginPath();ctx.moveTo(x+57,y+70);ctx.lineTo(x+77,y+7);ctx.lineTo(x+98,y+67);ctx.lineTo(x+85,y+91);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#8c75e8";ctx.beginPath();ctx.moveTo(x+119,y+45);ctx.lineTo(x+148,y-4);ctx.lineTo(x+160,y+61);ctx.lineTo(x+143,y+83);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#77e4f0";ctx.beginPath();ctx.moveTo(x+174,y+92);ctx.lineTo(x+199,y+39);ctx.lineTo(x+207,y+105);ctx.lineTo(x+190,y+124);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#6a62bb";ctx.beginPath();ctx.moveTo(x+88,y+137);ctx.lineTo(x+108,y+89);ctx.lineTo(x+125,y+151);ctx.lineTo(x+109,y+171);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#344052";ctx.beginPath();ctx.moveTo(x+34,y+156);ctx.lineTo(x+66,y+125);ctx.lineTo(x+79,y+177);ctx.lineTo(x+48,y+188);ctx.closePath();ctx.fill();
+ }
  function drawPlayer(){
   if(playerArt){
    const frame=player.jump?12:running?(8+(walkFrame%4)):0;
@@ -1257,7 +1271,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
   }
-  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
+  drawGround();drawGrassFront();drawCaveRock();drawPlayer();objects.forEach(drawCactus);
   ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){
@@ -1289,7 +1303,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
-  if(caveMode)caveBackgroundScroll+=speed*.22*dt;
+  if(caveMode){caveBackgroundScroll+=speed*.22*dt;if(caveRockActive)caveRockX-=speed*dt;}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
@@ -1306,12 +1320,17 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(score>=1950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;
   if(caveTransitionPhase===1){
    caveFade=Math.min(1,caveFade+dt/120);
-   if(caveFade>=1){caveMode=true;caveTransitionPhase=2}
+   if(caveFade>=1){caveMode=true;caveTransitionPhase=2;caveRockActive=true;caveRockX=820;caveRockY=ground+20-205;}
   }else if(caveTransitionPhase===2){
    caveFade=Math.max(0,caveFade-dt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }
   speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
+  if(caveRockActive){
+   const rockL=caveRockX+8,rockR=caveRockX+246,rockT=caveRockY+7,rockB=caveRockY+202;
+   if(player.x+player.w>rockL&&player.x<rockR&&player.y+player.h>rockT&&player.y<rockB){running=false;hint.textContent="Игра окончена! Кристальный валун преградил путь. Очки: "+score+" · Нажми «Ещё раз».";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}
+   if(caveRockX+250<-5)caveRockActive=false;
+  }
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
@@ -1331,7 +1350,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
-  cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;
+  cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
