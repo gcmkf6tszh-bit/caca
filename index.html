@@ -1172,7 +1172,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.fillStyle="#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
  }
- function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-10.4;player.jump=true}}
+ function jump(){if(!running){startGame();return}if(!player.jump){player.vy=-11;player.jump=true}}
  function frame(t){
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
