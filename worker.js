@@ -51,7 +51,7 @@ async function verifyTelegramInitData(initData, botToken) {
 async function checkChannelMembership(userId, botToken) {
   const response = await fetch("https://api.telegram.org/bot" + botToken + "/getChatMember", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId })
+    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId }), signal: AbortSignal.timeout(10000)
   });
   let result;
   try { result = await response.json(); } catch { throw new Error("telegram_invalid_response_http_" + response.status); }
@@ -63,7 +63,7 @@ async function checkChannelMembership(userId, botToken) {
 async function getChannelMember(userId, botToken) {
   const response = await fetch("https://api.telegram.org/bot" + botToken + "/getChatMember", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId }), signal: AbortSignal.timeout(10000)
+    body: JSON.stringify({ chat_id: CHANNEL_ID, user_id: userId }), signal: AbortSignal.timeout(10000), signal: AbortSignal.timeout(10000)
   });
   let result;
   try { result = await response.json(); } catch { throw new Error("telegram_invalid_response_http_" + response.status); }
