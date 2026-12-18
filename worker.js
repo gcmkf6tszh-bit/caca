@@ -441,8 +441,7 @@ async function handleApi(request, env) {
   }
   if (path === "/api/ideas" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS idea_likes (idea_id TEXT NOT NULL, telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (idea_id, telegram_id))").run();
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS idea_owner_replies (idea_id TEXT PRIMARY KEY, text TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
-    const rows = await env.DB.prepare("SELECT i.id, i.text, i.created_at, COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),NULLIF(trim(p.first_name || ' ' || p.last_name),''),'Участник') AS author, p.username, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked, r.text AS owner_reply FROM ideas i LEFT JOIN profiles p ON p.telegram_id=i.author_telegram_id LEFT JOIN idea_likes l ON l.idea_id=i.id LEFT JOIN idea_likes mine ON mine.idea_id=i.id AND mine.telegram_id=? LEFT JOIN idea_owner_replies r ON r.idea_id=i.id WHERE i.status='published' GROUP BY i.id ORDER BY i.created_at DESC LIMIT 200").bind(uid).all();
+    const rows = await env.DB.prepare("SELECT i.id, i.text, i.created_at, COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),NULLIF(trim(p.first_name || ' ' || p.last_name),''),'Участник') AS author, p.username, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM ideas i LEFT JOIN profiles p ON p.telegram_id=i.author_telegram_id LEFT JOIN idea_likes l ON l.idea_id=i.id LEFT JOIN idea_likes mine ON mine.idea_id=i.id AND mine.telegram_id=? WHERE i.status='published' GROUP BY i.id ORDER BY i.created_at DESC LIMIT 200").bind(uid).all();
     return json({ ideas: rows.results || [] });
   }
   const ideaLikeMatch = path.match(/^\\/api\\/ideas\\/([a-zA-Z0-9-]+)\\/like$/);
@@ -452,12 +451,6 @@ async function handleApi(request, env) {
     const prior=await env.DB.prepare("SELECT telegram_id FROM idea_likes WHERE idea_id=? AND telegram_id=?").bind(ideaId,uid).first();if(prior)await env.DB.prepare("DELETE FROM idea_likes WHERE idea_id=? AND telegram_id=?").bind(ideaId,uid).run();else await env.DB.prepare("INSERT INTO idea_likes (idea_id,telegram_id,created_at) VALUES (?,?,?)").bind(ideaId,uid,Math.floor(Date.now()/1000)).run();
     const count=await env.DB.prepare("SELECT COUNT(*) AS likes FROM idea_likes WHERE idea_id=?").bind(ideaId).first();return json({ok:true,liked:!prior,likes:count?.likes||0});
   }
-  const ideaReplyMatch = path.match(/^\\/api\\/admin\\/ideas\\/([a-zA-Z0-9-]+)\\/reply$/);
-  if (ideaReplyMatch && request.method === "POST") {
-    let member;try{member=await getChannelMember(user.id,env.BOT_TOKEN)}catch{return json({error:"admin_check_failed"},502)}if(member.status!=="creator")return json({error:"owner_required"},403);
-    let body;try{body=await request.json()}catch{return json({error:"invalid_json"},400)}const text=typeof body.text==="string"?body.text.trim():"";if(!text||text.length>500)return json({error:"invalid_reply"},400);const idea=await env.DB.prepare("SELECT id FROM ideas WHERE id=? AND status='published'").bind(ideaReplyMatch[1]).first();if(!idea)return json({error:"idea_not_found"},404);await env.DB.prepare("CREATE TABLE IF NOT EXISTS idea_owner_replies (idea_id TEXT PRIMARY KEY, text TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();await env.DB.prepare("INSERT INTO idea_owner_replies (idea_id,text,updated_at) VALUES (?,?,?) ON CONFLICT(idea_id) DO UPDATE SET text=excluded.text,updated_at=excluded.updated_at").bind(ideaReplyMatch[1],text,Math.floor(Date.now()/1000)).run();return json({ok:true});
-  }
-
   if (path === "/api/ideas" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const text = typeof body.text === "string" ? body.text.trim() : "";
