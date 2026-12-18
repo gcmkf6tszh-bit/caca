@@ -105,7 +105,7 @@ async function requireDb(env) {
 }
 async function handleApi(request, env) {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const path = url.pathname;
   if (request.method === "OPTIONS" && path.startsWith("/api/")) {
     return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": "*",
@@ -115,7 +115,7 @@ async function handleApi(request, env) {
     }});
   }
   if (path === "/api/health" && request.method === "GET") {
-    return json({ ok: true, service: "cabot-api", stage: "telegram-auth-and-community-api", build: "score-fix-diagnostic-20261219" });
+    return json({ ok: true, service: "cabot-api", stage: "telegram-auth-and-community-api" });
   }
   if (path === "/api/auth" && request.method === "POST") {
     let body;
@@ -199,31 +199,6 @@ async function handleApi(request, env) {
   const uid = String(user.id);
   await ensureProfile(env.DB, user);
 
-  if (path === "/api/admin/game/score" && request.method === "POST") {
-    let member;
-    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
-    catch { return json({ error: "admin_check_failed" }, 502); }
-    if (member.status !== "creator") return json({ error: "owner_required" }, 403);
-    let body;
-    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-    const username = typeof body?.username === "string" ? body.username.trim().replace(/^@/, "") : "";
-    const score = Number(body?.score);
-    if (!username || username.length > 64 || !Number.isSafeInteger(score) || score < 0 || score > 10000000) {
-      return json({ error: "invalid_username_or_score" }, 400);
-    }
-    const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE telegram_id=? OR lower(COALESCE(username,''))=lower(?) OR lower(COALESCE(display_name,''))=lower(?) OR lower(trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')))=lower(?) LIMIT 1").bind(username, username, username, username).first();
-    if (!profile) return json({ error: "profile_not_found", hint: "Игрок ещё не открывал приложение или введённый идентификатор не совпадает. Попроси игрока один раз открыть Cabot, затем используй его username, отображаемое имя или Telegram ID." }, 404);
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
-      telegram_id TEXT PRIMARY KEY,
-      best_score INTEGER NOT NULL DEFAULT 0,
-      updated_at INTEGER NOT NULL,
-      FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
-    )`).run();
-    await env.DB.prepare(`INSERT INTO game_records (telegram_id, best_score, updated_at) VALUES (?, ?, ?)
-      ON CONFLICT(telegram_id) DO UPDATE SET best_score=excluded.best_score, updated_at=excluded.updated_at`)
-      .bind(profile.telegram_id, score, Math.floor(Date.now()/1000)).run();
-    return json({ ok: true, username, score });
-  }
   if (path === "/api/game/leaderboard" && request.method === "DELETE") {
     let member;
     try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
@@ -558,7 +533,7 @@ async function handleApi(request, env) {
     await env.DB.prepare("INSERT INTO chat_messages (id, author_telegram_id, text, created_at) VALUES (?, ?, ?, ?)").bind(id, uid, text, Math.floor(Date.now()/1000)).run();
     return json({ ok: true, id }, 201);
   }
-  return json({ error: "not_found", path, method: request.method, build: "score-route-check-20261219" }, 404);
+  return json({ error: "not_found" }, 404);
 }
 
 export default {
