@@ -641,7 +641,7 @@ function toast(message){const el=$("toast");el.textContent=message;el.style.disp
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderFeed(){const posts=serverPosts;$("feed-list").innerHTML=posts.length?posts.map(p=>{const date=p.published_at?new Date(p.published_at*1000).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";let m={};try{m=JSON.parse(p.media_json||"{}")}catch(e){}const media=Object.values(m).some(Boolean);const body=escapeHtml(p.text||"");const visual=p.media_url?'<img src="'+p.media_url+'" alt="Фото из публикации канала" style="display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:14px;margin-top:12px;background:#111">':(media?'<div class="post-art">Медиа в публикации</div>':"");return '<article class="card"><div class="card-top"><div class="channel"><span class="avatar">c</span>Канал · cabot</div><span class="time">'+date+'</span></div><div class="post-copy">'+(body|| (media?"Медиа-публикация":"Публикация без текста"))+'</div>'+visual+'<div class="actions"><span class="muted" style="font-size:11px">Из Telegram-канала</span>'+(p.telegram_url?'<a class="soft-btn" href="'+escapeHtml(p.telegram_url)+'" target="_blank" rel="noopener">Оригинал ↗</a>':"")+'</div></article>'}).join(""):'<div class="card empty">'+(feedDiagnostic||"Новых публикаций пока нет. Новые посты из канала появятся здесь автоматически.")+'</div>'}
 let feedDiagnostic="";
-async function loadChannelPosts(){try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/posts",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("posts_http_"+response.status);const data=await response.json();serverPosts=Array.isArray(data.posts)?data.posts:[];const d=data.diagnostics||{};if(!serverPosts.length){const wh=d.webhook||{};feedDiagnostic=wh.url?(wh.last_error_message?"Telegram сообщает об ошибке вебхука: "+wh.last_error_message:"Вебхук подключён, сохранённых публикаций пока нет. Опубликуй новый пост в канале."):"Вебхук Telegram пока не зарегистрирован. Проверь права администратора канала и секрет WEBHOOK_SECRET.";}else feedDiagnostic="";for(const p of serverPosts){let media={};try{media=JSON.parse(p.media_json||"{}")}catch(e){}const photos=media.photo;if(Array.isArray(photos)&&photos.length){const fileId=photos[photos.length-1]?.file_id;if(fileId){try{const mr=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/media/"+encodeURIComponent(fileId),{headers:{"x-telegram-init-data":telegramInitData}});if(mr.ok)p.media_url=URL.createObjectURL(await mr.blob());}catch(e){console.warn("Cabot photo load failed",e)}}}}}catch(error){serverPosts=[];feedDiagnostic="Не удалось загрузить ленту ("+(error?.message||"ошибка сети")+").";console.warn("Cabot feed load failed",error)}}
+async function loadChannelPosts(){try{const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/posts",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("posts_http_"+response.status);const data=await response.json();serverPosts=Array.isArray(data.posts)?data.posts:[];const d=data.diagnostics||{};if(!serverPosts.length){const wh=d.webhook||{};feedDiagnostic=wh.url?(wh.last_error_message?"Telegram сообщает об ошибке вебхука: "+wh.last_error_message:"Вебхук подключён, сохранённых публикаций пока нет. Опубликуй новый пост в канале."):"Вебхук Telegram пока не зарегистрирован. Проверь права администратора канала и секрет WEBHOOK_SECRET.";}else feedDiagnostic="";for(const p of serverPosts){let media={};try{media=JSON.parse(p.media_json||"{}")}catch(e){}const photos=media.photo;if(Array.isArray(photos)&&photos.length){const fileId=photos[photos.length-1]?.file_id;if(fileId){try{const mr=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/media/"+encodeURIComponent(fileId),{headers:{"x-telegram-init-data":telegramInitData}});if(mr.ok)p.media_url=URL.createObjectURL(await mr.blob());}catch(e){console.warn("Cabot photo load failed",e)}}}}}catch(error){serverPosts=[];feedDiagnostic="Не удалось загрузить ленту ("+(error?.message||"ошибка сети")+").";console.warn("Cabot feed load failed",error)}}
 function renderQuestions(){
   const all=serverQuestions;
   const admin=!!authenticatedUser?.isOwner;
@@ -657,11 +657,11 @@ function renderQuestions(){
       (admin?'<div class="swipe-hint">Или смахни сообщение влево, чтобы открыть действия.</div>':'')+'</article></div>';
   }).join("")||'<div class="card empty">Пока вопросов нет. Можно начать первым.</div>';
 }
-async function loadQuestions(){const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("questions_http_"+response.status);const data=await response.json();serverQuestions=Array.isArray(data.questions)?data.questions:[];renderQuestions()}
+async function loadQuestions(){const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/questions",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("questions_http_"+response.status);const data=await response.json();serverQuestions=Array.isArray(data.questions)?data.questions:[];renderQuestions()}
 
 let lovedPosts=[];
 async function loadLovedPosts(){
- const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/loved/posts",{headers:{"x-telegram-init-data":telegramInitData}});
+ const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/loved/posts",{headers:{"x-telegram-init-data":telegramInitData}});
  if(!response.ok)throw new Error("loved_posts_http_"+response.status);
  const data=await response.json();lovedPosts=Array.isArray(data.posts)?data.posts:[];renderLovedPosts();
 }
@@ -679,7 +679,7 @@ async function loadLovedPending(){
  if(!authenticatedUser?.isOwner)return;
  const target=$("loved-pending-list");target.innerHTML='<p>Загружаем очередь…</p>';
  try{
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/loved/pending",{headers:{"x-telegram-init-data":telegramInitData}});
+  const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/loved/pending",{headers:{"x-telegram-init-data":telegramInitData}});
   const data=await response.json();if(!response.ok)throw new Error([data.error,data.diagnostic].filter(Boolean).join(": ")||"pending_http_"+response.status);
   const items=Array.isArray(data.pending)?data.pending:[];
   const pendingCount=$("loved-pending-count");if(pendingCount)pendingCount.textContent=String(items.length);
@@ -692,7 +692,7 @@ async function renderPoll(){
   const admin=!!authenticatedUser?.isAdmin;
   $("poll-admin").style.display=admin?"block":"none";
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll",{headers:{"x-telegram-init-data":telegramInitData}});
+    const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/poll",{headers:{"x-telegram-init-data":telegramInitData}});
     if(!response.ok)throw new Error("poll_http_"+response.status);
     const data=await response.json();activePoll=data.poll||null;
     $("poll-voters").innerHTML="";
@@ -748,7 +748,7 @@ $("loved-post-send").addEventListener("click",async()=>{
  const text=$("loved-post-text").value.trim();if(!text)return toast("Сначала напиши запись");
  const visibility=document.querySelector('input[name="loved-post-visibility"]:checked')?.value||"anonymous";
  const button=$("loved-post-send");button.disabled=true;
- try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/loved/posts",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text,visibility})});const data=await response.json();if(!response.ok)throw new Error(data.error||"send_failed");$("loved-post-text").value="";await loadLovedPosts();toast("Запись опубликована");}
+ try{const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/loved/posts",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text,visibility})});const data=await response.json();if(!response.ok)throw new Error(data.error||"send_failed");$("loved-post-text").value="";await loadLovedPosts();toast("Запись опубликована");}
  catch(error){toast("Не удалось опубликовать: "+error.message)}finally{button.disabled=false}
 });
 $("loved-refresh").addEventListener("click",()=>loadLovedPosts().catch(e=>toast("Ошибка загрузки: "+e.message)));
@@ -778,7 +778,7 @@ async function deleteLovedPost(button){
  const buttons=[...lovedPostList.querySelectorAll('[data-loved-delete="'+CSS.escape(id)+'"]')];
  buttons.forEach(b=>{b.disabled=true;b.dataset.oldLabel=b.textContent;b.textContent="Удаляем…"});
  try{
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/loved/posts/"+encodeURIComponent(id),{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
+  const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/loved/posts/"+encodeURIComponent(id),{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
   let result={};try{result=await response.json()}catch{}
   if(!response.ok){const reason=result.error||("HTTP "+response.status);throw new Error(reason==="admin_required"?"Сервер не распознал права владельца. Перезагрузи Cabot и попробуй снова.":reason+(result.diagnostic?": "+result.diagnostic:"")+(result.telegram_status?": "+result.telegram_status:""))}
   lovedPosts=lovedPosts.filter(post=>String(post.id)!==String(id));renderLovedPosts();toast("Запись удалена");
@@ -798,7 +798,7 @@ lovedPostList.addEventListener("click",async e=>{
  const send=e.target.closest("[data-loved-reply-send]");if(!send)return;
  const id=send.dataset.lovedReplySend,box=$("loved-reply-box-"+id),text=box.querySelector("textarea").value.trim();if(!text)return toast("Напиши ответ");
  const visibility=box.querySelector('input[type="radio"]:checked')?.value||"anonymous";send.disabled=true;
- try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/loved/posts/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text,visibility})});const data=await response.json();if(!response.ok)throw new Error(data.error||"reply_failed");box.querySelector("textarea").value="";box.classList.remove("open");toast("Ответ отправлен владельцу на проверку");}
+ try{const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/loved/posts/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text,visibility})});const data=await response.json();if(!response.ok)throw new Error(data.error||"reply_failed");box.querySelector("textarea").value="";box.classList.remove("open");toast("Ответ отправлен владельцу на проверку");}
  catch(error){toast("Не удалось отправить ответ: "+error.message)}finally{send.disabled=false}
 });
 const lovedAdminLauncher=$("loved-admin-launch");
@@ -840,11 +840,11 @@ lovedAdminLauncher.addEventListener("pointerup",finishLovedAdminDrag);
 lovedAdminLauncher.addEventListener("pointercancel",finishLovedAdminDrag);
 lovedAdminLauncher.addEventListener("click",()=>{if(lovedAdminDragged)return;if(!authenticatedUser?.isOwner)return;$("loved-admin-overlay").classList.add("open");$("loved-admin-overlay").setAttribute("aria-hidden","false");loadLovedPending()});
 $("loved-admin-close").addEventListener("click",()=>{$("loved-admin-overlay").classList.remove("open");$("loved-admin-overlay").setAttribute("aria-hidden","true")});
-$("loved-admin-overlay").addEventListener("click",e=>{if(e.target.id==="loved-admin-overlay")$("loved-admin-close").click();const b=e.target.closest("[data-loved-decision]");if(!b)return;const id=b.dataset.lovedId,decision=b.dataset.lovedDecision;b.disabled=true;fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/loved/replies/"+encodeURIComponent(id)+"/decision",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({decision})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"decision_failed");toast(decision==="published"?"Ответ опубликован":"Ответ отклонён");await loadLovedPending();await loadLovedPosts()}).catch(error=>{toast("Не удалось обработать ответ: "+error.message);b.disabled=false})});
+$("loved-admin-overlay").addEventListener("click",e=>{if(e.target.id==="loved-admin-overlay")$("loved-admin-close").click();const b=e.target.closest("[data-loved-decision]");if(!b)return;const id=b.dataset.lovedId,decision=b.dataset.lovedDecision;b.disabled=true;fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/loved/replies/"+encodeURIComponent(id)+"/decision",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({decision})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"decision_failed");toast(decision==="published"?"Ответ опубликован":"Ответ отклонён");await loadLovedPending();await loadLovedPosts()}).catch(error=>{toast("Не удалось обработать ответ: "+error.message);b.disabled=false})});
 
 const dailyPrompts=["Какой маленький момент сегодня сделал твой день лучше?","Что сегодня заставило тебя улыбнуться?","Какую песню ты бы поставил(а) на повтор прямо сейчас?","Какой спонтанный план тебе давно хочется осуществить?","Что из простых вещей всегда поднимает тебе настроение?"];
 const promptIndex=Math.floor(Date.now()/86400000)%dailyPrompts.length;$("daily-question").textContent=dailyPrompts[promptIndex];
-$("send-question").addEventListener("click",async()=>{const text=$("question-text").value.trim();if(!text)return toast("Сначала напиши вопрос");const button=$("send-question");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"questions_send_failed");$("question-text").value="";await loadQuestions();toast("Вопрос опубликован анонимно")}catch(error){toast("Не удалось отправить вопрос: "+error.message)}finally{button.disabled=false}});
+$("send-question").addEventListener("click",async()=>{const text=$("question-text").value.trim();if(!text)return toast("Сначала напиши вопрос");const button=$("send-question");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/questions",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"questions_send_failed");$("question-text").value="";await loadQuestions();toast("Вопрос опубликован анонимно")}catch(error){toast("Не удалось отправить вопрос: "+error.message)}finally{button.disabled=false}});
 const questionList=$("question-list");
 let questionPointer=null;
 function finishQuestionSwipe(e){
@@ -872,7 +872,7 @@ async function deleteQuestionMessage(button){
   const buttons=[...questionList.querySelectorAll('[data-question-delete="'+CSS.escape(id)+'"]')];
   buttons.forEach(b=>{b.disabled=true;b.dataset.oldLabel=b.textContent;b.textContent="Удаляем…"});
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id),{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
+    const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/questions/"+encodeURIComponent(id),{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
     let result={};try{result=await response.json()}catch{}
     if(!response.ok){const reason=result.error||("HTTP "+response.status);throw new Error(reason==="admin_required"?"Сервер не распознал права владельца. Перезагрузи Cabot и попробуй снова.":reason+(result.diagnostic?": "+result.diagnostic:"")+(result.telegram_status?": "+result.telegram_status:""))}
     serverQuestions=serverQuestions.filter(q=>String(q.id)!==String(id));
@@ -892,15 +892,15 @@ questionList.addEventListener("click",async e=>{
   const toggle=e.target.closest("[data-reply-toggle]");
   if(toggle){const form=$("reply-form-"+toggle.dataset.replyToggle);form?.classList.toggle("open");form?.querySelector("textarea")?.focus({preventScroll:true});return;}
   const send=e.target.closest("[data-reply-send]");
-  if(send){const id=send.dataset.replySend,form=$("reply-form-"+id),field=form?.querySelector("textarea"),answer=field?.value.trim();if(!answer)return toast("Напиши текст ответа");send.disabled=true;fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text:answer})}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||"reply_send_failed");await loadQuestions();toast("Анонимный ответ опубликован")}).catch(error=>toast("Не удалось отправить ответ: "+error.message)).finally(()=>{send.disabled=false});}
+  if(send){const id=send.dataset.replySend,form=$("reply-form-"+id),field=form?.querySelector("textarea"),answer=field?.value.trim();if(!answer)return toast("Напиши текст ответа");send.disabled=true;fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/questions/"+encodeURIComponent(id)+"/replies",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text:answer})}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||"reply_send_failed");await loadQuestions();toast("Анонимный ответ опубликован")}).catch(error=>toast("Не удалось отправить ответ: "+error.message)).finally(()=>{send.disabled=false});}
 });
-async function loadIdeas(){const target=$("ideas-list");if(!target)return;target.innerHTML='<div class="card empty">Загружаем предложения…</div>';try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas",{headers:{"x-telegram-init-data":telegramInitData}});const data=await response.json();if(!response.ok)throw new Error(data.error||"ideas_http_"+response.status);const items=Array.isArray(data.ideas)?data.ideas:[];const owner=!!authenticatedUser?.isOwner;target.innerHTML=items.map(item=>'<article class="card"><div class="post-copy">'+escapeHtml(item.text)+'</div><div class="notice">От: '+escapeHtml(item.author||"Участник")+(item.username?" · @"+escapeHtml(item.username):"")+' · '+new Date(item.created_at*1000).toLocaleString("ru-RU")+'</div><div class="actions"><button class="soft-btn" data-idea-like="'+escapeHtml(item.id)+'">'+(item.liked?"♥":"♡")+' Нравится · '+Number(item.likes||0)+'</button></div>'+(item.owner_reply?'<div class="reply-text"><b>Ответ владельца:</b><br>'+escapeHtml(item.owner_reply)+'</div>':"")'+(owner?'<div class="reply-form open"><textarea data-idea-reply-text="'+escapeHtml(item.id)+'" maxlength="500" placeholder="Ответить на предложение…">'+escapeHtml(item.owner_reply||"")+'</textarea><button class="primary-btn" data-idea-reply="'+escapeHtml(item.id)+'">'+(item.owner_reply?"Изменить ответ":"Ответить")+'</button></div>':"")+'</article>').join("")||'<div class="card empty">Предложений пока нет.</div>';}catch(error){target.innerHTML='<div class="card empty">Не удалось загрузить: '+escapeHtml(error.message)+'</div>';}}
-$("ideas-refresh").addEventListener("click",loadIdeas);$("ideas-list").addEventListener("click",async e=>{const like=e.target.closest("[data-idea-like]"),reply=e.target.closest("[data-idea-reply]");if(like){try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas/"+encodeURIComponent(like.dataset.ideaLike)+"/like",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});const d=await r.json();if(!r.ok)throw new Error(d.error||"like_failed");await loadIdeas();}catch(err){toast("Не удалось поставить лайк: "+err.message)}}if(reply){if(!authenticatedUser?.isOwner)return toast("Ответить может только владелец");const id=reply.dataset.ideaReply,field=$('[data-idea-reply-text="'+id+'"]'),text=field?.value.trim();if(!text)return toast("Напиши ответ");reply.disabled=true;try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/ideas/"+encodeURIComponent(id)+"/reply",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const d=await r.json();if(!r.ok)throw new Error(d.error||"reply_failed");await loadIdeas();toast("Ответ опубликован");}catch(err){toast("Не удалось ответить: "+err.message)}finally{reply.disabled=false}}});$("send-idea").addEventListener("click",async()=>{const text=$("idea-text").value.trim();if(!text)return toast("Добавь текст идеи");const button=$("send-idea");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"idea_send_failed");$("idea-text").value="";toast("Идея отправлена команде Cabot")}catch(error){toast("Не удалось отправить идею: "+error.message)}finally{button.disabled=false}});
+async function loadIdeas(){const target=$("ideas-list");if(!target)return;target.innerHTML='<div class="card empty">Загружаем предложения…</div>';try{const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/ideas",{headers:{"x-telegram-init-data":telegramInitData}});const data=await response.json();if(!response.ok)throw new Error(data.error||"ideas_http_"+response.status);const items=Array.isArray(data.ideas)?data.ideas:[];const owner=!!authenticatedUser?.isOwner;target.innerHTML=items.map(item=>'<article class="card"><div class="post-copy">'+escapeHtml(item.text)+'</div><div class="notice">От: '+escapeHtml(item.author||"Участник")+(item.username?" · @"+escapeHtml(item.username):"")+' · '+new Date(item.created_at*1000).toLocaleString("ru-RU")+'</div><div class="actions"><button class="soft-btn" data-idea-like="'+escapeHtml(item.id)+'">'+(item.liked?"♥":"♡")+' Нравится · '+Number(item.likes||0)+'</button></div>'+(item.owner_reply?'<div class="reply-text"><b>Ответ владельца:</b><br>'+escapeHtml(item.owner_reply)+'</div>':"")'+(owner?'<div class="reply-form open"><textarea data-idea-reply-text="'+escapeHtml(item.id)+'" maxlength="500" placeholder="Ответить на предложение…">'+escapeHtml(item.owner_reply||"")+'</textarea><button class="primary-btn" data-idea-reply="'+escapeHtml(item.id)+'">'+(item.owner_reply?"Изменить ответ":"Ответить")+'</button></div>':"")+'</article>').join("")||'<div class="card empty">Предложений пока нет.</div>';}catch(error){target.innerHTML='<div class="card empty">Не удалось загрузить: '+escapeHtml(error.message)+'</div>';}}
+$("ideas-refresh").addEventListener("click",loadIdeas);$("ideas-list").addEventListener("click",async e=>{const like=e.target.closest("[data-idea-like]"),reply=e.target.closest("[data-idea-reply]");if(like){try{const r=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/ideas/"+encodeURIComponent(like.dataset.ideaLike)+"/like",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});const d=await r.json();if(!r.ok)throw new Error(d.error||"like_failed");await loadIdeas();}catch(err){toast("Не удалось поставить лайк: "+err.message)}}if(reply){if(!authenticatedUser?.isOwner)return toast("Ответить может только владелец");const id=reply.dataset.ideaReply,field=$('[data-idea-reply-text="'+id+'"]'),text=field?.value.trim();if(!text)return toast("Напиши ответ");reply.disabled=true;try{const r=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/ideas/"+encodeURIComponent(id)+"/reply",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const d=await r.json();if(!r.ok)throw new Error(d.error||"reply_failed");await loadIdeas();toast("Ответ опубликован");}catch(err){toast("Не удалось ответить: "+err.message)}finally{reply.disabled=false}}});$("send-idea").addEventListener("click",async()=>{const text=$("idea-text").value.trim();if(!text)return toast("Добавь текст идеи");const button=$("send-idea");button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/ideas",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||"idea_send_failed");$("idea-text").value="";toast("Идея отправлена команде Cabot")}catch(error){toast("Не удалось отправить идею: "+error.message)}finally{button.disabled=false}});
 $("poll-options").addEventListener("click",async e=>{
   const b=e.target.closest("[data-vote-option]");if(!b||!activePoll||activePoll.myVote)return;
   b.disabled=true;
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll/vote",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({pollId:activePoll.id,optionId:b.dataset.voteOption})});
+    const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/poll/vote",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({pollId:activePoll.id,optionId:b.dataset.voteOption})});
     const result=await response.json();if(!response.ok)throw new Error(result.error||"vote_failed");
     await renderPoll();toast("Голос учтён");
   }catch(error){toast(error.message==="already_voted"?"Ты уже голосовал(а) в этом опросе":"Не удалось сохранить голос: "+error.message);await renderPoll();}
@@ -913,7 +913,7 @@ $("poll-create").addEventListener("click",async()=>{
   if(options.length>8)return toast("Можно добавить не больше 8 вариантов");
   const button=$("poll-create");button.disabled=true;
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({title,description,options})});
+    const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/poll",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({title,description,options})});
     const result=await response.json();if(!response.ok)throw new Error(result.error||"poll_create_failed");
     $("poll-new-title").value="";$("poll-new-description").value="";$("poll-new-options").value="";
     await renderPoll();toast("Новый опрос опубликован");
@@ -924,7 +924,7 @@ $("poll-voters").addEventListener("click",async e=>{
   if(!e.target.closest("#poll-show-voters")||!activePoll)return;
   const target=$("poll-voter-list");target.textContent="Загружаем список…";
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/poll/voters?pollId="+encodeURIComponent(activePoll.id),{headers:{"x-telegram-init-data":telegramInitData}});
+    const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/poll/voters?pollId="+encodeURIComponent(activePoll.id),{headers:{"x-telegram-init-data":telegramInitData}});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"voters_load_failed");
     const rows=data.voters||[];
     target.innerHTML=activePoll.options.map(option=>{
@@ -956,7 +956,7 @@ async function authenticate(){
     const timeout=setTimeout(()=>controller.abort(),18000);
     let response,result;
     try{
-      response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal,cache:"no-store"});
+      response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal,cache:"no-store"});
       result=await response.json();
     }finally{clearTimeout(timeout);}
     if(!response.ok){
@@ -976,7 +976,7 @@ async function authenticate(){
       try{
         const hookController=new AbortController(),hookTimeout=setTimeout(()=>hookController.abort(),10000);
         try{
-          const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData},signal:hookController.signal});
+          const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData},signal:hookController.signal});
           if(!hookResponse.ok)console.warn("Cabot webhook registration failed:",hookResponse.status);
         }finally{clearTimeout(hookTimeout);}
       }catch(error){console.warn("Cabot webhook registration request failed",error);}
@@ -1068,7 +1068,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!confirm("Точно сбросить рейтинг Cabot Run для всех игроков? Это действие нельзя отменить."))return;
   resetLeaderboardButton.disabled=true;resetLeaderboardButton.textContent="Сбрасываем…";
   try{
-   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/game/leaderboard",{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
+   const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/game/leaderboard",{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"reset_http_"+response.status);
    await window.loadCabotLeaderboard();
@@ -1080,7 +1080,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  window.loadCabotLeaderboard=async function(){
   if(!leaderboardList)return;
   try{
-   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/game/leaderboard",{headers:{"x-telegram-init-data":telegramInitData}});
+   const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/game/leaderboard",{headers:{"x-telegram-init-data":telegramInitData}});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"leaderboard_http_"+response.status);
    const rows=Array.isArray(data.leaderboard)?data.leaderboard:[];
@@ -1089,7 +1089,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  };
  async function saveCabotScore(value){
   try{
-   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/game/leaderboard",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({score:Math.floor(value)})});
+   const response=await fetch("https://cabot-ip.gcmkf6tszh8.workers.dev/api/game/leaderboard",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({score:Math.floor(value)})});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"score_save_http_"+response.status);
    await window.loadCabotLeaderboard();
