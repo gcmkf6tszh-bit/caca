@@ -1357,10 +1357,11 @@ document.addEventListener("DOMContentLoaded",()=>{
  try{
   const telegramApp=window.Telegram?.WebApp;
   telegramApp?.onEvent?.("deactivated",pauseGame);
-  telegramApp?.onEvent?.("viewportChanged",()=>{
+  telegramApp?.onEvent?.("viewportChanged",(eventData)=>{
    const currentHeight=telegramApp?.viewportHeight||0;
    const stableHeight=telegramApp?.viewportStableHeight||0;
-   if(currentHeight>0&&stableHeight>0&&currentHeight<stableHeight-30)pauseGame();
+   // Telegram marks the sheet as moving before it reaches its final position.
+   if(eventData?.isStateStable===false||(currentHeight>0&&stableHeight>0&&currentHeight<stableHeight-8))pauseGame();
   });
  }catch(error){console.debug("Telegram viewport pause event unavailable",error)}
  launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&!paused&&start.style.display!=="none")startGame()});
