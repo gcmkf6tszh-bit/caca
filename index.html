@@ -591,7 +591,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
  <button type="button" id="cabot-game-reset" class="game-leaderboard-reset" style="display:none">Сбросить рейтинг</button>
 </div>
 <div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
-<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
+<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти настройки доступны только владельцу канала и применяются сразу, даже во время игры.</p><div style="padding:10px 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:13px">Скорость игры</b><span class="muted" id="owner-game-speed-value" style="font-size:11px">Обычная</span></div><input id="owner-game-speed" type="range" min="0" max="100" step="5" value="0" style="width:100%;accent-color:var(--accent);cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)"><span>Обычная скорость</span><span>Быстрее</span></div></div><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
 </section>
 <section class="page" id="page-info">
 <div class="hero"><p>Короткая инструкция по Cabot: что находится в каждом разделе и как этим пользоваться.</p></div>
@@ -1177,7 +1177,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
- let running=false,paused=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
+ let running=false,paused=false,raf=0,score=0,speed=5.5,gameSpeedBoost=0,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
@@ -1376,6 +1376,12 @@ document.addEventListener("DOMContentLoaded",()=>{
  draw();
  const ownerCactusPassButton=document.getElementById("owner-cactus-pass-toggle");
  const ownerGameDeathButton=document.getElementById("owner-game-death");
+ const ownerGameSpeedSlider=document.getElementById("owner-game-speed");
+ const ownerGameSpeedValue=document.getElementById("owner-game-speed-value");
+ if(ownerGameSpeedSlider)ownerGameSpeedSlider.addEventListener("input",()=>{
+  gameSpeedBoost=Number(ownerGameSpeedSlider.value)/100;
+  if(ownerGameSpeedValue)ownerGameSpeedValue.textContent=gameSpeedBoost===0?"Обычная":("+"+Math.round(gameSpeedBoost*100)+"%");
+ });
  if(ownerCactusPassButton)ownerCactusPassButton.addEventListener("click",()=>{
   if(!authenticatedUser?.isOwner)return;
   ownerCactusPass=!ownerCactusPass;
@@ -1421,7 +1427,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-dt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }
-  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
+  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000))*(1+gameSpeedBoost);scoreLabel.textContent=score;
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
