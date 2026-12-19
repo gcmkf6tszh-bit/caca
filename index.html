@@ -1687,6 +1687,20 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 @media(prefers-reduced-motion:reduce){.game-launch-card.game-active,.game-launch-art{transition:none}}
 
 /* Enlarge the frame and decorate the space around the undistorted game canvas. */
+/* After pressing Play, use a square game viewport. */
+.game-launch-card.game-active .game-launch-art{
+ min-height:0!important;height:auto!important;aspect-ratio:1/1!important;
+ display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.game-launch-card.game-active #cabot-game-canvas{
+ width:100%!important;height:100%!important;aspect-ratio:1/1!important;
+ max-height:none!important;object-fit:fill!important;
+}
+@media(max-width:600px){
+ .game-launch-card.game-active .game-launch-art{min-height:0!important;height:auto!important;aspect-ratio:1/1!important}
+ .game-launch-card.game-active #cabot-game-canvas{width:100%!important;height:100%!important}
+}
+
 .game-launch-card.game-active{transform:none!important;box-shadow:none!important;z-index:auto!important}
 .game-launch-card.game-active .game-launch-art{
  min-height:clamp(300px,56vh,560px)!important;
