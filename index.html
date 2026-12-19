@@ -1360,7 +1360,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
   }
-  drawGround();drawGrassFront();drawCaveRock();drawPlayer();objects.forEach(drawCactus);
+  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
   ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){
@@ -1411,12 +1411,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(score>=1950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;
   if(caveTransitionPhase===1){
    caveFade=Math.min(1,caveFade+dt/120);
-   if(caveFade>=1){caveMode=true;caveTransitionPhase=2;caveRockActive=true;caveRockX=820;caveRockY=ground+20-205;}
+   if(caveFade>=1){caveMode=true;caveTransitionPhase=2;caveRockActive=false;}
   }else if(caveTransitionPhase===2){
    caveFade=Math.max(0,caveFade-dt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }
-  speed=Math.min(11.5,5.5+Math.floor(score/1000));scoreLabel.textContent=score;
+  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
   if(caveRockActive){
    const rockL=caveRockX+8,rockR=caveRockX+246,rockT=caveRockY+7,rockB=caveRockY+202;
    if(player.x+player.w>rockL&&player.x<rockR&&player.y+player.h>rockT&&player.y<rockB){running=false;hint.textContent="Игра окончена! Кристальный валун преградил путь. Очки: "+score+" · Нажми «Ещё раз».";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}
