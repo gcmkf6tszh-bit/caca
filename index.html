@@ -1263,11 +1263,16 @@ document.addEventListener("DOMContentLoaded",()=>{
    // Draw the regular outdoor ground first.
    ctx.fillStyle="#3b241d";
    ctx.fillRect(0,ground+125,960,420-(ground+125));
-   ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,-offset,ground-40,terrainWidth,460-ground);
-   ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,terrainWidth-offset,ground-40,terrainWidth,460-ground);
-   // Use the uploaded dark stone-and-crystal texture (IMG_4126.png) below the soil.
-   // Keep its original proportions instead of stretching it to the remaining canvas height.
-   const underY=ground+125,rockOffset=groundScroll%960;
+   // Crop the upper grass-and-soil section only. The source image also contains
+   // a second grassy ledge near its bottom; drawing the whole image caused the
+   // unwanted duplicate ground strip visible during gameplay.
+   const soilSourceY=groundArt.naturalHeight*0.13;
+   const soilSourceH=groundArt.naturalHeight*0.43;
+   const underY=ground+125,soilDestY=ground-40,soilDestH=underY-soilDestY;
+   ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,-offset,soilDestY,terrainWidth,soilDestH);
+   ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,terrainWidth-offset,soilDestY,terrainWidth,soilDestH);
+   // Continue directly into the selected underground stone texture.
+   const rockOffset=groundScroll%960;
    if(caveWallArt){
     const rockHeight=960*caveWallArt.naturalHeight/caveWallArt.naturalWidth;
     ctx.fillStyle="#292d38";ctx.fillRect(0,underY,960,420-underY);
