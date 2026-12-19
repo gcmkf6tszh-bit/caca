@@ -1631,15 +1631,33 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 @media(max-width:600px){.game-launch-card.game-active{transform:scale(1.015)}.game-launch-card.game-active .game-launch-art{min-height:56vh}.game-launch-card.game-active #cabot-game-canvas{height:56vh}}
 @media(prefers-reduced-motion:reduce){.game-launch-card.game-active,.game-launch-art{transition:none}}
 
-/* Enlarge the game frame without stretching or zooming the game canvas. */
+/* Enlarge the frame and decorate the space around the undistorted game canvas. */
 .game-launch-card.game-active{transform:none!important;box-shadow:none!important;z-index:auto!important}
 .game-launch-card.game-active .game-launch-art{
  min-height:clamp(300px,56vh,560px)!important;
  height:clamp(300px,56vh,560px)!important;
  display:flex;align-items:center;justify-content:center;
  overflow:hidden;position:relative;
+ isolation:isolate;
+ background:linear-gradient(180deg,#bfe3fa 0%,#d9effc 72%,#a9d28a 100%)!important;
+}
+.game-launch-card.game-active .game-launch-art:before{
+ content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:34%;
+ background:
+ radial-gradient(ellipse 66px 22px at 12% 48%,#fff 0 70%,transparent 73%),
+ radial-gradient(ellipse 48px 18px at 19% 43%,#fff 0 70%,transparent 73%),
+ radial-gradient(ellipse 74px 24px at 78% 32%,#fff 0 70%,transparent 73%),
+ radial-gradient(ellipse 48px 18px at 85% 27%,#fff 0 70%,transparent 73%),
+ radial-gradient(ellipse 52px 18px at 49% 70%,#f8fdff 0 70%,transparent 73%);
+}
+.game-launch-card.game-active .game-launch-art:after{
+ content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:24%;
+ background:
+ linear-gradient(180deg,#9bc96d 0 7px,transparent 7px),
+ url("./assets/ground.png") center bottom/100% auto repeat-x;
 }
 .game-launch-card.game-active #cabot-game-canvas{
+ position:relative;z-index:1;
  width:100%!important;height:auto!important;aspect-ratio:16/7!important;
  max-height:100%;transform:none!important;transition:none!important;
 }
