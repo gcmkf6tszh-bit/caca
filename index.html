@@ -978,8 +978,12 @@ async function authenticate(){
     retry.style.display="inline-block";return;
   }
   try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData})});
-    const result=await response.json();
+    const authRequest=fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData})}).then(async response=>({response,result:await response.json()}));
+    let authTimeout;
+    const {response,result}=await Promise.race([
+      authRequest,
+      new Promise((_,reject)=>{authTimeout=setTimeout(()=>reject(new Error("auth_timeout")),15000);})
+    ]).finally(()=>clearTimeout(authTimeout));
     if(!response.ok){
       if(response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку");
       else if(response.status===401) setAuthState("failed","Не удалось подтвердить Telegram","Закрой Cabot и заново открой приложение через Telegram.","Проверка данных не пройдена");
