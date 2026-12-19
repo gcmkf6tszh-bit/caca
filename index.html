@@ -1346,7 +1346,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function drawPlayer(){
   if(playerArt){
-   const frame=player.jump?12:running?(8+(walkFrame%4)):0;
+   const frame=player.jump?4:running?(walkFrame%4):0;
    const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;
    ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,player.x,player.y,player.w,player.h);
   }else{
@@ -1417,8 +1417,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveHazards.forEach(o=>o.x-=speed*dt);caveHazards=caveHazards.filter(o=>o.x+o.w>-20);caveHazardTimer-=dt;
    if(caveHazardTimer<=0&&caveHazards.length<2){const type=Math.random()<.58?0:1;const w=type===0?62:94,h=type===0?76:30;const y=type===0?ground+20-h:ground+20-h+2;caveHazards.push({x:990,y,w,h,type});caveHazardTimer=95+Math.random()*65;}
   }
-  // At 1950 stop spawning. Let every cactus already on screen pass completely.
-  if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
+  // End the outdoor section before the cave begins; no cactus remains during the transition.
+  if(score<950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
    const height=[145,114,152,118][variant],width=[136,140,146,140][variant];
    // Короткие кактусы оставляем на прежнем уровне; длинные опускаем немного ниже.
@@ -1428,9 +1428,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   objects=objects.filter(o=>o.x+o.w>-5);
   score+=dt*(1+gameSpeedBoost);
   // Remove every remaining cactus immediately when the score reaches 1950.
-  if(score>=1950)objects=[];
+  if(score>=950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
-  if(score>=1950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;
+  if(score>=950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;
   if(caveTransitionPhase===1){
    caveFade=Math.min(1,caveFade+dt/120);
    if(caveFade>=1){caveMode=true;caveTransitionPhase=2;caveRockActive=false;}
