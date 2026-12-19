@@ -478,70 +478,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 
 
-<style id="site-theme-final">
-/* Site-wide theme overrides: deliberately last in the cascade. */
-body[data-theme="dark"]:not([data-mood="bad"]){
- color-scheme:dark!important;
- --bg:#090b10!important;--panel:#151922!important;--panel2:#202632!important;--line:#343b49!important;
- --muted:#a1aabc!important;--text:#f0f3fa!important;--accent:#a88bff!important;--cyan:#9ec9db!important;
- --mood-ink:#f0f3fa!important;--mood-muted:#a1aabc!important;--mood-line:#343b49!important;
- --mood-panel:#151922!important;--mood-panel2:#202632!important;--mood-deep:#7761bb!important;
- --mood-deep-ink:#fff!important;--mood-soft:#222938!important;--mood-highlight:#3b4355!important;
- --mood-chip:#30394a!important;--mood-shadow:rgba(0,0,0,.32)!important;
- background:radial-gradient(ellipse at 85% 0%,#25203a 0,transparent 42%),linear-gradient(145deg,#090b10,#111722 55%,#090b10)!important;
- color:#f0f3fa!important;
-}
-body[data-theme="dark"]:not([data-mood="bad"]) .top,
-body[data-theme="dark"]:not([data-mood="bad"]) .bottom-nav{background:#151922!important;border-color:#343b49!important;color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .hero,
-body[data-theme="dark"]:not([data-mood="bad"]) .moment-hero{background:#202532!important;border-color:#343b49!important;color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .card,
-body[data-theme="dark"]:not([data-mood="bad"]) .moment-question,
-body[data-theme="dark"]:not([data-mood="bad"]) .auth-gate{background:#151922!important;border-color:#343b49!important;color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .brand-name,
-body[data-theme="dark"]:not([data-mood="bad"]) .section-head h2,
-body[data-theme="dark"]:not([data-mood="bad"]) h1,
-body[data-theme="dark"]:not([data-mood="bad"]) .post-title,
-body[data-theme="dark"]:not([data-mood="bad"]) .moment-question h2{color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .hero p,
-body[data-theme="dark"]:not([data-mood="bad"]) .post-copy,
-body[data-theme="dark"]:not([data-mood="bad"]) .moment-question p,
-body[data-theme="dark"]:not([data-mood="bad"]) .field label,
-body[data-theme="dark"]:not([data-mood="bad"]) .thread-reply p{color:#c0c7d4!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .nav-btn{color:#a1aabc!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .nav-btn.active{background:#303044!important;color:#d9ceff!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .logo,
-body[data-theme="dark"]:not([data-mood="bad"]) .primary-btn,
-body[data-theme="dark"]:not([data-mood="bad"]) .toast{background:#7761bb!important;border-color:#7761bb!important;color:#fff!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .avatar,
-body[data-theme="dark"]:not([data-mood="bad"]) .profile-avatar{background:#30394a!important;color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .soft-btn,
-body[data-theme="dark"]:not([data-mood="bad"]) .poll-option,
-body[data-theme="dark"]:not([data-mood="bad"]) .mood-choice{background:#202632!important;border-color:#343b49!important;color:#e3e8f2!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .poll-option.selected,
-body[data-theme="dark"]:not([data-mood="bad"]) .mood-choice.selected{background:#303044!important;border-color:#7761bb!important;color:#f5f2ff!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .chip,
-body[data-theme="dark"]:not([data-mood="bad"]) .datebox,
-body[data-theme="dark"]:not([data-mood="bad"]) .stat{background:#202632!important;border-color:#343b49!important;color:#d2d9e7!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .poll-result{background:#202632!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .poll-result span{background:#a88bff!important}
-body[data-theme="dark"]:not([data-mood="bad"]) textarea,
-body[data-theme="dark"]:not([data-mood="bad"]) input{background:#0d1118!important;border-color:#343b49!important;color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .thread-reply,
-body[data-theme="dark"]:not([data-mood="bad"]) .reply-text{background:#202632!important;border-color:#343b49!important;color:#e3e8f2!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .demo{background:#202632!important;border-color:#343b49!important;color:#d2d9e7!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .theme-switch-card{background:#151922!important;border-color:#343b49!important;color:#f0f3fa!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .theme-switch{background:#202632!important;border-color:#343b49!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .theme-switch button{color:#e3e8f2!important}
-body[data-theme="dark"]:not([data-mood="bad"]) .theme-switch button.selected{background:#7761bb!important;color:#fff!important}
-/* The bad-mood palette remains its existing dark forest-green design. */
-body[data-theme="dark"][data-mood="bad"]{color-scheme:dark!important}
-.theme-switch-card{display:flex;justify-content:flex-end;align-items:center;margin:12px 0 16px}
-.theme-switch{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}
-.theme-switch button{border:0;border-radius:9px;padding:9px 13px;background:transparent;color:var(--text);font-size:11px;font-weight:700;white-space:nowrap}
-.theme-switch button.selected{background:var(--accent);color:#fff;box-shadow:0 2px 6px #0002}
-@media(max-width:460px){.theme-switch{width:100%}.theme-switch button{flex:1}}
-</style>
+
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -1471,5 +1408,69 @@ authenticate();
 })();
 </script>
 
+<style id="site-theme-final">
+/* Dark palette is independent from mood; mood accents remain intact. */
+body[data-theme="dark"]{
+ color-scheme:dark!important;
+ --bg:#101311!important;--panel:#1b211d!important;--panel2:#252e28!important;
+ --line:#39443c!important;--muted:#aab8ad!important;--text:#edf3ee!important;
+ --mood-ink:#edf3ee!important;--mood-muted:#aab8ad!important;--mood-line:#39443c!important;
+ --mood-panel:#1b211d!important;--mood-panel2:#252e28!important;
+ --mood-deep-ink:#fff!important;--mood-soft:#252d27!important;
+ --mood-highlight:#354238!important;--mood-chip:#2b352e!important;
+ --mood-shadow:rgba(0,0,0,.28)!important;
+ background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 22%,#101311),transparent 44%),linear-gradient(145deg,#101311,#171e19 56%,#101311)!important;
+ background-color:#101311!important;color:#edf3ee!important;
+}
+body[data-theme="dark"] .top,body[data-theme="dark"] .bottom-nav,
+body[data-theme="dark"] .card,body[data-theme="dark"] .moment-question,
+body[data-theme="dark"] .auth-gate,body[data-theme="dark"] .theme-switch-card{
+ background:#1b211d!important;border-color:#39443c!important;color:#edf3ee!important;
+}
+body[data-theme="dark"] .hero,body[data-theme="dark"] .moment-hero,
+body[data-theme="dark"] .poll-result,body[data-theme="dark"] .demo{
+ background:#252e28!important;border-color:#39443c!important;color:#edf3ee!important;
+}
+body[data-theme="dark"] .brand-name,body[data-theme="dark"] .section-head h2,
+body[data-theme="dark"] h1,body[data-theme="dark"] .post-title,
+body[data-theme="dark"] .moment-question h2,body[data-theme="dark"] .field label,
+body[data-theme="dark"] .thread-reply p{color:#edf3ee!important}
+body[data-theme="dark"] .brand-sub,body[data-theme="dark"] .hint,
+body[data-theme="dark"] .muted,body[data-theme="dark"] .time,
+body[data-theme="dark"] .notice,body[data-theme="dark"] .hero p,
+body[data-theme="dark"] .post-copy,body[data-theme="dark"] .moment-question p,
+body[data-theme="dark"] .empty,body[data-theme="dark"] .swipe-hint{color:#b9c4bb!important}
+body[data-theme="dark"] .nav-btn{color:#aab8ad!important}
+body[data-theme="dark"] .nav-btn.active{background:var(--mood-highlight)!important;color:#fff!important}
+body[data-theme="dark"] .logo,body[data-theme="dark"] .primary-btn,
+body[data-theme="dark"] .toast,body[data-theme="dark"] .poll-result span{
+ background:var(--mood-deep)!important;border-color:var(--mood-deep)!important;color:var(--mood-deep-ink)!important;
+}
+body[data-theme="dark"] .soft-btn,body[data-theme="dark"] .poll-option,
+body[data-theme="dark"] .mood-choice,body[data-theme="dark"] .thread-reply,
+body[data-theme="dark"] .reply-text{
+ background:#252d27!important;border-color:#39443c!important;color:#e5ece6!important;
+}
+body[data-theme="dark"] .poll-option.selected,body[data-theme="dark"] .mood-choice.selected{
+ background:var(--mood-highlight)!important;border-color:var(--mood-deep)!important;color:#fff!important;
+}
+body[data-theme="dark"] .chip,body[data-theme="dark"] .datebox,
+body[data-theme="dark"] .stat{background:#2b352e!important;border-color:#39443c!important;color:#e5ece6!important}
+body[data-theme="dark"] textarea,body[data-theme="dark"] input{
+ background:#141a16!important;border-color:#39443c!important;color:#edf3ee!important;
+}
+body[data-theme="dark"] textarea::placeholder,body[data-theme="dark"] input::placeholder{color:#9eaca1!important}
+body[data-theme="dark"] .avatar,body[data-theme="dark"] .profile-avatar{
+ background:var(--mood-highlight)!important;border-color:var(--mood-deep)!important;color:#fff!important;
+}
+body[data-theme="dark"] .theme-switch{background:#252e28!important;border-color:#39443c!important}
+body[data-theme="dark"] .theme-switch button{color:#dce5dd!important}
+body[data-theme="dark"] .theme-switch button.selected{background:var(--mood-deep)!important;color:#fff!important}
+body[data-theme="dark"] .eyebrow,body[data-theme="dark"] .moment-kicker,
+body[data-theme="dark"] .anon-dot,body[data-theme="dark"] .reply-label,
+body[data-theme="dark"] .moment-mark{color:var(--accent)!important}
+body[data-theme="dark"] .thread,body[data-theme="dark"] .reply-area,
+body[data-theme="dark"] .list-row{border-color:#39443c!important}
+</style>
 </body>
 </html>
