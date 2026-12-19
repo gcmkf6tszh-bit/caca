@@ -1220,56 +1220,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(bottomHeight>0){
    g.save();g.beginPath();g.rect(0,canvasBottom,logicalWidth,bottomHeight);g.clip();
    const textureHeight=Math.min(88,bottomHeight);
-   // Deep rocky underground backdrop: layered stone strata, cracks and faceted boulders.
-   const rockBase=g.createLinearGradient(0,canvasBottom,0,logicalHeight);
-   rockBase.addColorStop(0,"#49352b");rockBase.addColorStop(.18,"#382b28");
-   rockBase.addColorStop(.55,"#211f22");rockBase.addColorStop(1,"#08090c");
-   g.fillStyle=rockBase;g.fillRect(0,canvasBottom,logicalWidth,bottomHeight);
-   const rockScroll=(groundScroll*.42)%240;
-   // Long geological seams scroll at the same pace as the ground, giving depth.
-   for(let layer=0;layer<5;layer++){
-    const y=canvasBottom+textureHeight+layer* Math.max(20,bottomHeight*.13);
-    if(y>=logicalHeight)continue;
-    g.strokeStyle=["#755747","#59443a","#44383a","#302d32","#1c1c23"][layer];
-    g.lineWidth=layer===0?3:1.5;
-    g.beginPath();
-    for(let x=-260;x<logicalWidth+260;x+=120){
-     const xx=x-rockScroll+(layer*31)%120;
-     const yy=y+Math.sin((x+layer*77)*.035)*7+layer*2;
-     if(x===-260)g.moveTo(xx,yy);else g.lineTo(xx,yy);
-    }
-    g.stroke();
-   }
-   // Reproducible, richly shaded polygon stones. Their positions drift with terrain scroll.
-   for(let row=0;row<8;row++){
-    const cellW=72+(row%3)*22,cellH=Math.max(16,Math.min(42,bottomHeight*.12));
-    const y=canvasBottom+textureHeight+row*cellH*.72;
-    if(y>logicalHeight+cellH)continue;
-    const start=Math.floor((rockScroll+row*47)/cellW);
-    for(let col=-2;col<Math.ceil(logicalWidth/cellW)+3;col++){
-     const seed=(col+start+17)*374761393+(row+3)*668265263;
-     const rand=(n)=>{let v=(seed+n*1274126177)|0;v=Math.imul(v^(v>>>15),2246822519);v=Math.imul(v^(v>>>13),3266489917);return ((v^(v>>>16))>>>0)/4294967295};
-     const x=col*cellW-(rockScroll%cellW)+rand(1)*18;
-     const yy=y+rand(2)*cellH*.35;
-     const w=cellW*(.55+rand(3)*.42),h=cellH*(.48+rand(4)*.5);
-     const palette=["#5b4b46","#51464a","#463f45","#665148","#39383f","#725b4b"];
-     const shade=palette[Math.floor(rand(5)*palette.length)];
-     g.beginPath();
-     g.moveTo(x,yy+h*.18);g.lineTo(x+w*.22,yy);g.lineTo(x+w*.72,yy+h*.04);
-     g.lineTo(x+w,yy+h*.38);g.lineTo(x+w*.83,yy+h*.86);
-     g.lineTo(x+w*.38,yy+h);g.lineTo(x+w*.05,yy+h*.68);g.closePath();
-     g.fillStyle=shade;g.fill();
-     g.strokeStyle="rgba(12,10,12,.72)";g.lineWidth=1.4;g.stroke();
-     g.beginPath();g.moveTo(x+w*.22,yy+h*.08);g.lineTo(x+w*.48,yy+h*.35);g.lineTo(x+w*.72,yy+h*.04);
-     g.strokeStyle="rgba(190,157,129,.24)";g.lineWidth=1.5;g.stroke();
-     g.beginPath();g.moveTo(x+w*.48,yy+h*.35);g.lineTo(x+w*.38,yy+h*.78);
-     g.strokeStyle="rgba(10,9,13,.4)";g.lineWidth=1;g.stroke();
-    }
-   }
-   // Soft darkening toward the bottom makes the cavern feel deep.
-   const depth=g.createLinearGradient(0,canvasBottom+bottomHeight*.45,0,logicalHeight);
-   depth.addColorStop(0,"rgba(8,8,12,0)");depth.addColorStop(1,"rgba(0,0,3,.72)");
-   g.fillStyle=depth;g.fillRect(0,canvasBottom,logicalWidth,bottomHeight);
+   const fade=g.createLinearGradient(0,canvasBottom+textureHeight,0,logicalHeight);
+   fade.addColorStop(0,"#593522");fade.addColorStop(.42,"#321f1b");fade.addColorStop(1,"#050505");
+   g.fillStyle=fade;g.fillRect(0,canvasBottom,logicalWidth,bottomHeight);
    if(groundArt&&textureHeight>0){
     const offset=groundScroll%960;
     g.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,-offset,canvasBottom,960,textureHeight);
