@@ -1250,10 +1250,17 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
   }else if(groundArt){
-   // Fill beneath the irregular lower edge so the sky-colored canvas cannot show through.
-   ctx.fillStyle="#3b241d";
-   ctx.fillRect(0,ground+125,960,420-(ground+125));
-   // Tile the terrain image and shift both tiles each animation frame.
+   // Underground stone layer below the outdoor soil: reuse the cave rock texture
+   // so the lower area is filled with matching side-view stone instead of sky.
+   const underY=ground+95;
+   ctx.fillStyle="#292d38";
+   ctx.fillRect(0,underY,960,420-underY);
+   if(caveWallArt){
+    const rockOffset=groundScroll%960;
+    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-rockOffset,underY,960,420-underY);
+    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,960-rockOffset,underY,960,420-underY);
+   }
+   // Tile the terrain image and shift both tiles each animation frame over the stone.
    ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,-offset,ground-40,terrainWidth,460-ground);
    ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,terrainWidth-offset,ground-40,terrainWidth,460-ground);
   }else{
