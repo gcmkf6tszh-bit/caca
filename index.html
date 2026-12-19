@@ -1277,11 +1277,17 @@ document.addEventListener("DOMContentLoaded",()=>{
    // unwanted duplicate ground strip visible during gameplay.
    // Select only the plain brown soil band. The green top edge is drawn
    // separately by drawGrassFront(), so including it here duplicates the grass.
-   const soilSourceY=groundArt.naturalHeight*(230/720);
-   const soilSourceH=groundArt.naturalHeight*(165/720);
-   const underY=ground+125,soilDestY=ground-40,soilDestH=underY-soilDestY;
+   // Soil crop is scaled uniformly (960/1280) to avoid squashing the texture.
+   // Keep the crop inside the plain dirt area, then fill the remaining depth
+   // with a matching soil tone before the underground stone begins.
+   const scale=terrainWidth/groundArt.naturalWidth;
+   const soilSourceY=groundArt.naturalHeight*(235/720);
+   const soilSourceH=groundArt.naturalHeight*(190/720);
+   const soilDestY=ground-40,soilDestH=soilSourceH*scale,underY=ground+125;
    ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,-offset,soilDestY,terrainWidth,soilDestH);
    ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,terrainWidth-offset,soilDestY,terrainWidth,soilDestH);
+   ctx.fillStyle="#713d26";
+   ctx.fillRect(0,soilDestY+soilDestH,960,Math.max(0,underY-(soilDestY+soilDestH)));
    // Continue directly into the selected underground stone texture.
    const rockOffset=groundScroll%960;
    if(caveWallArt){
@@ -1361,9 +1367,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   // while the dirt below remains behind the character.
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(groundArt){
-   const sourceY=groundArt.naturalHeight*(120/720),sourceHeight=groundArt.naturalHeight*(52/720);
-   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,-offset,ground,terrainWidth,18);
-   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,terrainWidth-offset,ground,terrainWidth,18);
+   // Restore the natural-height grass lip; this crop is also scaled uniformly.
+   const sourceY=groundArt.naturalHeight*(120/720),sourceHeight=groundArt.naturalHeight*(24/720);
+   const grassHeight=sourceHeight*(terrainWidth/groundArt.naturalWidth);
+   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,-offset,ground,terrainWidth,grassHeight);
+   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,terrainWidth-offset,ground,terrainWidth,grassHeight);
   }else{
    ctx.fillStyle="#6e9d50";ctx.fillRect(0,ground,960,5);
    ctx.fillStyle="#a7cf70";ctx.fillRect(0,ground,960,3);
