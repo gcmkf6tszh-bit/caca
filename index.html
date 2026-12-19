@@ -31,6 +31,7 @@ input,textarea,select{font-size:16px!important}
 <link rel="preload" as="image" href="./assets/IMG_4126.png">
 <link rel="preload" as="image" href="./assets/IMG_4128.jpeg">
 <link rel="preload" as="image" href="./assets/cactus.jpg?v=4">
+<link rel="preload" as="image" href="https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172" fetchpriority="high">
 <meta name="theme-color" content="#f3f0e8">
 <title>cabot — пространство канала</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1125,7 +1126,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    "./assets/IMG_4121.png","./assets/IMG_4122.png"
   ]
  };
- function load(url,cors=false){return new Promise(resolve=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>{if(!cors){resolve(null);return}const fallback=new Image();fallback.onload=()=>resolve(fallback);fallback.onerror=()=>resolve(null);fallback.src=url};im.src=url})}
+ function load(url,cors=false,priority="auto"){return new Promise(resolve=>{const im=new Image();im.decoding="async";im.fetchPriority=priority;if(cors)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>{if(!cors){resolve(null);return}const fallback=new Image();fallback.decoding="async";fallback.fetchPriority=priority;fallback.onload=()=>resolve(fallback);fallback.onerror=()=>resolve(null);fallback.src=url};im.src=url})}
  function keyImage(im,mode){
   if(!im)return null;
   try{
@@ -1171,7 +1172,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.caveWall).then(cw=>{caveWallArt=cw;draw();});
  load(urls.caveScene).then(cs=>{caveSceneArt=cs;draw();});
  load(urls.cactus).then(c=>{cactusArt=keyImage(c,"black");draw();});
- load(urls.player).then(p=>{playerArt=keyImage(p,"dark");draw();});
+ load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
  let running=false,paused=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
