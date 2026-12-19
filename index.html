@@ -1729,18 +1729,19 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
  .game-launch-card.game-active .game-launch-art{min-height:58vh!important;height:58vh!important}
  .game-launch-card.game-active #cabot-game-canvas{width:100%!important;height:auto!important}
 }
-/* Square outer frame, original 16:7 game image centered without stretching. */
+/* Final active-game layout: truly square viewport, not a 16:7 canvas stretched by height rules. */
 .game-launch-card.game-active .game-launch-art{
  width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;
  max-height:min(88vw,72vh,620px)!important;display:block!important;position:relative!important;overflow:hidden!important;
 }
 .game-launch-card.game-active #cabot-game-canvas{
- display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/7!important;
- max-height:none!important;position:absolute!important;left:0!important;top:50%!important;
+ display:block!important;width:100%!important;height:auto!important;aspect-ratio:960/420!important;
+ max-height:100%!important;position:absolute!important;left:0!important;right:0!important;top:50%!important;
  transform:translateY(-50%)!important;object-fit:contain!important;
 }
 .game-launch-card.game-active .game-cloud-extension{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;pointer-events:none!important}
 @media(max-width:600px){.game-launch-card.game-active .game-launch-art{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;max-height:88vw!important}}
+
 </style>
 </body>
 </html>
