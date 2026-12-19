@@ -1178,7 +1178,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
  let running=false,paused=false,raf=0,score=0,speed=5.5,gameSpeedBoost=0,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
- let caveRockActive=false,caveRockX=820,caveRockY=0;
+ let caveRockActive=false,caveRockX=820,caveRockY=0;\n let caveHazards=[],caveHazardTimer=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
   {x:245,y:112,scale:2.15,image:1},
@@ -1336,7 +1336,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.fillStyle="#6a62bb";ctx.beginPath();ctx.moveTo(x+88,y+137);ctx.lineTo(x+108,y+89);ctx.lineTo(x+125,y+151);ctx.lineTo(x+109,y+171);ctx.closePath();ctx.fill();
   ctx.fillStyle="#344052";ctx.beginPath();ctx.moveTo(x+34,y+156);ctx.lineTo(x+66,y+125);ctx.lineTo(x+79,y+177);ctx.lineTo(x+48,y+188);ctx.closePath();ctx.fill();
  }
- function drawPlayer(){
+ function drawCaveHazard(o){\n  const x=o.x,y=o.y;ctx.save();\n  if(o.type===0){ctx.fillStyle='#414957';ctx.beginPath();ctx.moveTo(x,y+o.h);ctx.lineTo(x+8,y+18);ctx.lineTo(x+o.w*.45,y);ctx.lineTo(x+o.w-5,y+22);ctx.lineTo(x+o.w,y+o.h);ctx.closePath();ctx.fill();ctx.fillStyle='#687386';ctx.beginPath();ctx.moveTo(x+8,y+18);ctx.lineTo(x+o.w*.45,y);ctx.lineTo(x+o.w*.52,y+o.h*.7);ctx.closePath();ctx.fill();}\n  else{ctx.fillStyle='#263c48';ctx.beginPath();ctx.ellipse(x+o.w/2,y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5ad1df';ctx.beginPath();ctx.ellipse(x+o.w/2,y+o.h/2,o.w*.28,o.h*.2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9bf0f2';ctx.fillRect(x+o.w*.3,y+o.h*.38,o.w*.4,3);}\n  ctx.restore();\n }\n function drawPlayer(){
   if(playerArt){
    const frame=player.jump?12:running?(8+(walkFrame%4)):0;
    const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;
@@ -1365,7 +1365,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
   }
-  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
+  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);if(caveMode)caveHazards.forEach(drawCaveHazard);
   ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){
@@ -1405,7 +1405,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
-  if(caveMode){caveBackgroundScroll+=speed*.22*dt;if(caveRockActive)caveRockX-=speed*dt;}
+  if(caveMode){caveBackgroundScroll+=speed*.22*dt;if(caveRockActive)caveRockX-=speed*dt;\n   caveHazards.forEach(o=>o.x-=speed*dt);caveHazards=caveHazards.filter(o=>o.x+o.w>-20);caveHazardTimer-=dt;\n   if(caveHazardTimer<=0&&caveHazards.length<2){const type=Math.random()<.58?0:1;const w=type===0?62:94,h=type===0?76:30;const y=type===0?ground+20-h:ground+20-h+2;caveHazards.push({x:990,y,w,h,type});caveHazardTimer=95+Math.random()*65;}\n  }
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
@@ -1428,7 +1428,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(caveFade===0)caveTransitionPhase=3;
   }
   speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000))*(1+gameSpeedBoost);scoreLabel.textContent=Math.floor(score);
-  if(!ownerCactusPass)for(const o of objects){
+  if(caveMode&&!ownerCactusPass)for(const o of caveHazards){const left=o.x+o.w*.18,right=o.x+o.w*.82,top=o.y+o.h*.18,bottom=o.y+o.h*.82;if(player.x+player.w-12>left&&player.x+12<right&&player.y+player.h-8>top&&player.y+8<bottom){running=false;launch.classList.remove('game-active');hint.textContent='Игра окончена! Очки: '+Math.floor(score)+' · Нажми «Ещё раз», чтобы попробовать снова.';saveCabotScore(Math.floor(score));start.textContent='↻ Ещё раз';start.style.display='block';draw();return;}}\n  if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
     {left:.35,right:.35,top:.20,bottom:.06},
@@ -1451,7 +1451,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Start immediately; image assets load in the background and draw() refreshes when ready.
   start.disabled=false;
   launch.classList.add("game-active");
-  cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
+  cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveHazardTimer=70;animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
