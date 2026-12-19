@@ -1069,11 +1069,11 @@ document.addEventListener("DOMContentLoaded",()=>{
  const launch=document.getElementById("game-launch-card"),start=document.getElementById("cabot-game-start"),canvas=document.getElementById("cabot-game-canvas"),hint=document.getElementById("cabot-game-hint"),scoreLabel=document.getElementById("cabot-game-score");
  if(!launch||!start||!canvas)return;
  const ctx=canvas.getContext("2d");
- const cloudExtension=document.createElement("div");
+ const cloudExtension=document.createElement("canvas");
  cloudExtension.className="game-cloud-extension";
  cloudExtension.setAttribute("aria-hidden","true");
  canvas.parentElement.insertBefore(cloudExtension,canvas);
- let cloudExtensionImages=[];
+ const cloudExtensionCtx=cloudExtension.getContext("2d");
  const leaderboardList=document.getElementById("cabot-game-leaderboard-list");
  const resetLeaderboardButton=document.getElementById("cabot-game-reset");
  resetLeaderboardButton?.addEventListener("click",async()=>{
@@ -1186,33 +1186,46 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
  }
  function updateCloudExtension(){
+  const art=canvas.parentElement;
   const scale=canvas.clientWidth/960;
   const topGap=canvas.offsetTop;
-  const active=launch.classList.contains("game-active")&&!caveMode&&topGap>0&&scale>0;
+  const artWidth=art.clientWidth,artHeight=art.clientHeight;
+  const active=launch.classList.contains("game-active")&&!caveMode&&topGap>0&&scale>0&&artWidth>0&&artHeight>0;
   cloudExtension.style.display=active?"block":"none";
   if(!active)return;
-  cloudExtension.style.height=topGap+"px";
-  if(cloudExtensionImages.length!==cloudLayout.length){
-   cloudExtension.replaceChildren();
-   cloudExtensionImages=cloudLayout.map(cloud=>{
-    const img=document.createElement("img");
-    img.alt="";img.draggable=false;
-    img.src=cloudArt[cloud.image]?.src||"";
-    img.style.position="absolute";img.style.maxWidth="none";img.style.pointerEvents="none";
-    cloudExtension.appendChild(img);
-    return img;
-   });
-  }
-  cloudLayout.forEach((cloud,i)=>{
-   const art=cloudArt[cloud.image],img=cloudExtensionImages[i];
-   if(!art||!art.naturalWidth){img.style.display="none";return}
+  const pixelWidth=Math.max(1,Math.round(artWidth)),pixelHeight=Math.max(1,Math.round(artHeight));
+  if(cloudExtension.width!==pixelWidth)cloudExtension.width=pixelWidth;
+  if(cloudExtension.height!==pixelHeight)cloudExtension.height=pixelHeight;
+  const g=cloudExtensionCtx;
+  g.setTransform(scale,0,0,scale,0,0);
+  g.clearRect(0,0,pixelWidth/scale,pixelHeight/scale);
+  const logicalHeight=pixelHeight/scale;
+  const canvasTop=topGap/scale;
+  const canvasBottom=canvasTop+canvas.clientHeight/scale;
+  // Continue the same moving cloud layer above the playfield.
+  g.save();
+  g.beginPath();g.rect(0,0,960,canvasTop);g.clip();
+  cloudLayout.forEach(cloud=>{
+   const image=cloudArt[cloud.image];
+   if(!image||!image.naturalWidth)return;
    const x=((cloud.x-cloudScroll*.32+1100)%1100)-100;
-   img.style.display="block";
-   img.style.left=(x*scale)+"px";
-   img.style.top=(cloud.y*scale)+"px";
-   img.style.width=(art.naturalWidth*cloud.scale*scale)+"px";
-   img.style.height=(art.naturalHeight*cloud.scale*scale)+"px";
+   g.drawImage(image,x,cloud.y,image.naturalWidth*cloud.scale,image.naturalHeight*cloud.scale);
   });
+  g.restore();
+  // Continue the scrolling game terrain below the playfield, using the same ground image and scroll.
+  const bottomHeight=Math.max(0,logicalHeight-canvasBottom);
+  if(bottomHeight>0){
+   g.save();g.beginPath();g.rect(0,canvasBottom,960,bottomHeight);g.clip();
+   if(groundArt){
+    const offset=groundScroll%960;
+    g.fillStyle="#3b241d";g.fillRect(0,canvasBottom,960,bottomHeight);
+    g.drawImage(groundArt,0,0,1280,720,-offset,canvasBottom,960,bottomHeight);
+    g.drawImage(groundArt,0,0,1280,720,960-offset,canvasBottom,960,bottomHeight);
+    g.fillStyle="#6e9d50";g.fillRect(0,canvasBottom,960,4);
+    g.fillStyle="#a7cf70";g.fillRect(0,canvasBottom,960,2);
+   }
+   g.restore();
+  }
  }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
@@ -1679,14 +1692,9 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 .game-launch-card.game-active .game-launch-art:before{
  content:none!important;
 }
-.game-launch-card.game-active .game-launch-art:after{
- content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:24%;
- background:
- linear-gradient(180deg,#9bc96d 0 7px,transparent 7px),
- url("./assets/ground.png") center bottom/100% auto repeat-x;
-}
+.game-launch-card.game-active .game-launch-art:after{content:none!important}
 .game-launch-card.game-active .game-cloud-extension{
- position:absolute;z-index:1;left:0;right:0;top:0;overflow:hidden;pointer-events:none;
+ position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;
 }
 .game-launch-card.game-active #cabot-game-canvas{
  position:relative;z-index:2;
