@@ -1392,8 +1392,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!authenticatedUser?.isOwner)return;
   if(!running)return;
   running=false;
-  hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";
-  saveCabotScore(score);
+  hint.textContent="Игра окончена! Очки: "+Math.floor(score)+" · Нажми «Ещё раз», чтобы попробовать снова.";
+  saveCabotScore(Math.floor(score));
   start.textContent="↻ Ещё раз";start.style.display="block";draw();
  });
  function jump(){if(paused)return;if(!running){startGame();return}if(!player.jump){player.vy=-14.8;player.jump=true}}
@@ -1415,7 +1415,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x+o.w>-5);
-  score+=Math.floor(dt);
+  score+=dt*(1+gameSpeedBoost);
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
@@ -1427,7 +1427,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-dt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }
-  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000))*(1+gameSpeedBoost);scoreLabel.textContent=score;
+  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000))*(1+gameSpeedBoost);scoreLabel.textContent=Math.floor(score);
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
