@@ -27,6 +27,10 @@ input,textarea,select{font-size:16px!important}
   document.addEventListener("dblclick",function(event){event.preventDefault();},{passive:false});
 })();
 </script>
+<link rel="preload" as="image" href="./assets/ground.png">
+<link rel="preload" as="image" href="./assets/IMG_4126.png">
+<link rel="preload" as="image" href="./assets/IMG_4128.jpeg">
+<link rel="preload" as="image" href="./assets/cactus.jpg?v=4">
 <meta name="theme-color" content="#f3f0e8">
 <title>cabot — пространство канала</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1162,9 +1166,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
  let groundArt=null,caveWallArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[];
- const assetsReady=Promise.all([load(urls.ground,true),load(urls.caveWall),load(urls.caveScene),load(urls.cactus),load(urls.player)]).then(([g,cw,cs,c,p])=>{
-  groundArt=g;caveWallArt=cw;caveSceneArt=cs;cactusArt=keyImage(c,"black");playerArt=keyImage(p,"dark");draw();
- });
+ // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
+ load(urls.ground,true).then(g=>{groundArt=g;draw();});
+ load(urls.caveWall).then(cw=>{caveWallArt=cw;draw();});
+ load(urls.caveScene).then(cs=>{caveSceneArt=cs;draw();});
+ load(urls.cactus).then(c=>{cactusArt=keyImage(c,"black");draw();});
+ load(urls.player).then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
  let running=false,paused=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
