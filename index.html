@@ -1269,47 +1269,26 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
   }else if(groundArt){
-   // Draw the regular outdoor ground first.
-   ctx.fillStyle="#3b241d";
-   ctx.fillRect(0,ground+125,960,420-(ground+125));
-   // Crop the upper grass-and-soil section only. The source image also contains
-   // a second grassy ledge near its bottom; drawing the whole image caused the
-   // unwanted duplicate ground strip visible during gameplay.
-   // Select only the plain brown soil band. The green top edge is drawn
-   // separately by drawGrassFront(), so including it here duplicates the grass.
-   // Soil crop is scaled uniformly (960/1280) to avoid squashing the texture.
-   // Keep the crop inside the plain dirt area, then fill the remaining depth
-   // with a matching soil tone before the underground stone begins.
+   // Use the original terrain artwork as one proportional, continuous tile.
+   // This keeps the grass edge, soil details and lower grassy ledges together.
+   const sourceY=groundArt.naturalHeight*(80/720);
+   const sourceHeight=groundArt.naturalHeight*(560/720);
    const scale=terrainWidth/groundArt.naturalWidth;
-   // The source's clean soil starts directly below the grass edge (y≈240).
-   // Stop before the decorative lower ledges (y≈390), which are not part
-   // of the running surface. Place the soil flush against the grass at ground.
-   const soilSourceY=groundArt.naturalHeight*(240/720);
-   const soilSourceH=groundArt.naturalHeight*(150/720);
-   const soilDestY=ground,soilDestH=soilSourceH*scale,underY=ground+125;
-   ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,-offset,soilDestY,terrainWidth,soilDestH);
-   ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,terrainWidth-offset,soilDestY,terrainWidth,soilDestH);
-   ctx.fillStyle="#a95b2d";
-   ctx.fillRect(0,soilDestY+soilDestH,960,Math.max(0,underY-(soilDestY+soilDestH)));
-   // Continue directly into the selected underground stone texture.
-   const rockOffset=groundScroll%960;
-   if(caveWallArt){
-    const rockHeight=960*caveWallArt.naturalHeight/caveWallArt.naturalWidth;
-    ctx.fillStyle="#292d38";ctx.fillRect(0,underY,960,420-underY);
-    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-rockOffset,underY,960,rockHeight);
-    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,960-rockOffset,underY,960,rockHeight);
-   }else{
-    ctx.fillStyle="#292d38";ctx.fillRect(0,underY,960,420-underY);
-   }
+   const destY=ground-(groundArt.naturalHeight*(240/720)-sourceY)*scale;
+   const destHeight=sourceHeight*scale;
+   ctx.fillStyle="#713d26";ctx.fillRect(0,ground,960,420-ground);
+   ctx.save();
+   ctx.beginPath();ctx.rect(0,0,960,420);ctx.clip();
+   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,-offset,destY,terrainWidth,destHeight);
+   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,terrainWidth-offset,destY,terrainWidth,destHeight);
+   ctx.restore();
   }else{
-   // Visible moving detail even if the terrain image fails to load.
    ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground);
    ctx.fillStyle="#6e9d50";ctx.fillRect(0,ground,960,5);
    for(let i=0;i<32;i++){
     const x=((i*43-offset*2)%960+960)%960;
     ctx.fillStyle=i%2?"#7fa95c":"#5f9147";
     ctx.fillRect(x,ground+9+(i%3)*5,18+(i%4)*4,3);
-    ctx.fillStyle="#c2d99a";ctx.fillRect(x+5,ground+7+(i%3)*5,3,2);
    }
   }
  }
@@ -1359,28 +1338,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
  }
  function drawGrassFront(){
-  // Cave floor has a dark rocky edge instead of the daytime grass lip.
+  // The outdoor grass is already part of the continuous ground texture.
+  // Keep only the cave-specific lip here to avoid drawing a second grass strip.
   if(caveMode){
-   const caveGroundY=ground+20,offset=groundScroll%960;
+   const caveGroundY=ground+20;
    ctx.fillStyle="#343744";ctx.fillRect(0,caveGroundY-2,960,5);
    ctx.fillStyle="#596071";ctx.fillRect(0,caveGroundY-2,960,2);
-   return;
-  }
-  // Foreground lip: the green top edge overlaps the runner's feet,
-  // while the dirt below remains behind the character.
-  const terrainWidth=960,offset=groundScroll%terrainWidth;
-  if(groundArt){
-   // Restore the natural-height grass lip; this crop is also scaled uniformly.
-   // Use only the lower green edge of the top grass band; the earlier
-   // y=120 crop sampled mostly sky and created the bright horizontal gap.
-   const sourceY=groundArt.naturalHeight*(170/720),sourceHeight=groundArt.naturalHeight*(70/720);
-   const grassHeight=sourceHeight*(terrainWidth/groundArt.naturalWidth);
-   const grassY=ground-grassHeight;
-   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,-offset,grassY,terrainWidth,grassHeight);
-   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,terrainWidth-offset,grassY,terrainWidth,grassHeight);
-  }else{
-   ctx.fillStyle="#6e9d50";ctx.fillRect(0,ground,960,5);
-   ctx.fillStyle="#a7cf70";ctx.fillRect(0,ground,960,3);
   }
  }
  function draw(){
