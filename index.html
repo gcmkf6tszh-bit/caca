@@ -1631,18 +1631,21 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 @media(max-width:600px){.game-launch-card.game-active{transform:scale(1.015)}.game-launch-card.game-active .game-launch-art{min-height:56vh}.game-launch-card.game-active #cabot-game-canvas{height:56vh}}
 @media(prefers-reduced-motion:reduce){.game-launch-card.game-active,.game-launch-art{transition:none}}
 
-/* Zoom only the game screen, not the surrounding profile/card layout. */
+/* Enlarge the game frame without stretching or zooming the game canvas. */
 .game-launch-card.game-active{transform:none!important;box-shadow:none!important;z-index:auto!important}
-.game-launch-card.game-active .game-launch-art{overflow:hidden;position:relative}
+.game-launch-card.game-active .game-launch-art{
+ min-height:clamp(300px,56vh,560px)!important;
+ height:clamp(300px,56vh,560px)!important;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;position:relative;
+}
 .game-launch-card.game-active #cabot-game-canvas{
- transform:scale(1.1);transform-origin:center center;
- transition:transform .42s cubic-bezier(.2,.8,.2,1);
+ width:100%!important;height:auto!important;aspect-ratio:16/7!important;
+ max-height:100%;transform:none!important;transition:none!important;
 }
 @media(max-width:600px){
- .game-launch-card.game-active #cabot-game-canvas{transform:scale(1.13)}
-}
-@media(prefers-reduced-motion:reduce){
- .game-launch-card.game-active #cabot-game-canvas{transition:none}
+ .game-launch-card.game-active .game-launch-art{min-height:58vh!important;height:58vh!important}
+ .game-launch-card.game-active #cabot-game-canvas{width:100%!important;height:auto!important}
 }
 </style>
 </body>
