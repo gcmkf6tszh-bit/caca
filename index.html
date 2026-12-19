@@ -1269,18 +1269,21 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
   }else if(groundArt){
-   // Use the original terrain artwork as one proportional, continuous tile.
-   // This keeps the grass edge, soil details and lower grassy ledges together.
+   // Keep the full terrain artwork proportional, but render it smaller.
+   // Repeat narrower tiles horizontally so the whole game width stays covered.
    const sourceY=groundArt.naturalHeight*(80/720);
    const sourceHeight=groundArt.naturalHeight*(560/720);
-   const scale=terrainWidth/groundArt.naturalWidth;
+   const scale=0.60;
+   const tileWidth=groundArt.naturalWidth*scale;
    const destY=ground-(groundArt.naturalHeight*(240/720)-sourceY)*scale;
    const destHeight=sourceHeight*scale;
+   const offset=groundScroll%tileWidth;
    ctx.fillStyle="#713d26";ctx.fillRect(0,ground,960,420-ground);
    ctx.save();
    ctx.beginPath();ctx.rect(0,0,960,420);ctx.clip();
-   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,-offset,destY,terrainWidth,destHeight);
-   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,terrainWidth-offset,destY,terrainWidth,destHeight);
+   for(let x=-offset;x<960;x+=tileWidth){
+    ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,x,destY,tileWidth,destHeight);
+   }
    ctx.restore();
   }else{
    ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground);
