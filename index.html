@@ -1200,6 +1200,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   g.setTransform(scale,0,0,scale,0,0);
   g.clearRect(0,0,pixelWidth/scale,pixelHeight/scale);
   const logicalHeight=pixelHeight/scale;
+  // Match the exact sky color painted by the game canvas to avoid a visible seam.
+  g.fillStyle="#bfe3fa";g.fillRect(0,0,960,logicalHeight);
   const canvasTop=topGap/scale;
   const canvasBottom=canvasTop+canvas.clientHeight/scale;
   // Continue the same moving cloud layer above the playfield.
@@ -1225,8 +1227,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    g.fillStyle=fade;g.fillRect(0,canvasBottom,960,bottomHeight);
    if(groundArt&&textureHeight>0){
     const offset=groundScroll%960;
-    g.drawImage(groundArt,0,0,1280,720,-offset,canvasBottom,960,textureHeight);
-    g.drawImage(groundArt,0,0,1280,720,960-offset,canvasBottom,960,textureHeight);
+    g.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,-offset,canvasBottom,960,textureHeight);
+    g.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,960-offset,canvasBottom,960,textureHeight);
     g.fillStyle="#6e9d50";g.fillRect(0,canvasBottom,960,4);
     g.fillStyle="#a7cf70";g.fillRect(0,canvasBottom,960,2);
    }
@@ -1254,8 +1256,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#3b241d";
    ctx.fillRect(0,ground+125,960,420-(ground+125));
    // Tile the terrain image and shift both tiles each animation frame.
-   ctx.drawImage(groundArt,0,0,1280,720,-offset,ground-40,terrainWidth,460-ground);
-   ctx.drawImage(groundArt,0,0,1280,720,terrainWidth-offset,ground-40,terrainWidth,460-ground);
+   ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,-offset,ground-40,terrainWidth,460-ground);
+   ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,terrainWidth-offset,ground-40,terrainWidth,460-ground);
   }else{
    // Visible moving detail even if the terrain image fails to load.
    ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground);
@@ -1325,8 +1327,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   // while the dirt below remains behind the character.
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(groundArt){
-   ctx.drawImage(groundArt,0,120,1280,52,-offset,ground,terrainWidth,18);
-   ctx.drawImage(groundArt,0,120,1280,52,terrainWidth-offset,ground,terrainWidth,18);
+   const sourceY=groundArt.naturalHeight*(120/720),sourceHeight=groundArt.naturalHeight*(52/720);
+   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,-offset,ground,terrainWidth,18);
+   ctx.drawImage(groundArt,0,sourceY,groundArt.naturalWidth,sourceHeight,terrainWidth-offset,ground,terrainWidth,18);
   }else{
    ctx.fillStyle="#6e9d50";ctx.fillRect(0,ground,960,5);
    ctx.fillStyle="#a7cf70";ctx.fillRect(0,ground,960,3);
@@ -1693,7 +1696,7 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
  display:flex;align-items:center;justify-content:center;
  overflow:hidden;position:relative;
  isolation:isolate;
- background:linear-gradient(180deg,#bfe3fa 0%,#d9effc 72%,#a9d28a 100%)!important;
+ background:#bfe3fa!important;
 }
 .game-launch-card.game-active .game-launch-art:before{
  content:none!important;
