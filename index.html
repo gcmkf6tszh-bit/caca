@@ -1409,68 +1409,108 @@ authenticate();
 </script>
 
 <style id="site-theme-final">
-/* Dark palette is independent from mood; mood accents remain intact. */
+/* Theme controls the brightness; mood controls the color family. */
 body[data-theme="dark"]{
  color-scheme:dark!important;
- --bg:#101311!important;--panel:#1b211d!important;--panel2:#252e28!important;
- --line:#39443c!important;--muted:#aab8ad!important;--text:#edf3ee!important;
- --mood-ink:#edf3ee!important;--mood-muted:#aab8ad!important;--mood-line:#39443c!important;
- --mood-panel:#1b211d!important;--mood-panel2:#252e28!important;
- --mood-deep-ink:#fff!important;--mood-soft:#252d27!important;
- --mood-highlight:#354238!important;--mood-chip:#2b352e!important;
- --mood-shadow:rgba(0,0,0,.28)!important;
- background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 22%,#101311),transparent 44%),linear-gradient(145deg,#101311,#171e19 56%,#101311)!important;
- background-color:#101311!important;color:#edf3ee!important;
+ --dark-bg:#111519;--dark-panel:#1c242a;--dark-panel2:#27323a;--dark-line:#3b4851;
+ --dark-text:#edf2f5;--dark-muted:#aab8c1;--dark-accent:#8ba9ba;--dark-deep:#456273;
+ --dark-highlight:#354b59;--dark-soft:#26343d;--dark-chip:#2c3a43;--dark-shadow:rgba(0,0,0,.3);
+ --bg:var(--dark-bg)!important;--panel:var(--dark-panel)!important;--panel2:var(--dark-panel2)!important;
+ --line:var(--dark-line)!important;--muted:var(--dark-muted)!important;--text:var(--dark-text)!important;
+ --mood-ink:var(--dark-text)!important;--mood-muted:var(--dark-muted)!important;--mood-line:var(--dark-line)!important;
+ --mood-panel:var(--dark-panel)!important;--mood-panel2:var(--dark-panel2)!important;
+ --mood-deep:var(--dark-deep)!important;--mood-deep-ink:#fff!important;--mood-soft:var(--dark-soft)!important;
+ --mood-highlight:var(--dark-highlight)!important;--mood-chip:var(--dark-chip)!important;--mood-shadow:var(--dark-shadow)!important;
+ background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--dark-accent) 24%,var(--dark-bg)),transparent 45%),linear-gradient(145deg,var(--dark-bg),var(--dark-panel) 58%,var(--dark-bg))!important;
+ background-color:var(--dark-bg)!important;color:var(--dark-text)!important;
+}
+/* Good mood: warm amber and cocoa night palette. */
+body[data-theme="dark"][data-mood="sunny"]{
+ --dark-bg:#1b1512;--dark-panel:#281e19;--dark-panel2:#382820;--dark-line:#594033;
+ --dark-text:#f6eee8;--dark-muted:#c5a99a;--dark-accent:#e0a477;--dark-deep:#9b6345;
+ --dark-highlight:#563927;--dark-soft:#35271f;--dark-chip:#403027;
+}
+/* Calm/normal mood: cool sage and slate night palette. */
+body[data-theme="dark"][data-mood="normal"]{
+ --dark-bg:#121a19;--dark-panel:#1d2826;--dark-panel2:#293734;--dark-line:#40524d;
+ --dark-text:#edf3f0;--dark-muted:#adbfba;--dark-accent:#91b5a8;--dark-deep:#52766a;
+ --dark-highlight:#344c44;--dark-soft:#293a35;--dark-chip:#30423c;
+}
+/* Tired mood: deep blue night palette. */
+body[data-theme="dark"][data-mood="tired"]{
+ --dark-bg:#111923;--dark-panel:#1b2733;--dark-panel2:#263746;--dark-line:#3a5365;
+ --dark-text:#edf4f8;--dark-muted:#a9bfcc;--dark-accent:#83b8d2;--dark-deep:#416f88;
+ --dark-highlight:#2e4b60;--dark-soft:#253846;--dark-chip:#2c4050;
+}
+/* Bad mood keeps its distinct forest-green night palette. */
+body[data-theme="dark"][data-mood="bad"]{
+ --dark-bg:#142019;--dark-panel:#202c23;--dark-panel2:#2b3a2e;--dark-line:#405443;
+ --dark-text:#edf4ed;--dark-muted:#b0c1b0;--dark-accent:#a3bd96;--dark-deep:#587653;
+ --dark-highlight:#354c38;--dark-soft:#29372b;--dark-chip:#304033;
 }
 body[data-theme="dark"] .top,body[data-theme="dark"] .bottom-nav,
 body[data-theme="dark"] .card,body[data-theme="dark"] .moment-question,
 body[data-theme="dark"] .auth-gate,body[data-theme="dark"] .theme-switch-card{
- background:#1b211d!important;border-color:#39443c!important;color:#edf3ee!important;
+ background:var(--dark-panel)!important;border-color:var(--dark-line)!important;color:var(--dark-text)!important;
 }
 body[data-theme="dark"] .hero,body[data-theme="dark"] .moment-hero,
 body[data-theme="dark"] .poll-result,body[data-theme="dark"] .demo{
- background:#252e28!important;border-color:#39443c!important;color:#edf3ee!important;
+ background:var(--dark-panel2)!important;border-color:var(--dark-line)!important;color:var(--dark-text)!important;
 }
 body[data-theme="dark"] .brand-name,body[data-theme="dark"] .section-head h2,
 body[data-theme="dark"] h1,body[data-theme="dark"] .post-title,
 body[data-theme="dark"] .moment-question h2,body[data-theme="dark"] .field label,
-body[data-theme="dark"] .thread-reply p{color:#edf3ee!important}
+body[data-theme="dark"] .thread-reply p{color:var(--dark-text)!important}
 body[data-theme="dark"] .brand-sub,body[data-theme="dark"] .hint,
 body[data-theme="dark"] .muted,body[data-theme="dark"] .time,
 body[data-theme="dark"] .notice,body[data-theme="dark"] .hero p,
 body[data-theme="dark"] .post-copy,body[data-theme="dark"] .moment-question p,
-body[data-theme="dark"] .empty,body[data-theme="dark"] .swipe-hint{color:#b9c4bb!important}
-body[data-theme="dark"] .nav-btn{color:#aab8ad!important}
-body[data-theme="dark"] .nav-btn.active{background:var(--mood-highlight)!important;color:#fff!important}
+body[data-theme="dark"] .empty,body[data-theme="dark"] .swipe-hint{color:var(--dark-muted)!important}
+body[data-theme="dark"] .nav-btn{color:var(--dark-muted)!important}
+body[data-theme="dark"] .nav-btn.active{background:var(--dark-highlight)!important;color:#fff!important}
 body[data-theme="dark"] .logo,body[data-theme="dark"] .primary-btn,
 body[data-theme="dark"] .toast,body[data-theme="dark"] .poll-result span{
- background:var(--mood-deep)!important;border-color:var(--mood-deep)!important;color:var(--mood-deep-ink)!important;
+ background:var(--dark-deep)!important;border-color:var(--dark-deep)!important;color:#fff!important;
 }
 body[data-theme="dark"] .soft-btn,body[data-theme="dark"] .poll-option,
 body[data-theme="dark"] .mood-choice,body[data-theme="dark"] .thread-reply,
 body[data-theme="dark"] .reply-text{
- background:#252d27!important;border-color:#39443c!important;color:#e5ece6!important;
+ background:var(--dark-soft)!important;border-color:var(--dark-line)!important;color:var(--dark-text)!important;
 }
 body[data-theme="dark"] .poll-option.selected,body[data-theme="dark"] .mood-choice.selected{
- background:var(--mood-highlight)!important;border-color:var(--mood-deep)!important;color:#fff!important;
+ background:var(--dark-highlight)!important;border-color:var(--dark-accent)!important;color:#fff!important;
 }
 body[data-theme="dark"] .chip,body[data-theme="dark"] .datebox,
-body[data-theme="dark"] .stat{background:#2b352e!important;border-color:#39443c!important;color:#e5ece6!important}
+body[data-theme="dark"] .stat{background:var(--dark-chip)!important;border-color:var(--dark-line)!important;color:var(--dark-text)!important}
 body[data-theme="dark"] textarea,body[data-theme="dark"] input{
- background:#141a16!important;border-color:#39443c!important;color:#edf3ee!important;
+ background:var(--dark-bg)!important;border-color:var(--dark-line)!important;color:var(--dark-text)!important;
 }
-body[data-theme="dark"] textarea::placeholder,body[data-theme="dark"] input::placeholder{color:#9eaca1!important}
+body[data-theme="dark"] textarea::placeholder,body[data-theme="dark"] input::placeholder{color:var(--dark-muted)!important}
 body[data-theme="dark"] .avatar,body[data-theme="dark"] .profile-avatar{
- background:var(--mood-highlight)!important;border-color:var(--mood-deep)!important;color:#fff!important;
+ background:var(--dark-highlight)!important;border-color:var(--dark-accent)!important;color:#fff!important;
 }
-body[data-theme="dark"] .theme-switch{background:#252e28!important;border-color:#39443c!important}
-body[data-theme="dark"] .theme-switch button{color:#dce5dd!important}
-body[data-theme="dark"] .theme-switch button.selected{background:var(--mood-deep)!important;color:#fff!important}
 body[data-theme="dark"] .eyebrow,body[data-theme="dark"] .moment-kicker,
 body[data-theme="dark"] .anon-dot,body[data-theme="dark"] .reply-label,
-body[data-theme="dark"] .moment-mark{color:var(--accent)!important}
+body[data-theme="dark"] .moment-mark{color:var(--dark-accent)!important}
 body[data-theme="dark"] .thread,body[data-theme="dark"] .reply-area,
-body[data-theme="dark"] .list-row{border-color:#39443c!important}
+body[data-theme="dark"] .list-row{border-color:var(--dark-line)!important}
+
+/* Clear, tactile theme buttons with a distinct active state. */
+.theme-switch{display:flex;gap:6px;padding:5px;border:1px solid var(--mood-line,var(--line));border-radius:16px;background:var(--mood-panel,var(--panel));box-shadow:0 3px 12px rgba(0,0,0,.07)}
+.theme-switch button{
+ flex:1;min-height:42px;padding:10px 16px;border:1px solid transparent;border-radius:12px;
+ background:transparent;color:var(--mood-muted,var(--muted));font-size:12px;font-weight:800;
+ letter-spacing:.01em;transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.theme-switch button:hover{transform:translateY(-1px)}
+.theme-switch button.selected{
+ background:var(--mood-deep,var(--accent));border-color:var(--mood-deep,var(--accent));
+ color:var(--mood-deep-ink,#fff);box-shadow:0 3px 10px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.16);
+}
+body[data-theme="dark"] .theme-switch{background:var(--dark-panel)!important;border-color:var(--dark-line)!important}
+body[data-theme="dark"] .theme-switch button{color:var(--dark-muted)!important}
+body[data-theme="dark"] .theme-switch button.selected{background:var(--dark-deep)!important;border-color:var(--dark-accent)!important;color:#fff!important}
+@media(max-width:460px){.theme-switch{width:100%}.theme-switch button{flex:1}}
 </style>
 </body>
 </html>
