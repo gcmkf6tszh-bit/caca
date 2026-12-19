@@ -1178,7 +1178,6 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});\n Promise.all(urls.mineHazards.map(url=>load(url))).then(images=>{mineHazardArt=images;draw();});
- Promise.all(urls.mineHazards.map(url=>load(url))).then(images=>{mineHazardArt=images;draw();});
  let running=false,paused=false,raf=0,score=0,speed=5.5,gameSpeedBoost=0,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
@@ -1417,7 +1416,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x+o.w>-5);
-  if(caveMode&&mineHazardArt.length&&(!mineHazards.length||mineHazards[mineHazards.length-1].x<570)){\n   const variant=Math.floor(Math.random()*mineHazardArt.length),im=mineHazardArt[variant];\n   if(im&&im.naturalWidth){const w=75+Math.random()*45,h=w*im.naturalHeight/im.naturalWidth;mineHazards.push({x:990,y:ground+20-h+24,w,h,variant});}\n  }\n  mineHazards=mineHazards.filter(o=>o.x+o.w>-5);\n  score+=dt*(1+gameSpeedBoost);
+  if(caveMode&&mineHazardArt.length&&(!mineHazards.length||mineHazards[mineHazards.length-1].x<570)){
+   const variant=Math.floor(Math.random()*mineHazardArt.length),im=mineHazardArt[variant];\n   if(im&&im.naturalWidth){const w=75+Math.random()*45,h=w*im.naturalHeight/im.naturalWidth;mineHazards.push({x:990,y:ground+20-h+24,w,h,variant});}\n  }\n  mineHazards=mineHazards.filter(o=>o.x+o.w>-5);\n  score+=dt*(1+gameSpeedBoost);
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
