@@ -1069,6 +1069,11 @@ document.addEventListener("DOMContentLoaded",()=>{
  const launch=document.getElementById("game-launch-card"),start=document.getElementById("cabot-game-start"),canvas=document.getElementById("cabot-game-canvas"),hint=document.getElementById("cabot-game-hint"),scoreLabel=document.getElementById("cabot-game-score");
  if(!launch||!start||!canvas)return;
  const ctx=canvas.getContext("2d");
+ const cloudExtension=document.createElement("div");
+ cloudExtension.className="game-cloud-extension";
+ cloudExtension.setAttribute("aria-hidden","true");
+ canvas.parentElement.insertBefore(cloudExtension,canvas);
+ let cloudExtensionImages=[];
  const leaderboardList=document.getElementById("cabot-game-leaderboard-list");
  const resetLeaderboardButton=document.getElementById("cabot-game-reset");
  resetLeaderboardButton?.addEventListener("click",async()=>{
@@ -1180,6 +1185,35 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.drawImage(art,x,cloud.y,width,height);
   });
  }
+ function updateCloudExtension(){
+  const scale=canvas.clientWidth/960;
+  const topGap=canvas.offsetTop;
+  const active=launch.classList.contains("game-active")&&!caveMode&&topGap>0&&scale>0;
+  cloudExtension.style.display=active?"block":"none";
+  if(!active)return;
+  cloudExtension.style.height=topGap+"px";
+  if(cloudExtensionImages.length!==cloudLayout.length){
+   cloudExtension.replaceChildren();
+   cloudExtensionImages=cloudLayout.map(cloud=>{
+    const img=document.createElement("img");
+    img.alt="";img.draggable=false;
+    img.src=cloudArt[cloud.image]?.src||"";
+    img.style.position="absolute";img.style.maxWidth="none";img.style.pointerEvents="none";
+    cloudExtension.appendChild(img);
+    return img;
+   });
+  }
+  cloudLayout.forEach((cloud,i)=>{
+   const art=cloudArt[cloud.image],img=cloudExtensionImages[i];
+   if(!art||!art.naturalWidth){img.style.display="none";return}
+   const x=((cloud.x-cloudScroll*.32+1100)%1100)-100;
+   img.style.display="block";
+   img.style.left=(x*scale)+"px";
+   img.style.top=(cloud.y*scale)+"px";
+   img.style.width=(art.naturalWidth*cloud.scale*scale)+"px";
+   img.style.height=(art.naturalHeight*cloud.scale*scale)+"px";
+  });
+ }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
@@ -1280,6 +1314,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
  }
  function draw(){
+  updateCloudExtension();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   if(caveMode&&caveSceneArt){
    const bgOffset=caveBackgroundScroll%960;
@@ -1650,8 +1685,11 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
  linear-gradient(180deg,#9bc96d 0 7px,transparent 7px),
  url("./assets/ground.png") center bottom/100% auto repeat-x;
 }
+.game-launch-card.game-active .game-cloud-extension{
+ position:absolute;z-index:1;left:0;right:0;top:0;overflow:hidden;pointer-events:none;
+}
 .game-launch-card.game-active #cabot-game-canvas{
- position:relative;z-index:1;
+ position:relative;z-index:2;
  width:100%!important;height:auto!important;aspect-ratio:16/7!important;
  max-height:100%;transform:none!important;transition:none!important;
 }
