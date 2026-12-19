@@ -571,7 +571,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button class="mood-choice" data-mood="inspired"><span>✨</span><b>Вдохновлённое</b></button>
 <button class="mood-choice" data-mood="energetic"><span>⚡</span><b>Энергичное</b></button>
 <button class="mood-choice" data-mood="dreamy"><span>🌙</span><b>Мечтательное</b></button>
-</div><div class="theme-switch-card"><div class="theme-switch" id="theme-switch" role="group" aria-label="Оформление сайта"><button type="button" data-theme-choice="light">☀️ Светлое</button><button type="button" data-theme-choice="dark">🌑 Чёрное</button></div></div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
+</div><div class="theme-switch-card"><div class="theme-switch-question">Как прошёл твой день?</div><div class="theme-switch" id="theme-switch" role="group" aria-label="Как прошёл твой день?"><button type="button" data-theme-choice="light">☀️ Отлично</button><button type="button" data-theme-choice="dark">🌑 Так себе</button></div></div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
 
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 </section>
@@ -1613,6 +1613,10 @@ body[data-theme="dark"][data-mood="bad"] .primary-btn,
 body[data-theme="dark"][data-mood="bad"] .toast,
 body[data-theme="dark"][data-mood="bad"] .poll-result span{background:#f0f0f0!important;border-color:#f0f0f0!important;color:#080808!important}
 body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!important;color:#fff!important}
+
+/* Daily feeling prompt above the two quick choices. */
+.theme-switch-card{margin-top:10px!important;padding:12px!important}
+.theme-switch-question{margin:0 0 9px;text-align:center;font-size:14px;font-weight:800;color:var(--mood-ink,var(--text))}
 </style>
 </body>
 </html>
