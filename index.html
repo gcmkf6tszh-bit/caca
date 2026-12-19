@@ -1535,6 +1535,61 @@ body[data-theme="dark"] .theme-switch{background:var(--dark-panel)!important;bor
 body[data-theme="dark"] .theme-switch button{color:var(--dark-muted)!important}
 body[data-theme="dark"] .theme-switch button.selected{background:var(--dark-deep)!important;border-color:var(--dark-accent)!important;color:#fff!important}
 @media(max-width:460px){.theme-switch{width:100%}.theme-switch button{flex:1}}
+
+/* Bad mood is strictly monochrome in both theme modes. */
+body[data-theme="light"][data-mood="bad"]{
+ color-scheme:light!important;
+ --bg:#f5f5f5!important;--panel:#fff!important;--panel2:#e8e8e8!important;--line:#bdbdbd!important;
+ --muted:#555!important;--text:#111!important;--accent:#111!important;--cyan:#333!important;
+ --mood-ink:#111!important;--mood-muted:#555!important;--mood-line:#bdbdbd!important;
+ --mood-panel:#fff!important;--mood-panel2:#e8e8e8!important;--mood-deep:#111!important;
+ --mood-deep-ink:#fff!important;--mood-soft:#ededed!important;--mood-highlight:#d5d5d5!important;
+ --mood-chip:#e5e5e5!important;--mood-shadow:rgba(0,0,0,.1)!important;
+ background:linear-gradient(145deg,#fff,#ededed 58%,#f7f7f7)!important;color:#111!important;
+}
+body[data-theme="light"][data-mood="bad"] .top,
+body[data-theme="light"][data-mood="bad"] .bottom-nav,
+body[data-theme="light"][data-mood="bad"] .card,
+body[data-theme="light"][data-mood="bad"] .moment-question,
+body[data-theme="light"][data-mood="bad"] .auth-gate,
+body[data-theme="light"][data-mood="bad"] .theme-switch-card{background:#fff!important;border-color:#bdbdbd!important;color:#111!important}
+body[data-theme="light"][data-mood="bad"] .hero,
+body[data-theme="light"][data-mood="bad"] .moment-hero,
+body[data-theme="light"][data-mood="bad"] .poll-result,
+body[data-theme="light"][data-mood="bad"] .demo{background:#e8e8e8!important;border-color:#bdbdbd!important;color:#111!important}
+body[data-theme="light"][data-mood="bad"] .brand-name,
+body[data-theme="light"][data-mood="bad"] h1,
+body[data-theme="light"][data-mood="bad"] h2,
+body[data-theme="light"][data-mood="bad"] .post-title,
+body[data-theme="light"][data-mood="bad"] .section-head h2{color:#111!important}
+body[data-theme="light"][data-mood="bad"] .brand-sub,
+body[data-theme="light"][data-mood="bad"] .hint,
+body[data-theme="light"][data-mood="bad"] .muted,
+body[data-theme="light"][data-mood="bad"] .post-copy,
+body[data-theme="light"][data-mood="bad"] .notice{color:#555!important}
+body[data-theme="light"][data-mood="bad"] .soft-btn,
+body[data-theme="light"][data-mood="bad"] .poll-option,
+body[data-theme="light"][data-mood="bad"] .mood-choice,
+body[data-theme="light"][data-mood="bad"] .thread-reply,
+body[data-theme="light"][data-mood="bad"] .reply-text{background:#eee!important;border-color:#bdbdbd!important;color:#111!important}
+body[data-theme="light"][data-mood="bad"] .primary-btn,
+body[data-theme="light"][data-mood="bad"] .logo,
+body[data-theme="light"][data-mood="bad"] .nav-btn.active{background:#111!important;border-color:#111!important;color:#fff!important}
+body[data-theme="light"][data-mood="bad"] textarea,
+body[data-theme="light"][data-mood="bad"] input{background:#fff!important;border-color:#aaa!important;color:#111!important}
+
+/* In dark mode, reverse the monochrome contrast: black surfaces, white text. */
+body[data-theme="dark"][data-mood="bad"]{
+ --dark-bg:#080808;--dark-panel:#151515;--dark-panel2:#242424;--dark-line:#444;
+ --dark-text:#fff;--dark-muted:#c2c2c2;--dark-accent:#fff;--dark-deep:#f0f0f0;
+ --dark-highlight:#383838;--dark-soft:#292929;--dark-chip:#303030;
+ background:linear-gradient(145deg,#080808,#191919 58%,#080808)!important;color:#fff!important;
+}
+body[data-theme="dark"][data-mood="bad"] .logo,
+body[data-theme="dark"][data-mood="bad"] .primary-btn,
+body[data-theme="dark"][data-mood="bad"] .toast,
+body[data-theme="dark"][data-mood="bad"] .poll-result span{background:#f0f0f0!important;border-color:#f0f0f0!important;color:#080808!important}
+body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!important;color:#fff!important}
 </style>
 </body>
 </html>
