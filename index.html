@@ -1116,6 +1116,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const urls={
   ground:"./assets/ground.png",
   caveWall:"./assets/IMG_4179.png",
+  caveFloor:"./assets/IMG_4126.png",
   caveScene:"./assets/IMG_4128.jpeg",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=4",
@@ -1166,10 +1167,11 @@ document.addEventListener("DOMContentLoaded",()=>{
    x.putImageData(d,0,0);return c;
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
- let groundArt=null,caveWallArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[];
+ let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[];
  // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
  load(urls.ground,true).then(g=>{groundArt=g;draw();});
  load(urls.caveWall).then(cw=>{caveWallArt=cw;draw();});
+  load(urls.caveFloor).then(cf=>{caveFloorArt=cf;draw();});
  load(urls.caveScene).then(cs=>{caveSceneArt=cs;draw();});
  load(urls.cactus).then(c=>{cactusArt=keyImage(c,"black");draw();});
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
@@ -1203,7 +1205,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const canvasTop=(canvasRect.top-artRect.top)/scale;
   const canvasHeight=canvasRect.height/scale;
   const artWidth=art.clientWidth,artHeight=art.clientHeight;
-  const active=launch.classList.contains("game-active")&&!caveMode&&scale>0&&artWidth>0&&artHeight>0;
+  const active=launch.classList.contains("game-active")&&scale>0&&artWidth>0&&artHeight>0;
   cloudExtension.style.display=active?"block":"none";
   if(!active)return;
   const pixelWidth=Math.max(1,Math.round(artWidth)),pixelHeight=Math.max(1,Math.round(artHeight));
@@ -1213,37 +1215,33 @@ document.addEventListener("DOMContentLoaded",()=>{
   g.setTransform(scale,0,0,scale,0,0);
   const logicalWidth=pixelWidth/scale,logicalHeight=pixelHeight/scale;
   g.clearRect(0,0,logicalWidth,logicalHeight);
-  // One continuous sky color under the whole extended game frame.
-  g.fillStyle="#bfe3fa";g.fillRect(0,0,logicalWidth,logicalHeight);
-  // Keep the extension's cloud movement synchronized with the in-game clouds.
-  g.save();
-  g.beginPath();g.rect(0,0,logicalWidth,canvasTop);g.clip();
-  cloudLayout.forEach(cloud=>{
-   const image=cloudArt[cloud.image];
-   if(!image||!image.naturalWidth)return;
-   const x=((cloud.x-cloudScroll*.32+1100)%1100)-100;
-   g.drawImage(image,x,cloud.y,image.naturalWidth*cloud.scale,image.naturalHeight*cloud.scale);
-  });
-  g.restore();
+  // Match the extension background to the active scene.
+  g.fillStyle=caveMode?"#292d38":"#bfe3fa";g.fillRect(0,0,logicalWidth,logicalHeight);
+  if(!caveMode){
+   g.save();
+   g.beginPath();g.rect(0,0,logicalWidth,canvasTop);g.clip();
+   cloudLayout.forEach(cloud=>{
+    const image=cloudArt[cloud.image];
+    if(!image||!image.naturalWidth)return;
+    const x=((cloud.x-cloudScroll*.32+1100)%1100)-100;
+    g.drawImage(image,x,cloud.y,image.naturalWidth*cloud.scale,image.naturalHeight*cloud.scale);
+   });
+   g.restore();
+  }
   const canvasBottom=canvasTop+canvasHeight;
   const bottomHeight=Math.max(0,logicalHeight-canvasBottom);
   if(bottomHeight>0){
-   // Fill the entire lower part of the expanded square with the selected
-   // underground stone texture. Do not draw ground.png here: it contains
-   // another grassy ledge, which created the duplicate strip in the screenshot.
+   // Continue the scene's floor texture below the game canvas.
    g.save();g.beginPath();g.rect(0,canvasBottom,logicalWidth,bottomHeight);g.clip();
-   if(caveWallArt&&caveWallArt.naturalWidth){
-    const tileW=960,tileH=tileW*caveWallArt.naturalHeight/caveWallArt.naturalWidth;
-    const offset=groundScroll%tileW,stoneTop=canvasBottom-42;
+   const lowerArt=caveMode?caveFloorArt:caveWallArt;
+   if(lowerArt&&lowerArt.naturalWidth){
+    const tileW=960,tileH=tileW*lowerArt.naturalHeight/lowerArt.naturalWidth;
+    const offset=groundScroll%tileW;
+    const caveGroundY=ground+20;
+    const patternTop=caveMode?canvasBottom-(((canvasBottom-canvasTop-caveGroundY)%tileH)+tileH)%tileH:canvasBottom-42;
     for(let x=-offset;x<logicalWidth;x+=tileW){
-     g.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,x,stoneTop,tileW,tileH);
-    }
-    // Continue the same stone wall down to the bottom edge of the square.
-    if(tileH<bottomHeight+24){
-     for(let y=stoneTop+tileH;y<logicalHeight;y+=tileH){
-      for(let x=-offset;x<logicalWidth;x+=tileW){
-       g.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,x,y,tileW,tileH);
-      }
+     for(let y=patternTop;y<logicalHeight;y+=tileH){
+      g.drawImage(lowerArt,0,0,lowerArt.naturalWidth,lowerArt.naturalHeight,x,y,tileW,tileH);
      }
     }
    }else{
@@ -1263,12 +1261,19 @@ document.addEventListener("DOMContentLoaded",()=>{
  ];
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
-  if(caveMode&&caveWallArt){
+  if(caveMode&&caveFloorArt){
+   const caveGroundY=ground+20,caveTileWidth=960,caveTileHeight=caveTileWidth*caveFloorArt.naturalHeight/caveFloorArt.naturalWidth,caveOffset=groundScroll%caveTileWidth;
+   ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY,960,420-caveGroundY);
+   ctx.save();ctx.beginPath();ctx.rect(0,caveGroundY,960,420-caveGroundY);ctx.clip();
+   for(let x=-caveOffset;x<960;x+=caveTileWidth){
+    ctx.drawImage(caveFloorArt,0,0,caveFloorArt.naturalWidth,caveFloorArt.naturalHeight,x,caveGroundY,caveTileWidth,caveTileHeight);
+   }
+   ctx.restore();
+  }else if(caveMode&&caveWallArt){
    const caveGroundY=ground+20,caveTileWidth=960,caveOffset=groundScroll%caveTileWidth;
    ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY,960,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
-   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
-  }else if(groundArt){
+   ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);  }else if(groundArt){
    // Keep the full terrain artwork proportional, but render it smaller.
    // Repeat narrower tiles horizontally so the whole game width stays covered.
    const sourceY=groundArt.naturalHeight*(80/720);
