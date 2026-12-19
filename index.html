@@ -1642,7 +1642,17 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
  background:linear-gradient(180deg,#bfe3fa 0%,#d9effc 72%,#a9d28a 100%)!important;
 }
 .game-launch-card.game-active .game-launch-art:before{
- content:none!important;
+ content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:42%;
+ background-image:
+ url("./assets/IMG_4111.png"),url("./assets/IMG_4112.png"),
+ url("./assets/IMG_4114.png"),url("./assets/IMG_4115.png"),
+ url("./assets/IMG_4116.png"),url("./assets/IMG_4117.png"),
+ url("./assets/IMG_4118.png"),url("./assets/IMG_4119.png"),
+ url("./assets/IMG_4120.png"),url("./assets/IMG_4121.png"),
+ url("./assets/IMG_4122.png");
+ background-repeat:no-repeat;
+ background-position:2% 48%,12% 8%,23% 55%,33% 14%,43% 48%,54% 5%,64% 55%,74% 12%,83% 48%,92% 8%,99% 56%;
+ background-size:115px auto,95px auto,125px auto,100px auto,140px auto,105px auto,120px auto,100px auto,130px auto,95px auto,110px auto;
 }
 .game-launch-card.game-active .game-launch-art:after{
  content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:24%;
