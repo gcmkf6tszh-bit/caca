@@ -1250,19 +1250,19 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
   }else if(groundArt){
-   // Underground stone layer below the outdoor soil: reuse the cave rock texture
-   // so the lower area is filled with matching side-view stone instead of sky.
-   const underY=ground+95;
-   ctx.fillStyle="#292d38";
-   ctx.fillRect(0,underY,960,420-underY);
-   if(caveWallArt){
-    const rockOffset=groundScroll%960;
-    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-rockOffset,underY,960,420-underY);
-    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,960-rockOffset,underY,960,420-underY);
-   }
-   // Tile the terrain image and shift both tiles each animation frame over the stone.
+   // Draw the regular outdoor ground first.
+   ctx.fillStyle="#3b241d";
+   ctx.fillRect(0,ground+125,960,420-(ground+125));
    ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,-offset,ground-40,terrainWidth,460-ground);
    ctx.drawImage(groundArt,0,0,groundArt.naturalWidth,groundArt.naturalHeight,terrainWidth-offset,ground-40,terrainWidth,460-ground);
+   // Stone texture overlays only the underground area beneath the terrain crop.
+   const underY=ground+125,rockOffset=groundScroll%960;
+   if(caveWallArt){
+    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-rockOffset,underY,960,420-underY);
+    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,960-rockOffset,underY,960,420-underY);
+   }else{
+    ctx.fillStyle="#292d38";ctx.fillRect(0,underY,960,420-underY);
+   }
   }else{
    // Visible moving detail even if the terrain image fails to load.
    ctx.fillStyle="#9fbd76";ctx.fillRect(0,ground,960,420-ground);
@@ -1431,7 +1431,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  async function startGame(){
   if(!running&&!paused){start.disabled=true;start.textContent="Загрузка…";}
-  await assetsReady;
+  // Start immediately; image assets load in the background and draw() refreshes when ready.
   start.disabled=false;
   launch.classList.add("game-active");
   cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
