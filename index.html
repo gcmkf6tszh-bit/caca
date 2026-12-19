@@ -14,6 +14,32 @@ input,textarea,select{font-size:16px!important}
 .game-launch-ground{display:block!important;position:absolute;left:0;right:0;bottom:0;height:38px;background:url("./assets/ground.png") center 42%/100% auto no-repeat!important;border:0!important}
 .game-launch-hero{bottom:38px!important}
 .game-launch-crate{bottom:38px!important}
+
+/* User-selectable site-wide light/dark theme. Mood "bad" stays dark by design. */
+.theme-switch-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 16px;padding:14px 15px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.theme-switch-card b{font-size:13px}.theme-switch-card p{margin:4px 0 0;font-size:10px;color:var(--muted);max-width:330px;line-height:1.45}
+.theme-switch{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);flex-shrink:0}
+.theme-switch button{border:0;border-radius:9px;padding:8px 10px;background:transparent;color:var(--text);font-size:10px;font-weight:700;white-space:nowrap}
+.theme-switch button.selected{background:var(--mood-deep,var(--accent));color:var(--mood-deep-ink,#fff);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+body[data-theme="dark"]{color-scheme:dark;--bg:#090b10;--panel:#151922;--panel2:#202632;--line:#343b49;--muted:#a1aabc;--text:#f0f3fa;--accent:#a88bff;--cyan:#9ec9db;--mood-ink:#f0f3fa;--mood-muted:#a1aabc;--mood-line:#343b49;--mood-panel:#151922;--mood-panel2:#202632;--mood-deep:#7761bb;--mood-deep-ink:#fff;--mood-soft:#222938;--mood-highlight:#3b4355;--mood-chip:#30394a;--mood-shadow:rgba(0,0,0,.32);background:radial-gradient(ellipse at 85% 0%,#25203a 0,transparent 42%),linear-gradient(145deg,#090b10,#111722 55%,#090b10);color:#f0f3fa}
+body[data-theme="dark"] .top,body[data-theme="dark"] .bottom-nav{background:#151922;border-color:#343b49;box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff0a}
+body[data-theme="dark"] .hero,body[data-theme="dark"] .moment-hero{background:#202532;border-color:#343b49;color:#f0f3fa}
+body[data-theme="dark"] .hero p,body[data-theme="dark"] .post-copy,body[data-theme="dark"] .moment-question p,body[data-theme="dark"] .field label{color:#c0c7d4}
+body[data-theme="dark"] .card,body[data-theme="dark"] .moment-question,body[data-theme="dark"] .auth-gate{background:#151922;border-color:#343b49;color:#f0f3fa}
+body[data-theme="dark"] .brand-name,body[data-theme="dark"] .section-head h2,body[data-theme="dark"] h1,body[data-theme="dark"] .post-title,body[data-theme="dark"] .moment-question h2{color:#f0f3fa}
+body[data-theme="dark"] .nav-btn{color:#a1aabc}body[data-theme="dark"] .nav-btn.active{background:#303044;color:#d9ceff}
+body[data-theme="dark"] .logo,body[data-theme="dark"] .primary-btn,body[data-theme="dark"] .toast{background:#7761bb;border-color:#7761bb;color:#fff}
+body[data-theme="dark"] .avatar,body[data-theme="dark"] .profile-avatar{background:#30394a;color:#f0f3fa}
+body[data-theme="dark"] .soft-btn,body[data-theme="dark"] .poll-option,body[data-theme="dark"] .mood-choice{background:#202632;border-color:#343b49;color:#e3e8f2}
+body[data-theme="dark"] .poll-option.selected,body[data-theme="dark"] .mood-choice.selected{background:#303044;border-color:#7761bb;color:#f5f2ff}
+body[data-theme="dark"] .chip,body[data-theme="dark"] .datebox,body[data-theme="dark"] .stat{background:#202632;border-color:#343b49;color:#d2d9e7}
+body[data-theme="dark"] .poll-result{background:#202632}body[data-theme="dark"] .poll-result span{background:#a88bff}
+body[data-theme="dark"] textarea,body[data-theme="dark"] input{background:#0d1118;border-color:#343b49;color:#f0f3fa}
+body[data-theme="dark"] .thread-reply,body[data-theme="dark"] .reply-text{background:#202632;border-color:#343b49;color:#e3e8f2}
+body[data-theme="dark"] .thread-reply p{color:#d2d9e7}
+body[data-theme="dark"] .demo{background:#202632;border-color:#343b49;color:#d2d9e7}
+body[data-theme="dark"] .theme-switch-card{background:#151922;border-color:#343b49}body[data-theme="dark"] .theme-switch{background:#202632;border-color:#343b49}body[data-theme="dark"] .theme-switch button{color:#e3e8f2}body[data-theme="dark"] .theme-switch button.selected{background:#7761bb;color:#fff}
+@media(max-width:460px){.theme-switch-card{align-items:flex-start;flex-direction:column}.theme-switch{width:100%}.theme-switch button{flex:1}}
 </style>
 <script>
 (function(){
@@ -568,7 +594,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button class="mood-choice" data-mood="inspired"><span>✨</span><b>Вдохновлённое</b></button>
 <button class="mood-choice" data-mood="energetic"><span>⚡</span><b>Энергичное</b></button>
 <button class="mood-choice" data-mood="dreamy"><span>🌙</span><b>Мечтательное</b></button>
-</div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
+</div><div class="theme-switch-card"><div><b>Оформление сайта</b><p>Выбери светлую или тёмную тему. «Плохое» настроение уже использует тёмную палитру.</p></div><div class="theme-switch" id="theme-switch" role="group" aria-label="Оформление сайта"><button type="button" data-theme-choice="light">☀️ Светлое</button><button type="button" data-theme-choice="dark">🌑 Чёрное</button></div></div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
 
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 </section>
@@ -735,7 +761,7 @@ async function renderPoll(){
   }
 }
 function renderProfile(){const user=authenticatedUser;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
-function render(){renderFeed();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();}
+function render(){renderFeed();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();renderTheme();}
 function initFontSizeControl(){
  const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
  if(!slider||!label||!reset)return;
@@ -758,6 +784,8 @@ initFontSizeControl();
 function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelector(".shell")?.classList.toggle("questions-active",name==="questions");document.querySelector(".shell")?.classList.toggle("loved-active",name==="loved");window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
+function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});}
+document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
 $("mood-grid").addEventListener("click",e=>{const b=e.target.closest("[data-mood]");if(!b)return;state.mood=b.dataset.mood;save();renderMood();toast("Настроение отмечено на этом устройстве");});
 $("go-to-questions").addEventListener("click",()=>switchPage("questions"));
 $("loved-post-send").addEventListener("click",async()=>{
