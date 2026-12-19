@@ -1361,13 +1361,14 @@ document.addEventListener("DOMContentLoaded",()=>{
    const cactusLeft=o.x+o.w*hb.left,cactusRight=o.x+o.w*(1-hb.right);
    const cactusTop=o.y+o.h*hb.top,cactusBottom=o.y+o.h*(1-hb.bottom);
    if(player.x+player.w-10>cactusLeft&&player.x+10<cactusRight&&player.y+player.h-7>cactusTop&&player.y+7<cactusBottom){
-    running=false;hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);
+    running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);
     start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
    }
   }
   draw();raf=requestAnimationFrame(frame);
  }
  function startGame(){
+  launch.classList.add("game-active");
   cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
@@ -1382,6 +1383,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function resumeGame(){
   if(!paused)return;
+  launch.classList.add("game-active");
   paused=false;running=true;start.style.display="none";
   hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();raf=requestAnimationFrame(frame);
@@ -1399,6 +1401,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
  }catch(error){console.debug("Telegram viewport pause event unavailable",error)}
  launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&!paused&&start.style.display!=="none")startGame()});
+ const gameArt=launch.querySelector(".game-launch-art");
+ gameArt?.addEventListener("pointerdown",e=>{if(e.target===start)return;e.preventDefault();jump()});
  start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
  window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
@@ -1617,6 +1621,15 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 /* Daily feeling prompt above the two quick choices. */
 .theme-switch-card{margin-top:10px!important;padding:12px!important}
 .theme-switch-question{margin:0 0 9px;text-align:center;font-size:14px;font-weight:800;color:var(--mood-ink,var(--text))}
+
+/* Expand the playfield after starting and make the whole field a jump target. */
+.game-launch-card.game-active{position:relative;z-index:2;transform:scale(1.025);transform-origin:center;transition:transform .42s cubic-bezier(.2,.8,.2,1);box-shadow:0 16px 38px #0003}
+.game-launch-art{transition:min-height .42s cubic-bezier(.2,.8,.2,1)}
+.game-launch-card.game-active .game-launch-art{min-height:clamp(280px,52vh,520px)}
+.game-launch-card.game-active #cabot-game-canvas{width:100%;height:clamp(280px,52vh,520px);aspect-ratio:auto;touch-action:manipulation;cursor:pointer}
+.game-launch-card.game-active .game-hint{font-size:13px;padding:12px;user-select:none}
+@media(max-width:600px){.game-launch-card.game-active{transform:scale(1.015)}.game-launch-card.game-active .game-launch-art{min-height:56vh}.game-launch-card.game-active #cabot-game-canvas{height:56vh}}
+@media(prefers-reduced-motion:reduce){.game-launch-card.game-active,.game-launch-art{transition:none}}
 </style>
 </body>
 </html>
