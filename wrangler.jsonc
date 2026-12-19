@@ -20,6 +20,7 @@
     "d1_databases": [
       {
         "binding": "DB",
+        "database_name": "cabot-preview",
         "database_id": "78441c8c-8c39-434a-9f45-f9d20e81ee90"
       }
     ]
