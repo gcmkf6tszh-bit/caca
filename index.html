@@ -1120,6 +1120,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   caveScene:"./assets/IMG_4128.jpeg",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=4",
+  hazards:["IMG_4212.png","IMG_4211.png","IMG_4196.png","IMG_4197.png","IMG_4210.png","IMG_4216.png","IMG_4226.png","IMG_4225.png","IMG_4224.png","IMG_4223.png","IMG_4222.png","IMG_4221.png"].map(name=>"./assets/"+name),
   clouds:[
    "./assets/IMG_4111.png","./assets/IMG_4112.png","./assets/IMG_4114.png",
    "./assets/IMG_4115.png","./assets/IMG_4116.png","./assets/IMG_4117.png",
@@ -1167,7 +1168,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    x.putImageData(d,0,0);return c;
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
- let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[];
+ let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[],hazardArt=[];
  // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
  load(urls.ground,true).then(g=>{groundArt=g;draw();});
  load(urls.caveWall).then(cw=>{caveWallArt=cw;draw();});
@@ -1176,7 +1177,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.cactus).then(c=>{cactusArt=keyImage(c,"black");draw();});
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
- Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
+ Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});\n Promise.all(urls.hazards.map(url=>load(url))).then(images=>{hazardArt=images;draw();});
  let running=false,paused=false,raf=0,score=0,speed=5.5,gameSpeedBoost=0,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
@@ -1336,7 +1337,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.fillStyle="#6a62bb";ctx.beginPath();ctx.moveTo(x+88,y+137);ctx.lineTo(x+108,y+89);ctx.lineTo(x+125,y+151);ctx.lineTo(x+109,y+171);ctx.closePath();ctx.fill();
   ctx.fillStyle="#344052";ctx.beginPath();ctx.moveTo(x+34,y+156);ctx.lineTo(x+66,y+125);ctx.lineTo(x+79,y+177);ctx.lineTo(x+48,y+188);ctx.closePath();ctx.fill();
  }
- function drawPlayer(){
+ function drawMineHazard(o){const im=hazardArt[o.variant];if(im&&im.naturalWidth)ctx.drawImage(im,o.x,o.y,o.w,o.h);}\n function drawPlayer(){
   if(playerArt){
    const frame=player.jump?12:running?(8+(walkFrame%4)):0;
    const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;
@@ -1365,7 +1366,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
   }
-  drawGround();drawGrassFront();drawPlayer();objects.forEach(drawCactus);
+  drawGround();drawGrassFront();drawPlayer();objects.forEach(o=>o.mineHazard?drawMineHazard(o):drawCactus(o));
   ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){
