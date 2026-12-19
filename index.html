@@ -1578,6 +1578,29 @@ body[data-theme="light"][data-mood="bad"] .nav-btn.active{background:#111!import
 body[data-theme="light"][data-mood="bad"] textarea,
 body[data-theme="light"][data-mood="bad"] input{background:#fff!important;border-color:#aaa!important;color:#111!important}
 
+
+/* Dark palettes: increase separation between mood identities. */
+body[data-theme="dark"][data-mood="normal"]{
+ --dark-bg:#17191d;--dark-panel:#22262c;--dark-panel2:#30363e;--dark-line:#505964;
+ --dark-text:#f2f3f5;--dark-muted:#bdc3ca;--dark-accent:#d6bd67;--dark-deep:#88702e;
+ --dark-highlight:#49432f;--dark-soft:#303039;--dark-chip:#393a3c;
+}
+body[data-theme="dark"][data-mood="calm"]{
+ --dark-bg:#0b2020;--dark-panel:#12302f;--dark-panel2:#1b4541;--dark-line:#34716a;
+ --dark-text:#eaf8f4;--dark-muted:#9fc9bd;--dark-accent:#62d5b6;--dark-deep:#167d6b;
+ --dark-highlight:#245b51;--dark-soft:#1b403b;--dark-chip:#24504a;
+}
+body[data-theme="dark"][data-mood="energetic"]{
+ --dark-bg:#211316;--dark-panel:#321b20;--dark-panel2:#48242b;--dark-line:#75404a;
+ --dark-text:#fff1f0;--dark-muted:#d8afb2;--dark-accent:#ff806d;--dark-deep:#b83d43;
+ --dark-highlight:#66313a;--dark-soft:#42252b;--dark-chip:#512b32;
+}
+body[data-theme="dark"][data-mood="dreamy"]{
+ --dark-bg:#1a1025;--dark-panel:#29183a;--dark-panel2:#3b2453;--dark-line:#674783;
+ --dark-text:#f7efff;--dark-muted:#cdb4e3;--dark-accent:#d39cff;--dark-deep:#8651b2;
+ --dark-highlight:#51336d;--dark-soft:#38264a;--dark-chip:#452d5a;
+}
+
 /* In dark mode, reverse the monochrome contrast: black surfaces, white text. */
 body[data-theme="dark"][data-mood="bad"]{
  --dark-bg:#080808;--dark-panel:#151515;--dark-panel2:#242424;--dark-line:#444;
