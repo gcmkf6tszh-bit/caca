@@ -1266,8 +1266,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    // Crop the upper grass-and-soil section only. The source image also contains
    // a second grassy ledge near its bottom; drawing the whole image caused the
    // unwanted duplicate ground strip visible during gameplay.
-   const soilSourceY=groundArt.naturalHeight*0.13;
-   const soilSourceH=groundArt.naturalHeight*0.43;
+   // Select only the plain brown soil band. The green top edge is drawn
+   // separately by drawGrassFront(), so including it here duplicates the grass.
+   const soilSourceY=groundArt.naturalHeight*(230/720);
+   const soilSourceH=groundArt.naturalHeight*(165/720);
    const underY=ground+125,soilDestY=ground-40,soilDestH=underY-soilDestY;
    ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,-offset,soilDestY,terrainWidth,soilDestH);
    ctx.drawImage(groundArt,0,soilSourceY,groundArt.naturalWidth,soilSourceH,terrainWidth-offset,soilDestY,terrainWidth,soilDestH);
