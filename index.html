@@ -1350,7 +1350,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // the original game canvas remains responsible for all playable pixels.
  }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
- let objects=[],caveHazards=[],caveHazardCooldown=0,last=0,animTick=0,walkFrame=0;
+ let objects=[],caveHazards=[],caveRecentHazards=[],caveHazardCooldown=0,last=0,animTick=0,walkFrame=0;
  const spriteW=242/4,spriteH=253/4; // исходный лист: 4 столбца × 4 строки
  const cactusRects=[
   {x:0,y:0,w:64,h:80},
@@ -1592,7 +1592,13 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
-     const image=Math.floor(Math.random()*urls.caveHazards.length);
+     // Avoid repeating the same few sprites: cycle through hazards outside the recent history.
+     const allHazardIndexes=urls.caveHazards.map((_,i)=>i);
+     const freshHazardIndexes=allHazardIndexes.filter(i=>!caveRecentHazards.includes(i));
+     const imagePool=freshHazardIndexes.length?freshHazardIndexes:allHazardIndexes;
+     const image=imagePool[Math.floor(Math.random()*imagePool.length)];
+     caveRecentHazards.push(image);
+     if(caveRecentHazards.length>6)caveRecentHazards.shift();
      const art=caveHazardArt[image];
      const aspect=art?.naturalWidth&&art?.naturalHeight?art.naturalWidth/art.naturalHeight:1;
      // A few cave hazards are taller and wider for a tougher, but still jumpable, challenge.
@@ -1600,7 +1606,7 @@ document.addEventListener("DOMContentLoaded",()=>{
      const h=largeHazards.includes(image)?132+Math.random()*16:94+Math.random()*30;
      const w=Math.max(76,Math.min(210,h*aspect));
      caveHazards.push({x:990,y:ground+20+24-h,w,h,image});
-     caveHazardCooldown=95+Math.random()*70;
+     caveHazardCooldown=68+Math.random()*48;
     }
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);
@@ -1660,7 +1666,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Start immediately; image assets load in the background and draw() refreshes when ready.
   start.disabled=false;
   launch.classList.add("game-active");
-  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveHazardCooldown=90;animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
+  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы и опасности в шахте.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
