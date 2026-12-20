@@ -1306,7 +1306,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     const tileW=960,tileH=tileW*lowerArt.naturalHeight/lowerArt.naturalWidth;
     const offset=groundScroll%tileW;
     const caveGroundY=ground+20;
-    const patternTop=caveMode?canvasBottom-(((canvasBottom-canvasTop-caveGroundY)%tileH)+tileH)%tileH-40:canvasBottom-42;
+    // Continue the exact same tile grid used by drawGround() inside the game canvas, so the floor has no visual seam.
+    const patternTop=caveMode?canvasBottom-(((canvasBottom-(canvasTop+caveGroundY))%tileH)+tileH)%tileH:canvasBottom-42;
     for(let x=-offset;x<logicalWidth;x+=tileW){
      for(let y=patternTop;y<logicalHeight;y+=tileH){
       g.drawImage(lowerArt,0,0,lowerArt.naturalWidth,lowerArt.naturalHeight,x,y,tileW,tileH);
