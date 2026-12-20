@@ -1477,8 +1477,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=72;
   const fade=caveDecorLayerCtx.createRadialGradient(cx,cy,8,cx,cy,radius);
   // A subtle visibility pocket: soften, but do not erase, nearby decor.
-  fade.addColorStop(0, "rgba(0,0,0,.20)");
-  fade.addColorStop(.72, "rgba(0,0,0,.09)");
+  fade.addColorStop(0, "rgba(0,0,0,.62)");
+  fade.addColorStop(.72, "rgba(0,0,0,.38)");
   fade.addColorStop(1, "rgba(0,0,0,0)");
   caveDecorLayerCtx.save();
   caveDecorLayerCtx.globalCompositeOperation="destination-out";
