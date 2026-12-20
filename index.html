@@ -1163,12 +1163,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=4",
   caveHazards:[
-   "/assets/IMG_4195.png?v=7","/assets/IMG_4196.png?v=7","/assets/IMG_4197.png?v=7",
-   "/assets/IMG_4208.png?v=7","/assets/IMG_4209.png?v=7","/assets/IMG_4210.png?v=7",
-   "/assets/IMG_4211.png?v=7","/assets/IMG_4212.png?v=7","/assets/IMG_4216.png?v=7",
-   "/assets/IMG_4218.png?v=7","/assets/IMG_4219.png?v=7","/assets/IMG_4220.png?v=7",
-   "/assets/IMG_4221.png?v=7","/assets/IMG_4222.png?v=7","/assets/IMG_4223.png?v=7",
-   "/assets/IMG_4224.png?v=7","/assets/IMG_4225.png?v=7","/assets/IMG_4226.png?v=7"
+   "./assets/IMG_4195.png","./assets/IMG_4196.png","./assets/IMG_4197.png",
+   "./assets/IMG_4208.png","./assets/IMG_4209.png","./assets/IMG_4210.png",
+   "./assets/IMG_4211.png","./assets/IMG_4212.png","./assets/IMG_4216.png",
+   "./assets/IMG_4218.png","./assets/IMG_4219.png","./assets/IMG_4220.png",
+   "./assets/IMG_4221.png","./assets/IMG_4222.png","./assets/IMG_4223.png",
+   "./assets/IMG_4224.png","./assets/IMG_4225.png","./assets/IMG_4226.png"
   ],
   clouds:[
    "./assets/IMG_4111.png","./assets/IMG_4112.png","./assets/IMG_4114.png",
@@ -1235,7 +1235,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
- Promise.all(urls.caveHazards.map(url=>load(url,true,"high"))).then(images=>{caveHazardArt=images;console.info("Cabot Run cave sprites loaded:",images.filter(im=>im&&im.naturalWidth>0).length,"/",images.length);draw();});
+ Promise.all(urls.caveHazards.map(url=>load(url))).then(images=>{caveHazardArt=images;const missing=urls.caveHazards.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave sprite load failed:",missing);else console.info("Cabot Run cave sprites loaded:",images.length,"/",images.length);draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
