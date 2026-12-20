@@ -1582,7 +1582,7 @@ document.addEventListener("DOMContentLoaded",()=>{
      const h=largeHazards.includes(image)?132+Math.random()*16:94+Math.random()*30;
      const w=Math.max(76,Math.min(210,h*aspect));
      caveHazards.push({x:990,y:ground+20+24-h,w,h,image});
-     caveHazardCooldown=105+Math.random()*75;
+     caveHazardCooldown=95+Math.random()*70;
     }
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);
