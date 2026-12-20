@@ -630,8 +630,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </div>
 <div class="moment-tab-panel" id="moment-tab-feed" role="tabpanel" hidden>
-<div class="section-head"><h2>Фотографии участников</h2><span class="hint">Из Telegram-бота</span></div>
-<div class="photo-feed-list" id="photo-feed-list"><div class="card empty">Загружаем фотографии…</div></div>
 </div>
 </section>
 <section class="page" id="page-profile">
@@ -833,7 +831,7 @@ function initPhotoFeed(){
  $("photo-profile-close")?.addEventListener("click",()=>$("photo-profile-popover").classList.remove("open"));
  $("photo-profile-popover")?.addEventListener("click",e=>{if(e.target.id==="photo-profile-popover")e.currentTarget.classList.remove("open");});
 }
-function render(){renderPhotos();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();renderTheme();}
+function render(){renderFeed();renderPhotos();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();renderTheme();}
 function initFontSizeControl(){
  const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
  if(!slider||!label||!reset)return;
