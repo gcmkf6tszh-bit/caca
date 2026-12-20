@@ -1503,8 +1503,10 @@ document.addEventListener("DOMContentLoaded",()=>{
      const image=Math.floor(Math.random()*urls.caveHazards.length);
      const art=caveHazardArt[image];
      const aspect=art?.naturalWidth&&art?.naturalHeight?art.naturalWidth/art.naturalHeight:1;
-     const h=96+Math.random()*38;
-     const w=Math.max(76,Math.min(190,h*aspect));
+     // A few cave hazards are taller and wider for a tougher, but still jumpable, challenge.
+     const largeHazards=[1,4,7,10,13,16];
+     const h=largeHazards.includes(image)?132+Math.random()*16:94+Math.random()*30;
+     const w=Math.max(76,Math.min(210,h*aspect));
      caveHazards.push({x:990,y:ground+20+24-h,w,h,image});
      caveHazardCooldown=105+Math.random()*75;
     }
