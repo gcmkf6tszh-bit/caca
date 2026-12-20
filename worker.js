@@ -372,7 +372,7 @@ async function handleApi(request, env) {
     } catch { return json({ error: "telegram_file_request_failed" }, 502); }
   }
 
-  const publicProfileMatch = path.match(/^\\/api\\/profiles\\/(\\d+)$/);
+  const publicProfileMatch = path.match(/^\/api\/profiles\/(\d+)$/);
   if (publicProfileMatch && request.method === "GET") {
     const profile = await env.DB.prepare(`SELECT telegram_id, username, first_name, last_name, display_name, photo_url FROM profiles WHERE telegram_id=?`).bind(publicProfileMatch[1]).first();
     if (!profile) return json({ error: "profile_not_found" }, 404);
