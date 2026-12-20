@@ -630,19 +630,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </div>
 <div class="moment-tab-panel" id="moment-tab-feed" role="tabpanel" hidden>
-<div class="card photo-compose-card">
-<div class="photo-compose-title">Поделиться фотографией</div>
-<form id="photo-compose-form">
-<div class="photo-compose-row">
-<label class="soft-btn" for="photo-file">＋ Выбрать фото</label>
-<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-<span class="muted" id="photo-file-name" style="font-size:11px">До 8 МБ</span>
-</div>
-<img id="photo-preview" class="photo-preview" alt="Предпросмотр фото">
-<textarea id="photo-caption" maxlength="240" placeholder="Подпись (необязательно)"></textarea>
-<button class="primary-btn" id="photo-submit" type="submit" style="margin-top:9px">Опубликовать</button>
-</form>
-</div>
 <div class="photo-feed-list" id="photo-feed-list"><div class="card empty">Загружаем фотографии…</div></div>
 
 <div class="card" style="margin-top:12px"><div class="post-title">спасибо за обнаружение ошибки</div><p class="post-copy" style="margin:8px 0 0"> <a href="https://t.me/kitty_meow618" target="_blank" rel="noopener noreferrer">@kitty_meow618</a></p></div>
@@ -843,9 +830,6 @@ async function openPhotoProfile(id){
  catch(e){$("photo-profile-name").textContent="Не удалось открыть профиль";$("photo-profile-handle").textContent="Попробуй ещё раз позже";}
 }
 function initPhotoFeed(){
- const file=$("photo-file"),form=$("photo-compose-form"),preview=$("photo-preview");
- file?.addEventListener("change",()=>{const f=file.files?.[0];$("photo-file-name").textContent=f?f.name:"До 8 МБ";if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);if(f){const u=URL.createObjectURL(f);preview.src=u;preview.dataset.objectUrl=u;preview.style.display="block";}else{preview.removeAttribute("src");preview.style.display="none";}});
- form?.addEventListener("submit",async e=>{e.preventDefault();const f=file.files?.[0];if(!f)return toast("Сначала выбери фото");const button=$("photo-submit");button.disabled=true;button.textContent="Загружаем…";try{const data=new FormData();data.append("photo",f);data.append("caption",$("photo-caption").value);const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/photos",{method:"POST",headers:{"x-telegram-init-data":telegramInitData},body:data});const result=await r.json().catch(()=>({}));if(!r.ok)throw new Error(result.error||"upload_failed");form.reset();$("photo-file-name").textContent="До 8 МБ";preview.style.display="none";if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);await loadPhotos();toast("Фото опубликовано!");}catch(err){toast(err.message==="telegram_photo_storage_not_configured"?"Нужно подключить закрытый Telegram-канал для хранения фото.":"Не удалось загрузить фото. Попробуй ещё раз.");console.warn("Cabot photo upload failed",err);}finally{button.disabled=false;button.textContent="Опубликовать";}});
  $("photo-feed-list")?.addEventListener("click",async e=>{const author=e.target.closest("[data-photo-author]");if(author){openPhotoProfile(author.dataset.photoAuthor);return;}const report=e.target.closest("[data-photo-report]");if(report){if(!confirm("Пожаловаться на эту фотографию? Она временно исчезнет из ленты и попадёт владельцу на проверку."))return;report.disabled=true;try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/photos/"+encodeURIComponent(report.dataset.photoReport)+"/report",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});const d=await r.json();if(!r.ok)throw new Error(d.error||"report_failed");toast(d.already_reported?"Ты уже отправлял жалобу.":"Жалоба отправлена владельцу.");await loadPhotos();}catch(err){toast(err.message==="cannot_report_own_photo"?"Нельзя пожаловаться на своё фото.":"Не удалось отправить жалобу.");report.disabled=false;}return;}const like=e.target.closest("[data-photo-like]");if(!like)return;like.disabled=true;try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/photos/"+encodeURIComponent(like.dataset.photoLike)+"/like",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});const d=await r.json();if(!r.ok)throw new Error(d.error||"like_failed");const p=serverPhotos.find(x=>x.id===like.dataset.photoLike);if(p){p.liked=d.liked?1:0;p.likes=d.likes;}renderPhotos();}catch(err){toast("Не удалось поставить лайк");}finally{like.disabled=false;}});
  $("photo-profile-close")?.addEventListener("click",()=>$("photo-profile-popover").classList.remove("open"));
  $("photo-profile-popover")?.addEventListener("click",e=>{if(e.target.id==="photo-profile-popover")e.currentTarget.classList.remove("open");});
