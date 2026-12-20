@@ -1185,21 +1185,12 @@ document.addEventListener("DOMContentLoaded",()=>{
    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
    if(mode==="whiteEdge"){
-    // Remove only near-white background connected to the sprite borders,
-    // preserving isolated white highlights inside crystals and rocks.
-    const w=c.width,h=c.height,seen=new Uint8Array(w*h),stack=[];
-    const isWhiteBg=n=>{
-     const i=n*4,hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]);
-     return lo>205&&hi-lo<48;
-    };
-    for(let xx=0;xx<w;xx++){stack.push(xx,(h-1)*w+xx);}
-    for(let yy=0;yy<h;yy++){stack.push(yy*w,yy*w+w-1);}
-    while(stack.length){
-     const n=stack.pop();if(n<0||n>=w*h||seen[n]||!isWhiteBg(n))continue;
-     seen[n]=1;p[n*4+3]=0;
-     const xx=n%w,yy=Math.floor(n/w);
-     if(xx>0)stack.push(n-1);if(xx<w-1)stack.push(n+1);
-     if(yy>0)stack.push(n-w);if(yy<h-1)stack.push(n+w);
+    // Make only clearly white pixels transparent; avoid flood-fill that can
+    // erase pale cave crystals when they touch the image crop border.
+    for(let i=0;i<p.length;i+=4){
+     const r=p[i],g=p[i+1],b=p[i+2];
+     const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+     if(lo>232&&hi-lo<24)p[i+3]=0;
     }
    }else if(mode==="edgeBlack"){
     // Recolor neutral near-black matte connected to the visible terrain crop edges.
