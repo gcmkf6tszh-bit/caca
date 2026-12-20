@@ -461,7 +461,7 @@ async function handleApi(request, env) {
     const rows = await env.DB.prepare("SELECT i.id, i.text, i.created_at, COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),NULLIF(trim(p.first_name || ' ' || p.last_name),''),'Участник') AS author, p.username, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM ideas i LEFT JOIN profiles p ON p.telegram_id=i.author_telegram_id LEFT JOIN idea_likes l ON l.idea_id=i.id LEFT JOIN idea_likes mine ON mine.idea_id=i.id AND mine.telegram_id=? WHERE i.status='published' GROUP BY i.id ORDER BY i.created_at DESC LIMIT 200").bind(uid).all();
     return json({ ideas: rows.results || [] });
   }
-  const ideaLikeMatch = path.match(/^\\/api\\/ideas\\/([a-zA-Z0-9-]+)\\/like$/);
+  const ideaLikeMatch = path.match(/^\/api\/ideas\/([a-zA-Z0-9-]+)\/like$/);
   if (ideaLikeMatch && request.method === "POST") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS idea_likes (idea_id TEXT NOT NULL, telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (idea_id, telegram_id))").run();
     const ideaId=ideaLikeMatch[1], idea=await env.DB.prepare("SELECT id FROM ideas WHERE id=? AND status='published'").bind(ideaId).first();if(!idea)return json({error:"idea_not_found"},404);
