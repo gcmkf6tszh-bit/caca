@@ -575,12 +575,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 <button class="nav-btn" data-page="questions"><span class="nav-drawing anon-mask" aria-hidden="true"></span>Анон</button>
 <button class="nav-btn" data-page="loved"><span class="ico">♡</span>Тебя любят</button>
-<button class="nav-btn" data-page="activity"><span class="ico" aria-hidden="true">★</span>Момент</button>
+<button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">★</span>Момент</button>
 <button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
 <button class="nav-btn" data-page="info"><span class="ico">ⓘ</span>Инфо</button>
 </div></nav>
 <main>
-<section class="page active" id="page-feed">
+<section class="page" id="page-feed">
 <div class="hero"><p>Свежие публикации, разговоры и маленькие моменты сообщества.</p></div>
 
 <div class="stack" id="feed-list"></div>
@@ -600,7 +600,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="stack" id="loved-post-list"><div class="card empty">Загружаем записи…</div></div>
 >
 </section>
-<section class="page" id="page-activity">
+<section class="page active" id="page-activity">
 <div class="hero moment-hero"><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
 
 <div class="moment-question"><div class="moment-mark">“</div><div class="moment-kicker">ВОПРОС СЕГОДНЯ</div><h2 id="daily-question">Какой маленький момент сегодня сделал твой день лучше?</h2><p>Можно ответить себе или поделиться мыслью в разделе общения.</p><button class="soft-btn" id="go-to-questions">Поделиться ответом ↗</button></div>
