@@ -386,6 +386,14 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .maint-hammer{fill:none;stroke:#f8f7f1;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 .maint-leaf{fill:none;stroke:#71816b;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .maint-spark{fill:#c58a63;stroke:#c58a63;stroke-width:2}
+.maint-gear{fill:#e9d39f;stroke:#49484e;stroke-width:2.5;stroke-linejoin:miter;transform-box:fill-box;transform-origin:center}
+.maint-gear circle{fill:#aeb2ad;stroke:#49484e;stroke-width:2.5}
+.maint-gear-large{animation:maintenance-gear-spin 18s linear infinite}
+.maint-gear-small{animation:maintenance-gear-spin 13s linear infinite reverse}
+.maint-pixel-spark{fill:#f2cf8e}
+.maint-screw{fill:#c1986e;stroke:#49484e;stroke-width:1.5}
+.maint-screw-line{fill:none;stroke:#49484e;stroke-width:1.5;stroke-linecap:square}
+@keyframes maintenance-gear-spin{to{transform:rotate(360deg)}}
 .auth-check-card[data-state="maintenance"]{background:#f0f0ed;border-color:#d4d5d0;box-shadow:0 18px 55px rgba(60,64,58,.09)}
 .auth-check-card[data-state="maintenance"] .auth-orb{background:linear-gradient(145deg,#aeb2ad,#777e78);box-shadow:0 18px 48px rgba(75,81,75,.22),inset 0 2px 9px rgba(255,255,255,.25)}
 .auth-check-card[data-state="maintenance"] .auth-wave,.auth-check-card[data-state="maintenance"] .auth-cross,.auth-check-card[data-state="maintenance"] .auth-check{opacity:0}
@@ -516,10 +524,18 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
     <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
     <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
     <svg class="auth-symbol auth-maintenance-art" viewBox="0 0 200 200" aria-hidden="true">
-      <path class="maint-tool maint-wrench" d="M62 48a29 29 0 0 0 34 37l43 43a13 13 0 0 1-18 18L78 102a29 29 0 0 1-37-35l19 19 17-17-15-21Z"/>
-      <path class="maint-tool maint-hammer" d="m112 45 14-14 30 30-14 14-8-8-38 38-15-15 38-38-7-7Z"/>
-      <path class="maint-leaf" d="M44 145c2-24 19-38 43-39-2 23-17 39-43 39Zm7-5 24-24"/>
-      <path class="maint-spark" d="m154 107 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z"/>
+      <g class="maint-gear maint-gear-large" transform="translate(34 126)">
+        <path d="M-5-25h10l3 8 7 3 8-3 7 7-3 8 3 7 8 3v10l-8 3-3 7 3 8-7 7-8-3-7 3-3 8H-5l-3-8-7-3-8 3-7-7 3-8-3-7-8-3v-10l8-3 3-7-3-8 7-7 8 3 7-3z"/>
+        <circle r="9"/>
+      </g>
+      <g class="maint-gear maint-gear-small" transform="translate(166 68)">
+        <path d="M-4-17h8l2 5 5 2 5-2 5 5-2 5 2 5 5 2v8l-5 2-2 5 2 5-5 5-5-2-5 2-2 5h-8l-2-5-5-2-5 2-5-5 2-5-2-5-5-2v-8l5-2 2-5-2-5 5-5 5 2 5-2z"/>
+        <circle r="6"/>
+      </g>
+      <path class="maint-pixel-spark" d="M145 133h8v4h-8zM149 129h4v12h-4zM53 48h7v4h-7zM56 45h4v10h-4z"/>
+      <rect class="maint-screw" x="151" y="157" width="7" height="7" rx="1"/>
+      <path class="maint-screw-line" d="m152 160 5 1"/>
+      <image href="/assets/cabot-poses/pose-10.svg" x="48" y="18" width="104" height="137" preserveAspectRatio="xMidYMid meet" image-rendering="pixelated"/>
     </svg>
   </div>
   <div class="auth-copy">
@@ -542,11 +558,19 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
         <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
         <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
         <svg class="auth-symbol auth-maintenance-art" viewBox="0 0 200 200" aria-hidden="true">
-          <path class="maint-tool maint-wrench" d="M62 48a29 29 0 0 0 34 37l43 43a13 13 0 0 1-18 18L78 102a29 29 0 0 1-37-35l19 19 17-17-15-21Z"/>
-          <path class="maint-tool maint-hammer" d="m112 45 14-14 30 30-14 14-8-8-38 38-15-15 38-38-7-7Z"/>
-          <path class="maint-leaf" d="M44 145c2-24 19-38 43-39-2 23-17 39-43 39Zm7-5 24-24"/>
-          <path class="maint-spark" d="m154 107 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z"/>
-        </svg>
+      <g class="maint-gear maint-gear-large" transform="translate(34 126)">
+        <path d="M-5-25h10l3 8 7 3 8-3 7 7-3 8 3 7 8 3v10l-8 3-3 7 3 8-7 7-8-3-7 3-3 8H-5l-3-8-7-3-8 3-7-7 3-8-3-7-8-3v-10l8-3 3-7-3-8 7-7 8 3 7-3z"/>
+        <circle r="9"/>
+      </g>
+      <g class="maint-gear maint-gear-small" transform="translate(166 68)">
+        <path d="M-4-17h8l2 5 5 2 5-2 5 5-2 5 2 5 5 2v8l-5 2-2 5 2 5-5 5-5-2-5 2-2 5h-8l-2-5-5-2-5 2-5-5 2-5-2-5-5-2v-8l5-2 2-5-2-5 5-5 5 2 5-2z"/>
+        <circle r="6"/>
+      </g>
+      <path class="maint-pixel-spark" d="M145 133h8v4h-8zM149 129h4v12h-4zM53 48h7v4h-7zM56 45h4v10h-4z"/>
+      <rect class="maint-screw" x="151" y="157" width="7" height="7" rx="1"/>
+      <path class="maint-screw-line" d="m152 160 5 1"/>
+      <image href="/assets/cabot-poses/pose-10.svg" x="48" y="18" width="104" height="137" preserveAspectRatio="xMidYMid meet" image-rendering="pixelated"/>
+    </svg>
       </div>
       <div class="auth-copy">
         <div class="auth-kicker">CABOT · ПРЕДПРОСМОТР</div>
