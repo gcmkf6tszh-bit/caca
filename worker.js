@@ -167,6 +167,24 @@ async function handleApi(request, env) {
     }
     return json({ ok: true, webhook: "registered" });
   }
+  const publicPhotoImageMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/image$/i);
+  if (publicPhotoImageMatch && request.method === "GET") {
+    if (!env.DB || !env.BOT_TOKEN) return json({ error: "photo_service_not_configured" }, 503);
+    const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND status='published'").bind(publicPhotoImageMatch[1]).first();
+    if (!row?.object_key) return json({ error: "photo_not_found" }, 404);
+    try {
+      const infoResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/getFile?file_id=" + encodeURIComponent(row.object_key));
+      const info = await infoResponse.json();
+      if (!infoResponse.ok || !info.ok || !info.result?.file_path) return json({ error: "telegram_file_unavailable" }, 502);
+      const fileResponse = await fetch("https://api.telegram.org/file/bot" + env.BOT_TOKEN + "/" + info.result.file_path);
+      if (!fileResponse.ok) return json({ error: "telegram_file_download_failed" }, 502);
+      return new Response(fileResponse.body, { headers: {
+        "content-type": fileResponse.headers.get("content-type") || "image/jpeg",
+        "cache-control": "public, max-age=3600",
+        "access-control-allow-origin": "*"
+      }});
+    } catch { return json({ error: "telegram_file_request_failed" }, 502); }
+  }
   if (path === "/telegram/webhook" && request.method === "POST") {
     if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
       return json({ error: "webhook_forbidden" }, 403);
@@ -384,25 +402,30 @@ async function handleApi(request, env) {
     return json({ photos: rows.results || [] });
   }
   if (path === "/api/photos" && request.method === "POST") {
-    if (!env.PHOTOS) return json({ error: "photo_storage_not_configured" }, 503);
+    if (!env.BOT_TOKEN || !env.PHOTO_STORAGE_CHAT_ID) return json({ error: "telegram_photo_storage_not_configured" }, 503);
     let form; try { form = await request.formData(); } catch { return json({ error: "invalid_form" }, 400); }
     const file = form.get("photo"); const caption = String(form.get("caption") || "").trim().slice(0, 240);
     if (!file || typeof file.arrayBuffer !== "function") return json({ error: "photo_required" }, 400);
     if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) return json({ error: "unsupported_image_type" }, 415);
     if (!file.size || file.size > 8 * 1024 * 1024) return json({ error: "photo_too_large" }, 413);
-    const id = crypto.randomUUID(); const key = "community/" + id;
-    await env.PHOTOS.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type }, customMetadata: { author: uid } });
-    try { await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, uid, caption, key, Math.floor(Date.now()/1000)).run(); }
-    catch (error) { await env.PHOTOS.delete(key); throw error; }
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM photos WHERE author_telegram_id=? AND created_at>?").bind(uid, Math.floor(Date.now()/1000)-60).first();
+    if (Number(recent?.n || 0) >= 3) return json({ error: "rate_limited" }, 429);
+    const telegramForm = new FormData();
+    telegramForm.append("chat_id", env.PHOTO_STORAGE_CHAT_ID);
+    telegramForm.append("photo", file, file.name || "cabot-photo");
+    if (caption) telegramForm.append("caption", caption);
+    let telegramResult;
+    try {
+      const telegramResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendPhoto", { method: "POST", body: telegramForm });
+      telegramResult = await telegramResponse.json();
+      if (!telegramResponse.ok || !telegramResult.ok) return json({ error: "telegram_photo_upload_failed", telegram_code: Number(telegramResult?.error_code) || telegramResponse.status }, 502);
+    } catch { return json({ error: "telegram_photo_upload_unavailable" }, 502); }
+    const photoSizes = telegramResult.result?.photo || [];
+    const storedFileId = photoSizes.length ? photoSizes[photoSizes.length - 1].file_id : "";
+    if (!storedFileId) return json({ error: "telegram_photo_id_missing" }, 502);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, uid, caption, storedFileId, Math.floor(Date.now()/1000)).run();
     return json({ ok: true, id }, 201);
-  }
-  const photoImageMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/image$/i);
-  if (photoImageMatch && request.method === "GET") {
-    if (!env.PHOTOS) return json({ error: "photo_storage_not_configured" }, 503);
-    const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND status='published'").bind(photoImageMatch[1]).first();
-    if (!row) return json({ error: "photo_not_found" }, 404);
-    const object = await env.PHOTOS.get(row.object_key); if (!object) return json({ error: "photo_file_not_found" }, 404);
-    return new Response(object.body, { headers: { "content-type": object.httpMetadata?.contentType || "application/octet-stream", "cache-control": "private, max-age=3600", "access-control-allow-origin": "*" } });
   }
   const photoLikeMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/like$/i);
   if (photoLikeMatch && request.method === "POST") {
@@ -419,7 +442,6 @@ async function handleApi(request, env) {
     const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND author_telegram_id=?").bind(photoDeleteMatch[1], uid).first();
     if (!row) return json({ error: "photo_not_found_or_not_owner" }, 404);
     await env.DB.prepare("UPDATE photos SET status='deleted' WHERE id=?").bind(photoDeleteMatch[1]).run();
-    if (env.PHOTOS) await env.PHOTOS.delete(row.object_key);
     return json({ ok: true });
   }
   const questionDeleteMatch = path.match(/^\/api\/questions\/([a-zA-Z0-9-]+)$/);
