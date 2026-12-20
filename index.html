@@ -1320,13 +1320,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   // Continue cave decorations through the lower extension, without changing game physics.
   if(caveMode&&caveDecorArt.length){
-   const decorCount=caveDecorArt.length,decorSpacing=520,decorLoopWidth=decorCount*decorSpacing;
+   const decorCount=caveDecorArt.length,decorSpacing=760,decorLoopWidth=decorCount*decorSpacing;
    const canvasBottom=canvasTop+canvasHeight;
    g.save();g.beginPath();g.rect(0,canvasBottom,logicalWidth,Math.max(0,logicalHeight-canvasBottom));g.clip();
    caveDecorArt.forEach((art,n)=>{
     if(!art||!art.naturalWidth)return;
     const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
-    const scale=1.55+(n%4)*.18,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+    const scale=1.95+(n%4)*.22,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
     const y=canvasTop+ground+20-h+230;
     g.drawImage(art,x,y,w,h);g.drawImage(art,x+decorLoopWidth,y,w,h);
    });
@@ -1423,12 +1423,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!caveMode)return;
   // Render each of the 25 supplied decoration files as its own foreground sprite.
   const decorCount=caveDecorArt.length;
-  const decorSpacing=520;
+  const decorSpacing=760;
   const decorLoopWidth=decorCount*decorSpacing;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
-   const scale=1.55+(n%4)*.18,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+   const scale=1.95+(n%4)*.22,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    const caveGroundY=ground+20;const y=caveGroundY-h+230;
    ctx.save();ctx.globalAlpha=1;ctx.filter="none";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+decorLoopWidth,y,w,h);ctx.restore();
   });
