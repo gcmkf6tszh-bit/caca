@@ -584,7 +584,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div></nav>
 <main>
 <section class="page" id="page-feed">
-<div class="hero"><p>Свежие публикации, разговоры и маленькие моменты сообщества.</p></div>
+
 
 <div class="stack" id="feed-list"></div>
 
@@ -599,19 +599,19 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button type="button" class="question-tab" data-question-tab="loved" role="tab" aria-selected="false">Тебя любят</button>
 </div>
 <div class="question-tab-panel active" id="question-tab-anon" role="tabpanel">
-<div class="hero"><p>Оставь сообщение анонимно — другие участники увидят его без твоего имени.</p></div>
+
 <div class="stack" id="question-list"></div>
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </div>
 <div class="question-tab-panel" id="question-tab-loved" role="tabpanel" hidden>
-<div class="hero"><p>Здесь можно поделиться добрыми словами, поддержать друг друга или просто написать то, что давно хотелось.</p></div>
+
 <button class="soft-btn" id="loved-refresh" style="display:block;margin:0 0 8px auto">Обновить</button>
 <div class="stack" id="loved-post-list"><div class="card empty">Загружаем записи…</div></div>
 <div class="how-it-works-link" style="text-align:center;padding:0 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </div>
 </section>
 <section class="page active" id="page-activity">
-<div class="hero moment-hero"><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
+
 
 <div class="moment-question"><div class="moment-mark">“</div><div class="moment-kicker">ВОПРОС СЕГОДНЯ</div><h2 id="daily-question">Какой маленький момент сегодня сделал твой день лучше?</h2><p>Можно ответить себе или поделиться мыслью в разделе общения.</p><button class="soft-btn" id="go-to-questions">Поделиться ответом ↗</button></div>
 
@@ -631,7 +631,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-profile">
-<div class="hero"><p>Личное пространство участника сообщества.</p></div>
+
 <div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
 <div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
 <div class="card game-launch-card" id="game-launch-card" style="margin-top:24px"><div class="game-launch-art"><canvas id="cabot-game-canvas" width="960" height="420" aria-label="Игра Cabot Run"></canvas><button class="primary-btn game-start game-start-overlay" id="cabot-game-start">▶ Играть</button><span id="cabot-game-score" hidden>0</span></div><div class="game-hint" id="cabot-game-hint">Нажми «Играть», затем тапай по экрану, чтобы прыгать. На компьютере — пробел или стрелка вверх.</div><div class="game-launch-copy"><div class="post-title">Мини-игра: Cabot Run</div><p class="post-copy">Прыгай через ящики и пропасти, набирай очки и побей свой рекорд.</p></div></div>
@@ -644,7 +644,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><div class="owner-control-row" style="display:block"><b>Скорость игры: <span id="owner-game-speed-value">1×</span></b><input id="owner-game-speed" type="range" min="1" max="7" step="0.1" value="1" style="width:100%;margin-top:10px;padding:0;accent-color:#66785b"><div class="muted" style="font-size:11px">Ускоряет или замедляет набор очков, игровой мир и движение персонажа.</div></div><div class="owner-control-row"><div><b>Доступ к сайту</b><div class="muted" style="font-size:11px;margin-top:4px">Закрывает Cabot для всех посетителей, кроме владельца.</div></div><button class="owner-switch" id="owner-maintenance-toggle" type="button" role="switch" aria-checked="false" aria-label="Закрыть сайт"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
 </section>
 <section class="page" id="page-info">
-<div class="hero"><p>Короткая инструкция по Cabot: что находится в каждом разделе и как этим пользоваться.</p></div>
+
 <div class="card">
 <div class="post-title">Лента</div>
 <p class="post-copy">Здесь появляются новые публикации из Telegram-канала. Если у поста есть ссылка, нажми «Оригинал», чтобы открыть его в Telegram. Внизу ленты можно отправить идею по улучшению Cabot — она уйдёт владельцу приложения и не публикуется в общей ленте.</p>
