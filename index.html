@@ -970,37 +970,17 @@ function setAuthState(state,title,message,status){
   $("auth-status").textContent=status||"";
 }
 async function authenticate(){
-  const gate=$("auth-gate"), retry=$("auth-retry"), shell=document.querySelector(".shell");
-  retry.style.display="none";
-  setAuthState("loading","Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд");
-  if(!tg?.initData){
-    setAuthState("failed","Открой через Telegram","Для проверки подписки открой Cabot через кнопку меню бота.","Проверка не выполнена");
-    retry.style.display="inline-block";return;
-  }
-  try{
-    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData})});
-    const result=await response.json();
-    if(!response.ok){
-      if(response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку");
-      else if(response.status===401) setAuthState("failed","Не удалось подтвердить Telegram","Закрой Cabot и заново открой приложение через Telegram.","Проверка данных не пройдена");
-      else setAuthState("failed","Не удалось проверить доступ","Сервер временно не смог завершить проверку ("+(result?.diagnostic||result?.error||result?.reason||"ошибка сервера")+"). Попробуй ещё раз.","Проверка не завершена");
-      retry.style.display="inline-block";return;
-    }
-    authenticatedUser=result.user;telegramInitData=tg.initData;
-    if(authenticatedUser?.isOwner) $("auth-preview-launch").style.display="block"; if(authenticatedUser?.isOwner) $("loved-admin-launch").style.display="block"; if(authenticatedUser?.isAdmin||authenticatedUser?.isOwner) $("cabot-game-reset").style.display="block"; if(authenticatedUser?.isOwner) $("owner-cactus-pass-card").style.display="block"; loadIdeas();
-    setAuthState("success","Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…");
-    try{
-      const hookResponse=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/admin/register-webhook",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
-      const hookResult=await hookResponse.json();
-      if(!hookResponse.ok)console.warn("Cabot webhook registration:",hookResult?.diagnostic||hookResult?.error||hookResponse.status);
-      else console.info("Cabot Telegram webhook registered");
-    }catch(hookError){console.warn("Cabot webhook registration request failed",hookError);}
-    await loadChannelPosts();try{await window.loadCabotLeaderboard?.()}catch(leaderboardError){console.warn("Cabot Run leaderboard load failed",leaderboardError)}try{await loadQuestions()}catch(questionError){console.warn("Cabot questions load failed",questionError);serverQuestions=[];} try{await loadLovedPosts()}catch(lovedError){console.warn("Cabot Loved load failed",lovedError);$("loved-post-list").textContent="Не удалось загрузить записи."; }
-    await new Promise(resolve=>setTimeout(resolve,950));
-    gate.style.display="none";shell.classList.add("authed");render();
-  }catch(error){
-    setAuthState("failed","Ошибка соединения","Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.","Проверка не завершена");
-    retry.style.display="inline-block";
+  const gate=$("auth-gate"),shell=document.querySelector(".shell");
+  telegramInitData=tg?.initData||"";
+  authenticatedUser=tg?.initDataUnsafe?.user?{...tg.initDataUnsafe.user,isOwner:false,isAdmin:false}:null;
+  gate.style.display="none";
+  shell.classList.add("authed");
+  render();
+  if(telegramInitData){
+    try{await loadChannelPosts();}catch(error){console.warn("Cabot feed load failed",error)}
+    try{await loadQuestions();}catch(error){console.warn("Cabot questions load failed",error);serverQuestions=[];}
+    try{await loadLovedPosts();}catch(error){console.warn("Cabot Loved load failed",error)}
+    try{await loadIdeas();}catch(error){console.warn("Cabot ideas load failed",error)}
   }
 }
 $("auth-retry").addEventListener("click",authenticate);
