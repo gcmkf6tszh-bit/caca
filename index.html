@@ -1162,6 +1162,14 @@ document.addEventListener("DOMContentLoaded",()=>{
   caveScene:"./assets/IMG_4128.jpeg",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=4",
+  caveHazards:[
+   "./assets/IMG_4195.png","./assets/IMG_4196.png","./assets/IMG_4197.png",
+   "./assets/IMG_4208.png","./assets/IMG_4209.png","./assets/IMG_4210.png",
+   "./assets/IMG_4211.png","./assets/IMG_4212.png","./assets/IMG_4216.png",
+   "./assets/IMG_4218.png","./assets/IMG_4219.png","./assets/IMG_4220.png",
+   "./assets/IMG_4221.png","./assets/IMG_4222.png","./assets/IMG_4223.png",
+   "./assets/IMG_4224.png","./assets/IMG_4225.png","./assets/IMG_4226.png"
+  ],
   clouds:[
    "./assets/IMG_4111.png","./assets/IMG_4112.png","./assets/IMG_4114.png",
    "./assets/IMG_4115.png","./assets/IMG_4116.png","./assets/IMG_4117.png",
@@ -1209,7 +1217,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    x.putImageData(d,0,0);return c;
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
- let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[];
+ let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[],caveHazardArt=[];
  // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
  load(urls.ground,true).then(g=>{groundArt=g;draw();});
  load(urls.caveWall).then(cw=>{caveWallArt=cw;draw();});
@@ -1219,6 +1227,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
+ Promise.all(urls.caveHazards.map(url=>load(url))).then(images=>{caveHazardArt=images;draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
@@ -1379,20 +1388,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.fillStyle="#344052";ctx.beginPath();ctx.moveTo(x+34,y+156);ctx.lineTo(x+66,y+125);ctx.lineTo(x+79,y+177);ctx.lineTo(x+48,y+188);ctx.closePath();ctx.fill();
  }
  function drawCaveHazard(o){
-  const x=o.x,y=o.y,w=o.w,h=o.h;
-  const texture=caveFloorArt||caveWallArt;
-  const pattern=texture?ctx.createPattern(texture,"repeat"):null;
-  ctx.save();ctx.translate(x,y);ctx.lineJoin="round";
-  if(o.variant===0){
-   ctx.beginPath();ctx.moveTo(4,h);ctx.lineTo(1,h*.68);ctx.lineTo(w*.18,h*.43);ctx.lineTo(w*.34,h*.49);ctx.lineTo(w*.52,h*.12);ctx.lineTo(w*.69,h*.38);ctx.lineTo(w*.88,h*.31);ctx.lineTo(w,h*.72);ctx.lineTo(w-5,h);ctx.closePath();
-  }else{
-   ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(w*.12,h*.58);ctx.lineTo(w*.27,h*.8);ctx.lineTo(w*.48,0);ctx.lineTo(w*.65,h*.78);ctx.lineTo(w*.82,h*.44);ctx.lineTo(w,h);ctx.closePath();
-  }
-  ctx.fillStyle=pattern||"#687184";ctx.fill();
-  ctx.strokeStyle="#171c28";ctx.lineWidth=5;ctx.stroke();
-  ctx.strokeStyle="rgba(210,225,244,.55)";ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(w*.2,h*.67);ctx.lineTo(w*.48,o.variant===0?h*.12:0);ctx.lineTo(w*.63,h*.68);ctx.stroke();
-  ctx.restore();
+  const art=caveHazardArt[o.image];
+  if(!art||!art.naturalWidth)return;
+  ctx.drawImage(art,o.x,o.y,o.w,o.h);
  }
  function drawPlayer(){
   if(playerArt){
@@ -1494,10 +1492,12 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
-     const variant=Math.random()<.58?0:1;
-     const w=variant===0?104+Math.random()*22:76+Math.random()*18;
-     const h=variant===0?62+Math.random()*18:88+Math.random()*14;
-     caveHazards.push({x:990,y:ground+20+24-h,w,h,variant});
+     const image=Math.floor(Math.random()*urls.caveHazards.length);
+     const art=caveHazardArt[image];
+     const aspect=art?.naturalWidth&&art?.naturalHeight?art.naturalWidth/art.naturalHeight:1;
+     const h=68+Math.random()*38;
+     const w=Math.max(48,Math.min(145,h*aspect));
+     caveHazards.push({x:990,y:ground+20+24-h,w,h,image});
      caveHazardCooldown=105+Math.random()*75;
     }
    }
