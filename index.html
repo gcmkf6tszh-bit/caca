@@ -381,11 +381,12 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .auth-cross path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330}
 .auth-check path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230}
 .auth-maintenance-art{opacity:0;pointer-events:none;overflow:visible}
-.maint-hammer{transform-box:view-box;transform-origin:100px 100px;animation:maintenance-hammer-cycle 2.55s cubic-bezier(.42,0,.24,1) infinite;overflow:visible;filter:grayscale(1)}
-.maint-impact-sparks{opacity:0;transform-box:view-box;transform-origin:112px 86px;animation:maintenance-sparks 2.55s ease-out infinite}
-.maint-spark-piece{transform-box:view-box;transform-origin:112px 86px;opacity:0}
-.maint-spark-piece-a{animation:maintenance-spark-a 2.55s ease-out infinite}
-.maint-spark-piece-b{animation:maintenance-spark-b 2.55s ease-out infinite}
+.auth-maintenance-art{overflow:visible}
+.maint-hammer-img{position:absolute;left:0;top:0;width:200px;height:200px;object-fit:fill;filter:grayscale(1) brightness(.72);transform-origin:100px 100px;animation:maintenance-hammer-cycle 2.55s cubic-bezier(.42,0,.24,1) infinite}
+.maint-impact-sparks{position:absolute;inset:0;opacity:0;transform-origin:112px 86px;animation:maintenance-sparks 2.55s ease-out infinite}
+.maint-spark-img{position:absolute;left:0;top:0;width:200px;height:200px;object-fit:fill;opacity:0;transform-origin:112px 86px}
+.maint-spark-piece-a{clip-path:inset(12% 18% 48% 40%);animation:maintenance-spark-a 2.55s ease-out infinite}
+.maint-spark-piece-b{clip-path:inset(38% 38% 12% 18%);animation:maintenance-spark-b 2.55s ease-out infinite}
 @keyframes maintenance-hammer-cycle{
   0%{transform:rotate(0deg)}
   55%{transform:rotate(360deg)}
@@ -408,7 +409,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
   0%,62%,100%{opacity:0;transform:translate(0,0) scale(.82)}
   66%{opacity:1;transform:translate(0,0) scale(1)}
   82%{opacity:0;transform:translate(-7px,7px) scale(1.08)}
-}@media(prefers-reduced-motion:reduce){.maint-hammer,.maint-impact-sparks,.maint-spark-piece-a,.maint-spark-piece-b{animation:none!important}}
+}@media(prefers-reduced-motion:reduce){.maint-hammer-img,.maint-impact-sparks,.maint-spark-piece-a,.maint-spark-piece-b{animation:none!important}}
 .auth-check-card[data-state="maintenance"]{background:radial-gradient(ellipse at 50% 0%,rgba(190,211,170,.72),transparent 62%),repeating-linear-gradient(135deg,rgba(75,101,68,.035) 0 2px,transparent 2px 12px),linear-gradient(145deg,#edf2e8,#dce6d6 58%,#e8eee3);border-color:#b9c9b1;box-shadow:0 18px 55px rgba(60,84,53,.16)}
 .auth-check-card[data-state="maintenance"] .auth-orb{background:radial-gradient(circle at 32% 25%,#c7e4a8 0,#789b69 42%,#405d43 100%);box-shadow:0 18px 48px rgba(55,83,48,.3),inset 0 2px 9px rgba(255,255,255,.28)}
 .auth-check-card[data-state="maintenance"] .auth-wave,.auth-check-card[data-state="maintenance"] .auth-cross,.auth-check-card[data-state="maintenance"] .auth-check{opacity:0}
@@ -538,28 +539,13 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
     </svg>
     <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
     <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
-    <svg class="auth-symbol auth-maintenance-art" viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <radialGradient id="maint-impact-glow"><stop offset="0" stop-color="#fff5c8" stop-opacity=".95"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
-      </defs>
-      <circle cx="100" cy="100" r="68" fill="none" stroke="#eef0ef" stroke-width="2" opacity=".32" stroke-dasharray="5 8"/>
-      <g class="maint-hammer">
-        <!-- User-provided hammer silhouette. Handle end is positioned at the center pivot. -->
-        <image href="/assets/IMG_4243.png" x="-80" y="-80" width="200" height="200" preserveAspectRatio="none" filter="grayscale(1) brightness(.72)"/>
-      </g>
-      <defs>
-        <clipPath id="spark-crop-a"><rect x="82" y="24" width="112" height="82" rx="8"/></clipPath>
-        <clipPath id="spark-crop-b"><rect x="42" y="78" width="112" height="100" rx="8"/></clipPath>
-      </defs>
-      <g class="maint-impact-sparks">
-        <g class="maint-spark-piece maint-spark-piece-a" clip-path="url(#spark-crop-a)">
-          <image href="/assets/IMG_4242.png" x="0" y="0" width="200" height="200" preserveAspectRatio="none"/>
-        </g>
-        <g class="maint-spark-piece maint-spark-piece-b" clip-path="url(#spark-crop-b)">
-          <image href="/assets/IMG_4242.png" x="0" y="0" width="200" height="200" preserveAspectRatio="none"/>
-        </g>
-      </g>
-    </svg>
+    <div class="auth-symbol auth-maintenance-art" aria-hidden="true">
+      <img class="maint-hammer-img" src="/assets/IMG_4243.png" alt="">
+      <div class="maint-impact-sparks">
+        <img class="maint-spark-img maint-spark-piece-a" src="/assets/IMG_4242.png" alt="">
+        <img class="maint-spark-img maint-spark-piece-b" src="/assets/IMG_4242.png" alt="">
+      </div>
+    </div>
   </div>
   <div class="auth-copy">
     <div class="auth-kicker">CABOT · ДОСТУП</div>
@@ -580,28 +566,13 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
         </svg>
         <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
         <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
-        <svg class="auth-symbol auth-maintenance-art" viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <radialGradient id="maint-impact-glow"><stop offset="0" stop-color="#fff5c8" stop-opacity=".95"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
-      </defs>
-      <circle cx="100" cy="100" r="68" fill="none" stroke="#eef0ef" stroke-width="2" opacity=".32" stroke-dasharray="5 8"/>
-      <g class="maint-hammer">
-        <!-- User-provided hammer silhouette. Handle end is positioned at the center pivot. -->
-        <image href="/assets/IMG_4243.png" x="-80" y="-80" width="200" height="200" preserveAspectRatio="none" filter="grayscale(1) brightness(.72)"/>
-      </g>
-      <defs>
-        <clipPath id="spark-crop-a"><rect x="82" y="24" width="112" height="82" rx="8"/></clipPath>
-        <clipPath id="spark-crop-b"><rect x="42" y="78" width="112" height="100" rx="8"/></clipPath>
-      </defs>
-      <g class="maint-impact-sparks">
-        <g class="maint-spark-piece maint-spark-piece-a" clip-path="url(#spark-crop-a)">
-          <image href="/assets/IMG_4242.png" x="0" y="0" width="200" height="200" preserveAspectRatio="none"/>
-        </g>
-        <g class="maint-spark-piece maint-spark-piece-b" clip-path="url(#spark-crop-b)">
-          <image href="/assets/IMG_4242.png" x="0" y="0" width="200" height="200" preserveAspectRatio="none"/>
-        </g>
-      </g>
-    </svg>
+        <div class="auth-symbol auth-maintenance-art" aria-hidden="true">
+      <img class="maint-hammer-img" src="/assets/IMG_4243.png" alt="">
+      <div class="maint-impact-sparks">
+        <img class="maint-spark-img maint-spark-piece-a" src="/assets/IMG_4242.png" alt="">
+        <img class="maint-spark-img maint-spark-piece-b" src="/assets/IMG_4242.png" alt="">
+      </div>
+    </div>
       </div>
       <div class="auth-copy">
         <div class="auth-kicker">CABOT · ПРЕДПРОСМОТР</div>
