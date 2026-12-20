@@ -1406,7 +1406,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const span=1450+i*37,baseX=(i*173+caveDecorScroll*.42)%span;
    const x=960-baseX-180;
    const scale=.22+(i%4)*.09,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
-   const caveGroundY=ground+20;const y=caveGroundY-h-(i%3)*24;
+   const caveGroundY=ground+20;const y=caveGroundY-h;
    ctx.save();ctx.globalAlpha=.48;ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+span,y,w,h);ctx.restore();
   });
   // Large soft foreground boulders: close to the camera, blurred and moving faster than the floor.
