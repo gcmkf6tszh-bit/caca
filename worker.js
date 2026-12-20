@@ -434,7 +434,7 @@ async function handleApi(request, env) {
       GROUP BY p.telegram_id ORDER BY p.created_at ASC LIMIT 500`).bind(uid).all();
     return json({ members: rows.results || [] });
   }
-  const followMatch = path.match(/^\\/api\\/profiles\\/(\\d+)\\/follow$/);
+  const followMatch = path.match(/^\/api\/profiles\/(\d+)\/follow$/);
   if (followMatch && request.method === "POST") {
     const targetId = followMatch[1];
     if (targetId === uid) return json({ error: "cannot_follow_self" }, 400);
