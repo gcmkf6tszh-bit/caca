@@ -390,7 +390,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .maint-hammer-head{fill:url(#maint-steel);stroke:#42484a;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
 .maint-steel-highlight{fill:none;stroke:#f6f7f5;stroke-width:2.2;stroke-linecap:round;opacity:.85}
 .maint-steel-shadow{fill:none;stroke:#62696a;stroke-width:2;stroke-linecap:round}
-.maint-impact-sparks{opacity:0;transform-box:view-box;transform-origin:158px 100px;animation:maintenance-sparks 2.55s ease-out infinite}
+.maint-impact-sparks{opacity:0;transform-box:view-box;transform-origin:158px 82px;animation:maintenance-sparks 2.55s ease-out infinite}
 .maint-impact-sparks .spark-ray{fill:none;stroke:#ffd27a;stroke-width:3.2;stroke-linecap:round}
 .maint-impact-sparks .spark-hot{fill:#fff4c9;stroke:#f5b94f;stroke-width:1.4}
 .maint-impact-sparks .spark-orange{fill:#f4a34e}
@@ -550,18 +550,18 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
       </defs>
       <circle cx="100" cy="100" r="68" fill="none" stroke="#eef0ef" stroke-width="2" opacity=".32" stroke-dasharray="5 8"/>
       <g class="maint-hammer">
-        <!-- Wooden handle, tapered and rounded -->
-        <path class="maint-hammer-handle" d="M105 91 Q112 89 117 94 L145 101 Q150 103 148 108 L145 115 Q143 119 138 117 L109 109 Q103 107 102 101Z"/>
-        <path class="maint-wood-grain" d="M111 96q8 1 13 5t13 4M109 103q9 0 16 5t12 4"/>
-        <path class="maint-wood-dark" d="M116 94q4 5 5 12M132 100q-2 5 0 11"/>
-        <path class="maint-handle-collar" d="M139 99l8 2-4 16-8-2z"/>
-        <path class="maint-handle-cap" d="M103 91q-5 5-2 13l7 3q4-8 0-15z"/>
-        <!-- Forged steel claw head -->
-        <path class="maint-hammer-head" d="M139 82q-3-7 2-12l10-9q4-3 7 1l4 5q2 3-1 6l-9 9 10 5q5 3 3 9l-3 12q-1 5-6 4l-12-3q-5-1-5-6l1-10-12-1q-5 0-6-5l-1-8q0-5 5-6z"/>
-        <path class="maint-steel-highlight" d="M144 76l10-9 4 5-9 9M150 91l10 5-3 10"/>
-        <path class="maint-steel-shadow" d="M126 82l11 1M143 111l10 3"/>
+        <!-- Long wooden handle, clearly perpendicular to the head -->
+        <path class="maint-hammer-handle" d="M108 91 Q113 89 117 93 L99 153 Q97 159 92 157 L85 154 Q81 152 84 146 L103 94 Q104 91 108 91Z"/>
+        <path class="maint-wood-grain" d="M106 101q-5 13-9 24t-7 20M112 103q-5 14-9 27t-7 17"/>
+        <path class="maint-wood-dark" d="M101 111q4 4 1 10M94 137q4 3 0 9"/>
+        <path class="maint-handle-collar" d="M105 91l13 4-5 13-13-4z"/>
+        <path class="maint-handle-cap" d="M84 146l13 4-3 9q-2 4-6 2l-7-3q-4-2-2-6z"/>
+        <!-- Classic hammer head: split claw on the left, flat striking face on the right -->
+        <path class="maint-hammer-head" d="M61 65 Q56 64 54 69 L48 78 Q46 82 51 84 L70 91 L55 96 Q50 98 53 103 L57 110 Q60 114 65 111 L91 99 L111 104 Q116 106 120 102 L128 94 L151 94 Q158 94 158 87 L158 76 Q158 69 151 69 L120 69 L112 63 Q108 60 103 63 L91 70 L67 63 Q63 62 61 65Z"/>
+        <path class="maint-steel-highlight" d="M55 78l27 9 18-17 8 5-16 17M124 75h25M124 86h26"/>
+        <path class="maint-steel-shadow" d="M59 103l31-12 20 7M125 92h25"/>
       </g>
-      <g class="maint-impact-sparks">
+      <g class="maint-impact-sparks" transform="translate(0 -18)">
         <circle cx="158" cy="100" r="17" fill="url(#maint-impact-glow)"/>
         <path class="spark-ray" d="M158 99l13-12M160 102l17-2M157 105l11 13M154 98l1-17M164 95l10-7M164 108l7 10M151 105l-7 9"/>
         <path class="spark-ray" stroke="#fff0b0" stroke-width="2" d="M158 99l8-8M160 102l11-1M157 105l7 8"/>
@@ -602,16 +602,16 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
       </defs>
       <circle cx="100" cy="100" r="68" fill="none" stroke="#eef0ef" stroke-width="2" opacity=".32" stroke-dasharray="5 8"/>
       <g class="maint-hammer">
-        <!-- Wooden handle, tapered and rounded -->
-        <path class="maint-hammer-handle" d="M105 91 Q112 89 117 94 L145 101 Q150 103 148 108 L145 115 Q143 119 138 117 L109 109 Q103 107 102 101Z"/>
-        <path class="maint-wood-grain" d="M111 96q8 1 13 5t13 4M109 103q9 0 16 5t12 4"/>
-        <path class="maint-wood-dark" d="M116 94q4 5 5 12M132 100q-2 5 0 11"/>
-        <path class="maint-handle-collar" d="M139 99l8 2-4 16-8-2z"/>
-        <path class="maint-handle-cap" d="M103 91q-5 5-2 13l7 3q4-8 0-15z"/>
-        <!-- Forged steel claw head -->
-        <path class="maint-hammer-head" d="M139 82q-3-7 2-12l10-9q4-3 7 1l4 5q2 3-1 6l-9 9 10 5q5 3 3 9l-3 12q-1 5-6 4l-12-3q-5-1-5-6l1-10-12-1q-5 0-6-5l-1-8q0-5 5-6z"/>
-        <path class="maint-steel-highlight" d="M144 76l10-9 4 5-9 9M150 91l10 5-3 10"/>
-        <path class="maint-steel-shadow" d="M126 82l11 1M143 111l10 3"/>
+        <!-- Long wooden handle, clearly perpendicular to the head -->
+        <path class="maint-hammer-handle" d="M108 91 Q113 89 117 93 L99 153 Q97 159 92 157 L85 154 Q81 152 84 146 L103 94 Q104 91 108 91Z"/>
+        <path class="maint-wood-grain" d="M106 101q-5 13-9 24t-7 20M112 103q-5 14-9 27t-7 17"/>
+        <path class="maint-wood-dark" d="M101 111q4 4 1 10M94 137q4 3 0 9"/>
+        <path class="maint-handle-collar" d="M105 91l13 4-5 13-13-4z"/>
+        <path class="maint-handle-cap" d="M84 146l13 4-3 9q-2 4-6 2l-7-3q-4-2-2-6z"/>
+        <!-- Classic hammer head: split claw on the left, flat striking face on the right -->
+        <path class="maint-hammer-head" d="M61 65 Q56 64 54 69 L48 78 Q46 82 51 84 L70 91 L55 96 Q50 98 53 103 L57 110 Q60 114 65 111 L91 99 L111 104 Q116 106 120 102 L128 94 L151 94 Q158 94 158 87 L158 76 Q158 69 151 69 L120 69 L112 63 Q108 60 103 63 L91 70 L67 63 Q63 62 61 65Z"/>
+        <path class="maint-steel-highlight" d="M55 78l27 9 18-17 8 5-16 17M124 75h25M124 86h26"/>
+        <path class="maint-steel-shadow" d="M59 103l31-12 20 7M125 92h25"/>
       </g>
       <g class="maint-impact-sparks">
         <circle cx="158" cy="100" r="17" fill="url(#maint-impact-glow)"/>
