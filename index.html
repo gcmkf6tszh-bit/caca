@@ -591,7 +591,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
  <button type="button" id="cabot-game-reset" class="game-leaderboard-reset" style="display:none">Сбросить рейтинг</button>
 </div>
 <div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
-<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><div class="owner-control-row" style="display:block"><b>Скорость игры: <span id="owner-game-speed-value">1×</span></b><input id="owner-game-speed" type="range" min="0.5" max="10" step="0.1" value="1" style="width:100%;margin-top:10px;padding:0;accent-color:#66785b"><div class="muted" style="font-size:11px">От половины обычной скорости до 10×. Меняет скорость и набор очков только в вашей игре.</div></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
+<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><div class="owner-control-row" style="display:block"><b>Скорость игры: <span id="owner-game-speed-value">1×</span></b><input id="owner-game-speed" type="range" min="0.5" max="10" step="0.1" value="1" style="width:100%;margin-top:10px;padding:0;accent-color:#66785b"><button class="soft-btn" id="owner-game-speed-reset" type="button" style="margin-top:8px">↺ Обычная скорость (1×)</button><div class="muted" style="font-size:11px">Меняет реальную скорость движения и набор очков только в вашей игре. 1× — штатная скорость с обычным ускорением по ходу игры.</div></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
 </section>
 <section class="page" id="page-info">
 <div class="hero"><p>Короткая инструкция по Cabot: что находится в каждом разделе и как этим пользоваться.</p></div>
@@ -1363,9 +1363,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  draw();
  const ownerCactusPassButton=document.getElementById("owner-cactus-pass-toggle");
  const ownerGameSpeedSlider=document.getElementById("owner-game-speed");
- const ownerGameSpeedValue=document.getElementById("owner-game-speed-value");
+ const ownerGameSpeedValue=document.getElementById("owner-game-speed-value");\n const ownerGameSpeedReset=document.getElementById("owner-game-speed-reset");
  const ownerGameDeathButton=document.getElementById("owner-game-death");
- if(ownerGameSpeedSlider)ownerGameSpeedSlider.addEventListener("input",()=>{
+ if(ownerGameSpeedReset)ownerGameSpeedReset.addEventListener("click",()=>{\n  if(!authenticatedUser?.isOwner)return;\n  ownerGameSpeed=1;if(ownerGameSpeedSlider)ownerGameSpeedSlider.value="1";\n  if(ownerGameSpeedValue)ownerGameSpeedValue.textContent="1×";\n });\n if(ownerGameSpeedSlider)ownerGameSpeedSlider.addEventListener("input",()=>{
   if(!authenticatedUser?.isOwner)return;
   ownerGameSpeed=Number(ownerGameSpeedSlider.value)||1;
   if(ownerGameSpeedValue)ownerGameSpeedValue.textContent=ownerGameSpeed.toFixed(1).replace(/\\.0$/,"")+"×";
@@ -1392,7 +1392,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const activeGround=ground+(caveMode?20:0);
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
+  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000))*ownerGameSpeed;\n  objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
   if(caveMode){caveBackgroundScroll+=speed*.22*dt;}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
@@ -1403,7 +1403,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    objects.push({x:990,y:ground-height+groundOffset,w:width,h:height,variant});
   }
   objects=objects.filter(o=>o.x+o.w>-5);
-  score+=Math.floor(dt*ownerGameSpeed);
+  scoreProgress+=dt*(speed/5.5);score=Math.floor(scoreProgress);
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
@@ -1439,7 +1439,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Start immediately; image assets load in the background and draw() refreshes when ready.
   start.disabled=false;
   launch.classList.add("game-active");
-  cancelAnimationFrame(raf);paused=false;score=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
+  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
