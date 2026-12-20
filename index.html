@@ -1177,7 +1177,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
- let running=false,paused=false,raf=0,score=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
+ let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
@@ -1415,7 +1415,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-dt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }
-  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000))*ownerGameSpeed;scoreLabel.textContent=score;
+  scoreLabel.textContent=score;
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
