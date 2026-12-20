@@ -124,6 +124,11 @@ async function handleApi(request, env) {
     if (auth.response) return auth.response;
     const isAdmin = ["creator", "administrator"].includes(auth.member.status);
     const isOwner = auth.member.status === "creator";
+    if (env.DB) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)").run();
+      const maintenance = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='maintenance_mode'").first();
+      if (maintenance?.setting_value === "on" && !isOwner) return json({ error: "maintenance_mode" }, 503);
+    }
     return json({ ok: true, user: {
       id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
       username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin, isOwner
@@ -198,6 +203,16 @@ async function handleApi(request, env) {
   const user = auth.user;
   const uid = String(user.id);
   await ensureProfile(env.DB, user);
+
+  if (path === "/api/admin/maintenance" && request.method === "POST") {
+    if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    if (typeof body?.enabled !== "boolean") return json({ error: "invalid_enabled" }, 400);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)").run();
+    await env.DB.prepare("INSERT INTO app_settings (setting_key, setting_value) VALUES ('maintenance_mode', ?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value").bind(body.enabled ? "on" : "off").run();
+    return json({ ok: true, enabled: body.enabled });
+  }
 
   if (path === "/api/game/leaderboard" && request.method === "DELETE") {
     let member;
