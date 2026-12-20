@@ -331,7 +331,13 @@ body[data-mood="bad"]{
 .auth-preview-overlay.open{display:flex}
 .auth-preview-panel{width:100%;max-width:590px;max-height:92vh;overflow:auto;padding:16px;border-radius:26px;background:#f3f0e8;box-shadow:0 24px 80px rgba(0,0,0,.24)}
 .auth-preview-panel .auth-check-card{margin:0 auto;width:100%}
-.auth-preview-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-orb{background:linear-gradient(145deg,#aeb2ad,#777e78);box-shadow:0 18px 48px rgba(75,81,75,.22),inset 0 2px 9px rgba(255,255,255,.25)}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-wave,.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-cross,.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-check{opacity:0}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-maintenance-art{opacity:1;animation:maintenance-float 3.2s ease-in-out infinite}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] h1{color:#3e443e}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] p{color:#626a62}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-kicker,.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-status{color:#7b827a}
+.auth-preview-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .auth-preview-controls button,.auth-preview-close{min-height:43px;padding:9px 7px;border:1px solid #d6d2c7;border-radius:13px;background:#fffdf8;color:#344532;font-size:11px;font-weight:700}
 .auth-preview-close{display:block;width:100%;margin-top:9px;background:#344532;color:#fffdf8;border-color:#344532}
 @media(max-width:390px){.auth-preview-controls{grid-template-columns:1fr}.auth-preview-controls button{min-height:39px}}
@@ -535,6 +541,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
         </svg>
         <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
         <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
+        <svg class="auth-symbol auth-maintenance-art" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="maint-tool maint-wrench" d="M62 48a29 29 0 0 0 34 37l43 43a13 13 0 0 1-18 18L78 102a29 29 0 0 1-37-35l19 19 17-17-15-21Z"/>
+          <path class="maint-tool maint-hammer" d="m112 45 14-14 30 30-14 14-8-8-38 38-15-15 38-38-7-7Z"/>
+          <path class="maint-leaf" d="M44 145c2-24 19-38 43-39-2 23-17 39-43 39Zm7-5 24-24"/>
+          <path class="maint-spark" d="m154 107 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z"/>
+        </svg>
       </div>
       <div class="auth-copy">
         <div class="auth-kicker">CABOT · ПРЕДПРОСМОТР</div>
@@ -547,6 +559,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
       <button type="button" data-auth-preview="loading">🔵 Проверка</button>
       <button type="button" data-auth-preview="failed">🔴 Не пройдена</button>
       <button type="button" data-auth-preview="success">🟢 Пройдена</button>
+      <button type="button" data-auth-preview="maintenance">⚙️ Техработы</button>
     </div>
     <button type="button" id="auth-preview-close" class="auth-preview-close">Закрыть предпросмотр</button>
   </div>
@@ -1035,7 +1048,8 @@ function setAuthPreview(state){
   const copy={
     loading:["Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд"],
     failed:["Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку"],
-    success:["Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…"]
+    success:["Подписка подтверждена","Отлично! Доступ к Cabot открыт.","Переходим в пространство канала…"],
+    maintenance:["В Cabot идут работы","Мы обновляем пространство, чтобы скоро вернуться с улучшениями. Сейчас сайт временно недоступен.","Спасибо за терпение. Загляни чуть позже."]
   }[state];
   $("auth-preview-title").textContent=copy[0];
   $("auth-preview-message").textContent=copy[1];
