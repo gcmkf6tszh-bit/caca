@@ -122,6 +122,7 @@ async function handleApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const auth = await authenticate(body?.initData, env);
     if (auth.response) return auth.response;
+    if (env.DB) await ensureProfile(env.DB, auth.user);
     const isAdmin = ["creator", "administrator"].includes(auth.member.status);
     const isOwner = auth.member.status === "creator";
     let maintenanceEnabled = false;
@@ -419,6 +420,32 @@ async function handleApi(request, env) {
     const result = await env.DB.prepare("UPDATE loved_replies SET status=?, reviewed_at=? WHERE id=? AND status='pending'").bind(body.decision, Math.floor(Date.now()/1000), replyId).run();
     if (!result.meta?.changes) return json({ error: "pending_reply_not_found" }, 404);
     return json({ ok: true, status: body.decision });
+  }
+  if (path === "/api/members" && request.method === "GET") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_follows (follower_telegram_id TEXT NOT NULL, followed_telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (follower_telegram_id, followed_telegram_id))").run();
+    const rows = await env.DB.prepare(`SELECT p.telegram_id, p.username, p.first_name, p.last_name, p.display_name, p.photo_url,
+      COUNT(DISTINCT followers.follower_telegram_id) AS followers_count,
+      COUNT(DISTINCT following.followed_telegram_id) AS following_count,
+      MAX(CASE WHEN mine.follower_telegram_id IS NULL THEN 0 ELSE 1 END) AS is_following
+      FROM profiles p
+      LEFT JOIN profile_follows followers ON followers.followed_telegram_id=p.telegram_id
+      LEFT JOIN profile_follows following ON following.follower_telegram_id=p.telegram_id
+      LEFT JOIN profile_follows mine ON mine.followed_telegram_id=p.telegram_id AND mine.follower_telegram_id=?
+      GROUP BY p.telegram_id ORDER BY p.created_at ASC LIMIT 500`).bind(uid).all();
+    return json({ members: rows.results || [] });
+  }
+  const followMatch = path.match(/^\\/api\\/profiles\\/(\\d+)\\/follow$/);
+  if (followMatch && request.method === "POST") {
+    const targetId = followMatch[1];
+    if (targetId === uid) return json({ error: "cannot_follow_self" }, 400);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_follows (follower_telegram_id TEXT NOT NULL, followed_telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (follower_telegram_id, followed_telegram_id))").run();
+    const target = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE telegram_id=?").bind(targetId).first();
+    if (!target) return json({ error: "profile_not_found" }, 404);
+    const prior = await env.DB.prepare("SELECT follower_telegram_id FROM profile_follows WHERE follower_telegram_id=? AND followed_telegram_id=?").bind(uid,targetId).first();
+    if (prior) await env.DB.prepare("DELETE FROM profile_follows WHERE follower_telegram_id=? AND followed_telegram_id=?").bind(uid,targetId).run();
+    else await env.DB.prepare("INSERT INTO profile_follows (follower_telegram_id, followed_telegram_id, created_at) VALUES (?,?,?)").bind(uid,targetId,Math.floor(Date.now()/1000)).run();
+    const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM profile_follows WHERE followed_telegram_id=?").bind(targetId).first();
+    return json({ ok: true, following: !prior, followers_count: Number(count?.count || 0) });
   }
   if (path === "/api/profile" && request.method === "GET") {
     const row = await env.DB.prepare("SELECT telegram_id, username, first_name, last_name, display_name, photo_url FROM profiles WHERE telegram_id=?").bind(uid).first();
