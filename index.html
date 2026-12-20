@@ -17,7 +17,8 @@ input,textarea,select{font-size:16px!important}
 
 
 /* Participant photo feed */
-.photo-compose-card{margin:0 0 12px}.photo-compose-title{font-size:13px;font-weight:750;margin-bottom:8px}.photo-compose-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.photo-compose-row .soft-btn{cursor:pointer}.photo-compose-card textarea{width:100%;min-height:58px;resize:vertical;margin-top:9px}.photo-preview{display:none;width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:10px;background:#111}.photo-feed-list{display:grid;gap:12px}.photo-post{display:flex;align-items:flex-start;gap:10px}.photo-author{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;padding:0;overflow:hidden;background:var(--line);color:var(--text);font-weight:750;cursor:pointer}.photo-author img{width:100%;height:100%;object-fit:cover}.photo-post-body{min-width:0;flex:1}.photo-post-name{font-size:12px;font-weight:750}.photo-post-image{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:13px;margin-top:8px;background:#111}.photo-report{float:right;margin-top:9px;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;padding:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px;cursor:pointer}.photo-report:active{background:var(--panel2);color:var(--text)}.photo-like{margin-top:9px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:12px}.photo-like[aria-pressed=true]{color:#ff6688;border-color:#ff668855}.profile-popover{position:fixed;inset:0;z-index:1000;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.profile-popover.open{display:flex}.profile-popover-card{width:min(100%,360px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}.profile-popover-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--line);margin:0 auto 12px}.profile-popover-close{display:block;margin:14px auto 0}
+.photo-compose-card{margin:0 0 12px}.photo-compose-title{font-size:13px;font-weight:750;margin-bottom:8px}.photo-compose-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.photo-compose-row .soft-btn{cursor:pointer}.photo-compose-card textarea{width:100%;min-height:58px;resize:vertical;margin-top:9px}.photo-preview{display:none;width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:10px;background:#111}.photo-feed-list{display:grid;gap:12px}.photo-post{display:flex;align-items:flex-start;gap:10px}.photo-author{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;padding:0;overflow:hidden;background:var(--line);color:var(--text);font-weight:750;cursor:pointer}.photo-author img{width:100%;height:100%;object-fit:cover}.photo-post-body{min-width:0;flex:1}.photo-post-name{font-size:12px;font-weight:750}.photo-post-image{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:13px;margin-top:8px;background:#111}.photo-report{float:right;margin-top:9px;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;padding:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px;cursor:pointer}.photo-report:active{background:var(--panel2);color:var(--text)}.photo-like{margin-top:9px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:12px}.photo-like[aria-pressed=true]{color:#ff6688;border-color:#ff668855}#page-profile[data-profile-tab="members"]> :not(.profile-subtabs):not(#members-panel){display:none!important}#members-panel[hidden]{display:none!important}.member-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.member-row:last-child{border-bottom:0}.member-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;object-fit:cover;background:var(--panel2)}.member-info{min-width:0;flex:1}.member-name{font-size:13px;font-weight:750}.member-meta{font-size:10px;color:var(--muted)}.member-follow{border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:var(--panel2);font-size:11px}.member-follow.following{background:var(--mood-deep,var(--accent));color:white;border-color:transparent}
+.profile-popover{position:fixed;inset:0;z-index:1000;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.profile-popover.open{display:flex}.profile-popover-card{width:min(100%,360px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}.profile-popover-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--line);margin:0 auto 12px}.profile-popover-close{display:block;margin:14px auto 0}
 </style>
 <script>
 (function(){
@@ -638,8 +639,9 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </div>
 </section>
-<section class="page" id="page-profile">
-
+<section class="page" id="page-profile" data-profile-tab="profile">
+<div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
+<div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
 <div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
 <div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
 <div class="card game-launch-card" id="game-launch-card" style="margin-top:24px"><div class="game-launch-art"><canvas id="cabot-game-canvas" width="960" height="420" aria-label="Игра Cabot Run"></canvas><button class="primary-btn game-start game-start-overlay" id="cabot-game-start">▶ Играть</button><span id="cabot-game-score" hidden>0</span></div><div class="game-hint" id="cabot-game-hint">Нажми «Играть», затем тапай по экрану, чтобы прыгать. На компьютере — пробел или стрелка вверх.</div><div class="game-launch-copy"><div class="post-title">Мини-игра: Cabot Run</div><p class="post-copy">Прыгай через ящики и пропасти, набирай очки и побей свой рекорд.</p></div></div>
@@ -809,6 +811,38 @@ async function renderPoll(){
     console.warn("Cabot poll load failed",error);
   }
 }
+async function loadMembers(){
+ const host=$("members-list");if(!host)return;host.innerHTML='<div class="empty">Загружаем участников…</div>';
+ try{
+  const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/members",{headers:{"x-telegram-init-data":telegramInitData}});
+  if(!r.ok)throw new Error("members_http_"+r.status);
+  const d=await r.json();const members=Array.isArray(d.members)?d.members:[];
+  host.innerHTML=members.length?members.map(m=>{
+   const name=m.display_name||[m.first_name,m.last_name].filter(Boolean).join(" ")||(m.username?"@"+m.username:"Участник");
+   const avatar=m.photo_url?'<img class="member-avatar" src="'+escapeHtml(m.photo_url)+'" alt="">':'<div class="member-avatar" style="display:grid;place-items:center">'+escapeHtml((name||"У")[0].toUpperCase())+'</div>';
+   const mine=String(m.telegram_id)===String(authenticatedUser?.id);
+   return '<div class="member-row">'+avatar+'<div class="member-info"><div class="member-name">'+escapeHtml(name)+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
+  }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
+ }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
+}
+function initProfileTabs(){
+ const page=$("page-profile");if(!page)return;
+ page.querySelectorAll("[data-profile-tab-button]").forEach(button=>button.addEventListener("click",()=>{
+  const tab=button.dataset.profileTabButton;page.dataset.profileTab=tab;
+  page.querySelectorAll("[data-profile-tab-button]").forEach(b=>b.classList.toggle("active",b===button));
+  const panel=$("members-panel");if(panel)panel.hidden=tab!=="members";
+  if(tab==="members")loadMembers();
+ }));
+ $("members-list")?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-member-follow]");if(!button)return;
+  button.disabled=true;
+  try{
+   const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/profiles/"+encodeURIComponent(button.dataset.memberFollow)+"/follow",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
+   const d=await r.json();if(!r.ok)throw new Error(d.error||"follow_failed");
+   await loadMembers();
+  }catch(error){toast("Не удалось изменить подписку.");button.disabled=false;}
+ });
+}
 function renderProfile(){const user=authenticatedUser;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
 function renderPhotos(){
  const host=$("photo-feed-list");if(!host)return;
@@ -834,7 +868,7 @@ function initPhotoFeed(){
  $("photo-profile-close")?.addEventListener("click",()=>$("photo-profile-popover").classList.remove("open"));
  $("photo-profile-popover")?.addEventListener("click",e=>{if(e.target.id==="photo-profile-popover")e.currentTarget.classList.remove("open");});
 }
-function render(){renderPhotos();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();renderTheme();}
+function render(){renderPhotos();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();renderTheme();initProfileTabs();}
 function initFontSizeControl(){
  const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
  if(!slider||!label||!reset)return;
