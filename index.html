@@ -331,7 +331,7 @@ body[data-mood="bad"]{
 .auth-preview-overlay.open{display:flex}
 .auth-preview-panel{width:100%;max-width:590px;max-height:92vh;overflow:auto;padding:16px;border-radius:26px;background:#f3f0e8;box-shadow:0 24px 80px rgba(0,0,0,.24)}
 .auth-preview-panel .auth-check-card{margin:0 auto;width:100%}
-.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-orb{background:linear-gradient(145deg,#aeb2ad,#777e78);box-shadow:0 18px 48px rgba(75,81,75,.22),inset 0 2px 9px rgba(255,255,255,.25)}
+.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-orb{background:radial-gradient(circle at 32% 25%,#c7e4a8 0,#789b69 42%,#405d43 100%);box-shadow:0 18px 48px rgba(55,83,48,.3),inset 0 2px 9px rgba(255,255,255,.28)}
 .auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-wave,.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-cross,.auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-check{opacity:0}
 .auth-preview-panel .auth-check-card[data-state="maintenance"] .auth-maintenance-art{opacity:1;animation:maintenance-float 3.2s ease-in-out infinite}
 .auth-preview-panel .auth-check-card[data-state="maintenance"] h1{color:#3e443e}
@@ -394,8 +394,8 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .maint-screw{fill:#c1986e;stroke:#49484e;stroke-width:1.5}
 .maint-screw-line{fill:none;stroke:#49484e;stroke-width:1.5;stroke-linecap:square}
 @keyframes maintenance-gear-spin{to{transform:rotate(360deg)}}
-.auth-check-card[data-state="maintenance"]{background:#f0f0ed;border-color:#d4d5d0;box-shadow:0 18px 55px rgba(60,64,58,.09)}
-.auth-check-card[data-state="maintenance"] .auth-orb{background:linear-gradient(145deg,#aeb2ad,#777e78);box-shadow:0 18px 48px rgba(75,81,75,.22),inset 0 2px 9px rgba(255,255,255,.25)}
+.auth-check-card[data-state="maintenance"]{background:radial-gradient(ellipse at 50% 0%,rgba(190,211,170,.72),transparent 62%),repeating-linear-gradient(135deg,rgba(75,101,68,.035) 0 2px,transparent 2px 12px),linear-gradient(145deg,#edf2e8,#dce6d6 58%,#e8eee3);border-color:#b9c9b1;box-shadow:0 18px 55px rgba(60,84,53,.16)}
+.auth-check-card[data-state="maintenance"] .auth-orb{background:radial-gradient(circle at 32% 25%,#c7e4a8 0,#789b69 42%,#405d43 100%);box-shadow:0 18px 48px rgba(55,83,48,.3),inset 0 2px 9px rgba(255,255,255,.28)}
 .auth-check-card[data-state="maintenance"] .auth-wave,.auth-check-card[data-state="maintenance"] .auth-cross,.auth-check-card[data-state="maintenance"] .auth-check{opacity:0}
 .auth-check-card[data-state="maintenance"] .auth-maintenance-art{opacity:1;animation:maintenance-float 3.2s ease-in-out infinite}
 .auth-check-card[data-state="maintenance"] h1{color:#3e443e}
