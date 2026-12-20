@@ -577,7 +577,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button class="nav-btn" data-page="loved"><span class="ico">♡</span>Тебя любят</button>
 <button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">★</span>Момент</button>
 <button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
-<button class="nav-btn" data-page="info"><span class="ico">ⓘ</span>Инфо</button>
+
 </div></nav>
 <main>
 <section class="page" id="page-feed">
@@ -588,6 +588,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card" style="margin-top:12px"><div class="post-title">спасибо за обнаружение ошибки</div><p class="post-copy" style="margin:8px 0 0"> <a href="https://t.me/kitty_meow618" target="_blank" rel="noopener noreferrer">@kitty_meow618</a></p></div>
 
 <div class="section-head"><h2>Предложения участников</h2><span class="hint">Идеи и лайки сообщества</span></div><button class="soft-btn" id="ideas-refresh" style="display:block;margin:0 0 8px auto">Обновить предложения ↻</button><div class="stack" id="ideas-list"><div class="card empty">Загружаем предложения…</div></div>
+<div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-questions">
 <div class="hero"><p>Оставь сообщение анонимно — другие участники увидят его без твоего имени.</p></div>
@@ -599,6 +600,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button class="soft-btn" id="loved-refresh" style="display:block;margin:0 0 8px auto">Обновить</button>
 <div class="stack" id="loved-post-list"><div class="card empty">Загружаем записи…</div></div>
 >
+<div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page active" id="page-activity">
 <div class="hero moment-hero"><p>Один вопрос, одно настроение и маленький выбор — без расписания и лишнего шума.</p></div>
@@ -618,6 +620,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Напишите идею подробно, чтобы команда поняла, что вы предлагаете</label><textarea id="idea-text" maxlength="400" placeholder="Опишите, что изменить и как это должно работать…"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div
+<div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-profile">
 <div class="hero"><p>Личное пространство участника сообщества.</p></div>
