@@ -372,8 +372,15 @@ async function handleApi(request, env) {
     } catch { return json({ error: "telegram_file_request_failed" }, 502); }
   }
 
+  const publicProfileMatch = path.match(/^\\/api\\/profiles\\/(\\d+)$/);
+  if (publicProfileMatch && request.method === "GET") {
+    const profile = await env.DB.prepare(`SELECT telegram_id, username, first_name, last_name, display_name, photo_url FROM profiles WHERE telegram_id=?`).bind(publicProfileMatch[1]).first();
+    if (!profile) return json({ error: "profile_not_found" }, 404);
+    const photoCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM photos WHERE author_telegram_id=? AND status='published'").bind(publicProfileMatch[1]).first();
+    return json({ profile: { ...profile, photo_count: Number(photoCount?.count || 0) } });
+  }
   if (path === "/api/photos" && request.method === "GET") {
-    const rows = await env.DB.prepare(`SELECT ph.id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
+    const rows = await env.DB.prepare(`SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
     return json({ photos: rows.results || [] });
   }
   if (path === "/api/photos" && request.method === "POST") {
