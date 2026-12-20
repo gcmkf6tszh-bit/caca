@@ -1451,9 +1451,14 @@ document.addEventListener("DOMContentLoaded",()=>{
   caveDecorSilhouetteCache.set(art,silhouette);
   return silhouette;
  }
+ const caveDecorLayer=document.createElement("canvas");
+ caveDecorLayer.width=960;caveDecorLayer.height=420;
+ const caveDecorLayerCtx=caveDecorLayer.getContext("2d");
  function drawCaveDecorations(){
   if(!caveMode)return;
-  // Render each of the 25 supplied decoration files as its own foreground sprite.
+  // Render silhouettes separately so the visibility pocket affects decor only,
+  // never the player, hazards, floor, or cave background.
+  caveDecorLayerCtx.clearRect(0,0,960,420);
   const decorCount=caveDecorArt.length;
   const decorSpacing=1040;
   const decorLoopWidth=decorCount*decorSpacing;
@@ -1464,10 +1469,22 @@ document.addEventListener("DOMContentLoaded",()=>{
    const caveGroundY=ground+20;const y=caveGroundY-h+430;
    const silhouette=getBlackCaveDecor(art);
    if(!silhouette)return;
-   ctx.drawImage(silhouette,x,y,w,h);
-   ctx.drawImage(silhouette,x-decorLoopWidth,y,w,h);
-   ctx.drawImage(silhouette,x+decorLoopWidth,y,w,h);
+   caveDecorLayerCtx.drawImage(silhouette,x,y,w,h);
+   caveDecorLayerCtx.drawImage(silhouette,x-decorLoopWidth,y,w,h);
+   caveDecorLayerCtx.drawImage(silhouette,x+decorLoopWidth,y,w,h);
   });
+  // Small soft-edged clear area around the character, only 72 px radius.
+  const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=72;
+  const fade=caveDecorLayerCtx.createRadialGradient(cx,cy,8,cx,cy,radius);
+  fade.addColorStop(0, "rgba(0,0,0,1)");
+  fade.addColorStop(.72, "rgba(0,0,0,.92)");
+  fade.addColorStop(1, "rgba(0,0,0,0)");
+  caveDecorLayerCtx.save();
+  caveDecorLayerCtx.globalCompositeOperation="destination-out";
+  caveDecorLayerCtx.fillStyle=fade;
+  caveDecorLayerCtx.beginPath();caveDecorLayerCtx.arc(cx,cy,radius,0,Math.PI*2);caveDecorLayerCtx.fill();
+  caveDecorLayerCtx.restore();
+  ctx.drawImage(caveDecorLayer,0,0);
  }
  function drawCaveHazard(o){
   const art=caveHazardArt[o.image];
