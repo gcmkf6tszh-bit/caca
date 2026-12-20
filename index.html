@@ -383,7 +383,7 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .auth-maintenance-art{opacity:0;pointer-events:none;overflow:visible}
 .auth-maintenance-art{overflow:visible}
 .maint-gear{position:absolute;inset:0;width:100%;height:100%;animation:maintenance-gear-roll 3.2s linear infinite;transform-origin:50% 50%}
-@keyframes maintenance-gear-roll{0%{transform:translateX(-115%) rotate(0deg);animation-timing-function:linear}40%{transform:translateX(-10%) rotate(324deg);animation-timing-function:cubic-bezier(.9,0,.1,1)}60%{transform:translateX(10%) rotate(396deg);animation-timing-function:linear}100%{transform:translateX(115%) rotate(720deg)}}
+@keyframes maintenance-gear-roll{0%{transform:translateX(-115%) rotate(0deg);animation-timing-function:linear}40%{transform:translateX(-10%) rotate(324deg);animation-timing-function:cubic-bezier(0,0,.2,1)}50%{transform:translateX(0) rotate(360deg);animation-timing-function:cubic-bezier(.8,0,1,1)}60%{transform:translateX(10%) rotate(396deg);animation-timing-function:linear}100%{transform:translateX(115%) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.maint-gear{animation:none!important}}
 .auth-check-card[data-state="maintenance"]{background:radial-gradient(ellipse at 50% 0%,rgba(190,211,170,.72),transparent 62%),repeating-linear-gradient(135deg,rgba(75,101,68,.035) 0 2px,transparent 2px 12px),linear-gradient(145deg,#edf2e8,#dce6d6 58%,#e8eee3);border-color:#b9c9b1;box-shadow:0 18px 55px rgba(60,84,53,.16)}
 .auth-check-card[data-state="maintenance"] .auth-orb{background:radial-gradient(circle at 32% 25%,#c7e4a8 0,#789b69 42%,#405d43 100%);box-shadow:0 18px 48px rgba(55,83,48,.3),inset 0 2px 9px rgba(255,255,255,.28)}
