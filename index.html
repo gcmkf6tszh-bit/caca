@@ -1451,7 +1451,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
   }
-  drawGround();drawGrassFront();drawCaveDecorations();caveHazards.forEach(drawCaveHazard);drawPlayer();objects.forEach(drawCactus);
+  drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawPlayer();objects.forEach(drawCactus);drawCaveDecorations();
   ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){
