@@ -1337,6 +1337,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const silhouette=getBlackCaveDecor(art);
     if(!silhouette)return;
     g.drawImage(silhouette,x,y,w,h);
+    g.drawImage(silhouette,x-decorLoopWidth,y,w,h);
     g.drawImage(silhouette,x+decorLoopWidth,y,w,h);
    });
    g.restore();
@@ -1462,6 +1463,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const silhouette=getBlackCaveDecor(art);
    if(!silhouette)return;
    ctx.drawImage(silhouette,x,y,w,h);
+   ctx.drawImage(silhouette,x-decorLoopWidth,y,w,h);
    ctx.drawImage(silhouette,x+decorLoopWidth,y,w,h);
   });
  }
