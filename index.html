@@ -1318,6 +1318,9 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    g.restore();
   }
+   // Clear the overlay over the playable canvas first, then redraw only the
+   // edge-crossing silhouettes on top so their contours remain continuous.
+   g.clearRect(0,canvasTop,logicalWidth,canvasHeight);
   // Continue cave decorations through the lower extension, without changing game physics.
   if(caveMode&&caveDecorArt.length){
    const decorCount=caveDecorArt.length,decorSpacing=1040,decorLoopWidth=decorCount*decorSpacing;
@@ -1326,8 +1329,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    // outside the playable canvas. This lets a sprite remain visible while it
    // crosses the canvas edge instead of being clipped abruptly.
    g.save();g.beginPath();
-   if(canvasTop>0)g.rect(0,0,logicalWidth,canvasTop+2);
-   if(logicalHeight>canvasBottom)g.rect(0,canvasBottom-2,logicalWidth,logicalHeight-canvasBottom+2);
+   if(canvasTop>0)g.rect(0,0,logicalWidth,canvasTop+4);
+   if(logicalHeight>canvasBottom)g.rect(0,canvasBottom-4,logicalWidth,logicalHeight-canvasBottom+4);
    g.clip();
    caveDecorArt.forEach((art,n)=>{
     if(!art||!art.naturalWidth)return;
@@ -1345,7 +1348,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   // The extension canvas sits above the game canvas so edge-crossing
   // silhouettes join cleanly. Keep its entire playfield transparent:
   // the original game canvas remains responsible for all playable pixels.
-  g.clearRect(0,canvasTop,logicalWidth,canvasHeight);
  }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],caveHazards=[],caveHazardCooldown=0,last=0,animTick=0,walkFrame=0;
