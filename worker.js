@@ -234,7 +234,12 @@ async function handleApi(request, env) {
         const telegramResult = await telegramResponse.json();
         const savedSizes = telegramResult.result?.photo || [];
         const storedFileId = savedSizes.length ? savedSizes[savedSizes.length - 1].file_id : "";
-        if (!telegramResponse.ok || !telegramResult.ok || !storedFileId) throw new Error("storage_failed");
+        if (!telegramResponse.ok || !telegramResult.ok || !storedFileId) {
+          const telegramError = typeof telegramResult.description === "string"
+            ? telegramResult.description.slice(0, 180)
+            : "missing_photo_file_id";
+          throw new Error("telegram_send_photo_failed_http_" + telegramResponse.status + ": " + telegramError);
+        }
         webhookStage = "d1_insert_photo";
         const id = crypto.randomUUID();
         await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, status, created_at) VALUES (?, ?, ?, ?, 'published', ?)").bind(id, senderId, caption, storedFileId, Math.floor(Date.now()/1000)).run();
