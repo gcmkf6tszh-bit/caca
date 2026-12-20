@@ -1409,12 +1409,13 @@ document.addEventListener("DOMContentLoaded",()=>{
    const caveGroundY=ground+20;const y=caveGroundY-h-150-(i%3)*35;
    ctx.save();ctx.globalAlpha=1;ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+span,y,w,h);ctx.restore();
   });
-  // Large foreground decor, opaque, significantly elevated and moving faster than the floor.
-  [2,7,12,18,22].forEach((index,n)=>{
-   const art=caveDecorArt[index];if(!art||!art.naturalWidth)return;
-   const span=1250+n*210,x=((n*277-caveDecorScroll*1.35)%span+span)%span-260;
-   const scale=1.45+(n%3)*.42,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
-   const caveGroundY=ground+20;const y=caveGroundY-h-190;ctx.save();ctx.globalAlpha=1;ctx.filter="none";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+span,y,w,h);ctx.restore();
+  // Every cave decoration also appears in the large, opaque foreground layer.
+  caveDecorArt.forEach((art,n)=>{
+   if(!art||!art.naturalWidth)return;
+   const span=1180+(n%6)*190,x=((n*241-caveDecorScroll*1.35)%span+span)%span-260;
+   const scale=1.15+(n%4)*.32,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+   const caveGroundY=ground+20;const y=caveGroundY-h-190-(n%3)*30;
+   ctx.save();ctx.globalAlpha=1;ctx.filter="none";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+span,y,w,h);ctx.restore();
   });
  }
  function drawCaveHazard(o){
