@@ -192,8 +192,12 @@ async function handleApi(request, env) {
     if (!env.DB) return json({ error: "database_not_configured" }, 503);
     let update;
     try { update = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    let webhookStage = "update_parse";
+    try {
+    webhookStage = "message_check";
     const incoming = update.message;
     if (incoming?.chat?.type === "private" && incoming.from?.id && Array.isArray(incoming.photo) && incoming.photo.length) {
+      webhookStage = "profile_lookup";
       const senderId = String(incoming.from.id);
       const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE telegram_id=?").bind(senderId).first();
       const reply = async (text) => fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
@@ -209,6 +213,7 @@ async function handleApi(request, env) {
         await reply("Приём фото временно не настроен. Попробуй позже.");
         return json({ ok: true, storage_unavailable: true });
       }
+      webhookStage = "rate_limit_lookup";
       const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM photos WHERE author_telegram_id=? AND created_at>?").bind(senderId, Math.floor(Date.now()/1000)-60).first();
       if (Number(recent?.n || 0) >= 3) {
         await reply("Можно отправить не больше трёх фото в минуту. Попробуй чуть позже.");
@@ -219,6 +224,7 @@ async function handleApi(request, env) {
         await reply("Не удалось принять фото: размер должен быть не больше 8 МБ.");
         return json({ ok: true, invalid_photo: true });
       }
+      webhookStage = "telegram_send_photo";
       const caption = String(incoming.caption || "").trim().slice(0, 240);
       try {
         const telegramResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendPhoto", {
@@ -229,16 +235,24 @@ async function handleApi(request, env) {
         const savedSizes = telegramResult.result?.photo || [];
         const storedFileId = savedSizes.length ? savedSizes[savedSizes.length - 1].file_id : "";
         if (!telegramResponse.ok || !telegramResult.ok || !storedFileId) throw new Error("storage_failed");
+        webhookStage = "d1_insert_photo";
         const id = crypto.randomUUID();
         await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, status, created_at) VALUES (?, ?, ?, ?, 'published', ?)").bind(id, senderId, caption, storedFileId, Math.floor(Date.now()/1000)).run();
+        webhookStage = "send_success_reply";
         await reply("Фото опубликовано в ленте Cabot.");
         return json({ ok: true, photo_pending: true });
-      } catch {
+      } catch (error) {
+        console.error("cabot_photo_storage_failed", { stage: webhookStage, error: String(error?.message || error).slice(0, 300) });
         await reply("Не получилось сохранить фото. Попробуй отправить его ещё раз позже.");
         return json({ ok: true, photo_storage_failed: true });
       }
     }
     return json({ ok: true, ignored: true });
+    } catch (error) {
+      console.error("cabot_webhook_failed", { stage: webhookStage, error: String(error?.message || error).slice(0, 300) });
+      return json({ ok: true, processing_error: true });
+    }
+
   }
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
   const dbError = await requireDb(env);
