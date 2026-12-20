@@ -1162,7 +1162,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   caveScene:"./assets/IMG_4128.jpeg",
   player:"https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172",
   cactus:"./assets/cactus.jpg?v=4",
-  caveDecorations:["./assets/IMG_4238.png","./assets/IMG_4237.png","./assets/IMG_4234.png","./assets/IMG_4235.png","./assets/IMG_4236.png","./assets/IMG_4233.png","./assets/IMG_4232.png","./assets/IMG_4227.png","./assets/IMG_4207.png","./assets/IMG_4208.png","./assets/IMG_4206.png","./assets/IMG_4205.png","./assets/IMG_4204.png","./assets/IMG_4202.png","./assets/IMG_4203.png","./assets/IMG_4198.png","./assets/IMG_4190.png","./assets/IMG_4191.png","./assets/IMG_4188.png","./assets/IMG_4187.png","./assets/IMG_4192.png","./assets/IMG_4193.png","./assets/IMG_4194.png","./assets/IMG_4189.png"],
+  caveDecorations:[
+   "./assets/IMG_4235.png","./assets/IMG_4234.png","./assets/IMG_4237.png","./assets/IMG_4238.png","./assets/IMG_4236.png",
+   "./assets/IMG_4233.png","./assets/IMG_4210.png","./assets/IMG_4207.png","./assets/IMG_4208.png","./assets/IMG_4209.png",
+   "./assets/IMG_4211.png","./assets/IMG_4206.png","./assets/IMG_4205.png","./assets/IMG_4204.png","./assets/IMG_4202.png",
+   "./assets/IMG_4203.png","./assets/IMG_4198.png","./assets/IMG_4192.png","./assets/IMG_4189.png","./assets/IMG_4190.png",
+   "./assets/IMG_4193.png","./assets/IMG_4191.png","./assets/IMG_4188.png","./assets/IMG_4187.png","./assets/IMG_4194.png"
+  ],
   caveHazards:[
    "./assets/IMG_4195.png","./assets/IMG_4196.png","./assets/IMG_4197.png",
    "./assets/IMG_4208.png","./assets/IMG_4209.png","./assets/IMG_4210.png",
@@ -1400,13 +1406,14 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function drawCaveDecorations(){
   if(!caveMode)return;
-  // Show every uploaded decor image distinctly; use a wider spacing to prevent large sprites hiding one another.
+  // Render each of the 25 supplied decoration files as its own foreground sprite.
   const decorCount=caveDecorArt.length;
-  const decorLoopWidth=decorCount*360;
+  const decorSpacing=300;
+  const decorLoopWidth=decorCount*decorSpacing;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
-   const x=((n*360-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
-   const scale=.72+(n%4)*.12,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+   const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+   const scale=.82+(n%4)*.1,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    const caveGroundY=ground+20;const y=caveGroundY-h+24;
    ctx.save();ctx.globalAlpha=1;ctx.filter="none";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+decorLoopWidth,y,w,h);ctx.restore();
   });
