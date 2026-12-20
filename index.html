@@ -826,7 +826,7 @@ async function loadMembers(){
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
 }
 function initProfileTabs(){
- const page=$("page-profile");if(!page)return;
+ const page=$("page-profile");if(!page||page.dataset.profileTabsReady==="1")return;page.dataset.profileTabsReady="1";
  page.querySelectorAll("[data-profile-tab-button]").forEach(button=>button.addEventListener("click",()=>{
   const tab=button.dataset.profileTabButton;page.dataset.profileTab=tab;
   page.querySelectorAll("[data-profile-tab-button]").forEach(b=>b.classList.toggle("active",b===button));
