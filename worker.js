@@ -204,6 +204,7 @@ async function handleApi(request, env) {
         await reply("Чтобы отправить фото в сообщество, сначала открой сайт Cabot и войди через Telegram, затем пришли фото сюда ещё раз.");
         return json({ ok: true, unlinked: true });
       }
+      console.warn("cabot_photo_storage_config", { botTokenPresent: Boolean(env.BOT_TOKEN), photoStorageChatIdPresent: Boolean(env.PHOTO_STORAGE_CHAT_ID) });
       if (!env.BOT_TOKEN || !env.PHOTO_STORAGE_CHAT_ID) {
         await reply("Приём фото временно не настроен. Попробуй позже.");
         return json({ ok: true, storage_unavailable: true });
