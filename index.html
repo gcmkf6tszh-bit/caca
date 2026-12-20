@@ -374,6 +374,21 @@ body[data-auth-state="success"]{background:radial-gradient(ellipse at 50% 12%,#d
 .auth-cross,.auth-check{opacity:0;pointer-events:none}
 .auth-cross path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330}
 .auth-check path{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230}
+.auth-maintenance-art{opacity:0;pointer-events:none;overflow:visible}
+.maint-tool{fill:none;stroke:#f8f7f1;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.maint-wrench{fill:#f8f7f1;stroke:#f8f7f1;stroke-width:3}
+.maint-hammer{fill:none;stroke:#f8f7f1;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.maint-leaf{fill:none;stroke:#71816b;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.maint-spark{fill:#c58a63;stroke:#c58a63;stroke-width:2}
+.auth-check-card[data-state="maintenance"]{background:#f0f0ed;border-color:#d4d5d0;box-shadow:0 18px 55px rgba(60,64,58,.09)}
+.auth-check-card[data-state="maintenance"] .auth-orb{background:linear-gradient(145deg,#aeb2ad,#777e78);box-shadow:0 18px 48px rgba(75,81,75,.22),inset 0 2px 9px rgba(255,255,255,.25)}
+.auth-check-card[data-state="maintenance"] .auth-wave,.auth-check-card[data-state="maintenance"] .auth-cross,.auth-check-card[data-state="maintenance"] .auth-check{opacity:0}
+.auth-check-card[data-state="maintenance"] .auth-maintenance-art{opacity:1;animation:maintenance-float 3.2s ease-in-out infinite}
+.auth-check-card[data-state="maintenance"] h1{color:#3e443e}
+.auth-check-card[data-state="maintenance"] p{color:#626a62}
+.auth-check-card[data-state="maintenance"] .auth-kicker,.auth-check-card[data-state="maintenance"] .auth-status{color:#7b827a}
+@keyframes maintenance-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+
 .auth-check-card[data-state="failed"] .auth-orb{background:#d94b50;box-shadow:0 18px 48px rgba(217,75,80,.22),inset 0 2px 9px rgba(255,255,255,.18)}
 .auth-check-card[data-state="failed"] .auth-wave{opacity:0}
 .auth-check-card[data-state="failed"] .auth-cross{opacity:1}
@@ -494,6 +509,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
     </svg>
     <svg class="auth-symbol auth-cross" viewBox="0 0 200 200"><path d="M48 48 L152 152 M152 48 L48 152"/></svg>
     <svg class="auth-symbol auth-check" viewBox="0 0 200 200"><path d="M28 105 L78 153 L174 48"/></svg>
+    <svg class="auth-symbol auth-maintenance-art" viewBox="0 0 200 200" aria-hidden="true">
+      <path class="maint-tool maint-wrench" d="M62 48a29 29 0 0 0 34 37l43 43a13 13 0 0 1-18 18L78 102a29 29 0 0 1-37-35l19 19 17-17-15-21Z"/>
+      <path class="maint-tool maint-hammer" d="m112 45 14-14 30 30-14 14-8-8-38 38-15-15 38-38-7-7Z"/>
+      <path class="maint-leaf" d="M44 145c2-24 19-38 43-39-2 23-17 39-43 39Zm7-5 24-24"/>
+      <path class="maint-spark" d="m154 107 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z"/>
+    </svg>
   </div>
   <div class="auth-copy">
     <div class="auth-kicker">CABOT · ДОСТУП</div>
@@ -982,7 +1003,7 @@ async function authenticate(){
     const result=await response.json();
     if(!response.ok){
       if(response.status===503 && result?.error==="maintenance_mode"){
-        setAuthState("failed","Сайт временно закрыт","Cabot сейчас находится на техническом обслуживании. Попробуй зайти позже.","Мы скоро вернёмся");
+        setAuthState("maintenance","В Cabot идут работы","Мы обновляем пространство, чтобы скоро вернуться с улучшениями. Пожалуйста, загляни немного позже.","ТЕХНИЧЕСКИЙ ПЕРЕРЫВ · CABOT");
         retry.style.display="none";return;
       }
       if(response.status===403) setAuthState("failed","Подписка не найдена","Доступ в Cabot открыт подписчикам канала. Подпишись и повтори проверку.","Не удалось подтвердить подписку");
