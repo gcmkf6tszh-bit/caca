@@ -1234,7 +1234,24 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[],caveHazardArt=[],caveDecorArt=[];
  let caveDecorScroll=0;
- Promise.all(urls.caveDecorations.map(url=>load(url))).then(images=>{caveDecorArt=images;const missing=urls.caveDecorations.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave decor load failed:",missing);else console.info("Cabot Run cave decor loaded:",images.length);draw();});
+ function prepareCaveForeground(im){
+  if(!im||!im.naturalWidth)return im;
+  try{
+   const w=im.naturalWidth,h=im.naturalHeight;
+   const small=document.createElement("canvas");
+   small.width=Math.max(2,Math.round(w*.12));small.height=Math.max(2,Math.round(h*.12));
+   const sx=small.getContext("2d");sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality="high";
+   sx.drawImage(im,0,0,small.width,small.height);
+   const out=document.createElement("canvas");out.width=w;out.height=h;
+   const ox=out.getContext("2d",{willReadFrequently:true});ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality="high";
+   ox.drawImage(small,0,0,w,h);
+   const pixels=ox.getImageData(0,0,w,h),p=pixels.data;
+   for(let i=0;i<p.length;i+=4){p[i]=Math.round(p[i]*.22);p[i+1]=Math.round(p[i+1]*.22);p[i+2]=Math.round(p[i+2]*.22);}
+   ox.putImageData(pixels,0,0);
+   return out;
+  }catch(e){console.warn("Cabot Run: foreground processing failed",e);return im}
+ }
+ Promise.all(urls.caveDecorations.map(url=>load(url))).then(images=>{caveDecorArt=images.map(prepareCaveForeground);const missing=urls.caveDecorations.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave decor load failed:",missing);else console.info("Cabot Run cave decor loaded and processed:",images.length);draw();});
  // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
  load(urls.ground,true).then(g=>{groundArt=g;draw();});
  load(urls.caveWall).then(cw=>{caveWallArt=cw;draw();});
@@ -1328,7 +1345,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
     const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
     const y=canvasTop+ground+20-h+370;
-    g.filter="brightness(0.22) saturate(1.8) contrast(1.15) blur(20px)";
+    g.filter="none";
     g.drawImage(art,x,y,w,h);g.drawImage(art,x+decorLoopWidth,y,w,h);
    });
    g.restore();
@@ -1431,7 +1448,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    const caveGroundY=ground+20;const y=caveGroundY-h+370;
-   ctx.save();ctx.globalAlpha=1;ctx.filter="brightness(0.22) saturate(1.8) contrast(1.15) blur(20px)";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+decorLoopWidth,y,w,h);ctx.restore();
+   ctx.save();ctx.globalAlpha=1;ctx.filter="none";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+decorLoopWidth,y,w,h);ctx.restore();
   });
  }
  function drawCaveHazard(o){
