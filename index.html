@@ -1323,22 +1323,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(let yy=24;yy<130;yy+=13){for(const xx of [38,49,60]){ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-3,yy-4);ctx.stroke();}}
   ctx.restore();
  }
- function drawCaveRock(){
-  if(!caveRockActive)return;
-  const x=caveRockX,y=caveRockY,w=250,h=205;
-  ctx.fillStyle="#171b27";ctx.beginPath();ctx.moveTo(x+8,y+178);ctx.lineTo(x+3,y+125);ctx.lineTo(x+35,y+77);ctx.lineTo(x+62,y+43);ctx.lineTo(x+105,y+18);ctx.lineTo(x+153,y+7);ctx.lineTo(x+194,y+38);ctx.lineTo(x+232,y+88);ctx.lineTo(x+w-4,y+153);ctx.lineTo(x+231,y+194);ctx.lineTo(x+47,y+202);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#303747";ctx.beginPath();ctx.moveTo(x+22,y+167);ctx.lineTo(x+44,y+88);ctx.lineTo(x+83,y+49);ctx.lineTo(x+123,y+31);ctx.lineTo(x+166,y+55);ctx.lineTo(x+183,y+113);ctx.lineTo(x+146,y+174);ctx.lineTo(x+74,y+190);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#4a5368";ctx.beginPath();ctx.moveTo(x+44,y+88);ctx.lineTo(x+83,y+49);ctx.lineTo(x+123,y+31);ctx.lineTo(x+108,y+82);ctx.lineTo(x+66,y+117);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#242b3b";ctx.beginPath();ctx.moveTo(x+146,y+174);ctx.lineTo(x+183,y+113);ctx.lineTo(x+232,y+88);ctx.lineTo(x+246,y+153);ctx.lineTo(x+231,y+194);ctx.lineTo(x+178,y+199);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#50cfe6";ctx.beginPath();ctx.moveTo(x+57,y+70);ctx.lineTo(x+77,y+7);ctx.lineTo(x+98,y+67);ctx.lineTo(x+85,y+91);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#8c75e8";ctx.beginPath();ctx.moveTo(x+119,y+45);ctx.lineTo(x+148,y-4);ctx.lineTo(x+160,y+61);ctx.lineTo(x+143,y+83);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#77e4f0";ctx.beginPath();ctx.moveTo(x+174,y+92);ctx.lineTo(x+199,y+39);ctx.lineTo(x+207,y+105);ctx.lineTo(x+190,y+124);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#6a62bb";ctx.beginPath();ctx.moveTo(x+88,y+137);ctx.lineTo(x+108,y+89);ctx.lineTo(x+125,y+151);ctx.lineTo(x+109,y+171);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#344052";ctx.beginPath();ctx.moveTo(x+34,y+156);ctx.lineTo(x+66,y+125);ctx.lineTo(x+79,y+177);ctx.lineTo(x+48,y+188);ctx.closePath();ctx.fill();
- }
  function drawPlayer(){
   if(playerArt){
-   const frame=player.jump?12:running?(8+(walkFrame%4)):0;
+   const frame=player.jump?4:running?(walkFrame%4):0;
    const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;
    ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,player.x,player.y,player.w,player.h);
   }else{
@@ -1399,7 +1386,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=dt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*dt);groundScroll+=speed*dt;cloudScroll=(cloudScroll+speed*.12*dt)%1100;
-  if(caveMode){caveBackgroundScroll+=speed*.22*dt;if(caveRockActive)caveRockX-=speed*dt;}
+  if(caveMode){caveBackgroundScroll+=speed*.22*dt;}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
