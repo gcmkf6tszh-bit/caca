@@ -1328,8 +1328,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
     const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
     const y=canvasTop+ground+20-h+370;
-    g.filter="brightness(0.22) saturate(1.8) contrast(1.15) blur(20px)";
-    g.drawImage(art,x,y,w,h);g.drawImage(art,x+decorLoopWidth,y,w,h);
+    const drawBlack=(px)=>{g.save();g.filter="none";g.drawImage(art,px,y,w,h);g.globalCompositeOperation="source-atop";g.fillStyle="#000";g.fillRect(px,y,w,h);g.restore();};
+    drawBlack(x);drawBlack(x+decorLoopWidth);
    });
    g.restore();
   }
@@ -1431,7 +1431,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    const caveGroundY=ground+20;const y=caveGroundY-h+370;
-   ctx.save();ctx.globalAlpha=1;ctx.filter="brightness(0.22) saturate(1.8) contrast(1.15) blur(20px)";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+decorLoopWidth,y,w,h);ctx.restore();
+   const drawBlack=(px)=>{ctx.save();ctx.filter="none";ctx.globalAlpha=1;ctx.drawImage(art,px,y,w,h);ctx.globalCompositeOperation="source-atop";ctx.fillStyle="#000";ctx.fillRect(px,y,w,h);ctx.restore();};
+   drawBlack(x);drawBlack(x+decorLoopWidth);
   });
  }
  function drawCaveHazard(o){
