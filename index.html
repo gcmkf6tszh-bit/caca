@@ -1495,8 +1495,8 @@ document.addEventListener("DOMContentLoaded",()=>{
      const image=Math.floor(Math.random()*urls.caveHazards.length);
      const art=caveHazardArt[image];
      const aspect=art?.naturalWidth&&art?.naturalHeight?art.naturalWidth/art.naturalHeight:1;
-     const h=68+Math.random()*38;
-     const w=Math.max(48,Math.min(145,h*aspect));
+     const h=(68+Math.random()*38)*2;
+     const w=Math.max(96,Math.min(290,h*aspect));
      caveHazards.push({x:990,y:ground+20+24-h,w,h,image});
      caveHazardCooldown=105+Math.random()*75;
     }
