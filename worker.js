@@ -124,14 +124,16 @@ async function handleApi(request, env) {
     if (auth.response) return auth.response;
     const isAdmin = ["creator", "administrator"].includes(auth.member.status);
     const isOwner = auth.member.status === "creator";
+    let maintenanceEnabled = false;
     if (env.DB) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)").run();
       const maintenance = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='maintenance_mode'").first();
-      if (maintenance?.setting_value === "on" && !isOwner) return json({ error: "maintenance_mode" }, 503);
+      maintenanceEnabled = maintenance?.setting_value === "on";
+      if (maintenanceEnabled && !isOwner) return json({ error: "maintenance_mode" }, 503);
     }
     return json({ ok: true, user: {
       id: auth.user.id, first_name: auth.user.first_name || "", last_name: auth.user.last_name || "",
-      username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin, isOwner
+      username: auth.user.username || null, photo_url: auth.user.photo_url || null, isAdmin, isOwner, maintenanceMode: isOwner ? maintenanceEnabled : undefined
     }});
   }
   if (path === "/api/admin/register-webhook" && request.method === "POST") {
