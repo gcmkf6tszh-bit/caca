@@ -1328,8 +1328,10 @@ document.addEventListener("DOMContentLoaded",()=>{
     const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
     const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
     const y=canvasTop+ground+20-h+370;
-    const drawBlack=(px)=>{g.save();g.filter="none";g.drawImage(art,px,y,w,h);g.globalCompositeOperation="source-atop";g.fillStyle="#000";g.fillRect(px,y,w,h);g.restore();};
-    drawBlack(x);drawBlack(x+decorLoopWidth);
+    const silhouette=getBlackCaveDecor(art);
+    if(!silhouette)return;
+    g.drawImage(silhouette,x,y,w,h);
+    g.drawImage(silhouette,x+decorLoopWidth,y,w,h);
    });
    g.restore();
   }
@@ -1420,6 +1422,22 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.fillStyle="#6a62bb";ctx.beginPath();ctx.moveTo(x+88,y+137);ctx.lineTo(x+108,y+89);ctx.lineTo(x+125,y+151);ctx.lineTo(x+109,y+171);ctx.closePath();ctx.fill();
   ctx.fillStyle="#344052";ctx.beginPath();ctx.moveTo(x+34,y+156);ctx.lineTo(x+66,y+125);ctx.lineTo(x+79,y+177);ctx.lineTo(x+48,y+188);ctx.closePath();ctx.fill();
  }
+ const caveDecorSilhouetteCache=new WeakMap();
+ function getBlackCaveDecor(art){
+  if(!art||!art.naturalWidth||!art.naturalHeight)return null;
+  let silhouette=caveDecorSilhouetteCache.get(art);
+  if(silhouette)return silhouette;
+  silhouette=document.createElement("canvas");
+  silhouette.width=art.naturalWidth;
+  silhouette.height=art.naturalHeight;
+  const mask=silhouette.getContext("2d");
+  mask.drawImage(art,0,0);
+  mask.globalCompositeOperation="source-in";
+  mask.fillStyle="#000";
+  mask.fillRect(0,0,silhouette.width,silhouette.height);
+  caveDecorSilhouetteCache.set(art,silhouette);
+  return silhouette;
+ }
  function drawCaveDecorations(){
   if(!caveMode)return;
   // Render each of the 25 supplied decoration files as its own foreground sprite.
@@ -1431,8 +1449,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    const caveGroundY=ground+20;const y=caveGroundY-h+370;
-   const drawBlack=(px)=>{ctx.save();ctx.filter="none";ctx.globalAlpha=1;ctx.drawImage(art,px,y,w,h);ctx.globalCompositeOperation="source-atop";ctx.fillStyle="#000";ctx.fillRect(px,y,w,h);ctx.restore();};
-   drawBlack(x);drawBlack(x+decorLoopWidth);
+   const silhouette=getBlackCaveDecor(art);
+   if(!silhouette)return;
+   ctx.drawImage(silhouette,x,y,w,h);
+   ctx.drawImage(silhouette,x+decorLoopWidth,y,w,h);
   });
  }
  function drawCaveHazard(o){
