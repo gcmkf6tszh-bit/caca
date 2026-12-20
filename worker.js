@@ -229,8 +229,8 @@ async function handleApi(request, env) {
         const storedFileId = savedSizes.length ? savedSizes[savedSizes.length - 1].file_id : "";
         if (!telegramResponse.ok || !telegramResult.ok || !storedFileId) throw new Error("storage_failed");
         const id = crypto.randomUUID();
-        await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)").bind(id, senderId, caption, storedFileId, Math.floor(Date.now()/1000)).run();
-        await reply("Фото получено и отправлено владельцу на проверку. После одобрения оно появится в ленте Cabot.");
+        await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, status, created_at) VALUES (?, ?, ?, ?, 'published', ?)").bind(id, senderId, caption, storedFileId, Math.floor(Date.now()/1000)).run();
+        await reply("Фото опубликовано в ленте Cabot.");
         return json({ ok: true, photo_pending: true });
       } catch {
         await reply("Не получилось сохранить фото. Попробуй отправить его ещё раз позже.");
@@ -273,6 +273,20 @@ async function handleApi(request, env) {
     if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
     const rows = await env.DB.prepare("SELECT ph.id, ph.author_telegram_id, ph.caption, ph.object_key, ph.created_at, p.username, p.first_name, p.last_name, p.display_name FROM photos ph LEFT JOIN profiles p ON p.telegram_id=ph.author_telegram_id WHERE ph.status='pending' ORDER BY ph.created_at ASC LIMIT 100").all();
     return json({ pending: rows.results || [] });
+  }
+  const adminPhotoImageMatch = path.match(/^\/api\/admin\/photos\/([a-f0-9-]+)\/image$/i);
+  if (adminPhotoImageMatch && request.method === "GET") {
+    if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
+    const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND status='pending'").bind(adminPhotoImageMatch[1]).first();
+    if (!row?.object_key || !env.BOT_TOKEN) return json({ error: "photo_not_found" }, 404);
+    try {
+      const infoResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/getFile?file_id=" + encodeURIComponent(row.object_key));
+      const info = await infoResponse.json();
+      if (!infoResponse.ok || !info.ok || !info.result?.file_path) return json({ error: "telegram_file_unavailable" }, 502);
+      const fileResponse = await fetch("https://api.telegram.org/file/bot" + env.BOT_TOKEN + "/" + info.result.file_path);
+      if (!fileResponse.ok) return json({ error: "telegram_file_download_failed" }, 502);
+      return new Response(fileResponse.body, { headers: { "content-type": fileResponse.headers.get("content-type") || "image/jpeg", "cache-control": "private, no-store", "access-control-allow-origin": "*" }});
+    } catch { return json({ error: "telegram_file_request_failed" }, 502); }
   }
   const photoDecisionMatch = path.match(/^\/api\/admin\/photos\/([a-f0-9-]+)\/decision$/i);
   if (photoDecisionMatch && request.method === "POST") {
@@ -485,6 +499,19 @@ async function handleApi(request, env) {
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, uid, caption, storedFileId, Math.floor(Date.now()/1000)).run();
     return json({ ok: true, id }, 201);
+  }
+  const photoReportMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/report$/i);
+  if (photoReportMatch && request.method === "POST") {
+    const photoId = photoReportMatch[1];
+    const photo = await env.DB.prepare("SELECT id, author_telegram_id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
+    if (!photo) return json({ error: "photo_not_found" }, 404);
+    if (String(photo.author_telegram_id) === uid) return json({ error: "cannot_report_own_photo" }, 400);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS photo_reports (photo_id TEXT NOT NULL, reporter_telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(photo_id, reporter_telegram_id), FOREIGN KEY(photo_id) REFERENCES photos(id) ON DELETE CASCADE)").run();
+    const existing = await env.DB.prepare("SELECT photo_id FROM photo_reports WHERE photo_id=? AND reporter_telegram_id=?").bind(photoId, uid).first();
+    if (existing) return json({ ok: true, already_reported: true });
+    await env.DB.prepare("INSERT INTO photo_reports (photo_id, reporter_telegram_id, created_at) VALUES (?, ?, ?)").bind(photoId, uid, Math.floor(Date.now()/1000)).run();
+    await env.DB.prepare("UPDATE photos SET status='pending' WHERE id=? AND status='published'").bind(photoId).run();
+    return json({ ok: true, reported: true });
   }
   const photoLikeMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/like$/i);
   if (photoLikeMatch && request.method === "POST") {
