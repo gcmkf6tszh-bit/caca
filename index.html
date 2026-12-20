@@ -1400,22 +1400,13 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function drawCaveDecorations(){
   if(!caveMode)return;
-  // Cave decor: fully opaque and raised far above the floor; decorative only.
-  caveDecorArt.forEach((art,i)=>{
-   if(!art||!art.naturalWidth)return;
-   const span=1450+i*37,baseX=(i*173+caveDecorScroll*.42)%span;
-   const x=960-baseX-180;
-   const scale=.42+(i%4)*.16,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
-   const caveGroundY=ground+20;const y=caveGroundY-h+24;
-   ctx.save();ctx.globalAlpha=1;ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+span,y,w,h);ctx.restore();
-  });
-  // Every cave decoration also appears in the large, opaque foreground layer.
-  // All 24 decor sprites travel on one continuous loop, evenly spaced so every image regularly enters the visible screen.
-  const decorLoopWidth=caveDecorArt.length*160;
+  // Show every uploaded decor image distinctly; use a wider spacing to prevent large sprites hiding one another.
+  const decorCount=caveDecorArt.length;
+  const decorLoopWidth=decorCount*360;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
-   const x=((n*160-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-260;
-   const scale=1.15+(n%4)*.32,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+   const x=((n*360-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+   const scale=.72+(n%4)*.12,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    const caveGroundY=ground+20;const y=caveGroundY-h+24;
    ctx.save();ctx.globalAlpha=1;ctx.filter="none";ctx.drawImage(art,x,y,w,h);ctx.drawImage(art,x+decorLoopWidth,y,w,h);ctx.restore();
   });
