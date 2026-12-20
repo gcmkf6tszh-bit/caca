@@ -155,7 +155,7 @@ async function handleApi(request, env) {
       body: JSON.stringify({
         url: "https://cabot-ip.gcmkf6tszh.workers.dev/telegram/webhook",
         secret_token: env.WEBHOOK_SECRET,
-        allowed_updates: ["channel_post", "edited_channel_post"],
+        allowed_updates: ["message", "channel_post", "edited_channel_post"],
         drop_pending_updates: false
       })
     });
@@ -192,6 +192,51 @@ async function handleApi(request, env) {
     if (!env.DB) return json({ error: "database_not_configured" }, 503);
     let update;
     try { update = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const incoming = update.message;
+    if (incoming?.chat?.type === "private" && incoming.from?.id && Array.isArray(incoming.photo) && incoming.photo.length) {
+      const senderId = String(incoming.from.id);
+      const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE telegram_id=?").bind(senderId).first();
+      const reply = async (text) => fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: senderId, text })
+      });
+      if (!profile) {
+        await reply("Чтобы отправить фото в сообщество, сначала открой сайт Cabot и войди через Telegram, затем пришли фото сюда ещё раз.");
+        return json({ ok: true, unlinked: true });
+      }
+      if (!env.BOT_TOKEN || !env.PHOTO_STORAGE_CHAT_ID) {
+        await reply("Приём фото временно не настроен. Попробуй позже.");
+        return json({ ok: true, storage_unavailable: true });
+      }
+      const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM photos WHERE author_telegram_id=? AND created_at>?").bind(senderId, Math.floor(Date.now()/1000)-60).first();
+      if (Number(recent?.n || 0) >= 3) {
+        await reply("Можно отправить не больше трёх фото в минуту. Попробуй чуть позже.");
+        return json({ ok: true, rate_limited: true });
+      }
+      const largest = incoming.photo[incoming.photo.length - 1];
+      if (!largest?.file_id || Number(largest.file_size || 0) > 8 * 1024 * 1024) {
+        await reply("Не удалось принять фото: размер должен быть не больше 8 МБ.");
+        return json({ ok: true, invalid_photo: true });
+      }
+      const caption = String(incoming.caption || "").trim().slice(0, 240);
+      try {
+        const telegramResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendPhoto", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ chat_id: env.PHOTO_STORAGE_CHAT_ID, photo: largest.file_id, caption: caption || undefined })
+        });
+        const telegramResult = await telegramResponse.json();
+        const savedSizes = telegramResult.result?.photo || [];
+        const storedFileId = savedSizes.length ? savedSizes[savedSizes.length - 1].file_id : "";
+        if (!telegramResponse.ok || !telegramResult.ok || !storedFileId) throw new Error("storage_failed");
+        const id = crypto.randomUUID();
+        await env.DB.prepare("INSERT INTO photos (id, author_telegram_id, caption, object_key, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)").bind(id, senderId, caption, storedFileId, Math.floor(Date.now()/1000)).run();
+        await reply("Фото получено и отправлено владельцу на проверку. После одобрения оно появится в ленте Cabot.");
+        return json({ ok: true, photo_pending: true });
+      } catch {
+        await reply("Не получилось сохранить фото. Попробуй отправить его ещё раз позже.");
+        return json({ ok: true, photo_storage_failed: true });
+      }
+    }
     const post = update.channel_post || update.edited_channel_post;
     if (!post || String(post.chat?.id) !== CHANNEL_ID || !Number.isInteger(post.message_id)) {
       return json({ ok: true, ignored: true });
@@ -224,6 +269,20 @@ async function handleApi(request, env) {
   const uid = String(user.id);
   await ensureProfile(env.DB, user);
 
+  if (path === "/api/admin/photos/pending" && request.method === "GET") {
+    if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
+    const rows = await env.DB.prepare("SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name FROM photos ph LEFT JOIN profiles p ON p.telegram_id=ph.author_telegram_id WHERE ph.status='pending' ORDER BY ph.created_at ASC LIMIT 100").all();
+    return json({ pending: rows.results || [] });
+  }
+  const photoDecisionMatch = path.match(/^\\/api\\/admin\\/photos\\/([a-f0-9-]+)\\/decision$/i);
+  if (photoDecisionMatch && request.method === "POST") {
+    if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    if (!["published", "rejected"].includes(body?.decision)) return json({ error: "invalid_decision" }, 400);
+    const result = await env.DB.prepare("UPDATE photos SET status=? WHERE id=? AND status='pending'").bind(body.decision, photoDecisionMatch[1]).run();
+    if (!result.meta?.changes) return json({ error: "pending_photo_not_found" }, 404);
+    return json({ ok: true, status: body.decision });
+  }
   if (path === "/api/admin/maintenance" && request.method === "POST") {
     if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
     let body;
