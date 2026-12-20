@@ -829,7 +829,7 @@ function switchPage(name){
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  window.scrollTo({top:0,behavior:"smooth"})
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
 document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
