@@ -612,6 +612,7 @@ async function handleApi(request, env) {
   }
   return json({ error: "not_found" }, 404);
 }
+}
 
 export default {
   async fetch(request, env) {
