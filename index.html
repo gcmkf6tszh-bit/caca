@@ -1184,7 +1184,24 @@ document.addEventListener("DOMContentLoaded",()=>{
    const c=document.createElement("canvas");c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
-   if(mode==="edgeBlack"){
+   if(mode==="whiteEdge"){
+    // Remove only near-white background connected to the sprite borders,
+    // preserving isolated white highlights inside crystals and rocks.
+    const w=c.width,h=c.height,seen=new Uint8Array(w*h),stack=[];
+    const isWhiteBg=n=>{
+     const i=n*4,hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]);
+     return lo>205&&hi-lo<48;
+    };
+    for(let xx=0;xx<w;xx++){stack.push(xx,(h-1)*w+xx);}
+    for(let yy=0;yy<h;yy++){stack.push(yy*w,yy*w+w-1);}
+    while(stack.length){
+     const n=stack.pop();if(n<0||n>=w*h||seen[n]||!isWhiteBg(n))continue;
+     seen[n]=1;p[n*4+3]=0;
+     const xx=n%w,yy=Math.floor(n/w);
+     if(xx>0)stack.push(n-1);if(xx<w-1)stack.push(n+1);
+     if(yy>0)stack.push(n-w);if(yy<h-1)stack.push(n+w);
+    }
+   }else if(mode==="edgeBlack"){
     // Recolor neutral near-black matte connected to the visible terrain crop edges.
     // The game draws source rows 120..720; keep the lower black strip (650+) untouched.
     const w=c.width,h=c.height,y0=Math.min(120,h),y1=Math.min(650,h);
@@ -1227,7 +1244,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.player,false,"high").then(p=>{playerArt=keyImage(p,"dark");draw();});
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
- Promise.all(urls.caveHazards.map(url=>load(url))).then(images=>{caveHazardArt=images;draw();});
+ Promise.all(urls.caveHazards.map(url=>load(url).then(im=>keyImage(im,"whiteEdge")))).then(images=>{caveHazardArt=images;draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
@@ -1495,8 +1512,8 @@ document.addEventListener("DOMContentLoaded",()=>{
      const image=Math.floor(Math.random()*urls.caveHazards.length);
      const art=caveHazardArt[image];
      const aspect=art?.naturalWidth&&art?.naturalHeight?art.naturalWidth/art.naturalHeight:1;
-     const h=(68+Math.random()*38)*2;
-     const w=Math.max(96,Math.min(290,h*aspect));
+     const h=96+Math.random()*38;
+     const w=Math.max(76,Math.min(190,h*aspect));
      caveHazards.push({x:990,y:ground+20+24-h,w,h,image});
      caveHazardCooldown=105+Math.random()*75;
     }
@@ -1528,8 +1545,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
   if(!ownerCactusPass&&caveMode){
    for(const o of caveHazards){
-    const left=o.x+o.w*.18,right=o.x+o.w*.82,top=o.y+o.h*.2,bottom=o.y+o.h;
-    if(player.x+player.w-12>left&&player.x+12<right&&player.y+player.h-8>top&&player.y+8<bottom){
+    const left=o.x+o.w*.32,right=o.x+o.w*.68,top=o.y+o.h*.35,bottom=o.y+o.h*.88;
+    if(player.x+player.w-16>left&&player.x+16<right&&player.y+player.h-12>top&&player.y+12<bottom){
      running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел опасность в шахте. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);
      start.textContent="↻ Ещё раз";start.style.display="block";draw();return;
     }
