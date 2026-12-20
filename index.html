@@ -583,16 +583,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 </div></nav>
 <main>
-<section class="page" id="page-feed">
-
-
-<div class="stack" id="feed-list"></div>
-
-<div class="card" style="margin-top:12px"><div class="post-title">спасибо за обнаружение ошибки</div><p class="post-copy" style="margin:8px 0 0"> <a href="https://t.me/kitty_meow618" target="_blank" rel="noopener noreferrer">@kitty_meow618</a></p></div>
-
-<div class="section-head"><h2>Предложения участников</h2><span class="hint">Идеи и лайки сообщества</span></div><button class="soft-btn" id="ideas-refresh" style="display:block;margin:0 0 8px auto">Обновить предложения ↻</button><div class="stack" id="ideas-list"><div class="card empty">Загружаем предложения…</div></div>
-<div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
-</section>
 <section class="page" id="page-questions">
 <div class="question-tabs" role="tablist" aria-label="Разделы анона">
 <button type="button" class="question-tab active" data-question-tab="anon" role="tab" aria-selected="true">Анон</button>
@@ -611,6 +601,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 </section>
 <section class="page active" id="page-activity">
+<div class="question-tabs moment-tabs" role="tablist" aria-label="Разделы моментов">
+<button type="button" class="question-tab active" data-moment-tab="moments" role="tab" aria-selected="true">Моменты</button>
+<button type="button" class="question-tab" data-moment-tab="feed" role="tab" aria-selected="false">Лента</button>
+</div>
+<div class="moment-tab-panel active" id="moment-tab-moments" role="tabpanel">
+
 
 
 <div class="moment-question"><div class="moment-mark">“</div><div class="moment-kicker">ВОПРОС СЕГОДНЯ</div><h2 id="daily-question">Какой маленький момент сегодня сделал твой день лучше?</h2><p>Можно ответить себе или поделиться мыслью в разделе общения.</p><button class="soft-btn" id="go-to-questions">Поделиться ответом ↗</button></div>
@@ -629,6 +625,15 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Напишите идею подробно, чтобы команда поняла, что вы предлагаете</label><textarea id="idea-text" maxlength="400" placeholder="Опишите, что изменить и как это должно работать…"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
+</div>
+<div class="moment-tab-panel" id="moment-tab-feed" role="tabpanel" hidden>
+<div class="stack" id="feed-list"></div>
+
+<div class="card" style="margin-top:12px"><div class="post-title">спасибо за обнаружение ошибки</div><p class="post-copy" style="margin:8px 0 0"> <a href="https://t.me/kitty_meow618" target="_blank" rel="noopener noreferrer">@kitty_meow618</a></p></div>
+
+<div class="section-head"><h2>Предложения участников</h2><span class="hint">Идеи и лайки сообщества</span></div><button class="soft-btn" id="ideas-refresh" style="display:block;margin:0 0 8px auto">Обновить предложения ↻</button><div class="stack" id="ideas-list"><div class="card empty">Загружаем предложения…</div></div>
+<div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
+</div>
 </section>
 <section class="page" id="page-profile">
 
@@ -814,11 +819,19 @@ function switchQuestionTab(name){
  document.querySelector(".shell")?.classList.toggle("loved-active",loved);
 }
 document.querySelectorAll("[data-question-tab]").forEach(b=>b.addEventListener("click",()=>switchQuestionTab(b.dataset.questionTab)));
+function switchMomentTab(name){
+ const feed=name==="feed";
+ document.querySelectorAll("[data-moment-tab]").forEach(b=>{const active=b.dataset.momentTab===(feed?"feed":"moments");b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
+ $("moment-tab-moments").hidden=feed;$("moment-tab-moments").classList.toggle("active",!feed);
+ $("moment-tab-feed").hidden=!feed;$("moment-tab-feed").classList.toggle("active",feed);
+}
+document.querySelectorAll("[data-moment-tab]").forEach(b=>b.addEventListener("click",()=>switchMomentTab(b.dataset.momentTab)));
 function switchPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
+ if(name==="activity")switchMomentTab("moments");
  window.scrollTo({top:0,behavior:"smooth"})
 }
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
