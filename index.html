@@ -1381,7 +1381,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(ownerGameSpeedSlider)ownerGameSpeedSlider.addEventListener("input",()=>{
   if(!authenticatedUser?.isOwner)return;
   ownerGameSpeed=Number(ownerGameSpeedSlider.value)||1;
-  if(ownerGameSpeedValue)ownerGameSpeedValue.textContent=ownerGameSpeed.toFixed(1).replace(/\\.0$/,"")+"×";
+  if(ownerGameSpeedValue)ownerGameSpeedValue.textContent=ownerGameSpeed.toFixed(1).replace(/\.0$/,"")+"×";
  });
  if(ownerCactusPassButton)ownerCactusPassButton.addEventListener("click",()=>{
   if(!authenticatedUser?.isOwner)return;
