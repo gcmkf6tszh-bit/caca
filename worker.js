@@ -274,7 +274,7 @@ async function handleApi(request, env) {
     const rows = await env.DB.prepare("SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name FROM photos ph LEFT JOIN profiles p ON p.telegram_id=ph.author_telegram_id WHERE ph.status='pending' ORDER BY ph.created_at ASC LIMIT 100").all();
     return json({ pending: rows.results || [] });
   }
-  const photoDecisionMatch = path.match(/^\\/api\\/admin\\/photos\\/([a-f0-9-]+)\\/decision$/i);
+  const photoDecisionMatch = path.match(/^\/api\/admin\/photos\/([a-f0-9-]+)\/decision$/i);
   if (photoDecisionMatch && request.method === "POST") {
     if (auth.member.status !== "creator") return json({ error: "owner_required" }, 403);
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
