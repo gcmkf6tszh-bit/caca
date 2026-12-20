@@ -237,6 +237,8 @@ async function handleApi(request, env) {
         return json({ ok: true, photo_storage_failed: true });
       }
     }
+    return json({ ok: true, ignored: true });
+  }
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
   const dbError = await requireDb(env);
   if (dbError) return dbError;
@@ -611,7 +613,6 @@ async function handleApi(request, env) {
     return json({ ok: true, id }, 201);
   }
   return json({ error: "not_found" }, 404);
-}
 }
 
 export default {
