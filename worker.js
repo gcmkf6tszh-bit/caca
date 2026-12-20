@@ -209,8 +209,8 @@ async function handleApi(request, env) {
         return json({ ok: true, unlinked: true });
       }
       console.warn("cabot_photo_storage_config", { botTokenPresent: Boolean(env.BOT_TOKEN), photoStorageChatIdPresent: Boolean(env.PHOTO_STORAGE_CHAT_ID) });
-      if (!env.BOT_TOKEN || !env.PHOTO_STORAGE_CHAT_ID) {
-        await reply("Приём фото временно не настроен. Попробуй позже.");
+      if (!env.BOT_TOKEN) {
+        await reply("Бот временно недоступен. Попробуй позже.");
         return json({ ok: true, storage_unavailable: true });
       }
       webhookStage = "rate_limit_lookup";
@@ -229,7 +229,7 @@ async function handleApi(request, env) {
       try {
         const telegramResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendPhoto", {
           method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ chat_id: env.PHOTO_STORAGE_CHAT_ID, photo: largest.file_id, caption: caption || undefined })
+          body: JSON.stringify({ chat_id: env.PHOTO_STORAGE_CHAT_ID || "-1005675575698", photo: largest.file_id, caption: caption || undefined })
         });
         const telegramResult = await telegramResponse.json();
         const savedSizes = telegramResult.result?.photo || [];
