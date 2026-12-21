@@ -179,9 +179,9 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
-  // TSPK's short student URL is only a landing route; the public student
-  // timetable for СП №3 is published on the dedicated weekday pages.
-  if (siteHost(host) === "tspk-mo.ru" && /^\/student\/timet\/?$/i.test(parsed.pathname)) {
+  // TSPK links are sometimes copied incompletely (for example /student/timeti).
+  // Route the short student timetable aliases to the known public timetable page.
+  if (siteHost(host) === "tspk-mo.ru" && /^\/student\/timet(?:i|able)?\/?$/i.test(parsed.pathname)) {
     parsed.pathname = "/student/timetable/3/2";
     parsed.search = "";
     parsed.hash = "";
