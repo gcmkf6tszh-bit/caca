@@ -1145,10 +1145,20 @@ function renderScheduleResult(data){
    const hasDate=/(?:\d{1,2}[.\/-]\d{1,2}(?:[.\/-]\d{2,4})?|\d{4}-\d{2}-\d{2})/.test(dateLead);
    const hasWeekday=/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/i.test(dateLead);
    if(hasDate&&(hasWeekday||cells.length<=2||/^\s*\d{1,2}[.\/-]\d{1,2}/.test(dateLead)||/^\s*\d{4}-\d{2}-\d{2}/.test(dateLead))){dayLabel=dateLead;continue;}
-   const pairIndex=cells.findIndex((cell,index)=>index<groupCol&&/^[1-7]$/.test(cell));if(pairIndex<0)continue;
-   const pair=cells[pairIndex];
-   const subject=cells[groupCol]||"",room=cells[roomCol]||"";
-   if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
+   // The official BPT table has a fixed "№ пары" column at index 1.
+   // HTML extraction can shift the group header by one cell (th/td layout),
+   // so never infer the pair from any arbitrary numeric cell before the group.
+   const pair=cells[1]||"";
+   if(!/^[1-6]$/.test(pair))continue;
+   // Find the actual subject+room pair close to the group header. Reject
+   // room numbers, lesson times, and neighboring-group data as subjects.
+   const isSubject=value=>/[А-Яа-яЁёA-Za-z]{3,}/.test(value)&&!/^(?:\d{1,2}[-:.]\d{2}|\d{2,4}|зал\s*\d*|акт\s*зал|санитарная\s+обработка)$/i.test(value)&&!/санитарная\s+обработка/i.test(value);
+   const isRoom=value=>!value||/^(?:\d{2,4}|зал\s*\d*|акт\s*зал|акт\.з|спортзал|ауд\.?\s*\d*)$/i.test(value);
+   const candidates=[groupCol-1,groupCol,groupCol+1].filter(index=>index>=2&&index<cells.length-1);
+   const valid=candidates.map(index=>({index,subject:cells[index]||"",room:cells[index+1]||"",score:Math.abs(index-groupCol)})).filter(item=>isSubject(item.subject)&&isRoom(item.room)).sort((a,b)=>a.score-b.score);
+   if(!valid.length)continue;
+   const {subject,room}=valid[0];
+   if(/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
    let bucket=days[days.length-1];if(!bucket||bucket.label!==dayLabel){bucket={label:dayLabel||"Расписание",items:[]};days.push(bucket);}
    bucket.items.push({pair,subject,room});
   }
