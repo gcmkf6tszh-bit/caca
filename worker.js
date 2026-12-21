@@ -529,7 +529,6 @@ async function handleApi(request, env) {
     const photoId = photoReportMatch[1];
     const photo = await env.DB.prepare("SELECT id, author_telegram_id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
     if (!photo) return json({ error: "photo_not_found" }, 404);
-    if (String(photo.author_telegram_id) === uid) return json({ error: "cannot_report_own_photo" }, 400);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS photo_reports (photo_id TEXT NOT NULL, reporter_telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(photo_id, reporter_telegram_id), FOREIGN KEY(photo_id) REFERENCES photos(id) ON DELETE CASCADE)").run();
     const existing = await env.DB.prepare("SELECT photo_id FROM photo_reports WHERE photo_id=? AND reporter_telegram_id=?").bind(photoId, uid).first();
     if (existing) return json({ ok: true, already_reported: true });
