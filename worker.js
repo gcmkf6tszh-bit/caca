@@ -178,10 +178,10 @@ async function extractPdfText(buffer, expectedGroup = "") {
    let out="";
    for(const m of data.matchAll(/<([0-9a-f\s]+)>\s*Tj|\[((?:[\s\S])*?)\]\s*TJ|\(([^)]*)\)\s*Tj/gi)){
     if(m[1])out+=decode(m[1],map)+" ";
-    else if(m[2])for(const x of m[2].matchAll(/<([0-9a-f\\s]+)>/gi))out+=decode(x[1],map);
+    else if(m[2])for(const x of m[2].matchAll(/<([0-9a-f\s]+)>/gi))out+=decode(x[1],map);
     else if(m[3])out+=m[3]+" ";
    }
-   const normalized=out.replace(/\\s+/g," ").trim();
+   const normalized=out.replace(/\s+/g," ").trim();
    if(normalized&&!candidates.includes(normalized))candidates.push(normalized);
   }
   const matching=wanted?candidates.filter(x=>normalize(x).includes(wanted)):[];
