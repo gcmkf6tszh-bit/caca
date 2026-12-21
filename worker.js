@@ -128,12 +128,39 @@ async function extractPdfText(buffer) {
  const bytes=new Uint8Array(buffer);let raw="";
  for(let i=0;i<bytes.length;i+=32768)raw+=String.fromCharCode(...bytes.subarray(i,i+32768));
  if(!raw.startsWith("%PDF-"))throw new Error("unsupported_page");
- const objects=[...raw.matchAll(/(\d+)\s+\d+\s+obj([\s\S]*?)endobj/g)].map(m=>m[2]),maps=[];
- for(const body of objects)if(body.includes("begincmap")){
+ const objects=[...raw.matchAll(/(\\d+)\\s+\\d+\\s+obj([\\s\\S]*?)endobj/g)].map(m=>m[2]),maps=[];
+ const parseCMap = body => {
+  if(!body.includes("begincmap"))return;
   const map=new Map();
-  for(const b of body.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))for(const p of b[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi))map.set(parseInt(p[1],16),String.fromCharCode(...(p[2].match(/.{4}/g)||[]).map(x=>parseInt(x,16))));
-  for(const b of body.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))for(const p of b[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)){const a=parseInt(p[1],16),z=parseInt(p[2],16),v=parseInt(p[3],16);if(z-a<4096)for(let n=a;n<=z;n++)map.set(n,String.fromCharCode(v+n-a));}
-  maps.push(map);
+  for(const b of body.matchAll(/beginbfchar([\\s\\S]*?)endbfchar/g))
+   for(const p of b[1].matchAll(/<([0-9a-f]+)>\\s*<([0-9a-f]+)>/gi))
+    map.set(parseInt(p[1],16),String.fromCharCode(...(p[2].match(/.{4}/g)||[]).map(x=>parseInt(x,16))));
+  for(const b of body.matchAll(/beginbfrange([\\s\\S]*?)endbfrange/g)){
+   for(const p of b[1].matchAll(/<([0-9a-f]+)>\\s*<([0-9a-f]+)>\\s*<([0-9a-f]+)>/gi)){
+    const first=parseInt(p[1],16),last=parseInt(p[2],16),base=parseInt(p[3],16);
+    if(last-first<4096)for(let n=first;n<=last;n++)map.set(n,String.fromCharCode(base+n-first));
+   }
+   for(const p of b[1].matchAll(/<([0-9a-f]+)>\\s*<([0-9a-f]+)>\\s*\\[([\\s\\S]*?)\\]/gi)){
+    const first=parseInt(p[1],16),last=parseInt(p[2],16),vals=[...p[3].matchAll(/<([0-9a-f]+)>/gi)];
+    for(let n=first;n<=last&&n-first<vals.length;n++){
+     const hex=vals[n-first][1];map.set(n,String.fromCharCode(...(hex.match(/.{4}/g)||[]).map(x=>parseInt(x,16))));
+    }
+   }
+  }
+  if(map.size)maps.push(map);
+ };
+ for(const body of objects){
+  parseCMap(body);
+  const p=body.indexOf("stream");if(p<0)continue;
+  const dict=body.slice(0,p);if(!/\\/FlateDecode/.test(dict))continue;
+  let stream=body.slice(p+6).replace(/^\\r?\\n/,"");const end=stream.indexOf("endstream");if(end<0)continue;
+  const data=stream.slice(0,end).replace(/[\\r\\n]+$/,"");
+  try{
+   const input=Uint8Array.from(data,c=>c.charCodeAt(0)),ds=new DecompressionStream("deflate");
+   const ab=await new Response(new Blob([input]).stream().pipeThrough(ds)).arrayBuffer(),a=new Uint8Array(ab);
+   let decoded="";for(let i=0;i<a.length;i+=32768)decoded+=String.fromCharCode(...a.subarray(i,i+32768));
+   parseCMap(decoded);
+  }catch{}
  }
  const decode=(hex,map)=>{const s=hex.replace(/\s/g,"");let out="";for(let i=0;i<s.length;){let ok=false;for(const n of [4,2,1]){const p=s.slice(i,i+n*2);if(p.length!==n*2)continue;const c=parseInt(p,16);if(map?.has(c)){out+=map.get(c);i+=n*2;ok=true;break;}}if(!ok){const c=parseInt(s.slice(i,i+2),16);out+=c>=32&&c<127?String.fromCharCode(c):" ";i+=2;}}return out;};
  const chunks=[];
