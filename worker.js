@@ -316,6 +316,11 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
+  const tspkSp3Route = siteHost(host) === "tspk-mo.ru" &&
+    [...visited].some(value => {
+      try { const u = new URL(value); return siteHost(u.hostname) === "tspk-mo.ru" && /^\/student\/timetable\/3\//i.test(u.pathname); }
+      catch { return false; }
+    });
   if (visited.size > 24) throw new Error("schedule_search_limit");
   // No institution-specific URL assumptions: discover timetable pages from the
   // submitted URL and, when a copied deep link is missing, its parent page.
@@ -326,7 +331,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     for (let hop = 0; hop < 4; hop++) {
       const freshUrl = new URL(parsed.toString());
       freshUrl.searchParams.set("_cabot_refresh", String(Date.now()));
-      response = await fetch(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15000) });
+      response = await fetch(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml,application/pdf,application/octet-stream,*/*", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15000) });
       if (response.status < 300 || response.status >= 400) break;
       const location = response.headers.get("location");
       if (!location || hop === 3) throw new Error("schedule_redirect_not_supported");
@@ -384,8 +389,8 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     // matching even when the group is visibly present in the document. For
     // the official SP #3 timetable route, do not turn that extraction mismatch
     // into a false "group not found" result; keep the extracted timetable text.
-    const tspkSp3Timetable = siteHost(parsed.hostname) === "tspk-mo.ru" &&
-      [...visited].some(value => /tspk-mo\.ru\/student\/timetable\/3\//i.test(value));
+    const tspkSp3Timetable = tspkSp3Route ||
+      (siteHost(parsed.hostname) === "tspk-mo.ru" && [...visited].some(value => /tspk-mo\.ru\/student\/timetable\/3\//i.test(value)));
     if (!norm(pdfText).includes(norm(group)) && !tspkSp3Timetable) throw new Error("group_not_found");
     return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
   }
@@ -481,7 +486,8 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   } else if (bodyMatches.length) {
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
   }
-  if (!resultRows.length && !resultTableRows.length && depth < 4) {
+  // TSPK SP #3 pages are dated PDF indexes; always inspect their linked timetable file.
+  if ((!resultRows.length && !resultTableRows.length || tspkSp3Route) && depth < 4) {
     const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class|\.pdf(?:$|[?#])|\.xlsx?(?:$|[?#])|понедельник|вторник|среда|четверг|пятниц|суббот|воскресень/i;
     const fileLink = /\.pdf(?:$|[?#])|\.xlsx?(?:$|[?#])|\.docx?(?:$|[?#])|\.odt(?:$|[?#])|\.csv(?:$|[?#])/i;
     const genericDownload = /скачать|открыть|документ|файл|загрузить|download|open|document/i;
@@ -517,8 +523,9 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     // flattening every parse/fetch problem into a misleading group_not_found.
     const meaningful = failures.find(x => x !== "group_not_found");
     if (meaningful) throw new Error(meaningful);
+    if (tspkSp3Route) throw new Error("tspk_timetable_document_not_found");
   }
-  if (!resultRows.length && !resultTableRows.length) throw new Error("group_not_found");
+  if (!resultRows.length && !resultTableRows.length && !tspkSp3Route) throw new Error("group_not_found");
   return { rows: resultRows, tableRows: resultTableRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
 }
 
