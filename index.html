@@ -1000,7 +1000,16 @@ async function loadScheduleGroups(force=false){
  if(select)select.disabled=true;if(sectionSelect)sectionSelect.disabled=true;
  const datePicker=$("schedule-date-picker");if(datePicker&&!datePicker.value)datePicker.value=todayScheduleISO();
  try{
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/groups",{headers:{"x-telegram-init-data":telegramInitData},cache:"no-store"});
+  let response=null,lastNetworkError=null;
+  for(let attempt=0;attempt<3&&!response;attempt++){
+   try{
+    response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/groups",{headers:{"x-telegram-init-data":telegramInitData},cache:"no-store"});
+   }catch(error){
+    lastNetworkError=error;
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
+   }
+  }
+  if(!response)throw lastNetworkError||new Error("Load failed");
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   scheduleSections=Array.isArray(data.sections)?data.sections:[];
@@ -1013,7 +1022,8 @@ async function loadScheduleGroups(force=false){
   }
   renderScheduleGroupOptions();
   const totals=scheduleSections.map(section=>section.label+": "+section.groups.length+" групп").join(" · ");
-  setScheduleStatus("Списки загружены: "+totals+".");
+  const cachedNotice=scheduleSections.some(section=>section.stale)?" Часть списка взята из последней успешной загрузки, потому что сайт БПТ временно не ответил.":"";
+  setScheduleStatus("Списки загружены: "+totals+"."+cachedNotice);
  }catch(error){
   setScheduleStatus("Не удалось получить списки групп с сайта БПТ: "+(error.message||"ошибка загрузки")+". Попробуй обновить список позже.");
   if(select)select.innerHTML='<option value="">Список групп временно недоступен</option>';
