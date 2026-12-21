@@ -652,6 +652,15 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
  <button class="primary-btn" id="schedule-connect" type="button">Показать расписание</button>
  <div class="notice" id="schedule-status">Получаем полный список групп непосредственно с сайта БПТ…</div>
 </div>
+<div class="question-tabs" id="schedule-subtabs" role="tablist" aria-label="Раздел расписания" style="margin-top:12px">
+ <button class="question-tab active" type="button" data-schedule-tab="schedule" role="tab" aria-selected="true">Расписание</button>
+ <button class="question-tab" type="button" data-schedule-tab="teachers" role="tab" aria-selected="false">Преподы</button>
+</div>
+<div class="card" id="schedule-teachers" style="margin-top:12px;display:none">
+ <div class="post-title">Преподаватели</div>
+ <div class="notice" id="schedule-teachers-caption">Список преподавателей и нагрузка за выбранную дату.</div>
+ <div id="schedule-teachers-content"><div class="empty">Сначала загрузи расписание группы.</div></div>
+</div>
 <div class="card" id="schedule-results" style="margin-top:12px;display:none">
  <div class="post-title" id="schedule-result-title">Расписание</div>
  <div id="schedule-source-date" class="notice" style="margin:5px 0 12px"></div>
@@ -957,6 +966,7 @@ let scheduleGroups=[];
 let scheduleDays=[];
 let scheduleParseDiagnostic="";
 let selectedScheduleDay="";
+let activeScheduleTab="schedule";
 let scheduleGroupsLoaded=false;
 function setScheduleStatus(message){const el=$("schedule-status");if(el)el.textContent=message;}
 function normalizeScheduleGroup(value){
@@ -1083,7 +1093,26 @@ function renderScheduleResult(data){
  if(!picker.value)picker.value=todayScheduleISO();
  selectedScheduleDay=picker.value;
  renderScheduleDayContent();
- panel.style.display="block";
+ panel.style.display=activeScheduleTab==="schedule"?"block":"none";
+ renderScheduleTeachers();
+}
+function renderScheduleTeachers(){
+ const host=$("schedule-teachers-content"),caption=$("schedule-teachers-caption");
+ if(!host)return;
+ const day=scheduleDays.find(item=>item.key===selectedScheduleDay);
+ if(!day){if(caption)caption.textContent="Преподаватели появятся после загрузки расписания на выбранную дату.";host.innerHTML='<div class="empty">Нет загруженных занятий на выбранную дату.</div>';return;}
+ const teachers=new Map();
+ for(const item of day.items){
+  const name=String(item.teacher||"").replace(/\s+/g," ").trim();
+  if(!name)continue;
+  const pair=Number(item.pair);
+  if(!Number.isInteger(pair))continue;
+  if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair});
+  const entry=teachers.get(name);entry.pairs.add(pair);entry.start=Math.min(entry.start,pair);entry.end=Math.max(entry.end,pair);
+ }
+ const entries=[...teachers.values()].sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name,"ru"));
+ if(caption)caption.textContent="Группа "+($("schedule-group")?.value||"")+" · "+formatScheduleDate(day.key)+". Показаны все преподаватели, найденные в расписании этой группы на выбранную дату.";
+ host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.pairs.size+' '+(item.pairs.size===1?'пара':item.pairs.size<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара</div></article>').join("")+'</div>':'<div class="empty">В строках расписания не удалось распознать ФИО преподавателей. Проверь официальную таблицу БПТ: формат записи преподавателя может отличаться.</div>';
 }
 function renderScheduleDayContent(){
  const target=$("schedule-result-content");
@@ -1102,6 +1131,7 @@ function renderScheduleDayContent(){
   }else{
    target.innerHTML='<div class="empty">В опубликованных таблицах БПТ нет занятий для выбранной даты.'+(latest?' Последняя дата с найденными занятиями: '+escapeHtml(formatScheduleDate(latest.key))+'.':'')+' Проверь дату и обнови данные с сайта.</div>';
   }
+  renderScheduleTeachers();
   return;
  }
  target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
@@ -1151,8 +1181,18 @@ $("schedule-group")?.addEventListener("change",()=>{
 });
 $("schedule-date-picker")?.addEventListener("change",()=>{
  selectedScheduleDay=$("schedule-date-picker").value;
- if($("schedule-results").style.display!=="none")renderScheduleDayContent();
+ if($("schedule-results").style.display!=="none"||activeScheduleTab==="teachers")renderScheduleDayContent();
 });
+document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEventListener("click",()=>{
+ activeScheduleTab=button.dataset.scheduleTab==="teachers"?"teachers":"schedule";
+ document.querySelectorAll("[data-schedule-tab]").forEach(tab=>{
+  const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));
+ });
+ const teachers=$("schedule-teachers"),results=$("schedule-results");
+ if(teachers)teachers.style.display=activeScheduleTab==="teachers"?"block":"none";
+ if(results&&scheduleDays.length)results.style.display=activeScheduleTab==="schedule"?"block":"none";
+ if(activeScheduleTab==="teachers")renderScheduleTeachers();
+}));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
 document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
