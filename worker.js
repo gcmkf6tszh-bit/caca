@@ -200,7 +200,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell).includes(normalizedGroup)));
   if (tableMatch >= 0) {
     // Stop at the next group's header instead of mixing several groups.
-    const groupHeader = /[А-ЯЁA-Z]{2,}[- ]?\\d{2,}(?:[.]\\d+)?/i;
+    const groupHeader = /[А-ЯЁA-Z]{2,}[- ]?\d{2,}(?:[.]\d+)?/i;
     let end = Math.min(tableRows.length, tableMatch + 60);
     for (let i = tableMatch + 1; i < end; i++) {
       const otherGroup = tableRows[i].some(cell => {
