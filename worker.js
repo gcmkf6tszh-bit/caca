@@ -152,7 +152,7 @@ async function extractPdfText(buffer) {
  for(const body of objects){
   parseCMap(body);
   const p=body.indexOf("stream");if(p<0)continue;
-  const dict=body.slice(0,p);if(!/\/FlateDecode/.test(dict))continue;
+  const dict=body.slice(0,p);if(!dict.includes("/FlateDecode"))continue;
   let stream=body.slice(p+6).replace(/^\r?\n/,"");const end=stream.indexOf("endstream");if(end<0)continue;
   const data=stream.slice(0,end).replace(/[\r\n]+$/,"");
   try{
