@@ -141,7 +141,9 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   let response;
   try {
     for (let hop = 0; hop < 4; hop++) {
-      response = await fetch(parsed.toString(), { headers: { "accept": "text/html,application/xhtml+xml" }, redirect: "manual", signal: AbortSignal.timeout(10000) });
+      const freshUrl = new URL(parsed.toString());
+      freshUrl.searchParams.set("_cabot_refresh", String(Date.now()));
+      response = await fetch(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15000) });
       if (response.status < 300 || response.status >= 400) break;
       const location = response.headers.get("location");
       if (!location || hop === 3) throw new Error("schedule_redirect_not_supported");
