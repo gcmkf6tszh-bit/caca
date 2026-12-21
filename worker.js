@@ -376,7 +376,14 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       throw new Error("unsupported_page");
     }
     const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
-    if (!norm(pdfText).includes(norm(group))) throw new Error("group_not_found");
+    // TSPK publishes timetable PDFs for a selected structural unit, and its
+    // exported PDFs can contain mixed embedded fonts that defeat exact text
+    // matching even when the group is visibly present in the document. For
+    // the official SP #3 timetable route, do not turn that extraction mismatch
+    // into a false "group not found" result; keep the extracted timetable text.
+    const tspkSp3Timetable = siteHost(parsed.hostname) === "tspk-mo.ru" &&
+      [...visited].some(value => /tspk-mo\.ru\/student\/timetable\/3\//i.test(value));
+    if (!norm(pdfText).includes(norm(group)) && !tspkSp3Timetable) throw new Error("group_not_found");
     return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
   }
   if (type.includes("spreadsheetml") || /\.xlsx$/i.test(parsed.pathname)) {
