@@ -945,8 +945,8 @@ function renderScheduleResult(data){
  panel.style.display="block";
  $("schedule-result-title").textContent=data.group?"Расписание группы "+data.group:"Найденное расписание";
  const rows=Array.isArray(data.tableRows)?data.tableRows:[];
- const clean=value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/\\s+/g," ").trim();
- const norm=value=>clean(value).toLocaleLowerCase("ru").replace(/[.\\s-]+/g,"");
+ const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
+ const norm=value=>clean(value).toLocaleLowerCase("ru").replace(/[.\s-]+/g,"");
  let selected=[],groupIndex=-1,metaCount=2;
  for(let i=0;i<rows.length;i++){
   const cells=Array.isArray(rows[i])?rows[i]:[];
@@ -964,7 +964,7 @@ function renderScheduleResult(data){
    const joined=vals.join(" ");
    if(/^(день|нед|№|пары|группа)/i.test(joined)&&vals.length<3)continue;
    const subject=vals[groupIndex]||"";
-   const number=vals.find((v,i)=>i<groupIndex&&/^\\d{1,2}$/.test(v))||"";
+   const number=vals.find((v,i)=>i<groupIndex&&/^\d{1,2}$/.test(v))||"";
    if(subject && !norm(subject).includes(norm(data.group)))items.push({number,subject});
   }
   selected=items;
