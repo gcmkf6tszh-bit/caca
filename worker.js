@@ -723,10 +723,22 @@ async function handleApi(request, env) {
       .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
       .replace(/[.\s\-—–]+/g, "");
     const groupCode = value => /^[А-ЯЁA-Z]{2,6}\d{2,4}$/.test(normalize(value));
-    const sections = [];
-    // Fetch both official BPT timetable sections concurrently. Sequential
-    // 15-second upstream waits could push the combined request near the
-    // browser/Worker timeout and surface as a generic "Load failed".
+    // Keep the last successfully parsed group lists in D1. BPT occasionally
+    // has transient origin failures; one failed section must not blank both
+    // selectors when a previously verified list is available.
+    const cachedSections = new Map();
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_group_cache (section_id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+      const cached = await env.DB.prepare("SELECT section_id, payload FROM schedule_group_cache").all();
+      for (const row of cached.results || []) {
+        try {
+          const value = JSON.parse(row.payload);
+          if (value && Array.isArray(value.groups) && value.groups.length) cachedSections.set(row.section_id, value);
+        } catch {}
+      }
+    } catch (error) {
+      console.error("schedule_group_cache_read_failed", { error: String(error?.message || error).slice(0, 250) });
+    }
     const inspectedSections = await Promise.all(sources.map(async source => {
       try {
         return { source, inspected: await inspectSchedulePage(source.url, "", 0, new Set(), "") };
@@ -734,48 +746,67 @@ async function handleApi(request, env) {
         return { source, error };
       }
     }));
+    const sections = [];
     for (const result of inspectedSections) {
       const { source, inspected, error } = result;
-      if (error) {
-        const code = String(error?.message || "schedule_site_unavailable");
-        const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
-        return json({ error: code, section: source.id }, statuses[code] || 422);
-      }
-      const groups = new Map(), dates = [];
-      for (const row of (inspected.tableRows || [])) {
-        const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
-        for (const raw of cells) {
-          const value = raw.replace(/\s+/g, " ").trim();
-          if (!value || !/[-—–]/.test(value)) continue;
-          const parts = value.split("/");
-          const base = parts[0].trim();
-          if (!groupCode(base)) continue;
-          const add = candidate => {
-            const canonical = candidate.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
-            const key = normalize(canonical);
-            if (groupCode(canonical) && !groups.has(key)) groups.set(key, canonical);
-          };
-          add(base);
-          for (const partRaw of parts.slice(1)) {
-            const part = partRaw.trim();
-            if (groupCode(part)) add(part);
-            else if (/^\d{1,2}$/.test(part)) add(base.replace(/\d$/, part));
+      let parsedSection = null;
+      if (!error) {
+        const groups = new Map(), dates = [];
+        for (const row of (inspected.tableRows || [])) {
+          const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
+          for (const raw of cells) {
+            const value = raw.replace(/\s+/g, " ").trim();
+            if (!value || !/[-—–]/.test(value)) continue;
+            const parts = value.split("/");
+            const base = parts[0].trim();
+            if (!groupCode(base)) continue;
+            const add = candidate => {
+              const canonical = candidate.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
+              const key = normalize(canonical);
+              if (groupCode(canonical) && !groups.has(key)) groups.set(key, canonical);
+            };
+            add(base);
+            for (const partRaw of parts.slice(1)) {
+              const part = partRaw.trim();
+              if (groupCode(part)) add(part);
+              else if (/^\d{1,2}$/.test(part)) add(base.replace(/\d$/, part));
+            }
+          }
+          const rowText = cells.join(" ");
+          const match = rowText.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
+          if (match) {
+            let year = Number(match[3] || match[4]);
+            if (year < 100) year += 2000;
+            const day = Number(match[1] || match[6]), month = Number(match[2] || match[5]);
+            if (year && month >= 1 && month <= 12 && day >= 1 && day <= 31) dates.push([year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-"));
           }
         }
-        const rowText = cells.join(" ");
-        const match = rowText.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
-        if (match) {
-          let year = Number(match[3] || match[4]);
-          if (year < 100) year += 2000;
-          const day = Number(match[1] || match[6]), month = Number(match[2] || match[5]);
-          if (year && month >= 1 && month <= 12 && day >= 1 && day <= 31) dates.push([year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-"));
+        const sortedGroups = [...groups.values()].sort((a,b) => a.localeCompare(b, "ru", {numeric:true}));
+        if (sortedGroups.length) {
+          parsedSection = { id: source.id, label: source.label, url: source.url, groups: sortedGroups, latestDate: dates.sort().slice(-1)[0] || null };
+          try {
+            await env.DB.prepare("INSERT INTO schedule_group_cache (section_id, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(section_id) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at")
+              .bind(source.id, JSON.stringify(parsedSection), Math.floor(Date.now()/1000)).run();
+          } catch (cacheError) {
+            console.error("schedule_group_cache_write_failed", { section: source.id, error: String(cacheError?.message || cacheError).slice(0, 250) });
+          }
         }
       }
-      const sortedGroups = [...groups.values()].sort((a,b) => a.localeCompare(b, "ru", {numeric:true}));
-      if (!sortedGroups.length) return json({ error: "bpt_groups_not_found", section: source.id }, 422);
-      sections.push({ id: source.id, label: source.label, url: source.url, groups: sortedGroups, latestDate: dates.sort().slice(-1)[0] || null });
+      if (parsedSection) {
+        sections.push({ ...parsedSection, stale: false });
+        continue;
+      }
+      const cached = cachedSections.get(source.id);
+      if (cached) {
+        sections.push({ ...cached, stale: true });
+        console.warn("schedule_group_cache_fallback", { section: source.id, upstreamError: String(error?.message || "bpt_groups_not_found").slice(0, 160) });
+        continue;
+      }
+      const code = String(error?.message || "bpt_groups_not_found");
+      const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
+      return json({ error: code, section: source.id }, statuses[code] || 422);
     }
-    return json({ sections, checkedAt: new Date().toISOString() });
+    return json({ sections, checkedAt: new Date().toISOString(), cacheFallback: sections.some(section => section.stale) });
   }
   if (path === "/api/schedule" && request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (path === "/api/schedule" && request.method === "POST") {
