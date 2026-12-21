@@ -460,7 +460,7 @@ async function handleApi(request, env) {
     if (!saved) return json({ error: "schedule_not_connected" }, 404);
     try {
       const inspected = await inspectSchedulePage(saved.source_url, saved.group_name);
-      return json({ url: saved.source_url, group: saved.group_name, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt });
+      return json({ url: saved.source_url, group: saved.group_name, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null });
     } catch (error) { return json({ error: String(error?.message || "schedule_site_unavailable") }, 422); }
   }
   if (path === "/api/schedule" && request.method === "DELETE") {
