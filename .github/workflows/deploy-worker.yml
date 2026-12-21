@@ -33,11 +33,11 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const html = fs.readFileSync("index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
             .filter(([, attrs, body]) => {
-              if (/\\bsrc\\s*=/.test(attrs) || !body.trim()) return false;
-              const type = (attrs.match(/\\btype\\s*=\\s*["']?([^\\s"'>]+)/i) || [])[1];
-              return !type || /^(text|application)\\/(javascript|ecmascript|x-javascript)$/i.test(type);
+              if (/\bsrc\s*=/.test(attrs) || !body.trim()) return false;
+              const type = (attrs.match(/\btype\s*=\s*["']?([^\s"'>]+)/i) || [])[1];
+              return !type || /^(text|application)\/(javascript|ecmascript|x-javascript)$/i.test(type);
             });
           if (!scripts.length) throw new Error("No inline JavaScript blocks found");
           for (let i = 0; i < scripts.length; i++) new Function(scripts[i][2]);
