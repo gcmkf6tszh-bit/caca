@@ -468,8 +468,16 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const tableMatch = !normalizedGroup
     ? (tableRows.length ? 0 : -1)
     : tableRows.findIndex(cells => cells.some(cell => {
-        const normalizedCell = normalizeGroup(cell);
-        return normalizedCell === normalizedGroup || (normalizedGroup.length >= 3 && normalizedCell.includes(normalizedGroup));
+        const rawCell = String(cell || "");
+        const normalizedCell = normalizeGroup(rawCell);
+        if (normalizedCell === normalizedGroup || (normalizedGroup.length >= 3 && normalizedCell.includes(normalizedGroup))) return true;
+        const parts = rawCell.split("/");
+        const base = normalizeGroup(parts[0]);
+        return parts.slice(1).some(part => {
+          const suffix = normalizeGroup(part);
+          if (/^\d{1,2}$/.test(suffix)) return base.replace(/\d$/, suffix) === normalizedGroup;
+          return suffix === normalizedGroup;
+        });
       }));
   if (tableMatch >= 0) {
     // Keep the full set of dated timetable tables; the browser selects only
@@ -758,6 +766,11 @@ async function handleApi(request, env) {
     const group = typeof body.group === "string" ? body.group.trim().slice(0, 100) : "";
     const requestedDate = typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : "";
     if (!sourceUrl || !group) return json({ error: "url_and_group_required" }, 400);
+    const allowedScheduleUrls = new Set([
+      "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij",
+      "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij"
+    ]);
+    if (!allowedScheduleUrls.has(sourceUrl.replace(/\/$/, ""))) return json({ error: "invalid_schedule_url" }, 400);
     let inspected;
     try { inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate); }
     catch (error) {
