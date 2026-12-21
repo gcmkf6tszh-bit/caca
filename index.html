@@ -647,8 +647,8 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="section-head"><div><h2>Расписание</h2><div class="hint">Выбери учебное заведение и введи свою группу</div></div></div>
 <div class="question-tabs" id="schedule-institution-tabs" role="tablist" aria-label="Учебные заведения" style="grid-template-columns:1fr;max-width:none">
  <button class="question-tab active" type="button" data-schedule-institution="tspk" role="tab" aria-selected="true">ТСПК</button>
- <button class="question-tab" type="button" data-schedule-institution="ppk" role="tab" aria-selected="false">Пермский профессионально-педагогический колледж</button>
- <button class="question-tab" type="button" data-schedule-institution="berpt" role="tab" aria-selected="false">Березниковский политехнический техникум</button>
+ <button class="question-tab" type="button" data-schedule-institution="ppk" role="tab" aria-selected="false">ПППК</button>
+ <button class="question-tab" type="button" data-schedule-institution="berpt" role="tab" aria-selected="false">БПТ</button>
 </div>
 <div class="card" id="schedule-form-card" style="display:grid;gap:12px;margin-top:12px">
  <div class="field"><label for="schedule-group">Название группы</label><input id="schedule-group" type="text" maxlength="100" autocomplete="off" placeholder="Например, ИСП-21"></div>
@@ -1049,8 +1049,8 @@ $("schedule-day-picker")?.addEventListener("click",event=>{
 });
 const scheduleInstitutions={
  tspk:{name:"ТСПК",url:"https://www.tspk-mo.ru/student/timetable/3/2"},
- ppk:{name:"Пермский профессионально-педагогический колледж",url:"https://www.perm-ppk.ru/"},
- berpt:{name:"Березниковский политехнический техникум",url:"https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij"}
+ ppk:{name:"ПППК",url:"https://www.perm-ppk.ru/"},
+ berpt:{name:"БПТ",url:"https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij"}
 };
 let activeScheduleInstitution="tspk";
 let schedulePreferences={};
