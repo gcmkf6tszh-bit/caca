@@ -384,7 +384,7 @@ async function handleApi(request, env) {
     }
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
     await env.DB.prepare("INSERT INTO participant_schedules (telegram_id, source_url, group_name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET source_url=excluded.source_url, group_name=excluded.group_name, updated_at=excluded.updated_at").bind(uid, sourceUrl, group, Math.floor(Date.now()/1000)).run();
-    return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, links: inspected.links, excerpt: inspected.excerpt });
+    return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt });
   }
   if (path === "/api/schedule" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
@@ -392,7 +392,7 @@ async function handleApi(request, env) {
     if (!saved) return json({ error: "schedule_not_connected" }, 404);
     try {
       const inspected = await inspectSchedulePage(saved.source_url, saved.group_name);
-      return json({ url: saved.source_url, group: saved.group_name, rows: inspected.rows, links: inspected.links, excerpt: inspected.excerpt });
+      return json({ url: saved.source_url, group: saved.group_name, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt });
     } catch (error) { return json({ error: String(error?.message || "schedule_site_unavailable") }, 422); }
   }
   if (path === "/api/schedule" && request.method === "DELETE") {
