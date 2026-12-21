@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "worker.js"
-      - "wrangler.jsonc"
-      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +24,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Check Worker JavaScript syntax
+        run: node --input-type=module --check < worker.js
+
+      - name: Check inline browser JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(([, attrs, body]) => {
+              if (/\\bsrc\\s*=/.test(attrs) || !body.trim()) return false;
+              const type = (attrs.match(/\\btype\\s*=\\s*["']?([^\\s"'>]+)/i) || [])[1];
+              return !type || /^(text|application)\\/(javascript|ecmascript|x-javascript)$/i.test(type);
+            });
+          if (!scripts.length) throw new Error("No inline JavaScript blocks found");
+          for (let i = 0; i < scripts.length; i++) new Function(scripts[i][2]);
+          console.log("Validated " + scripts.length + " inline JavaScript blocks.");
+          NODE
+
+      - name: Validate Wrangler configuration and build bundle
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc --dry-run
 
       - name: Deploy Worker and static assets to Cloudflare
         run: npx --yes wrangler@4 deploy --config wrangler.jsonc
