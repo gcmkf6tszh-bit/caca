@@ -163,7 +163,7 @@ async function extractPdfText(buffer, expectedGroup = "") {
   }catch{}
  }
  const decode=(hex,map)=>{const s=hex.replace(/\s/g,"");let out="";for(let i=0;i<s.length;){let ok=false;for(const n of [4,2,1]){const p=s.slice(i,i+n*2);if(p.length!==n*2)continue;const c=parseInt(p,16);if(map?.has(c)){out+=map.get(c);i+=n*2;ok=true;break;}}if(!ok){const c=parseInt(s.slice(i,i+2),16);out+=c>=32&&c<127?String.fromCharCode(c):" ";i+=2;}}return out;};
- const normalize=value=>String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+ const normalize=value=>String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
  const wanted=normalize(expectedGroup),chunks=[];
  for(const body of objects){
   const p=body.indexOf("stream");if(p<0)continue;
@@ -325,14 +325,20 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   }
   if (!resultRows.length && !resultTableRows.length && depth < 4) {
     const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class|\.pdf(?:$|[?#])|\.xlsx?(?:$|[?#])|понедельник|вторник|среда|четверг|пятниц|суббот|воскресень/i;
+    const fileLink = /\.pdf(?:$|[?#])|\.xlsx?(?:$|[?#])|\.docx?(?:$|[?#])|\.odt(?:$|[?#])|\.csv(?:$|[?#])/i;
+    const genericDownload = /скачать|открыть|документ|файл|загрузить|download|open|document/i;
     const candidates = links
       .map(x => {
         const target = new URL(x.url);
-        return { ...x, score: (keyword.test(x.text) ? 3 : 0) + (keyword.test(target.pathname + " " + target.search) ? 4 : 0) };
+        const file = fileLink.test(target.pathname + " " + target.search);
+        const score = (keyword.test(x.text) ? 3 : 0) + (keyword.test(target.pathname + " " + target.search) ? 4 : 0) + (file ? 6 : 0) + (genericDownload.test(x.text) ? 2 : 0);
+        return { ...x, score, file };
       })
+      // At deeper levels also follow document/download links even when the
+      // site uses an opaque filename and a generic "Download" anchor.
       .filter(x => x.score > 0 || depth === 0)
       .sort((a,b) => b.score - a.score)
-      .slice(0, 24);
+      .slice(0, 32);
     for (const candidate of candidates) {
       if (visited.has(candidate.url)) continue;
       visited.add(candidate.url);
