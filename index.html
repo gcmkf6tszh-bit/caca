@@ -971,8 +971,8 @@ function renderScheduleResult(data){
  const group=data.group||"";
  $("schedule-result-title").textContent=group?"Расписание группы "+group:"Найденное расписание";
  const rows=Array.isArray(data.tableRows)?data.tableRows:[];
- const clean=value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/\\s+/g," ").trim();
- const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\\s-]+/g,"");
+ const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
+ const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
  const wanted=norm(group),days=[];
  for(let i=0;i<rows.length;i++){
   const header=Array.isArray(rows[i])?rows[i].map(clean):[];
@@ -982,23 +982,23 @@ function renderScheduleResult(data){
   let dayLabel="";
   for(let j=i+1;j<rows.length;j++){
    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(clean);
-   if(cells.some(cell=>/^день\\s*нед/i.test(cell)))break;
+   if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
    const first=cells[0]||"";
-   if(/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i.test(first)&&/\\d{1,2}[.]\\d{1,2}/.test(first)){
+   if(/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i.test(first)&&/\d{1,2}[.]\d{1,2}/.test(first)){
     dayLabel=first;continue;
    }
    const pair=cells[1]||"";
-   if(!/^\\d{1,2}$/.test(pair))continue;
+   if(!/^\d{1,2}$/.test(pair))continue;
    const subject=cells[groupCol]||"";
    const room=cells[roomCol]||"";
-   if(!subject||/^\\d{1,2}[-:.]\\d{2}$/.test(subject)||/санитарная\\s+обработка/i.test(subject))continue;
+   if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
    let bucket=days[days.length-1];
    if(!bucket||bucket.label!==dayLabel){bucket={label:dayLabel||"Расписание",items:[]};days.push(bucket);}
    bucket.items.push({pair,subject,room});
   }
  }
  scheduleDays=days.map((day,index)=>{
-  const match=day.label.match(/(\\d{1,2})[.](\\d{1,2})(?:[.](\\d{4}))?/);
+  const match=day.label.match(/(\d{1,2})[.](\d{1,2})(?:[.](\d{4}))?/);
   const now=new Date();
   const year=match?.[3]?Number(match[3]):now.getFullYear();
   const key=match?[year,String(Number(match[2])).padStart(2,"0"),String(Number(match[1])).padStart(2,"0")].join("-"):"unknown-"+index;
