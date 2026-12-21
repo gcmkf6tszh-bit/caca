@@ -1062,12 +1062,16 @@ function renderScheduleResult(data){
    const pair=cells[1]||"";
    if(!/^[1-7]$/.test(pair))continue;
    pairRows++;
-   const subject=cells[groupCol]||"",room=cells[groupCol+1]||"";
-   if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
-   if(!/[А-Яа-яЁёA-Za-z]{2,}/.test(subject))continue;
+   const rawSubject=cells[groupCol]||"",room=cells[groupCol+1]||"";
+   if(!rawSubject||/^\d{1,2}[-:.]\d{2}$/.test(rawSubject)||/санитарная\s+обработка/i.test(rawSubject))continue;
+   if(!/[А-Яа-яЁёA-Za-z]{2,}/.test(rawSubject))continue;
+   // BPT places the teacher surname and initials in the same cell as the subject.
+   const teacherMatch=rawSubject.match(/\s+([А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?)$/);
+   const teacher=teacherMatch?teacherMatch[1].replace(/\s+/g," ").trim():"";
+   const subject=teacherMatch?rawSubject.slice(0,teacherMatch.index).trim():rawSubject;
    let day=days[days.length-1];
    if(!day||day.label!==dayLabel){day={label:dayLabel||"Дата не указана",key:scheduleDateKey(dayLabel),items:[]};days.push(day);}
-   day.items.push({pair,subject,room});
+   day.items.push({pair,subject,teacher,room});
   }
  }
  scheduleDays=days.filter(day=>day.items.length).sort((a,b)=>a.key.localeCompare(b.key));
@@ -1100,7 +1104,7 @@ function renderScheduleDayContent(){
   }
   return;
  }
- target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
+ target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
 }
 async function requestSchedule(){
  if(scheduleBusy)return;
@@ -2384,5 +2388,5 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 @media(max-width:600px){.game-launch-card.game-active .game-launch-art{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;max-height:88vw!important}}
 
 </style>
-</body>
+\n<style id="schedule-polish">\n#schedule-date-picker{margin-left:-4px;width:calc(100% + 4px)}\n</style>\n</body>
 </html>
