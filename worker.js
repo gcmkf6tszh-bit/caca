@@ -227,7 +227,18 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         parent.hash = "";
         if (!visited.has(parent.toString())) {
           visited.add(parent.toString());
-          return inspectSchedulePage(parent.toString(), group, depth + 1, visited);
+          try {
+            return await inspectSchedulePage(parent.toString(), group, depth + 1, visited);
+          } catch {}
+        }
+        // If a deep link is broken, also search from the site's root instead
+        // of stopping at a failed parent URL.
+        const root = new URL(parsed.origin + "/");
+        if (!visited.has(root.toString())) {
+          visited.add(root.toString());
+          try {
+            return await inspectSchedulePage(root.toString(), group, depth + 1, visited);
+          } catch {}
         }
       }
     }
