@@ -645,27 +645,34 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </section>
 <section class="page" id="page-schedule">
 <div class="section-head"><div><h2>Расписание</h2><div class="hint">Березниковский политехнический техникум · данные с официального сайта</div></div></div>
-<div class="card" id="schedule-form-card" style="display:grid;gap:12px;margin-top:12px">
- <div class="field"><label for="schedule-section">Отделение</label><select id="schedule-section" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="pkris">ПКРиС</option><option value="pssz">ПССЗ</option></select></div>
- <div class="field"><label for="schedule-group">Учебная группа</label><select id="schedule-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
- <div class="field"><label for="schedule-date-picker">Дата занятий</label><input id="schedule-date-picker" type="date"></div>
- <button class="primary-btn" id="schedule-connect" type="button">Показать расписание</button>
- <div class="notice" id="schedule-status">Получаем полный список групп непосредственно с сайта БПТ…</div>
-</div>
 <div class="question-tabs" id="schedule-subtabs" role="tablist" aria-label="Раздел расписания" style="margin-top:12px">
  <button class="question-tab active" type="button" data-schedule-tab="schedule" role="tab" aria-selected="true">Расписание</button>
  <button class="question-tab" type="button" data-schedule-tab="teachers" role="tab" aria-selected="false">Преподы</button>
 </div>
-<div class="card" id="schedule-teachers" style="margin-top:12px;display:none">
- <div class="post-title">Преподаватели</div>
- <div class="notice" id="schedule-teachers-caption">Список преподавателей и нагрузка за выбранную дату.</div>
- <div id="schedule-teachers-content"><div class="empty">Сначала загрузи расписание группы.</div></div>
+<div id="schedule-tab-schedule">
+ <div class="card" id="schedule-form-card" style="display:grid;gap:12px;margin-top:12px">
+  <div class="field"><label for="schedule-section">Отделение</label><select id="schedule-section" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="pkris">ПКРиС</option><option value="pssz">ПССЗ</option></select></div>
+  <div class="field"><label for="schedule-group">Учебная группа</label><select id="schedule-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
+  <div class="field"><label for="schedule-date-picker">Дата занятий</label><input id="schedule-date-picker" type="date"></div>
+  <button class="primary-btn" id="schedule-connect" type="button">Показать расписание</button>
+  <div class="notice" id="schedule-status">Получаем полный список групп непосредственно с сайта БПТ…</div>
+ </div>
+ <div class="card" id="schedule-results" style="margin-top:12px;display:none">
+  <div class="post-title" id="schedule-result-title">Расписание</div>
+  <div id="schedule-source-date" class="notice" style="margin:5px 0 12px"></div>
+  <div id="schedule-result-content"></div>
+  <button class="soft-btn" id="schedule-refresh" type="button" style="margin-top:12px">Обновить из источника</button>
+ </div>
 </div>
-<div class="card" id="schedule-results" style="margin-top:12px;display:none">
- <div class="post-title" id="schedule-result-title">Расписание</div>
- <div id="schedule-source-date" class="notice" style="margin:5px 0 12px"></div>
- <div id="schedule-result-content"></div>
- <button class="soft-btn" id="schedule-refresh" type="button" style="margin-top:12px">Обновить из источника</button>
+<div id="schedule-tab-teachers" hidden>
+ <div class="card" style="display:grid;gap:12px;margin-top:12px">
+  <div class="post-title">Преподаватели БПТ</div>
+  <div class="notice">Общий список по опубликованным расписаниям ПКРиС и ПССЗ. Выбирать или регистрировать группу не нужно.</div>
+  <div class="field"><label for="teachers-date-picker">Дата занятий</label><input id="teachers-date-picker" type="date"></div>
+  <button class="primary-btn" id="teachers-load" type="button">Показать преподавателей</button>
+  <div class="notice" id="teachers-status">Загрузи расписания отделений, чтобы собрать список преподавателей.</div>
+  <div id="schedule-teachers-content"></div>
+ </div>
 </div>
 <div class="notice" style="text-align:center;margin-top:12px">Источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> · <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>. Cabot не подменяет отсутствующие публикации вымышленными данными.</div>
 </section>
@@ -1096,23 +1103,70 @@ function renderScheduleResult(data){
  panel.style.display=activeScheduleTab==="schedule"?"block":"none";
  renderScheduleTeachers();
 }
+let allTeacherScheduleSections=[];
+function extractTeachersFromTables(sections,dateKey){
+ const teachers=new Map();
+ for(const section of sections||[]){
+  const rows=Array.isArray(section.tableRows)?section.tableRows:[];
+  for(let i=0;i<rows.length;i++){
+   const header=(Array.isArray(rows[i])?rows[i]:[]).map(value=>String(value||"").replace(/\\s+/g," ").trim());
+   if(!header.some(cell=>/^день\\s*нед/i.test(cell)))continue;
+   const groupCols=[];
+   for(let c=2;c<header.length;c++){
+    if(header[c]&&!/^(ауд|кабинет|преподаватель)/i.test(header[c]))groupCols.push(c);
+   }
+   let dayLabel="";
+   for(let j=i+1;j<rows.length;j++){
+    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/\\s+/g," ").trim());
+    if(cells.some(cell=>/^день\\s*нед/i.test(cell)))break;
+    const date=scheduleDateKey(cells.join(" "));
+    if(date)dayLabel=date;
+    if(dateKey&&dayLabel!==dateKey)continue;
+    const pair=Number(cells[1]||"");
+    if(!Number.isInteger(pair)||pair<1||pair>7)continue;
+    for(const col of groupCols){
+     const raw=String(cells[col]||"");
+     if(!raw||/^\\d{1,2}[-:.]\\d{2}$/.test(raw)||/санитарная\\s+обработка/i.test(raw))continue;
+     const match=raw.match(/\\s+([А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$)/);
+     if(!match)continue;
+     const name=match[1].replace(/\\s+/g," ").trim();
+     if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),sections:new Set(),groups:new Set()});
+     const item=teachers.get(name);item.pairs.add(pair);item.sections.add(section.label);if(header[col])item.groups.add(header[col]);
+    }
+   }
+  }
+ }
+ return [...teachers.values()].map(item=>({name:item.name,count:item.pairs.size,start:Math.min(...item.pairs),end:Math.max(...item.pairs),sections:[...item.sections],groups:[...item.groups]})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+}
+async function loadAllTeachers(){
+ const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
+ if(button)button.disabled=true;
+ if(status)status.textContent="Загружаем расписания обоих отделений БПТ…";
+ if(host)host.innerHTML="";
+ try{
+  const date=picker?.value||todayScheduleISO();
+  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{headers:{"x-telegram-init-data":telegramInitData},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  allTeacherScheduleSections=Array.isArray(data.sections)?data.sections:[];
+  const successful=allTeacherScheduleSections.filter(section=>section.ok);
+  const teachers=extractTeachersFromTables(successful,date);
+  const failed=allTeacherScheduleSections.filter(section=>!section.ok);
+  if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+".";
+  if(host)host.innerHTML=teachers.length?'<div style="display:grid;gap:8px;margin-top:12px">'+teachers.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+escapeHtml(item.sections.join(" · "))+'</div></article>').join("")+'</div>':'<div class="empty">В опубликованных таблицах на эту дату не удалось распознать преподавателей. Проверь дату и доступность расписаний БПТ.</div>';
+ }catch(error){if(status)status.textContent="Не удалось загрузить общий список преподавателей: "+(error.message||"ошибка загрузки")+".";
+ }finally{if(button)button.disabled=false;}
+}
 function renderScheduleTeachers(){
  const host=$("schedule-teachers-content"),caption=$("schedule-teachers-caption");
- if(!host)return;
+ if(!host||!caption)return;
  const day=scheduleDays.find(item=>item.key===selectedScheduleDay);
- if(!day){if(caption)caption.textContent="Преподаватели появятся после загрузки расписания на выбранную дату.";host.innerHTML='<div class="empty">Нет загруженных занятий на выбранную дату.</div>';return;}
+ if(!day){caption.textContent="Преподаватели этой группы на выбранную дату.";host.innerHTML='<div class="empty">Нет загруженных занятий на выбранную дату.</div>';return;}
  const teachers=new Map();
- for(const item of day.items){
-  const name=String(item.teacher||"").replace(/\s+/g," ").trim();
-  if(!name)continue;
-  const pair=Number(item.pair);
-  if(!Number.isInteger(pair))continue;
-  if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair});
-  const entry=teachers.get(name);entry.pairs.add(pair);entry.start=Math.min(entry.start,pair);entry.end=Math.max(entry.end,pair);
- }
+ for(const item of day.items){const name=String(item.teacher||"").replace(/\\s+/g," ").trim();if(!name)continue;const pair=Number(item.pair);if(!Number.isInteger(pair))continue;if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair});const entry=teachers.get(name);entry.pairs.add(pair);entry.start=Math.min(entry.start,pair);entry.end=Math.max(entry.end,pair);}
  const entries=[...teachers.values()].sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name,"ru"));
- if(caption)caption.textContent="Группа "+($("schedule-group")?.value||"")+" · "+formatScheduleDate(day.key)+". Показаны все преподаватели, найденные в расписании этой группы на выбранную дату.";
- host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.pairs.size+' '+(item.pairs.size===1?'пара':item.pairs.size<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара</div></article>').join("")+'</div>':'<div class="empty">В строках расписания не удалось распознать ФИО преподавателей. Проверь официальную таблицу БПТ: формат записи преподавателя может отличаться.</div>';
+ caption.textContent="Только выбранная группа · "+formatScheduleDate(day.key)+".";
+ host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.pairs.size+' пар · начало — '+item.start+' пара · конец — '+item.end+' пара</div></article>').join("")+'</div>':'<div class="empty">Не удалось распознать преподавателей этой группы.</div>';
 }
 function renderScheduleDayContent(){
  const target=$("schedule-result-content");
@@ -1169,7 +1223,7 @@ async function requestSchedule(){
   setScheduleStatus("Не удалось получить подтверждённое расписание: "+(error.message||"ошибка загрузки")+".");
  }finally{scheduleBusy=false;buttons.forEach(button=>button.disabled=false);}
 }
-$("schedule-connect")?.addEventListener("click",requestSchedule);
+$("schedule-connect")?.addEventListener("click",requestSchedule);\n$("teachers-load")?.addEventListener("click",loadAllTeachers);\nif($("teachers-date-picker"))$("teachers-date-picker").value=todayScheduleISO();
 $("schedule-refresh")?.addEventListener("click",requestSchedule);
 $("schedule-section")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-section",$("schedule-section").value);}catch{}
@@ -1188,13 +1242,11 @@ $("schedule-date-picker")?.addEventListener("change",()=>{
 });
 document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEventListener("click",()=>{
  activeScheduleTab=button.dataset.scheduleTab==="teachers"?"teachers":"schedule";
- document.querySelectorAll("[data-schedule-tab]").forEach(tab=>{
-  const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));
- });
- const teachers=$("schedule-teachers"),results=$("schedule-results");
- if(teachers)teachers.style.display=activeScheduleTab==="teachers"?"block":"none";
- if(results&&scheduleDays.length)results.style.display=activeScheduleTab==="schedule"?"block":"none";
- if(activeScheduleTab==="teachers")renderScheduleTeachers();
+ document.querySelectorAll("[data-schedule-tab]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
+ const schedulePanel=$("schedule-tab-schedule"),teachersPanel=$("schedule-tab-teachers");
+ if(schedulePanel)schedulePanel.hidden=activeScheduleTab!=="schedule";
+ if(teachersPanel)teachersPanel.hidden=activeScheduleTab!=="teachers";
+ if(activeScheduleTab==="teachers"&&!allTeacherScheduleSections.length)loadAllTeachers();
 }));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
