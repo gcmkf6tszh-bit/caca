@@ -103,6 +103,27 @@ async function requireDb(env) {
   if (!env.DB) return json({ error: "database_not_configured", diagnostic: "D1 binding DB is missing" }, 503);
   return null;
 }
+async function ensurePhotoTables(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS photos (
+    id TEXT PRIMARY KEY,
+    author_telegram_id TEXT NOT NULL,
+    caption TEXT NOT NULL DEFAULT '',
+    object_key TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'published',
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY(author_telegram_id) REFERENCES profiles(telegram_id)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_photos_created ON photos(status, created_at DESC)").run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS photo_likes (
+    photo_id TEXT NOT NULL,
+    telegram_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY(photo_id, telegram_id),
+    FOREIGN KEY(photo_id) REFERENCES photos(id) ON DELETE CASCADE,
+    FOREIGN KEY(telegram_id) REFERENCES profiles(telegram_id)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_likes_photo ON photo_likes(photo_id)").run();
+}
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -207,6 +228,7 @@ async function handleApi(request, env) {
       // Automatically create/update the sender profile so Telegram DM photos
       // can be published to the website feed without a prior website login.
       await ensureProfile(env.DB, incoming.from);
+      await ensurePhotoTables(env.DB);
       console.warn("cabot_photo_storage_config", { botTokenPresent: Boolean(env.BOT_TOKEN), photoStorageChatIdPresent: Boolean(env.PHOTO_STORAGE_CHAT_ID) });
       if (!env.BOT_TOKEN) {
         await reply("Бот временно недоступен. Попробуй позже.");
