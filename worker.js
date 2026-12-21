@@ -712,8 +712,8 @@ async function handleApi(request, env) {
     ];
     const normalize = value => String(value || "").toLocaleUpperCase("ru")
       .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
-      .replace(/[.\\s\\-—–]+/g, "");
-    const groupCode = value => /^[А-ЯЁA-Z]{2,6}\\d{2,4}$/.test(normalize(value));
+      .replace(/[.\s\-—–]+/g, "");
+    const groupCode = value => /^[А-ЯЁA-Z]{2,6}\d{2,4}$/.test(normalize(value));
     const sections = [];
     for (const source of sources) {
       let inspected;
@@ -727,13 +727,13 @@ async function handleApi(request, env) {
       for (const row of (inspected.tableRows || [])) {
         const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
         for (const raw of cells) {
-          const value = raw.replace(/\\s+/g, " ").trim();
+          const value = raw.replace(/\s+/g, " ").trim();
           if (!value || !/[-—–]/.test(value)) continue;
           const parts = value.split("/");
           const base = parts[0].trim();
           if (!groupCode(base)) continue;
           const add = candidate => {
-            const canonical = candidate.toLocaleUpperCase("ru").replace(/\\s*[—–-]\\s*/g, "-").replace(/\\s+/g, "");
+            const canonical = candidate.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
             const key = normalize(canonical);
             if (groupCode(canonical) && !groups.has(key)) groups.set(key, canonical);
           };
@@ -741,11 +741,11 @@ async function handleApi(request, env) {
           for (const partRaw of parts.slice(1)) {
             const part = partRaw.trim();
             if (groupCode(part)) add(part);
-            else if (/^\\d{1,2}$/.test(part)) add(base.replace(/\\d{1,2}$/, part));
+            else if (/^\d{1,2}$/.test(part)) add(base.replace(/\d$/, part));
           }
         }
         const rowText = cells.join(" ");
-        const match = rowText.match(/(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{2,4})|(\\d{4})-(\\d{2})-(\\d{2})/);
+        const match = rowText.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
         if (match) {
           let year = Number(match[3] || match[4]);
           if (year < 100) year += 2000;
