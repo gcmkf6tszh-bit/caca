@@ -465,10 +465,12 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => normalizeGroup(line).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
-  const tableMatch = tableRows.findIndex(cells => cells.some(cell => {
-    const normalizedCell = normalizeGroup(cell);
-    return normalizedCell === normalizedGroup || (normalizedGroup.length >= 3 && normalizedCell.includes(normalizedGroup));
-  }));
+  const tableMatch = !normalizedGroup
+    ? (tableRows.length ? 0 : -1)
+    : tableRows.findIndex(cells => cells.some(cell => {
+        const normalizedCell = normalizeGroup(cell);
+        return normalizedCell === normalizedGroup || (normalizedGroup.length >= 3 && normalizedCell.includes(normalizedGroup));
+      }));
   if (tableMatch >= 0) {
     // Keep the full set of dated timetable tables; the browser selects only
     // the requested group's subject and adjacent classroom columns.
@@ -711,16 +713,15 @@ async function handleApi(request, env) {
     const dates = [];
     for (const row of (inspected.tableRows || [])) {
       const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
-      const headerText = cells.join(" ").toLocaleLowerCase("ru").replace(/\s+/g, " ");
-      const header = /день/.test(headerText) && /нед/.test(headerText) && /пар/.test(headerText);
-      if (header) {
-        for (const raw of cells.slice(2)) {
-          const value = raw.trim();
-          const normalized = normalize(value);
-          if (!/[-—–]/.test(value) || !/^[А-ЯЁA-Z]{2,5}\d{2}(?:\d{1,2})?$/.test(normalized)) continue;
-          const canonical = value.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
-          if (!groups.has(normalized)) groups.set(normalized, canonical);
-        }
+      // Group labels are sometimes split into separate rows/cells by the
+      // source CMS, so do not require a complete "day/week/pair" header row.
+      // Collect only cells that look like an official group code.
+      for (const raw of cells) {
+        const value = raw.trim();
+        const normalized = normalize(value);
+        if (!/[-—–]/.test(value) || !/^[А-ЯЁA-Z]{2,5}\d{2}(?:\d{1,2})?$/.test(normalized)) continue;
+        const canonical = value.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
+        if (!groups.has(normalized)) groups.set(normalized, canonical);
       }
       const rowText = cells.join(" ");
       const match = rowText.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
