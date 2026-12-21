@@ -722,7 +722,7 @@ async function handleApi(request, env) {
         }
       }
       const lead = cells.slice(0, 2).filter(Boolean).join(" ");
-      const match = lead.match(/(\d{1,2})[.\\/-](\d{1,2})[.\\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
+      const match = lead.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
       if (match) {
         let year = Number(match[3] || match[4]);
         if (year < 100) year += 2000;
