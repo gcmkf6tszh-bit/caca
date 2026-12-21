@@ -1109,16 +1109,16 @@ function extractTeachersFromTables(sections,dateKey){
  for(const section of sections||[]){
   const rows=Array.isArray(section.tableRows)?section.tableRows:[];
   for(let i=0;i<rows.length;i++){
-   const header=(Array.isArray(rows[i])?rows[i]:[]).map(value=>String(value||"").replace(/\\s+/g," ").trim());
-   if(!header.some(cell=>/^день\\s*нед/i.test(cell)))continue;
+   const header=(Array.isArray(rows[i])?rows[i]:[]).map(value=>String(value||"").replace(/\s+/g," ").trim());
+   if(!header.some(cell=>/^день\s*нед/i.test(cell)))continue;
    const groupCols=[];
    for(let c=2;c<header.length;c++){
     if(header[c]&&!/^(ауд|кабинет|преподаватель)/i.test(header[c]))groupCols.push(c);
    }
    let dayLabel="";
    for(let j=i+1;j<rows.length;j++){
-    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/\\s+/g," ").trim());
-    if(cells.some(cell=>/^день\\s*нед/i.test(cell)))break;
+    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim());
+    if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
     const date=scheduleDateKey(cells.join(" "));
     if(date)dayLabel=date;
     if(dateKey&&dayLabel!==dateKey)continue;
@@ -1126,10 +1126,10 @@ function extractTeachersFromTables(sections,dateKey){
     if(!Number.isInteger(pair)||pair<1||pair>7)continue;
     for(const col of groupCols){
      const raw=String(cells[col]||"");
-     if(!raw||/^\\d{1,2}[-:.]\\d{2}$/.test(raw)||/санитарная\\s+обработка/i.test(raw))continue;
-     const match=raw.match(/\\s+([А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$)/);
+     if(!raw||/^\d{1,2}[-:.]\d{2}$/.test(raw)||/санитарная\s+обработка/i.test(raw))continue;
+     const match=raw.match(/\s+([А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$)/);
      if(!match)continue;
-     const name=match[1].replace(/\\s+/g," ").trim();
+     const name=match[1].replace(/\s+/g," ").trim();
      if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),sections:new Set(),groups:new Set()});
      const item=teachers.get(name);item.pairs.add(pair);item.sections.add(section.label);if(header[col])item.groups.add(header[col]);
     }
@@ -1163,7 +1163,7 @@ function renderScheduleTeachers(){
  const day=scheduleDays.find(item=>item.key===selectedScheduleDay);
  if(!day){caption.textContent="Преподаватели этой группы на выбранную дату.";host.innerHTML='<div class="empty">Нет загруженных занятий на выбранную дату.</div>';return;}
  const teachers=new Map();
- for(const item of day.items){const name=String(item.teacher||"").replace(/\\s+/g," ").trim();if(!name)continue;const pair=Number(item.pair);if(!Number.isInteger(pair))continue;if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair});const entry=teachers.get(name);entry.pairs.add(pair);entry.start=Math.min(entry.start,pair);entry.end=Math.max(entry.end,pair);}
+ for(const item of day.items){const name=String(item.teacher||"").replace(/\s+/g," ").trim();if(!name)continue;const pair=Number(item.pair);if(!Number.isInteger(pair))continue;if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair});const entry=teachers.get(name);entry.pairs.add(pair);entry.start=Math.min(entry.start,pair);entry.end=Math.max(entry.end,pair);}
  const entries=[...teachers.values()].sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name,"ru"));
  caption.textContent="Только выбранная группа · "+formatScheduleDate(day.key)+".";
  host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.pairs.size+' пар · начало — '+item.start+' пара · конец — '+item.end+' пара</div></article>').join("")+'</div>':'<div class="empty">Не удалось распознать преподавателей этой группы.</div>';
