@@ -9,7 +9,7 @@ function json(data, status = 200) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "access-control-allow-origin": "*",
-      "access-control-allow-headers": "content-type, x-telegram-init-data",
+      "access-control-allow-headers": "content-type, x-telegram-init-data, cache-control",
       "vary": "Origin"
     }
   });
@@ -539,7 +539,7 @@ async function handleApi(request, env) {
     return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-      "access-control-allow-headers": "content-type, x-telegram-init-data",
+      "access-control-allow-headers": "content-type, x-telegram-init-data, cache-control",
       "access-control-max-age": "86400", "vary": "Origin"
     }});
   }
