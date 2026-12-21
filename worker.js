@@ -140,18 +140,27 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
   const length = Number(response.headers.get("content-length") || 0);
   if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
-  const rows = [], links = [];
-  let activeRow = null, bodyText = "";
+  const rows = [], tableRows = [], links = [];
+  let activeRow = null, currentCell = null, currentCells = [], bodyText = "";
   const transformed = new HTMLRewriter()
     .on("tr", {
       element(el) {
         activeRow = "";
+        currentCells = [];
         el.onEndTag(() => {
-          if (activeRow !== null && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim());
-          activeRow = null;
+          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\\s+/g, " ").trim());
+          if (currentCells.length) tableRows.push(currentCells.map(cell => cell.replace(/\\s+/g, " ").trim()));
+          activeRow = null; currentCell = null; currentCells = [];
         });
       },
       text(chunk) { if (activeRow !== null && activeRow.length < 1500) activeRow += chunk.text; }
+    })
+    .on("td, th", {
+      element(el) {
+        currentCell = "";
+        el.onEndTag(() => { if (currentCell !== null) currentCells.push(currentCell); currentCell = null; });
+      },
+      text(chunk) { if (currentCell !== null && currentCell.length < 800) currentCell += chunk.text; }
     })
     .on("body", { text(chunk) { if (bodyText.length < 120000) bodyText += chunk.text; } })
     .on("a", {
@@ -172,7 +181,9 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const matchedIndexes = rows.map((row, i) => row.toLocaleLowerCase("ru").replace(/\s+/g, " ").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => line.toLocaleLowerCase("ru").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
-  let resultRows = [];
+  let resultRows = [], resultTableRows = [];
+  const tableMatch = tableRows.findIndex(cells => cells.some(cell => cell.toLocaleLowerCase("ru").replace(/\\s+/g," ").includes(normalizedGroup)));
+  if (tableMatch >= 0) resultTableRows = tableRows.slice(Math.max(0, tableMatch - 1), Math.min(tableRows.length, tableMatch + 45));
   if (matchedIndexes.length) {
     const indexes = new Set();
     for (const i of matchedIndexes) for (let j = Math.max(0, i - 2); j <= Math.min(rows.length - 1, i + 12); j++) indexes.add(j);
@@ -192,7 +203,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     }
   }
   if (!resultRows.length) throw new Error("group_not_found");
-  return { rows: resultRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
+  return { rows: resultRows, tableRows: resultTableRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
 }
 
 async function handleApi(request, env) {
