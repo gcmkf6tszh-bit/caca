@@ -935,7 +935,7 @@ function switchPage(name){
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  if(name==="activity")switchMomentTab("moments");
- if(name==="schedule")loadScheduleGroups();
+ if(name==="schedule")loadScheduleGroups(true);
  window.scrollTo({top:0,behavior:"smooth"})
 }
 
