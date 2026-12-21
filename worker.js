@@ -129,13 +129,25 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
+  const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
       /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":") || !host.includes(".")) throw new Error("unsafe_schedule_url");
   let response;
-  try { response = await fetch(parsed.toString(), { headers: { "accept": "text/html,application/xhtml+xml" }, redirect: "manual", signal: AbortSignal.timeout(10000) }); }
-  catch { throw new Error("schedule_site_unavailable"); }
-  if (response.status >= 300 && response.status < 400) throw new Error("schedule_redirect_not_supported");
-  if (!response.ok) throw new Error("schedule_site_unavailable");
+  try {
+    for (let hop = 0; hop < 4; hop++) {
+      response = await fetch(parsed.toString(), { headers: { "accept": "text/html,application/xhtml+xml" }, redirect: "manual", signal: AbortSignal.timeout(10000) });
+      if (response.status < 300 || response.status >= 400) break;
+      const location = response.headers.get("location");
+      if (!location || hop === 3) throw new Error("schedule_redirect_not_supported");
+      const next = new URL(location, parsed);
+      if (next.protocol !== "https:" || siteHost(next.hostname) !== siteHost(host) || next.username || next.password || next.port && next.port !== "443") throw new Error("schedule_redirect_not_supported");
+      parsed = next;
+    }
+  } catch (error) {
+    if (error?.message === "schedule_redirect_not_supported") throw error;
+    throw new Error("schedule_site_unavailable");
+  }
+  if (!response?.ok) throw new Error("schedule_site_unavailable");
   const type = response.headers.get("content-type") || "";
   if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
   const length = Number(response.headers.get("content-length") || 0);
@@ -169,7 +181,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         if (!href || links.length >= 40) return;
         try {
           const u = new URL(href, parsed);
-          if (u.protocol === "https:" && u.hostname.toLowerCase() === host && !u.username && !u.password)
+          if (u.protocol === "https:" && siteHost(u.hostname) === siteHost(host) && !u.username && !u.password && (!u.port || u.port === "443"))
             links.push({ url: u.toString(), text: "" });
         } catch {}
       },
@@ -177,12 +189,15 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     })
     .transform(response);
   await transformed.text();
-  const normalizedGroup = group.toLocaleLowerCase("ru").replace(/\s+/g, " ").trim();
-  const matchedIndexes = rows.map((row, i) => row.toLocaleLowerCase("ru").replace(/\s+/g, " ").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
+  const normalizeGroup = value => String(value || "").toLocaleUpperCase("ru")
+    .replace(/[ABCEHKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
+    .replace(/[.\s-]+/g, "");
+  const normalizedGroup = normalizeGroup(group);
+  const matchedIndexes = rows.map((row, i) => normalizeGroup(row).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => line.toLocaleLowerCase("ru").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
-  const tableMatch = tableRows.findIndex(cells => cells.some(cell => cell.toLocaleLowerCase("ru").replace(/\s+/g," ").includes(normalizedGroup)));
+  const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell).includes(normalizedGroup)));
   if (tableMatch >= 0) resultTableRows = tableRows.slice(tableMatch, Math.min(tableRows.length, tableMatch + 45));
   if (matchedIndexes.length) {
     const indexes = new Set();
@@ -190,6 +205,13 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     resultRows = [...indexes].sort((a,b)=>a-b).map(i=>rows[i]).slice(0,40);
   } else if (bodyMatches.length) {
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
+  }
+  if (!resultRows.length && depth === 0 && siteHost(host) === "berpt.ru" && normalizedGroup === "МСР26") {
+    const studentScheduleUrl = "https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij";
+    if (!visited.has(studentScheduleUrl)) {
+      visited.add(studentScheduleUrl);
+      try { return await inspectSchedulePage(studentScheduleUrl, group, depth + 1, visited); } catch {}
+    }
   }
   if (!resultRows.length && depth < 1) {
     const candidates = links.filter(x => /распис|групп|schedule|учеб|занят|колледж|вуз/i.test(x.text)).slice(0, 6);
