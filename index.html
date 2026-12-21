@@ -654,7 +654,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card" id="schedule-results" style="margin-top:12px;display:none">
  <button class="soft-btn" id="schedule-edit" type="button" style="margin-bottom:12px">Изменить</button>
  <div class="post-title" id="schedule-result-title">Найденное расписание</div>
- <div id="schedule-result-content"></div>
+ <div id="schedule-result-content"></div>\n <div id="schedule-day-picker" style="display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin" aria-label="Выбор дня расписания"></div>
  <button class="soft-btn" id="schedule-refresh" type="button" style="margin-top:12px">Обновить расписание</button>
  <button class="soft-btn" id="schedule-disconnect" type="button" style="margin:12px 0 0 8px">Отключить</button>
 </div>
@@ -941,14 +941,38 @@ function switchPage(name){
 
 let scheduleBusy=false;
 function setScheduleStatus(message){$("schedule-status").textContent=message}
+let scheduleDays = [];
+let selectedScheduleDay = "";
+function renderScheduleDaySelection(){
+ const nav=$("schedule-day-picker");
+ if(!nav)return;
+ if(!scheduleDays.length){nav.innerHTML="";nav.style.display="none";return;}
+ nav.style.display="flex";
+ nav.innerHTML=scheduleDays.map(day=>{
+  const active=day.key===selectedScheduleDay;
+  const label=day.key===todayScheduleKey()?"Сегодня":day.key===relativeScheduleKey(-1)?"Вчера":day.key===relativeScheduleKey(1)?"Завтра":day.shortLabel;
+  return '<button type="button" data-schedule-day="'+escapeHtml(day.key)+'" aria-pressed="'+active+'" class="soft-btn" style="white-space:nowrap;flex:0 0 auto;'+(active?'background:var(--soft);border-color:var(--accent);font-weight:800;':'')+'">'+escapeHtml(label)+'</button>';
+ }).join("");
+}
+function todayScheduleKey(offset=0){
+ const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+function relativeScheduleKey(offset){return todayScheduleKey(offset)}
+function renderScheduleDayContent(){
+ const target=$("schedule-result-content");
+ const day=scheduleDays.find(x=>x.key===selectedScheduleDay);
+ if(!day){target.innerHTML='<div class="empty">На странице нет расписания на выбранный день.</div>';return;}
+ target.innerHTML='<section style="margin:0 0 14px"><div style="font-size:13px;font-weight:800;margin:0 0 8px">'+escapeHtml(day.label)+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 27px;height:27px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.35;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--soft)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div></section>';
+}
 function renderScheduleResult(data){
  const panel=$("schedule-results"),form=$("schedule-form-card"),target=$("schedule-result-content");
  panel.style.display="block";if(form)form.style.display="none";
  const group=data.group||"";
  $("schedule-result-title").textContent=group?"Расписание группы "+group:"Найденное расписание";
  const rows=Array.isArray(data.tableRows)?data.tableRows:[];
- const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
- const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+ const clean=value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/\\s+/g," ").trim();
+ const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\\s-]+/g,"");
  const wanted=norm(group),days=[];
  for(let i=0;i<rows.length;i++){
   const header=Array.isArray(rows[i])?rows[i].map(clean):[];
@@ -958,30 +982,44 @@ function renderScheduleResult(data){
   let dayLabel="";
   for(let j=i+1;j<rows.length;j++){
    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(clean);
-   if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
+   if(cells.some(cell=>/^день\\s*нед/i.test(cell)))break;
    const first=cells[0]||"";
-   if(/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i.test(first)&&/\d{1,2}[.]\d{1,2}/.test(first)){
+   if(/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i.test(first)&&/\\d{1,2}[.]\\d{1,2}/.test(first)){
     dayLabel=first;continue;
    }
    const pair=cells[1]||"";
-   if(!/^\d{1,2}$/.test(pair))continue;
+   if(!/^\\d{1,2}$/.test(pair))continue;
    const subject=cells[groupCol]||"";
    const room=cells[roomCol]||"";
-   if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject))continue;
-   if(/санитарная\s+обработка/i.test(subject))continue;
+   if(!subject||/^\\d{1,2}[-:.]\\d{2}$/.test(subject)||/санитарная\\s+обработка/i.test(subject))continue;
    let bucket=days[days.length-1];
    if(!bucket||bucket.label!==dayLabel){bucket={label:dayLabel||"Расписание",items:[]};days.push(bucket);}
    bucket.items.push({pair,subject,room});
   }
  }
- if(days.length){
-  target.innerHTML=days.map(day=>'<section style="margin:0 0 14px"><div style="font-size:13px;font-weight:800;margin:0 0 8px">'+escapeHtml(day.label)+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 27px;height:27px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.35;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--soft)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div></section>').join("");
+ scheduleDays=days.map((day,index)=>{
+  const match=day.label.match(/(\\d{1,2})[.](\\d{1,2})(?:[.](\\d{4}))?/);
+  const now=new Date();
+  const year=match?.[3]?Number(match[3]):now.getFullYear();
+  const key=match?[year,String(Number(match[2])).padStart(2,"0"),String(Number(match[1])).padStart(2,"0")].join("-"):"unknown-"+index;
+  const shortLabel=match?String(Number(match[1])).padStart(2,"0")+"."+String(Number(match[2])).padStart(2,"0"):day.label;
+  return {...day,key,shortLabel};
+ });
+ if(scheduleDays.length){
+  const today=relativeScheduleKey(0);
+  selectedScheduleDay=scheduleDays.some(d=>d.key===today)?today:scheduleDays.find(d=>d.key===relativeScheduleKey(1))?.key||scheduleDays[0].key;
+  renderScheduleDaySelection();renderScheduleDayContent();
  }else{
+  scheduleDays=[];selectedScheduleDay="";renderScheduleDaySelection();
   const fallback=Array.isArray(data.rows)?data.rows:[];
-  target.innerHTML=fallback.length?'<div class="empty">Группа найдена, но в таблице не удалось разобрать колонки предметов и аудиторий. Проверь, что ссылка ведёт на расписание для студентов.</div>':'<div class="empty">На странице не удалось найти таблицу с этой группой.</div>';
+  target.innerHTML=fallback.length?'<div class="empty">Группа найдена, но не удалось разобрать занятия. Проверь, что ссылка ведёт на расписание для студентов.</div>':'<div class="empty">На странице не удалось найти таблицу с этой группой.</div>';
  }
- // Hide the institution navigation menu; only timetable entries belong here.
+ // Only timetable data is displayed; institution navigation is omitted.
 }
+$("schedule-day-picker")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-schedule-day]");if(!button)return;
+ selectedScheduleDay=button.dataset.scheduleDay;renderScheduleDaySelection();renderScheduleDayContent();
+});
 async function requestSchedule(method="GET"){
  if(scheduleBusy)return;scheduleBusy=true;
  const button=$("schedule-connect");if(button)button.disabled=true;
