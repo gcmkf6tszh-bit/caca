@@ -124,6 +124,28 @@ async function ensurePhotoTables(db) {
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_likes_photo ON photo_likes(photo_id)").run();
 }
+async function extractPdfText(buffer) {
+ const bytes=new Uint8Array(buffer);let raw="";
+ for(let i=0;i<bytes.length;i+=32768)raw+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ if(!raw.startsWith("%PDF-"))throw new Error("unsupported_page");
+ const objects=[...raw.matchAll(/(\d+)\s+\d+\s+obj([\s\S]*?)endobj/g)].map(m=>m[2]),maps=[];
+ for(const body of objects)if(body.includes("begincmap")){
+  const map=new Map();
+  for(const b of body.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))for(const p of b[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi))map.set(parseInt(p[1],16),String.fromCharCode(...(p[2].match(/.{4}/g)||[]).map(x=>parseInt(x,16))));
+  for(const b of body.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))for(const p of b[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)){const a=parseInt(p[1],16),z=parseInt(p[2],16),v=parseInt(p[3],16);if(z-a<4096)for(let n=a;n<=z;n++)map.set(n,String.fromCharCode(v+n-a));}
+  maps.push(map);
+ }
+ const decode=(hex,map)=>{const s=hex.replace(/\s/g,"");let out="";for(let i=0;i<s.length;){let ok=false;for(const n of [4,2,1]){const p=s.slice(i,i+n*2);if(p.length!==n*2)continue;const c=parseInt(p,16);if(map?.has(c)){out+=map.get(c);i+=n*2;ok=true;break;}}if(!ok){const c=parseInt(s.slice(i,i+2),16);out+=c>=32&&c<127?String.fromCharCode(c):" ";i+=2;}}return out;};
+ const chunks=[];
+ for(const body of objects){const p=body.indexOf("stream");if(p<0)continue;const dict=body.slice(0,p);let stream=body.slice(p+6).replace(/^\r?\n/,"");const end=stream.indexOf("endstream");if(end<0)continue;let data=stream.slice(0,end).replace(/[\r\n]+$/,"");
+  if(/\/FlateDecode/.test(dict)){try{const input=Uint8Array.from(data,c=>c.charCodeAt(0)),ds=new DecompressionStream("deflate"),ab=await new Response(new Blob([input]).stream().pipeThrough(ds)).arrayBuffer(),a=new Uint8Array(ab);data="";for(let i=0;i<a.length;i+=32768)data+=String.fromCharCode(...a.subarray(i,i+32768));}catch{continue;}}
+  if(!/\bBT\b/.test(data))continue;let out="";
+  for(const m of data.matchAll(/<([0-9a-f\s]+)>\s*Tj|\[((?:[\s\S])*?)\]\s*TJ|\(([^)]*)\)\s*Tj/gi)){if(m[1])out+=decode(m[1],maps[0])+" ";else if(m[2])for(const x of m[2].matchAll(/<([0-9a-f\s]+)>/gi))out+=decode(x[1],maps[0]);else if(m[3])out+=m[3]+" ";}
+  if(out.trim())chunks.push(out.replace(/\s+/g," ").trim());
+ }
+ const text=chunks.join("\n").slice(0,100000);if(!text.trim())throw new Error("pdf_text_unavailable");return text;
+}
+
 async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()) {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
@@ -151,8 +173,16 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   }
   if (!response?.ok) throw new Error("schedule_site_unavailable");
   const type = response.headers.get("content-type") || "";
-  if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
   const length = Number(response.headers.get("content-length") || 0);
+  if (length > 5 * 1024 * 1024) throw new Error("schedule_page_too_large");
+  if (type.includes("application/pdf") || parsed.pathname.toLowerCase().endsWith(".pdf")) {
+    let pdfText;
+    try { pdfText = await extractPdfText(await response.arrayBuffer()); } catch (error) { throw new Error(error?.message === "pdf_text_unavailable" ? "pdf_text_unavailable" : "unsupported_page"); }
+    const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+    if (!norm(pdfText).includes(norm(group))) throw new Error("group_not_found");
+    return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
+  }
+  if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
   if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
   const rows = [], tableRows = [], links = [];
   let activeRow = null, currentCell = null, currentCells = [], bodyText = "", activeAnchor = null;
