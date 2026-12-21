@@ -1050,11 +1050,11 @@ let schedulePreferences={};
 let scheduleCacheByInstitution={};
 function readScheduleStorage(){
  try{schedulePreferences=JSON.parse(localStorage.getItem("cabot-schedule-groups-v1")||"{}")||{};}catch{schedulePreferences={};}
- try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v3")||"{}")||{};}catch{scheduleCacheByInstitution={};}
+ try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v4")||"{}")||{};}catch{scheduleCacheByInstitution={};}
 }
 function saveScheduleStorage(){
  try{localStorage.setItem("cabot-schedule-groups-v1",JSON.stringify(schedulePreferences));}catch{}
- try{localStorage.setItem("cabot-schedule-cache-v3",JSON.stringify(scheduleCacheByInstitution));}catch{}
+ try{localStorage.setItem("cabot-schedule-cache-v4",JSON.stringify(scheduleCacheByInstitution));}catch{}
 }
 function normalizeScheduleGroup(value){
  return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
@@ -1174,7 +1174,7 @@ function renderScheduleResult(data){
  });
  scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));
  const currentPicker=$("schedule-date-picker");
- if(!selectedScheduleDay)selectedScheduleDay=(currentPicker&&currentPicker.value)||scheduleDays[0]?.key||todayScheduleKey();
+ selectedScheduleDay=data.requestedDate||(currentPicker&&currentPicker.value)||selectedScheduleDay||todayScheduleKey();
  if(currentPicker)currentPicker.value=selectedScheduleDay;
  renderScheduleDaySelection();renderScheduleDayContent();
  if(!days.length){
@@ -1200,6 +1200,7 @@ async function requestSchedule(){
  schedulePreferences[activeScheduleInstitution]=group;saveScheduleStorage();
  try{
   const selectedDate=$("schedule-date-picker")?.value||selectedScheduleDay||todayScheduleKey();
+  selectedScheduleDay=selectedDate;
   let sourceUrl=scheduleInstitutions[activeScheduleInstitution].url;
   if(activeScheduleInstitution==="tspk"){
    const date=new Date(selectedDate+"T12:00:00"),weekday=date.getDay()||7;
@@ -1212,6 +1213,7 @@ async function requestSchedule(){
    const messages={group_not_found:"Такую группу не удалось найти в расписании. Проверь написание группы.",tspk_schedule_date_not_published:"На сайте ТСПК пока нет опубликованного PDF-расписания на выбранную дату.",unsupported_page:"Формат расписания этого учреждения пока не поддерживается.",pdf_text_unavailable:"Не удалось извлечь текст из PDF.",spreadsheet_unreadable:"Не удалось прочитать таблицу расписания.",schedule_site_unavailable:"Сайт учебного заведения сейчас недоступен для Cabot.",schedule_redirect_not_supported:"Источник перенаправляет на другой сайт, и Cabot остановил переход.",schedule_page_too_large:"Страница расписания слишком большая для обработки.",schedule_search_limit:"На сайте слишком много страниц для автоматического поиска расписания.",invalid_schedule_url:"Не удалось проверить адрес источника.",unsafe_schedule_url:"Адрес источника отклонён проверкой безопасности."};
    throw new Error(messages[data.error]||("Ошибка загрузки расписания: "+(data.error||response.status)+"."));
   }
+  data.requestedDate=selectedDate;
   renderScheduleResult(data);
   scheduleCacheByInstitution[activeScheduleInstitution]={institution:activeScheduleInstitution,group,data,updatedAt:Date.now()};saveScheduleStorage();
   setScheduleStatus("Расписание получено из источника «"+scheduleInstitutions[activeScheduleInstitution].name+"».");
