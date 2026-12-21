@@ -155,7 +155,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const length = Number(response.headers.get("content-length") || 0);
   if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
   const rows = [], tableRows = [], links = [];
-  let activeRow = null, currentCell = null, currentCells = [], bodyText = "";
+  let activeRow = null, currentCell = null, currentCells = [], bodyText = "", activeAnchor = null;
   const transformed = new HTMLRewriter()
     .on("tr", {
       element(el) {
@@ -180,14 +180,20 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     .on("a", {
       element(el) {
         const href = el.getAttribute("href");
-        if (!href || links.length >= 40) return;
+        if (!href || links.length >= 80) return;
         try {
           const u = new URL(href, parsed);
-          if (u.protocol === "https:" && siteHost(u.hostname) === siteHost(host) && !u.username && !u.password && (!u.port || u.port === "443"))
-            links.push({ url: u.toString(), text: "" });
+          if (u.protocol === "https:" && siteHost(u.hostname) === siteHost(host) && !u.username && !u.password && (!u.port || u.port === "443")) {
+            const item = { url: u.toString(), text: [el.getAttribute("title"), el.getAttribute("aria-label")].filter(Boolean).join(" ") };
+            links.push(item);
+            activeAnchor = item;
+            el.onEndTag(() => { if (activeAnchor === item) activeAnchor = null; });
+          }
         } catch {}
       },
-      text(chunk) { const last = links[links.length - 1]; if (last && last.text.length < 100) last.text += chunk.text; }
+      text(chunk) {
+        if (activeAnchor && activeAnchor.text.length < 180) activeAnchor.text += " " + chunk.text;
+      }
     })
     .transform(response);
   await transformed.text();
@@ -215,8 +221,16 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   } else if (bodyMatches.length) {
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
   }
-  if (!resultRows.length && depth < 1) {
-    const candidates = links.filter(x => /распис|групп|schedule|учеб|занят|колледж|вуз/i.test(x.text)).slice(0, 6);
+  if (!resultRows.length && !resultTableRows.length && depth < 3) {
+    const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class/i;
+    const candidates = links
+      .map(x => {
+        const target = new URL(x.url);
+        return { ...x, score: (keyword.test(x.text) ? 3 : 0) + (keyword.test(target.pathname + " " + target.search) ? 4 : 0) };
+      })
+      .filter(x => x.score > 0 || depth === 0)
+      .sort((a,b) => b.score - a.score)
+      .slice(0, 12);
     for (const candidate of candidates) {
       if (visited.has(candidate.url)) continue;
       visited.add(candidate.url);
