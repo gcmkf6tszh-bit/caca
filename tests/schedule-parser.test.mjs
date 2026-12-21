@@ -5,11 +5,11 @@ import { expandScheduleRows } from "../schedule-parser.mjs";
 test("expands weekday cells merged vertically so pair and subject columns stay aligned", () => {
   const rows = expandScheduleRows([
     { tableId: 1, cells: [
-      { text: "День недели", rowspan: 3 }, { text: "№ пары" },
+      { text: "День недели" }, { text: "№ пары" },
       { text: "МСР-26" }, { text: "ауд." }
     ] },
     { tableId: 1, cells: [
-      { text: "четверг 17.12.2026" }, { text: "" }, { text: "09-00" }, { text: "" }
+      { text: "четверг 17.12.2026", rowspan: 3 }, { text: "" }, { text: "09-00" }, { text: "" }
     ] },
     { tableId: 1, cells: [
       { text: "1" }, { text: "Русский язык Шерстобитова А.М." }, { text: "247" }
@@ -19,8 +19,8 @@ test("expands weekday cells merged vertically so pair and subject columns stay a
     ] }
   ]);
 
-  assert.deepEqual(rows[2], ["День недели", "1", "Русский язык Шерстобитова А.М.", "247"]);
-  assert.deepEqual(rows[3], ["День недели", "2", "Литература Шерстобитова А.М.", "247"]);
+  assert.deepEqual(rows[2], ["четверг 17.12.2026", "1", "Русский язык Шерстобитова А.М.", "247"]);
+  assert.deepEqual(rows[3], ["четверг 17.12.2026", "2", "Литература Шерстобитова А.М.", "247"]);
 });
 
 test("expands colspan without shifting following columns", () => {
