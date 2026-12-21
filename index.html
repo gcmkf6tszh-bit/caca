@@ -1145,7 +1145,7 @@ async function loadAllTeachers(){
  if(host)host.innerHTML="";
  try{
   const date=picker?.value||todayScheduleISO();
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{headers:{"x-telegram-init-data":telegramInitData},cache:"no-store"});
+  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors",cache:"no-store"});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   allTeacherScheduleSections=Array.isArray(data.sections)?data.sections:[];
