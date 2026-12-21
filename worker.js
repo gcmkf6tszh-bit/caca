@@ -708,12 +708,6 @@ async function handleApi(request, env) {
 
   }
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
-  const dbError = await requireDb(env);
-  if (dbError) return dbError;
-  const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
-  if (auth.response) return auth.response;
-  const user = auth.user;
-  const uid = String(user.id);
   if (path === "/api/schedule/teachers" && request.method === "GET") {
     const sources = [
       { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
@@ -730,6 +724,13 @@ async function handleApi(request, env) {
     }));
     return json({ sections: results, checkedAt: new Date().toISOString() });
   }
+  const dbError = await requireDb(env);
+  if (dbError) return dbError;
+  const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
+  if (auth.response) return auth.response;
+  const user = auth.user;
+  const uid = String(user.id);
+
   if (path === "/api/schedule/groups" && request.method === "GET") {
     const sources = [
       { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
