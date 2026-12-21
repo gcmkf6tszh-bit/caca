@@ -495,18 +495,26 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       .map(x => {
         const target = new URL(x.url);
         const file = fileLink.test(target.pathname + " " + target.search);
-        const dateText=requestedDate?requestedDate.split("-").reverse().join("."):"";
-        const dateCompact=requestedDate?requestedDate.split("-").reverse().map(x=>String(Number(x))).join("."):"";
+        const dateParts=requestedDate?requestedDate.split("-").reverse():[];
+        const dateText=dateParts.length?dateParts.join("."):"";
+        const dateCompact=dateParts.length?dateParts.map(x=>String(Number(x))).join("."):"";
+        const dateShort=dateParts.length?[dateParts[0],dateParts[1],dateParts[2].slice(-2)].join("."):"";
+        const dateShortCompact=dateParts.length?[String(Number(dateParts[0])),String(Number(dateParts[1])),dateParts[2].slice(-2)].join("."):"";
         const linkText=x.text+" "+target.pathname+" "+target.search;
-        const dateMatch=!!dateText&&(linkText.includes(dateText)||linkText.includes(dateCompact));
+        const dateMatch=!!dateText&&[dateText,dateCompact,dateShort,dateShortCompact].some(value=>linkText.includes(value));
         const score = (keyword.test(x.text) ? 3 : 0) + (keyword.test(target.pathname + " " + target.search) ? 4 : 0) + (file ? 6 : 0) + (genericDownload.test(x.text) ? 2 : 0) + (dateMatch ? 50 : 0);
-        return { ...x, score, file };
+        return { ...x, score, file, dateMatch };
       })
       // At deeper levels also follow document/download links even when the
       // site uses an opaque filename and a generic "Download" anchor.
       .filter(x => x.score > 0 || depth === 0)
       .sort((a,b) => b.score - a.score)
       .slice(0, 12);
+    if (tspkSp3Route && requestedDate) {
+      const datedCandidates = candidates.filter(candidate => candidate.dateMatch);
+      if (datedCandidates.length) candidates.splice(0, candidates.length, ...datedCandidates);
+      else throw new Error("tspk_schedule_date_not_published");
+    }
     const failures = [];
     for (const candidate of candidates) {
       if (visited.has(candidate.url)) continue;
@@ -703,7 +711,7 @@ async function handleApi(request, env) {
     try { inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate); }
     catch (error) {
       const code = String(error?.message || "schedule_site_unavailable");
-      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
+      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, tspk_schedule_date_not_published:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
       return json({ error: code }, statuses[code] || 422);
     }
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
