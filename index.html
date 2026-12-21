@@ -992,7 +992,7 @@ function renderScheduleDayContent(){
 }
 function renderScheduleResult(data){
  const panel=$("schedule-results"),form=$("schedule-form-card"),target=$("schedule-result-content");
- panel.style.display="block";if(form)form.style.display="none";
+ panel.style.display="block";if(form)form.style.display="grid";
  const group=data.group||"";
  $("schedule-result-title").textContent=group?"Расписание группы "+group:"Найденное расписание";
  const rows=Array.isArray(data.tableRows)?data.tableRows:[];
