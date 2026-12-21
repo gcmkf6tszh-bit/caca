@@ -1,3 +1,4 @@
+import { expandScheduleRows } from "./schedule-parser.js";
 const CHANNEL_ID = "-1001683046425";
 const MAX_AUTH_AGE_SECONDS = 24 * 60 * 60;
 const FUTURE_CLOCK_TOLERANCE_SECONDS = 60;
@@ -414,16 +415,19 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
   const htmlBytes = await readResponseBytes(response, 2 * 1024 * 1024);
   const boundedHtmlResponse = new Response(htmlBytes, { headers: response.headers });
-  const rows = [], tableRows = [], links = [];
-  let activeRow = null, currentCell = null, currentCells = [], bodyText = "", activeAnchor = null;
+  const rows = [], rawTableRows = [], links = [];
+  let activeRow = null, currentCell = null, currentCells = [], bodyText = "", activeAnchor = null, currentTableId = 0;
   const transformed = new HTMLRewriter()
+    .on("table", {
+      element() { currentTableId++; }
+    })
     .on("tr", {
       element(el) {
         activeRow = "";
         currentCells = [];
         el.onEndTag(() => {
-          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim());
-          if (currentCells.length) tableRows.push(currentCells.map(cell => cell.replace(/\s+/g, " ").trim()));
+          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\\s+/g, " ").trim());
+          if (currentCells.length) rawTableRows.push({ tableId: currentTableId, cells: currentCells });
           activeRow = null; currentCell = null; currentCells = [];
         });
       },
@@ -431,10 +435,14 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     })
     .on("td, th", {
       element(el) {
-        currentCell = "";
+        currentCell = {
+          text: "",
+          rowspan: Math.max(1, Math.min(100, Number(el.getAttribute("rowspan")) || 1)),
+          colspan: Math.max(1, Math.min(50, Number(el.getAttribute("colspan")) || 1))
+        };
         el.onEndTag(() => { if (currentCell !== null) currentCells.push(currentCell); currentCell = null; });
       },
-      text(chunk) { if (currentCell !== null && currentCell.length < 800) currentCell += chunk.text; }
+      text(chunk) { if (currentCell !== null && currentCell.text.length < 800) currentCell.text += chunk.text; }
     })
     .on("body", { text(chunk) { if (bodyText.length < 120000) bodyText += chunk.text; } })
     .on("a", {
@@ -457,6 +465,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     })
     .transform(boundedHtmlResponse);
   await transformed.text();
+  const tableRows = expandScheduleRows(rawTableRows);
   const normalizeGroup = value => String(value || "").toLocaleUpperCase("ru")
     .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
     .replace(/[.\s-]+/g, "");
