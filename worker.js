@@ -265,7 +265,7 @@ async function extractXlsxRows(buffer) {
       if (output.length >= 1200) return output;
     }
   }
-  if (!output.length) throw new Error("pdf_text_unavailable");
+  if (!output.length) throw new Error("spreadsheet_unreadable");
   return output;
 }
 
@@ -337,7 +337,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (type.includes("spreadsheetml") || /\.xlsx$/i.test(parsed.pathname)) {
     let workbookRows;
     try { workbookRows = await extractXlsxRows(await response.arrayBuffer()); }
-    catch (error) { throw new Error(error?.message === "pdf_text_unavailable" ? "pdf_text_unavailable" : "unsupported_page"); }
+    catch (error) { throw new Error(error?.message === "spreadsheet_unreadable" ? "spreadsheet_unreadable" : "unsupported_page"); }
     const normalize = value => String(value || "").toLocaleUpperCase("ru")
       .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
       .replace(/[.\\s-]+/g, "");
