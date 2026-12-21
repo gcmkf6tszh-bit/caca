@@ -695,6 +695,45 @@ async function handleApi(request, env) {
   if (auth.response) return auth.response;
   const user = auth.user;
   const uid = String(user.id);
+  if (path === "/api/schedule/groups" && request.method === "GET") {
+    const sourceUrl = "https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij";
+    let inspected;
+    try { inspected = await inspectSchedulePage(sourceUrl, "", 0, new Set(), ""); }
+    catch (error) {
+      const code = String(error?.message || "schedule_site_unavailable");
+      const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+    const normalize = value => String(value || "").toLocaleUpperCase("ru")
+      .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
+      .replace(/[.\\s\\-—–]+/g, "");
+    const groups = new Map();
+    const dates = [];
+    for (const row of (inspected.tableRows || [])) {
+      const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
+      const header = cells.some(value => /^день\\s*нед/i.test(value)) && cells.some(value => /^№\\s*пары/i.test(value));
+      if (header) {
+        for (const raw of cells.slice(2)) {
+          const value = raw.trim();
+          const normalized = normalize(value);
+          if (!/[-—–]/.test(value) || !/^[А-ЯЁA-Z]{2,5}\\d{2}(?:\\d{1,2})?$/.test(normalized)) continue;
+          const canonical = value.toLocaleUpperCase("ru").replace(/\\s*[—–-]\\s*/g, "-").replace(/\\s+/g, "");
+          if (!groups.has(normalized)) groups.set(normalized, canonical);
+        }
+      }
+      const lead = cells.slice(0, 2).filter(Boolean).join(" ");
+      const match = lead.match(/(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{2,4})|(\\d{4})-(\\d{2})-(\\d{2})/);
+      if (match) {
+        let year = Number(match[3] || match[4]);
+        if (year < 100) year += 2000;
+        const day = Number(match[1] || match[6]), month = Number(match[2] || match[5]);
+        if (year && month >= 1 && month <= 12 && day >= 1 && day <= 31) dates.push([year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-"));
+      }
+    }
+    const sortedGroups = [...groups.values()].sort((a,b) => a.localeCompare(b, "ru", {numeric:true}));
+    if (!sortedGroups.length) return json({ error: "bpt_groups_not_found" }, 422);
+    return json({ sourceUrl, groups: sortedGroups, latestDate: dates.sort().slice(-1)[0] || null, checkedAt: new Date().toISOString() });
+  }
   if (path === "/api/schedule" && request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (path === "/api/schedule" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
