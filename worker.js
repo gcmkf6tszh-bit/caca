@@ -197,19 +197,11 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => normalizeGroup(line).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
-  const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell).includes(normalizedGroup)));
+  const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell) === normalizedGroup));
   if (tableMatch >= 0) {
-    // Stop at the next group's header instead of mixing several groups.
-    const groupHeader = /[А-ЯЁA-Z]{2,}[- ]?\d{2,}(?:[.]\d+)?/i;
-    let end = Math.min(tableRows.length, tableMatch + 60);
-    for (let i = tableMatch + 1; i < end; i++) {
-      const otherGroup = tableRows[i].some(cell => {
-        const value = String(cell || "").trim();
-        return groupHeader.test(value) && !normalizeGroup(value).includes(normalizedGroup);
-      });
-      if (otherGroup) { end = i; break; }
-    }
-    resultTableRows = tableRows.slice(tableMatch, end);
+    // Keep the full set of dated timetable tables; the browser selects only
+    // the requested group's subject and adjacent classroom columns.
+    resultTableRows = tableRows.slice(0, 900);
   }
   if (matchedIndexes.length) {
     const indexes = new Set();
@@ -236,7 +228,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       } catch {}
     }
   }
-  if (!resultRows.length) throw new Error("group_not_found");
+  if (!resultRows.length && !resultTableRows.length) throw new Error("group_not_found");
   return { rows: resultRows, tableRows: resultTableRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
 }
 
