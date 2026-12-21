@@ -144,9 +144,14 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   let activeRow = null, bodyText = "";
   const transformed = new HTMLRewriter()
     .on("tr", {
-      element() { activeRow = ""; },
-      text(chunk) { if (activeRow !== null && activeRow.length < 1500) activeRow += chunk.text; },
-      end() { if (activeRow !== null && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim()); activeRow = null; }
+      element(el) {
+        activeRow = "";
+        el.onEndTag(() => {
+          if (activeRow !== null && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim());
+          activeRow = null;
+        });
+      },
+      text(chunk) { if (activeRow !== null && activeRow.length < 1500) activeRow += chunk.text; }
     })
     .on("body", { text(chunk) { if (bodyText.length < 120000) bodyText += chunk.text; } })
     .on("a", {
