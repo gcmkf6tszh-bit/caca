@@ -124,7 +124,7 @@ async function ensurePhotoTables(db) {
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_likes_photo ON photo_likes(photo_id)").run();
 }
-async function inspectSchedulePage(rawUrl, group) {
+async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()) {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
@@ -146,7 +146,7 @@ async function inspectSchedulePage(rawUrl, group) {
     .on("tr", {
       element() { activeRow = ""; },
       text(chunk) { if (activeRow !== null && activeRow.length < 1500) activeRow += chunk.text; },
-      end() { if (activeRow !== null && activeRow.trim()) rows.push(activeRow.replace(/\\s+/g, " ").trim()); activeRow = null; }
+      end() { if (activeRow !== null && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim()); activeRow = null; }
     })
     .on("body", { text(chunk) { if (bodyText.length < 120000) bodyText += chunk.text; } })
     .on("a", {
@@ -163,9 +163,9 @@ async function inspectSchedulePage(rawUrl, group) {
     })
     .transform(response);
   await transformed.text();
-  const normalizedGroup = group.toLocaleLowerCase("ru").replace(/\\s+/g, " ").trim();
-  const matchedIndexes = rows.map((row, i) => row.toLocaleLowerCase("ru").replace(/\\s+/g, " ").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
-  const bodyLines = bodyText.split(/\\n|\\r|(?<=\\s{2,})/).map(x => x.trim()).filter(Boolean);
+  const normalizedGroup = group.toLocaleLowerCase("ru").replace(/\s+/g, " ").trim();
+  const matchedIndexes = rows.map((row, i) => row.toLocaleLowerCase("ru").replace(/\s+/g, " ").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
+  const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => line.toLocaleLowerCase("ru").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [];
   if (matchedIndexes.length) {
@@ -174,6 +174,17 @@ async function inspectSchedulePage(rawUrl, group) {
     resultRows = [...indexes].sort((a,b)=>a-b).map(i=>rows[i]).slice(0,40);
   } else if (bodyMatches.length) {
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
+  }
+  if (!resultRows.length && depth < 1) {
+    const candidates = links.filter(x => /распис|групп|schedule|учеб|занят|колледж|вуз/i.test(x.text)).slice(0, 6);
+    for (const candidate of candidates) {
+      if (visited.has(candidate.url)) continue;
+      visited.add(candidate.url);
+      try {
+        const nested = await inspectSchedulePage(candidate.url, group, depth + 1, visited);
+        return { ...nested, links: links.filter(x=>x.text.trim()).slice(0,12) };
+      } catch {}
+    }
   }
   if (!resultRows.length) throw new Error("group_not_found");
   return { rows: resultRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
