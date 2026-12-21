@@ -475,7 +475,11 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       .map(x => {
         const target = new URL(x.url);
         const file = fileLink.test(target.pathname + " " + target.search);
-        const score = (keyword.test(x.text) ? 3 : 0) + (keyword.test(target.pathname + " " + target.search) ? 4 : 0) + (file ? 6 : 0) + (genericDownload.test(x.text) ? 2 : 0);
+        const dateText=requestedDate?requestedDate.split("-").reverse().join("."):"";
+        const dateCompact=requestedDate?requestedDate.split("-").reverse().map(x=>String(Number(x))).join("."):"";
+        const linkText=x.text+" "+target.pathname+" "+target.search;
+        const dateMatch=!!dateText&&(linkText.includes(dateText)||linkText.includes(dateCompact));
+        const score = (keyword.test(x.text) ? 3 : 0) + (keyword.test(target.pathname + " " + target.search) ? 4 : 0) + (file ? 6 : 0) + (genericDownload.test(x.text) ? 2 : 0) + (dateMatch ? 50 : 0);
         return { ...x, score, file };
       })
       // At deeper levels also follow document/download links even when the
