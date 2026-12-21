@@ -657,7 +657,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 <div class="card" id="schedule-results" style="margin-top:12px;display:none">
  <div class="post-title" id="schedule-result-title">Расписание</div>
- <div id="schedule-day-picker" style="display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin" aria-label="Вчера, сегодня и завтра"></div>
+ <div style="padding:10px 0"><label for="schedule-date-picker" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">Дата расписания</label><input id="schedule-date-picker" type="date" style="max-width:220px"></div>
  <div id="schedule-result-content"></div>
  <button class="soft-btn" id="schedule-refresh" type="button" style="margin-top:12px">Обновить расписание</button>
 </div>
@@ -1049,7 +1049,7 @@ $("schedule-day-picker")?.addEventListener("click",event=>{
 });
 const scheduleInstitutions={
  tspk:{name:"ТСПК",url:"https://www.tspk-mo.ru/student/timetable/3/2"},
- ppk:{name:"ПППК",url:"https://www.perm-ppk.ru/"},
+ ppk:{name:"ПППК",url:"https://perm-ppk.ru/student/schedule_and_timetables_of_the_educational_process/schedule_of_extramural/"},
  berpt:{name:"БПТ",url:"https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij"}
 };
 let activeScheduleInstitution="tspk";
@@ -1085,21 +1085,16 @@ function switchScheduleInstitution(key){
 }
 document.querySelectorAll("[data-schedule-institution]").forEach(button=>button.addEventListener("click",()=>switchScheduleInstitution(button.dataset.scheduleInstitution)));
 function renderScheduleDaySelection(){
- const nav=$("schedule-day-picker");
- if(!nav)return;
- if(!scheduleDays.length){nav.innerHTML="";nav.style.display="none";return;}
- nav.style.display="flex";
- nav.innerHTML=scheduleDays.filter(day=>[relativeScheduleKey(-1),relativeScheduleKey(0),relativeScheduleKey(1)].includes(day.key)).map(day=>{
-  const active=day.key===selectedScheduleDay;
-  const label=day.key===todayScheduleKey()?"Сегодня":day.key===relativeScheduleKey(-1)?"Вчера":"Завтра";
-  return '<button type="button" data-schedule-day="'+escapeHtml(day.key)+'" aria-pressed="'+active+'" class="soft-btn" style="white-space:nowrap;flex:0 0 auto;'+(active?'background:var(--soft);border-color:var(--accent);font-weight:800;':'')+'">'+label+'</button>';
- }).join("");
+ const picker=$("schedule-date-picker");
+ if(!picker)return;
+ picker.style.display="block";
+ if(!picker.value)picker.value=selectedScheduleDay||todayScheduleKey();
 }
 function renderScheduleDayContent(){
  const target=$("schedule-result-content");
  const day=scheduleDays.find(x=>x.key===selectedScheduleDay);
  if(!day||!day.items.length){
-  target.innerHTML='<div class="empty">На эту дату в опубликованном расписании занятий нет.</div>';
+  target.innerHTML='<div class="empty">На выбранную дату в опубликованном расписании занятий нет.</div>';
   return;
  }
  target.innerHTML='<section style="margin:0 0 14px"><div style="font-size:13px;font-weight:800;margin:0 0 8px">'+escapeHtml(day.label)+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 27px;height:27px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.35;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--soft)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div></section>';
@@ -1140,9 +1135,10 @@ function renderScheduleResult(data){
   const shortLabel=match?String(Number(dayNum)).padStart(2,"0")+"."+String(Number(monthNum)).padStart(2,"0"):day.label;
   return {...day,key,shortLabel};
  });
- const byKey=new Map(scheduleDays.map(day=>[day.key,day]));
- for(const offset of [-1,0,1]){const key=relativeScheduleKey(offset);if(!byKey.has(key)){const d=new Date(key+"T12:00:00");scheduleDays.push({key,label:d.toLocaleDateString("ru-RU",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}),shortLabel:offset===-1?"Вчера":offset===0?"Сегодня":"Завтра",items:[]});}}
- scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));selectedScheduleDay=relativeScheduleKey(0);
+ scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));
+ const currentPicker=$("schedule-date-picker");
+ if(!selectedScheduleDay)selectedScheduleDay=(currentPicker&&currentPicker.value)||scheduleDays[0]?.key||todayScheduleKey();
+ if(currentPicker)currentPicker.value=selectedScheduleDay;
  renderScheduleDaySelection();renderScheduleDayContent();
  if(!days.length){
   const fallback=Array.isArray(data.rows)?data.rows:[];
@@ -1151,7 +1147,11 @@ function renderScheduleResult(data){
   else target.innerHTML='<div class="empty">Для этой группы не удалось найти расписание на странице.</div>';
  }
 }
-$("schedule-day-picker")?.addEventListener("click",event=>{const button=event.target.closest("[data-schedule-day]");if(!button)return;selectedScheduleDay=button.dataset.scheduleDay;renderScheduleDaySelection();renderScheduleDayContent();});
+$("schedule-date-picker")?.addEventListener("change",()=>{
+ selectedScheduleDay=$("schedule-date-picker").value;
+ if(activeScheduleInstitution==="tspk"||activeScheduleInstitution==="ppk")requestSchedule();
+ else renderScheduleDayContent();
+});
 async function requestSchedule(){
  if(scheduleBusy)return;
  const group=$("schedule-group").value.trim();
@@ -1159,7 +1159,13 @@ async function requestSchedule(){
  scheduleBusy=true;const button=$("schedule-connect");if(button)button.disabled=true;$("schedule-refresh").disabled=true;
  schedulePreferences[activeScheduleInstitution]=group;saveScheduleStorage();
  try{
-  const payload={url:scheduleInstitutions[activeScheduleInstitution].url,group};
+  const selectedDate=$("schedule-date-picker")?.value||selectedScheduleDay||todayScheduleKey();
+  let sourceUrl=scheduleInstitutions[activeScheduleInstitution].url;
+  if(activeScheduleInstitution==="tspk"){
+   const date=new Date(selectedDate+"T12:00:00"),weekday=date.getDay()||7;
+   sourceUrl="https://tspk-mo.ru/student/timetable/3/"+Math.min(6,weekday);
+  }
+  const payload={url:sourceUrl,group,date:selectedDate};
   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
