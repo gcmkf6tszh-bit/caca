@@ -968,6 +968,9 @@ function scheduleHeaderMatches(cell,group){
  if(!wanted)return false;
  if(normalizeScheduleGroup(cell)===wanted)return true;
  const base=normalizeScheduleGroup(parts[0]);
+ // BPT combines subgroup labels in one header, e.g. "ЭО-26.1/3".
+ // The base subgroup must match independently of the slash suffix.
+ if(base===wanted)return true;
  for(const raw of parts.slice(1)){
   const part=normalizeScheduleGroup(raw);
   if(part===wanted)return true;
