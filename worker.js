@@ -189,6 +189,86 @@ async function extractPdfText(buffer, expectedGroup = "") {
  const text=chunks.join("\n").slice(0,100000);if(!text.trim())throw new Error("pdf_text_unavailable");return text;
 }
 
+async function extractXlsxRows(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("unsupported_page");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = Math.max(0, bytes.length - 65557); i <= bytes.length - 22; i++) {
+    if (view.getUint32(i, true) === 0x06054b50) eocd = i;
+  }
+  if (eocd < 0) throw new Error("unsupported_page");
+  const count = view.getUint16(eocd + 10, true);
+  const centralOffset = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder("utf-8");
+  const entries = new Map();
+  let cursor = centralOffset;
+  for (let i = 0; i < count && cursor + 46 <= bytes.length; i++) {
+    if (view.getUint32(cursor, true) !== 0x02014b50) break;
+    const method = view.getUint16(cursor + 10, true);
+    const compressedSize = view.getUint32(cursor + 20, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const localOffset = view.getUint32(cursor + 42, true);
+    const name = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength));
+    entries.set(name, { method, compressedSize, localOffset });
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  async function readEntry(name) {
+    const entry = entries.get(name);
+    if (!entry) return null;
+    const p = entry.localOffset;
+    if (p + 30 > bytes.length || view.getUint32(p, true) !== 0x04034b50) return null;
+    const nameLength = view.getUint16(p + 26, true);
+    const extraLength = view.getUint16(p + 28, true);
+    const start = p + 30 + nameLength + extraLength;
+    const end = start + entry.compressedSize;
+    if (end > bytes.length) return null;
+    const data = bytes.slice(start, end);
+    if (entry.method === 0) return decoder.decode(data);
+    if (entry.method !== 8) return null;
+    try {
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(stream).text();
+    } catch { return null; }
+  }
+  const xmlText = value => String(value || "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+  const sharedXml = await readEntry("xl/sharedStrings.xml");
+  const shared = sharedXml ? [...sharedXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(m => [...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlText(x[1])).join("")) : [];
+  const sheetNames = [...entries.keys()].filter(name => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name)).sort();
+  if (!sheetNames.length) throw new Error("unsupported_page");
+  const output = [];
+  for (const sheetName of sheetNames) {
+    const xml = await readEntry(sheetName);
+    if (!xml) continue;
+    for (const rowMatch of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const cells = [];
+      for (const cellMatch of rowMatch[1].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)) {
+        const attrs = cellMatch[1], body = cellMatch[2];
+        const ref = attrs.match(/\br="([A-Z]+)\d+"/i);
+        if (!ref) continue;
+        let column = 0;
+        for (const ch of ref[1].toUpperCase()) column = column * 26 + ch.charCodeAt(0) - 64;
+        column--;
+        const type = (attrs.match(/\bt="([^"]+)"/) || [])[1] || "";
+        const value = (body.match(/<v\b[^>]*>([\s\S]*?)<\/v>/) || [])[1];
+        let text = "";
+        if (type === "s" && value !== undefined) text = shared[Number(value)] || "";
+        else if (type === "inlineStr") text = [...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlText(x[1])).join("");
+        else if (value !== undefined) text = xmlText(value);
+        else text = [...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlText(x[1])).join("");
+        cells[column] = String(text).trim();
+      }
+      while (cells.length && !cells[cells.length - 1]) cells.pop();
+      if (cells.some(Boolean)) output.push(cells);
+      if (output.length >= 1200) return output;
+    }
+  }
+  if (!output.length) throw new Error("pdf_text_unavailable");
+  return output;
+}
+
 async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()) {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
@@ -253,6 +333,22 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
     if (!norm(pdfText).includes(norm(group))) throw new Error("group_not_found");
     return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
+  }
+  if (type.includes("spreadsheetml") || /\.xlsx$/i.test(parsed.pathname)) {
+    let workbookRows;
+    try { workbookRows = await extractXlsxRows(await response.arrayBuffer()); }
+    catch (error) { throw new Error(error?.message === "pdf_text_unavailable" ? "pdf_text_unavailable" : "unsupported_page"); }
+    const normalize = value => String(value || "").toLocaleUpperCase("ru")
+      .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
+      .replace(/[.\\s-]+/g, "");
+    const wanted = normalize(group);
+    const found = workbookRows.some(row => row.some(cell => {
+      const value = normalize(cell);
+      return value === wanted || (wanted.length >= 3 && value.includes(wanted));
+    }));
+    if (!found) throw new Error("group_not_found");
+    const textRows = workbookRows.map(row => row.filter(Boolean).join(" | ")).filter(Boolean);
+    return { rows: textRows.slice(0, 1200), tableRows: workbookRows.slice(0, 900), links: [], excerpt: textRows.join("\\n").slice(0, 5000) };
   }
   if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
   if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
