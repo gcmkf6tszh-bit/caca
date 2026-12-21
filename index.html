@@ -989,7 +989,7 @@ function renderScheduleResult(data){
   let dayLabel="";
   for(let j=i+1;j<rows.length;j++){
    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(clean);
-   if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
+   if(cells.some(cell=>/^день\s*нед/i.test(cell)))continue;
    const first=cells[0]||"";
    const hasDate=/(?:\d{1,2}[.\/-]\d{1,2}(?:[.\/-]\d{2,4})?|\d{4}-\d{2}-\d{2})/.test(first);
    const hasWeekday=/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/i.test(first);
@@ -1020,20 +1020,13 @@ function renderScheduleResult(data){
   const shortLabel=match?String(Number(dayNum)).padStart(2,"0")+"."+String(Number(monthNum)).padStart(2,"0"):day.label;
   return {...day,key,shortLabel};
  });
- const byKey=new Map(scheduleDays.map(day=>[day.key,day]));
- for(const offset of [-1,0,1]){
-  const key=relativeScheduleKey(offset);
-  if(!byKey.has(key)){
-   const d=new Date(key+"T12:00:00");
-   const label=d.toLocaleDateString("ru-RU",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
-   scheduleDays.push({key,label,shortLabel:offset===-1?"Вчера":offset===0?"Сегодня":"Завтра",items:[]});
-  }
- }
  scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));
- if(scheduleDays.length){
-  selectedScheduleDay=relativeScheduleKey(0);
-  renderScheduleDaySelection();renderScheduleDayContent();
- }else{
+ const picker=$("schedule-date-picker");
+ const wantedDate=(picker&&picker.value)||selectedScheduleDay||todayScheduleKey();
+ selectedScheduleDay=wantedDate;
+ renderScheduleDaySelection();
+ if(scheduleDays.length){renderScheduleDayContent();}
+ else{
   scheduleDays=[];selectedScheduleDay="";renderScheduleDaySelection();
   const fallback=Array.isArray(data.rows)?data.rows:[];
   if(data.pdfText){
