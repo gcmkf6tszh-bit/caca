@@ -980,7 +980,7 @@ function renderScheduleResult(data){
   const fallback=Array.isArray(data.rows)?data.rows:[];
   target.innerHTML=fallback.length?'<div class="empty">Группа найдена, но в таблице не удалось разобрать колонки предметов и аудиторий. Проверь, что ссылка ведёт на расписание для студентов.</div>':'<div class="empty">На странице не удалось найти таблицу с этой группой.</div>';
  }
- if(data.links?.length)target.innerHTML+='<div class="notice" style="margin-top:12px">Дополнительные разделы: '+data.links.map(link=>'<a href="'+escapeHtml(link.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(link.text||"Открыть страницу")+'</a>').join(" · ")+'</div>';
+ // Hide the institution navigation menu; only timetable entries belong here.
 }
 async function requestSchedule(method="GET"){
  if(scheduleBusy)return;scheduleBusy=true;
@@ -1005,6 +1005,11 @@ async function loadSavedSchedule(){
 }
 $("schedule-connect").addEventListener("click",()=>requestSchedule("POST"));
 $("schedule-refresh").addEventListener("click",()=>requestSchedule("GET"));
+// Refresh the source page periodically while the schedule is open.
+setInterval(()=>{
+ if(document.visibilityState!=="visible"||!$("page-schedule")?.classList.contains("active")||$("schedule-results")?.style.display==="none"||scheduleBusy)return;
+ requestSchedule("GET");
+},15*60*1000);
 $("schedule-edit").addEventListener("click",()=>{$("schedule-form-card").style.display="grid";$("schedule-results").style.display="none";setScheduleStatus("Измени ссылку или группу и нажми «Показать расписание».");});
 $("schedule-disconnect").addEventListener("click",async()=>{
  try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error();$("schedule-results").style.display="none";$("schedule-form-card").style.display="grid";$("schedule-url").value="";$("schedule-group").value="";setScheduleStatus("Расписание отключено.");}
