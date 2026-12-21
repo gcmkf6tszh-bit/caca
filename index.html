@@ -955,6 +955,7 @@ const BPT_SCHEDULE_SOURCES={
 let scheduleSections=[];
 let scheduleGroups=[];
 let scheduleDays=[];
+let scheduleParseDiagnostic="";
 let selectedScheduleDay="";
 let scheduleGroupsLoaded=false;
 function setScheduleStatus(message){const el=$("schedule-status");if(el)el.textContent=message;}
@@ -1033,19 +1034,24 @@ function renderScheduleResult(data){
  const group=String(data.group||""),rows=Array.isArray(data.tableRows)?data.tableRows:[];
  const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
  const days=[];
+ let matchedHeaders=0,datedRows=0,pairRows=0;
  for(let i=0;i<rows.length;i++){
   const header=(Array.isArray(rows[i])?rows[i]:[]).map(clean);
+  // Only treat an actual BPT timetable header as a group-column header.
+  if(!header.some(cell=>/^день\s*нед/i.test(cell)))continue;
   const groupCol=header.findIndex(cell=>scheduleHeaderMatches(cell,group));
   if(groupCol<2)continue;
+  matchedHeaders++;
   let dayLabel="";
   for(let j=i+1;j<rows.length;j++){
    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(clean);
    if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
    const rowText=cells.join(" ");
    const dateKey=scheduleDateKey(rowText);
-   if(dateKey){dayLabel=rowText;continue;}
+   if(dateKey){dayLabel=rowText;datedRows++;continue;}
    const pair=cells[1]||"";
    if(!/^[1-7]$/.test(pair))continue;
+   pairRows++;
    const subject=cells[groupCol]||"",room=cells[groupCol+1]||"";
    if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
    if(!/[А-Яа-яЁёA-Za-z]{2,}/.test(subject))continue;
@@ -1055,6 +1061,7 @@ function renderScheduleResult(data){
   }
  }
  scheduleDays=days.filter(day=>day.items.length).sort((a,b)=>a.key.localeCompare(b.key));
+ scheduleParseDiagnostic=!matchedHeaders?"group_header_missing":!datedRows?"date_rows_missing":!pairRows?"pair_rows_missing":!scheduleDays.length?"subject_cells_empty":"";
  const latest=scheduleDays.filter(day=>day.key).slice(-1)[0],sourceDate=$("schedule-source-date");
  const section=BPT_SCHEDULE_SOURCES[$("schedule-section")?.value||"pkris"];
  if(sourceDate)sourceDate.textContent=latest?"Последняя дата с занятиями в публикации "+section.label+": "+formatScheduleDate(latest.key)+".":"В таблицах не удалось определить дату публикации.";
@@ -1069,7 +1076,18 @@ function renderScheduleDayContent(){
  const day=scheduleDays.find(item=>item.key===selectedScheduleDay);
  if(!day){
   const latest=scheduleDays.filter(item=>item.key).slice(-1)[0];
-  target.innerHTML='<div class="empty">В опубликованных таблицах БПТ нет занятий для выбранной даты.'+(latest?' Последняя дата с найденными занятиями: '+escapeHtml(formatScheduleDate(latest.key))+'.':'')+' Проверь дату и обнови данные с сайта.</div>';
+  if(!scheduleDays.length){
+   const diagnostic=scheduleParseDiagnostic==="group_header_missing"
+    ?"Не удалось распознать отдельный заголовок выбранной группы в таблице БПТ."
+    :scheduleParseDiagnostic==="date_rows_missing"
+    ?"Столбец группы найден, но даты строк не удалось распознать."
+    :scheduleParseDiagnostic==="pair_rows_missing"
+    ?"Столбец группы найден, но номера пар не удалось распознать."
+    :"Столбец группы найден, но предметы в строках не удалось прочитать.";
+   target.innerHTML='<div class="empty">'+diagnostic+' Это не подтверждение, что занятий нет. Сверь расписание с официальной таблицей БПТ.</div>';
+  }else{
+   target.innerHTML='<div class="empty">В опубликованных таблицах БПТ нет занятий для выбранной даты.'+(latest?' Последняя дата с найденными занятиями: '+escapeHtml(formatScheduleDate(latest.key))+'.':'')+' Проверь дату и обнови данные с сайта.</div>';
+  }
   return;
  }
  target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
