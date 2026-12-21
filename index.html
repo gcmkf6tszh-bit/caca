@@ -964,7 +964,7 @@ function scheduleHeaderMatches(cell,group){
  for(const raw of parts.slice(1)){
   const part=normalizeScheduleGroup(raw);
   if(part===wanted)return true;
-  if(/^\\d{1,2}$/.test(part)&&base.replace(/\\d{1,2}$/,""+part)===wanted)return true;
+  if(/^\\d{1,2}$/.test(part)&&base.replace(/\\d$/,""+part)===wanted)return true;
  }
  return false;
 }
