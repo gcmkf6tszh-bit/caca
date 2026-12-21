@@ -152,6 +152,13 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
+  // TSPK's short student URL is only a landing route; the public student
+  // timetable for СП №3 is published on the dedicated weekday pages.
+  if (siteHost(host) === "tspk-mo.ru" && /^\/student\/timet\/?$/i.test(parsed.pathname)) {
+    parsed.pathname = "/student/timetable/3/2";
+    parsed.search = "";
+    parsed.hash = "";
+  }
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
       /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":") || !host.includes(".")) throw new Error("unsafe_schedule_url");
   let response;
@@ -252,7 +259,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
   }
   if (!resultRows.length && !resultTableRows.length && depth < 3) {
-    const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class|\\.pdf(?:$|[?#])|\\.xlsx?(?:$|[?#])|понедельник|вторник|среда|четверг|пятниц|суббот|воскресень/i;
+    const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class|\.pdf(?:$|[?#])|\.xlsx?(?:$|[?#])|понедельник|вторник|среда|четверг|пятниц|суббот|воскресень/i;
     const candidates = links
       .map(x => {
         const target = new URL(x.url);
