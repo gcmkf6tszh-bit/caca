@@ -646,6 +646,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <section class="page" id="page-schedule">
 <div class="section-head"><div><h2>Расписание</h2><div class="hint">Березниковский политехнический техникум · данные с официального сайта</div></div></div>
 <div class="card" id="schedule-form-card" style="display:grid;gap:12px;margin-top:12px">
+ <div class="field"><label for="schedule-section">Отделение</label><select id="schedule-section" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="pkris">ПКРиС</option><option value="pssz">ПССЗ</option></select></div>
  <div class="field"><label for="schedule-group">Учебная группа</label><select id="schedule-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
  <div class="field"><label for="schedule-date-picker">Дата занятий</label><input id="schedule-date-picker" type="date"></div>
  <button class="primary-btn" id="schedule-connect" type="button">Показать расписание</button>
@@ -940,7 +941,11 @@ function switchPage(name){
 }
 
 let scheduleBusy=false;
-const BPT_SCHEDULE_URL="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij";
+const BPT_SCHEDULE_SOURCES={
+ pkris:{label:"ПКРиС",url:"https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij"},
+ pssz:{label:"ПССЗ",url:"https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij"}
+};
+let scheduleSections=[];
 let scheduleGroups=[];
 let scheduleDays=[];
 let selectedScheduleDay="";
@@ -949,10 +954,22 @@ function setScheduleStatus(message){const el=$("schedule-status");if(el)el.textC
 function normalizeScheduleGroup(value){
  return String(value||"").toLocaleUpperCase("ru")
   .replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch))
-  .replace(/[.\s\-—–]+/g,"");
+  .replace(/[.\\s\\-—–]+/g,"");
+}
+function scheduleHeaderMatches(cell,group){
+ const wanted=normalizeScheduleGroup(group),parts=String(cell||"").split("/");
+ if(!wanted)return false;
+ if(normalizeScheduleGroup(cell)===wanted)return true;
+ const base=normalizeScheduleGroup(parts[0]);
+ for(const raw of parts.slice(1)){
+  const part=normalizeScheduleGroup(raw);
+  if(part===wanted)return true;
+  if(/^\\d{1,2}$/.test(part)&&base.replace(/\\d{1,2}$/,""+part)===wanted)return true;
+ }
+ return false;
 }
 function scheduleDateKey(label){
- const match=String(label||"").match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
+ const match=String(label||"").match(/(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{2,4})|(\\d{4})-(\\d{2})-(\\d{2})/);
  if(!match)return "";
  let day=Number(match[1]||match[6]),month=Number(match[2]||match[5]),year=Number(match[3]||match[4]);
  if(year<100)year+=2000;
@@ -961,62 +978,66 @@ function scheduleDateKey(label){
 }
 function todayScheduleISO(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 function formatScheduleDate(key){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(key||""))return key||"";
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(key||""))return key||"";
  return new Date(key+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
 }
 async function loadScheduleGroups(force=false){
  if(scheduleBusy)return;
- const select=$("schedule-group");
- if(!force&&scheduleGroupsLoaded&&scheduleGroups.length){renderScheduleGroupOptions();return;}
- setScheduleStatus("Загружаем все группы из актуальных таблиц официального сайта БПТ…");
- if(select)select.disabled=true;
+ const select=$("schedule-group"),sectionSelect=$("schedule-section");
+ if(!force&&scheduleGroupsLoaded&&scheduleSections.length){renderScheduleGroupOptions();return;}
+ setScheduleStatus("Загружаем списки групп ПКРиС и ПССЗ с официального сайта БПТ…");
+ if(select)select.disabled=true;if(sectionSelect)sectionSelect.disabled=true;
  const datePicker=$("schedule-date-picker");if(datePicker&&!datePicker.value)datePicker.value=todayScheduleISO();
  try{
   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/groups",{headers:{"x-telegram-init-data":telegramInitData,"cache-control":"no-cache"}});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  scheduleGroups=Array.isArray(data.groups)?data.groups:[];
-  if(!scheduleGroups.length)throw new Error("На странице БПТ не удалось обнаружить список групп.");
+  scheduleSections=Array.isArray(data.sections)?data.sections:[];
+  if(!scheduleSections.length)throw new Error("На страницах БПТ не удалось обнаружить отделения.");
   scheduleGroupsLoaded=true;
+  let savedSection="pkris";try{savedSection=localStorage.getItem("cabot-bpt-selected-section")||savedSection;}catch{}
+  if(sectionSelect){
+   sectionSelect.innerHTML=scheduleSections.map(section=>'<option value="'+escapeHtml(section.id)+'">'+escapeHtml(section.label)+'</option>').join("");
+   sectionSelect.value=scheduleSections.some(x=>x.id===savedSection)?savedSection:scheduleSections[0].id;
+  }
   renderScheduleGroupOptions();
-  const last=data.latestDate?formatScheduleDate(data.latestDate):"не указана";
-  setScheduleStatus("Найдено групп: "+scheduleGroups.length+". Последняя дата, найденная в опубликованных таблицах: "+last+".");
+  const totals=scheduleSections.map(section=>section.label+": "+section.groups.length+" групп").join(" · ");
+  setScheduleStatus("Списки загружены: "+totals+".");
  }catch(error){
-  setScheduleStatus("Не удалось получить список групп с сайта БПТ: "+(error.message||"ошибка загрузки")+". Попробуй обновить список позже.");
+  setScheduleStatus("Не удалось получить списки групп с сайта БПТ: "+(error.message||"ошибка загрузки")+". Попробуй обновить список позже.");
   if(select)select.innerHTML='<option value="">Список групп временно недоступен</option>';
- }finally{if(select)select.disabled=false;}
+ }finally{if(select)select.disabled=false;if(sectionSelect)sectionSelect.disabled=false;}
 }
 function renderScheduleGroupOptions(){
- const select=$("schedule-group");if(!select)return;
- let saved="";
- try{saved=localStorage.getItem("cabot-bpt-selected-group")||"";}catch{}
+ const select=$("schedule-group"),sectionSelect=$("schedule-section");if(!select)return;
+ const sectionId=sectionSelect?.value||"pkris";
+ const section=scheduleSections.find(item=>item.id===sectionId);
+ scheduleGroups=section&&Array.isArray(section.groups)?section.groups:[];
+ let saved="";try{saved=localStorage.getItem("cabot-bpt-selected-group")||"";}catch{}
  const current=select.value||saved;
  select.innerHTML='<option value="">Выбери группу</option>'+scheduleGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(scheduleGroups.includes(current))select.value=current;
 }
 function renderScheduleResult(data){
  const panel=$("schedule-results"),target=$("schedule-result-content"),picker=$("schedule-date-picker");
- const group=String(data.group||"");
- const rows=Array.isArray(data.tableRows)?data.tableRows:[];
- const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
- const wanted=normalizeScheduleGroup(group),days=[];
+ const group=String(data.group||""),rows=Array.isArray(data.tableRows)?data.tableRows:[];
+ const clean=value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/\\s+/g," ").trim();
+ const days=[];
  for(let i=0;i<rows.length;i++){
   const header=(Array.isArray(rows[i])?rows[i]:[]).map(clean);
-  if(!header.some(cell=>normalizeScheduleGroup(cell)===wanted))continue;
-  const groupCol=header.findIndex(cell=>normalizeScheduleGroup(cell)===wanted);
+  const groupCol=header.findIndex(cell=>scheduleHeaderMatches(cell,group));
   if(groupCol<2)continue;
   let dayLabel="";
   for(let j=i+1;j<rows.length;j++){
    const cells=(Array.isArray(rows[j])?rows[j]:[]).map(clean);
-   if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
-   const lead=cells.slice(0,2).filter(Boolean).join(" ");
-   const dateKey=scheduleDateKey(lead);
-   if(dateKey){dayLabel=lead;continue;}
+   if(cells.some(cell=>/^день\\s*нед/i.test(cell)))break;
+   const rowText=cells.join(" ");
+   const dateKey=scheduleDateKey(rowText);
+   if(dateKey){dayLabel=rowText;continue;}
    const pair=cells[1]||"";
    if(!/^[1-7]$/.test(pair))continue;
-   const subject=cells[groupCol]||"";
-   const room=cells[groupCol+1]||"";
-   if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
+   const subject=cells[groupCol]||"",room=cells[groupCol+1]||"";
+   if(!subject||/^\\d{1,2}[-:.]\\d{2}$/.test(subject)||/санитарная\\s+обработка/i.test(subject))continue;
    if(!/[А-Яа-яЁёA-Za-z]{2,}/.test(subject))continue;
    let day=days[days.length-1];
    if(!day||day.label!==dayLabel){day={label:dayLabel||"Дата не указана",key:scheduleDateKey(dayLabel),items:[]};days.push(day);}
@@ -1024,10 +1045,10 @@ function renderScheduleResult(data){
   }
  }
  scheduleDays=days.filter(day=>day.items.length).sort((a,b)=>a.key.localeCompare(b.key));
- const latest=scheduleDays.filter(day=>day.key).slice(-1)[0];
- const sourceDate=$("schedule-source-date");
- if(sourceDate)sourceDate.textContent=latest?"Последняя дата с занятиями в публикации БПТ: "+formatScheduleDate(latest.key)+".":"В таблицах не удалось определить дату публикации.";
- $("schedule-result-title").textContent="БПТ · "+group;
+ const latest=scheduleDays.filter(day=>day.key).slice(-1)[0],sourceDate=$("schedule-source-date");
+ const section=BPT_SCHEDULE_SOURCES[$("schedule-section")?.value||"pkris"];
+ if(sourceDate)sourceDate.textContent=latest?"Последняя дата с занятиями в публикации "+section.label+": "+formatScheduleDate(latest.key)+".":"В таблицах не удалось определить дату публикации.";
+ $("schedule-result-title").textContent="БПТ · "+section.label+" · "+group;
  if(!picker.value)picker.value=todayScheduleISO();
  selectedScheduleDay=picker.value;
  renderScheduleDayContent();
@@ -1047,25 +1068,29 @@ async function requestSchedule(){
  if(scheduleBusy)return;
  const group=$("schedule-group").value.trim();
  if(!group){setScheduleStatus("Сначала выбери группу из списка БПТ.");$("schedule-group").focus();return;}
+ const sectionId=$("schedule-section")?.value||"pkris";
+ const section=scheduleSections.find(item=>item.id===sectionId);
+ const source=BPT_SCHEDULE_SOURCES[sectionId];
+ if(!section||!source){setScheduleStatus("Не удалось определить отделение расписания.");return;}
  const date=$("schedule-date-picker").value||todayScheduleISO();
  scheduleBusy=true;
  const buttons=[$("schedule-connect"),$("schedule-refresh")].filter(Boolean);
  buttons.forEach(button=>button.disabled=true);
- setScheduleStatus("Запрашиваем расписание группы "+group+" непосредственно с сайта БПТ…");
+ setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({url:BPT_SCHEDULE_URL,group,date})});
+  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({url:source.url,group,date})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
-   const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
+   const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
    throw new Error(messages[data.error]||data.error||("HTTP "+response.status));
   }
-  if(normalizeScheduleGroup(data.group)!==normalizeScheduleGroup(group)||new URL(data.url).hostname.replace(/^www\./,"")!=="berpt.ru")throw new Error("Сервер вернул данные не для выбранной группы или не с официального сайта.");
+  if(normalizeScheduleGroup(data.group)!==normalizeScheduleGroup(group)||new URL(data.url).href!==new URL(source.url).href)throw new Error("Сервер вернул данные не для выбранной группы или отделения.");
   data.requestedDate=date;
-  try{localStorage.setItem("cabot-bpt-selected-group",group);}catch{}
+  try{localStorage.setItem("cabot-bpt-selected-group",group);localStorage.setItem("cabot-bpt-selected-section",sectionId);}catch{}
   renderScheduleResult(data);
   const latest=scheduleDays.filter(day=>day.key).slice(-1)[0];
-  if(latest&&latest.key<date)setScheduleStatus("ВНИМАНИЕ: на сайте БПТ последняя найденная дата расписания — "+formatScheduleDate(latest.key)+". Публикации на "+formatScheduleDate(date)+" пока нет.");
-  else setScheduleStatus("Расписание получено с официального сайта БПТ. Дата проверена по опубликованной таблице.");
+  if(latest&&latest.key<date)setScheduleStatus("ВНИМАНИЕ: последняя найденная дата расписания "+section.label+" — "+formatScheduleDate(latest.key)+". Публикации на "+formatScheduleDate(date)+" пока нет.");
+  else setScheduleStatus("Расписание "+section.label+" получено с официального сайта БПТ. Дата проверена по опубликованной таблице.");
  }catch(error){
   $("schedule-results").style.display="none";
   setScheduleStatus("Не удалось получить подтверждённое расписание: "+(error.message||"ошибка загрузки")+".");
@@ -1073,6 +1098,11 @@ async function requestSchedule(){
 }
 $("schedule-connect")?.addEventListener("click",requestSchedule);
 $("schedule-refresh")?.addEventListener("click",requestSchedule);
+$("schedule-section")?.addEventListener("change",()=>{
+ try{localStorage.setItem("cabot-bpt-selected-section",$("schedule-section").value);}catch{}
+ renderScheduleGroupOptions();
+ $("schedule-results").style.display="none";
+});
 $("schedule-group")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-group",$("schedule-group").value);}catch{}
  $("schedule-results").style.display="none";
@@ -1081,7 +1111,6 @@ $("schedule-date-picker")?.addEventListener("change",()=>{
  selectedScheduleDay=$("schedule-date-picker").value;
  if($("schedule-results").style.display!=="none")renderScheduleDayContent();
 });
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
 document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
