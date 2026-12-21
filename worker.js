@@ -176,15 +176,17 @@ async function extractPdfText(buffer, expectedGroup = "") {
   const mapsToTry=maps.length?maps:[null];let candidates=[];
   for(const map of mapsToTry){
    let out="";
-   for(const m of data.matchAll(/<([0-9a-f\s]+)>\s*Tj|\[((?:[\s\S])*?)\]\s*TJ|\(([^)]*)\)\s*Tj/gi)){
+   for(const m of data.matchAll(/<([0-9a-f\\s]+)>\\s*Tj|\\[((?:[\\s\\S])*?)\\]\\s*TJ|\\(([^)]*)\\)\\s*Tj/gi)){
     if(m[1])out+=decode(m[1],map)+" ";
-    else if(m[2])for(const x of m[2].matchAll(/<([0-9a-f\s]+)>/gi))out+=decode(x[1],map);
+    else if(m[2])for(const x of m[2].matchAll(/<([0-9a-f\\s]+)>/gi))out+=decode(x[1],map);
     else if(m[3])out+=m[3]+" ";
    }
-   if(out.trim())candidates.push(out.replace(/\s+/g," ").trim());
+   const normalized=out.replace(/\\s+/g," ").trim();
+   if(normalized&&!candidates.includes(normalized))candidates.push(normalized);
   }
-  const chosen=(wanted&&candidates.find(x=>normalize(x).includes(wanted)))||candidates[0];
-  if(chosen)chunks.push(chosen);
+  const matching=wanted?candidates.filter(x=>normalize(x).includes(wanted)):[];
+  const chosen=matching.length?matching:candidates.slice(0,2);
+  if(chosen.length)chunks.push(...chosen);
  }
  const text=chunks.join("\n").slice(0,100000);if(!text.trim())throw new Error("pdf_text_unavailable");return text;
 }
@@ -301,7 +303,7 @@ async function readResponseBytes(response, maxBytes) {
   return result;
 }
 
-async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()) {
+async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set(), requestedDate = "") {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
@@ -341,7 +343,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         if (!visited.has(parent.toString())) {
           visited.add(parent.toString());
           try {
-            return await inspectSchedulePage(parent.toString(), group, depth + 1, visited);
+            return await inspectSchedulePage(parent.toString(), group, depth + 1, visited, requestedDate);
           } catch {}
         }
         // If a deep link is broken, also search from the site's root instead
@@ -350,7 +352,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         if (!visited.has(root.toString())) {
           visited.add(root.toString());
           try {
-            return await inspectSchedulePage(root.toString(), group, depth + 1, visited);
+            return await inspectSchedulePage(root.toString(), group, depth + 1, visited, requestedDate);
           } catch {}
         }
       }
@@ -487,7 +489,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       if (visited.size >= 24) break;
       visited.add(candidate.url);
       try {
-        const nested = await inspectSchedulePage(candidate.url, group, depth + 1, visited);
+        const nested = await inspectSchedulePage(candidate.url, group, depth + 1, visited, requestedDate);
         return { ...nested, links: links.filter(x=>x.text.trim()).slice(0,12) };
       } catch (error) {
         failures.push(error?.message || "unknown_schedule_error");
@@ -670,9 +672,10 @@ async function handleApi(request, env) {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const sourceUrl = typeof body.url === "string" ? body.url.trim().slice(0, 1500) : "";
     const group = typeof body.group === "string" ? body.group.trim().slice(0, 100) : "";
+    const requestedDate = typeof body.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.date) ? body.date : "";
     if (!sourceUrl || !group) return json({ error: "url_and_group_required" }, 400);
     let inspected;
-    try { inspected = await inspectSchedulePage(sourceUrl, group); }
+    try { inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate); }
     catch (error) {
       const code = String(error?.message || "schedule_site_unavailable");
       const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
