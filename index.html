@@ -1050,11 +1050,11 @@ let schedulePreferences={};
 let scheduleCacheByInstitution={};
 function readScheduleStorage(){
  try{schedulePreferences=JSON.parse(localStorage.getItem("cabot-schedule-groups-v1")||"{}")||{};}catch{schedulePreferences={};}
- try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v5")||"{}")||{};}catch{scheduleCacheByInstitution={};}
+ try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v6")||"{}")||{};}catch{scheduleCacheByInstitution={};}
 }
 function saveScheduleStorage(){
  try{localStorage.setItem("cabot-schedule-groups-v1",JSON.stringify(schedulePreferences));}catch{}
- try{localStorage.setItem("cabot-schedule-cache-v5",JSON.stringify(scheduleCacheByInstitution));}catch{}
+ try{localStorage.setItem("cabot-schedule-cache-v6",JSON.stringify(scheduleCacheByInstitution));}catch{}
 }
 function normalizeScheduleGroup(value){
  return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
@@ -1174,8 +1174,12 @@ function renderScheduleResult(data){
  });
  scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));
  const currentPicker=$("schedule-date-picker");
- if(currentPicker&&!currentPicker.value)currentPicker.value=selectedScheduleDay||todayScheduleKey();
- selectedScheduleDay=(currentPicker&&currentPicker.value)||selectedScheduleDay||todayScheduleKey();
+ // The date returned with a fresh request is authoritative. Never let an old
+ // date-picker value (or an earlier cached selection) move the result to another day.
+ const requestedDate=typeof data.requestedDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(data.requestedDate)?data.requestedDate:"";
+ if(requestedDate)selectedScheduleDay=requestedDate;
+ else if(currentPicker&&currentPicker.value)selectedScheduleDay=currentPicker.value;
+ else selectedScheduleDay=selectedScheduleDay||todayScheduleKey();
  if(currentPicker)currentPicker.value=selectedScheduleDay;
  renderScheduleDaySelection();renderScheduleDayContent();
  if(!days.length){
