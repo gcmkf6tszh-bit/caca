@@ -965,10 +965,17 @@ function renderScheduleResult(data){
    if(/^(день|нед|№|пары|группа)/i.test(joined)&&vals.length<3)continue;
    const subject=vals[groupIndex]||"";
    const number=vals.find((v,i)=>i<groupIndex&&/^\d{1,2}$/.test(v))||"";
-   if(subject && !norm(subject).includes(norm(data.group)))items.push({number,subject});
+   if(subject && !norm(subject).includes(norm(data.group))){
+    let rest=subject,teacher="",room="";
+    const roomMatch=rest.match(/(?:^|\\s)(\\d{2,4})$/);
+    if(roomMatch){room=roomMatch[1];rest=rest.slice(0,roomMatch.index).trim();}
+    const teacherMatch=rest.match(/([А-ЯЁ][а-яё-]+\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$)/);
+    if(teacherMatch){teacher=teacherMatch[1].trim();rest=rest.slice(0,teacherMatch.index).trim();}
+    items.push({number,subject:rest||subject,teacher,room});
+   }
   }
   selected=items;
-  target.innerHTML='<div style="display:grid;gap:9px">'+(selected.length?selected.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div style="display:flex;gap:10px;align-items:flex-start">'+(item.number?'<span style="min-width:25px;height:25px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px">'+escapeHtml(item.number)+'</span>':'')+'<div style="font-size:13px;line-height:1.45;font-weight:600">'+escapeHtml(item.subject)+'</div></div></article>').join(""):'<div class="empty">В найденной таблице пока не удалось выделить занятия этой группы.</div>')+'</div>';
+  target.innerHTML='<div style="display:grid;gap:9px">'+(selected.length?selected.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div style="display:flex;gap:10px;align-items:flex-start">'+(item.number?'<span style="flex:0 0 27px;height:27px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px">'+escapeHtml(item.number)+'</span>':'')+'<div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.35;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:12px;color:var(--muted);margin-top:5px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--soft)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join(""):'<div class="empty">В найденной таблице пока не удалось выделить занятия этой группы.</div>')+'</div>';
  }else{
   const fallback=Array.isArray(data.rows)?data.rows:[];
   target.innerHTML=fallback.length?'<div style="display:grid;gap:7px">'+fallback.map(row=>'<div style="padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:12px;line-height:1.5;white-space:pre-wrap">'+escapeHtml(clean(row))+'</div>').join("")+'</div>':'<div class="empty">Не удалось выделить расписание. Возможно, сайт использует нестандартную таблицу.</div>';
