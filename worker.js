@@ -124,6 +124,61 @@ async function ensurePhotoTables(db) {
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_likes_photo ON photo_likes(photo_id)").run();
 }
+async function inspectSchedulePage(rawUrl, group) {
+  let parsed;
+  try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
+  const host = parsed.hostname.toLowerCase();
+  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":") || !host.includes(".")) throw new Error("unsafe_schedule_url");
+  let response;
+  try { response = await fetch(parsed.toString(), { headers: { "accept": "text/html,application/xhtml+xml" }, redirect: "manual", signal: AbortSignal.timeout(10000) }); }
+  catch { throw new Error("schedule_site_unavailable"); }
+  if (response.status >= 300 && response.status < 400) throw new Error("schedule_redirect_not_supported");
+  if (!response.ok) throw new Error("schedule_site_unavailable");
+  const type = response.headers.get("content-type") || "";
+  if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
+  const length = Number(response.headers.get("content-length") || 0);
+  if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
+  const rows = [], links = [];
+  let activeRow = null, bodyText = "";
+  const transformed = new HTMLRewriter()
+    .on("tr", {
+      element() { activeRow = ""; },
+      text(chunk) { if (activeRow !== null && activeRow.length < 1500) activeRow += chunk.text; },
+      end() { if (activeRow !== null && activeRow.trim()) rows.push(activeRow.replace(/\\s+/g, " ").trim()); activeRow = null; }
+    })
+    .on("body", { text(chunk) { if (bodyText.length < 120000) bodyText += chunk.text; } })
+    .on("a", {
+      element(el) {
+        const href = el.getAttribute("href");
+        if (!href || links.length >= 40) return;
+        try {
+          const u = new URL(href, parsed);
+          if (u.protocol === "https:" && u.hostname.toLowerCase() === host && !u.username && !u.password)
+            links.push({ url: u.toString(), text: "" });
+        } catch {}
+      },
+      text(chunk) { const last = links[links.length - 1]; if (last && last.text.length < 100) last.text += chunk.text; }
+    })
+    .transform(response);
+  await transformed.text();
+  const normalizedGroup = group.toLocaleLowerCase("ru").replace(/\\s+/g, " ").trim();
+  const matchedIndexes = rows.map((row, i) => row.toLocaleLowerCase("ru").replace(/\\s+/g, " ").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
+  const bodyLines = bodyText.split(/\\n|\\r|(?<=\\s{2,})/).map(x => x.trim()).filter(Boolean);
+  const bodyMatches = bodyLines.map((line, i) => line.toLocaleLowerCase("ru").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
+  let resultRows = [];
+  if (matchedIndexes.length) {
+    const indexes = new Set();
+    for (const i of matchedIndexes) for (let j = Math.max(0, i - 2); j <= Math.min(rows.length - 1, i + 12); j++) indexes.add(j);
+    resultRows = [...indexes].sort((a,b)=>a-b).map(i=>rows[i]).slice(0,40);
+  } else if (bodyMatches.length) {
+    const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
+  }
+  if (!resultRows.length) throw new Error("group_not_found");
+  return { rows: resultRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
+}
+
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -287,6 +342,37 @@ async function handleApi(request, env) {
   if (auth.response) return auth.response;
   const user = auth.user;
   const uid = String(user.id);
+  if (path === "/api/schedule" && request.method === "OPTIONS") return new Response(null, { status: 204 });
+  if (path === "/api/schedule" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const sourceUrl = typeof body.url === "string" ? body.url.trim().slice(0, 1500) : "";
+    const group = typeof body.group === "string" ? body.group.trim().slice(0, 100) : "";
+    if (!sourceUrl || !group) return json({ error: "url_and_group_required" }, 400);
+    let inspected;
+    try { inspected = await inspectSchedulePage(sourceUrl, group); }
+    catch (error) {
+      const code = String(error?.message || "schedule_site_unavailable");
+      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, group_not_found:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+    await env.DB.prepare("INSERT INTO participant_schedules (telegram_id, source_url, group_name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET source_url=excluded.source_url, group_name=excluded.group_name, updated_at=excluded.updated_at").bind(uid, sourceUrl, group, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, links: inspected.links, excerpt: inspected.excerpt });
+  }
+  if (path === "/api/schedule" && request.method === "GET") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+    const saved = await env.DB.prepare("SELECT source_url, group_name FROM participant_schedules WHERE telegram_id=?").bind(uid).first();
+    if (!saved) return json({ error: "schedule_not_connected" }, 404);
+    try {
+      const inspected = await inspectSchedulePage(saved.source_url, saved.group_name);
+      return json({ url: saved.source_url, group: saved.group_name, rows: inspected.rows, links: inspected.links, excerpt: inspected.excerpt });
+    } catch (error) { return json({ error: String(error?.message || "schedule_site_unavailable") }, 422); }
+  }
+  if (path === "/api/schedule" && request.method === "DELETE") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+    await env.DB.prepare("DELETE FROM participant_schedules WHERE telegram_id=?").bind(uid).run();
+    return json({ ok: true });
+  }
   await ensureProfile(env.DB, user);
 
   if (path === "/api/admin/photos/pending" && request.method === "GET") {
