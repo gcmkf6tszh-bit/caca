@@ -25,7 +25,7 @@ export function expandScheduleRows(rawRows) {
       while (Array.from({ length: colspan }, (_, offset) => row[column + offset] !== undefined).some(Boolean)) {
         column += 1;
       }
-      const text = String(cell.text || "").replace(/\\s+/g, " ").trim();
+      const text = String(cell.text || "").replace(/\s+/g, " ").trim();
       for (let offset = 0; offset < colspan; offset++) {
         const value = offset === 0 ? text : "";
         row[column + offset] = value;
