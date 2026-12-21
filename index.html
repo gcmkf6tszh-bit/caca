@@ -946,8 +946,8 @@ function renderScheduleResult(data){
  panel.style.display="block";if(form)form.style.display="none";
  $("schedule-result-title").textContent=data.group?"Расписание группы "+data.group:"Найденное расписание";
  const rows=Array.isArray(data.tableRows)?data.tableRows:[];
- const clean=value=>String(value||"").replace(/&nbsp;|\\u00a0/gi," ").replace(/<br\\s*\\/?\\s*>/gi," ").replace(/\\s+/g," ").trim();
- const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\\s-]+/g,"");
+ const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/<br\s*\/?\s*>/gi," ").replace(/\s+/g," ").trim();
+ const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
  let selected=[],groupIndex=-1,detailIndex=-1;
  for(let i=0;i<rows.length;i++){
   const cells=Array.isArray(rows[i])?rows[i]:[];
@@ -961,15 +961,15 @@ function renderScheduleResult(data){
    if(!vals.some(Boolean))continue;
    const joined=vals.join(" ");
    if(/^(день|нед|№|пары|группа)/i.test(joined)&&vals.length<3)continue;
-   const number=vals.find((v,i)=>i<detailIndex&&/^\\d{1,2}$/.test(v))||(/^\\d{1,2}$/.test(vals[0]||"")?vals[0]:"");
+   const number=vals.find((v,i)=>i<detailIndex&&/^\d{1,2}$/.test(v))||(/^\d{1,2}$/.test(vals[0]||"")?vals[0]:"");
    let detail=vals[detailIndex]||vals[groupIndex]||"";
    if(!detail&&vals.length>1)detail=vals[vals.length-1]||"";
    let room="";
-   detail=detail.replace(/(?:ауд(?:итория)?\\.?\\s*)(\\d{2,4})/ig,(_,n)=>{room=n;return " ";});
-   detail=detail.replace(/\\s+/g," ").trim();
-   if(/^\\d{2,4}$/.test(detail)){room=room||detail;detail="";}
+   detail=detail.replace(/(?:ауд(?:итория)?\.?\s*)(\d{2,4})/ig,(_,n)=>{room=n;return " ";});
+   detail=detail.replace(/\s+/g," ").trim();
+   if(/^\d{2,4}$/.test(detail)){room=room||detail;detail="";}
    if(detail && !norm(detail).includes(norm(data.group))){
-    const trailingRoom=detail.match(/(?:^|\\s)(\\d{2,4})$/);
+    const trailingRoom=detail.match(/(?:^|\s)(\d{2,4})$/);
     if(trailingRoom){room=room||trailingRoom[1];detail=detail.slice(0,trailingRoom.index).trim();}
     items.push({number,subject:detail||"Предмет не указан на сайте",room});
    }else if(room){
