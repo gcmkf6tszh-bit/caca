@@ -698,43 +698,58 @@ async function handleApi(request, env) {
   const user = auth.user;
   const uid = String(user.id);
   if (path === "/api/schedule/groups" && request.method === "GET") {
-    const sourceUrl = "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij";
-    let inspected;
-    try { inspected = await inspectSchedulePage(sourceUrl, "", 0, new Set(), ""); }
-    catch (error) {
-      const code = String(error?.message || "schedule_site_unavailable");
-      const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
-      return json({ error: code }, statuses[code] || 422);
-    }
+    const sources = [
+      { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
+      { id: "pssz", label: "ПССЗ", url: "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" }
+    ];
     const normalize = value => String(value || "").toLocaleUpperCase("ru")
       .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
-      .replace(/[.\s\-—–]+/g, "");
-    const groups = new Map();
-    const dates = [];
-    for (const row of (inspected.tableRows || [])) {
-      const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
-      // Group labels are sometimes split into separate rows/cells by the
-      // source CMS, so do not require a complete "day/week/pair" header row.
-      // Collect only cells that look like an official group code.
-      for (const raw of cells) {
-        const value = raw.trim();
-        const normalized = normalize(value);
-        if (!/[-—–]/.test(value) || !/^[А-ЯЁA-Z]{2,5}\d{2}(?:\d{1,2})?$/.test(normalized)) continue;
-        const canonical = value.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
-        if (!groups.has(normalized)) groups.set(normalized, canonical);
+      .replace(/[.\\s\\-—–]+/g, "");
+    const groupCode = value => /^[А-ЯЁA-Z]{2,6}\\d{2,4}$/.test(normalize(value));
+    const sections = [];
+    for (const source of sources) {
+      let inspected;
+      try { inspected = await inspectSchedulePage(source.url, "", 0, new Set(), ""); }
+      catch (error) {
+        const code = String(error?.message || "schedule_site_unavailable");
+        const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
+        return json({ error: code, section: source.id }, statuses[code] || 422);
       }
-      const rowText = cells.join(" ");
-      const match = rowText.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
-      if (match) {
-        let year = Number(match[3] || match[4]);
-        if (year < 100) year += 2000;
-        const day = Number(match[1] || match[6]), month = Number(match[2] || match[5]);
-        if (year && month >= 1 && month <= 12 && day >= 1 && day <= 31) dates.push([year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-"));
+      const groups = new Map(), dates = [];
+      for (const row of (inspected.tableRows || [])) {
+        const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
+        for (const raw of cells) {
+          const value = raw.replace(/\\s+/g, " ").trim();
+          if (!value || !/[-—–]/.test(value)) continue;
+          const parts = value.split("/");
+          const base = parts[0].trim();
+          if (!groupCode(base)) continue;
+          const add = candidate => {
+            const canonical = candidate.toLocaleUpperCase("ru").replace(/\\s*[—–-]\\s*/g, "-").replace(/\\s+/g, "");
+            const key = normalize(canonical);
+            if (groupCode(canonical) && !groups.has(key)) groups.set(key, canonical);
+          };
+          add(base);
+          for (const partRaw of parts.slice(1)) {
+            const part = partRaw.trim();
+            if (groupCode(part)) add(part);
+            else if (/^\\d{1,2}$/.test(part)) add(base.replace(/\\d{1,2}$/, part));
+          }
+        }
+        const rowText = cells.join(" ");
+        const match = rowText.match(/(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{2,4})|(\\d{4})-(\\d{2})-(\\d{2})/);
+        if (match) {
+          let year = Number(match[3] || match[4]);
+          if (year < 100) year += 2000;
+          const day = Number(match[1] || match[6]), month = Number(match[2] || match[5]);
+          if (year && month >= 1 && month <= 12 && day >= 1 && day <= 31) dates.push([year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-"));
+        }
       }
+      const sortedGroups = [...groups.values()].sort((a,b) => a.localeCompare(b, "ru", {numeric:true}));
+      if (!sortedGroups.length) return json({ error: "bpt_groups_not_found", section: source.id }, 422);
+      sections.push({ id: source.id, label: source.label, url: source.url, groups: sortedGroups, latestDate: dates.sort().slice(-1)[0] || null });
     }
-    const sortedGroups = [...groups.values()].sort((a,b) => a.localeCompare(b, "ru", {numeric:true}));
-    if (!sortedGroups.length) return json({ error: "bpt_groups_not_found" }, 422);
-    return json({ sourceUrl, groups: sortedGroups, latestDate: dates.sort().slice(-1)[0] || null, checkedAt: new Date().toISOString() });
+    return json({ sections, checkedAt: new Date().toISOString() });
   }
   if (path === "/api/schedule" && request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (path === "/api/schedule" && request.method === "POST") {
