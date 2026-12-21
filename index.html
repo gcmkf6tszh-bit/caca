@@ -964,7 +964,7 @@ function renderScheduleDayContent(){
  const target=$("schedule-result-content");
  const day=scheduleDays.find(x=>x.key===selectedScheduleDay);
  if(!day||!day.items.length){
-  const latest=scheduleDays.filter(x=>x.items.length&&/^\\d{4}-/.test(x.key)).sort((x,y)=>y.key.localeCompare(x.key))[0];
+  const latest=scheduleDays.filter(x=>x.items.length&&/^\d{4}-/.test(x.key)).sort((x,y)=>y.key.localeCompare(x.key))[0];
   target.innerHTML='<div class="empty">На сайте учебного заведения нет опубликованных занятий на эту дату.'+(latest?' Последняя дата с расписанием на странице: '+escapeHtml(latest.shortLabel)+'.':'')+'</div>';
   return;
  }
