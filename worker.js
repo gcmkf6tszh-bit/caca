@@ -200,15 +200,13 @@ async function handleApi(request, env) {
     if (incoming?.chat?.type === "private" && incoming.from?.id && Array.isArray(incoming.photo) && incoming.photo.length) {
       webhookStage = "profile_lookup";
       const senderId = String(incoming.from.id);
-      const profile = await env.DB.prepare("SELECT telegram_id FROM profiles WHERE telegram_id=?").bind(senderId).first();
       const reply = async (text) => fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ chat_id: senderId, text })
       });
-      if (!profile) {
-        await reply("Чтобы отправить фото в сообщество, сначала открой сайт Cabot и войди через Telegram, затем пришли фото сюда ещё раз.");
-        return json({ ok: true, unlinked: true });
-      }
+      // Automatically create/update the sender profile so Telegram DM photos
+      // can be published to the website feed without a prior website login.
+      await ensureProfile(env.DB, incoming.from);
       console.warn("cabot_photo_storage_config", { botTokenPresent: Boolean(env.BOT_TOKEN), photoStorageChatIdPresent: Boolean(env.PHOTO_STORAGE_CHAT_ID) });
       if (!env.BOT_TOKEN) {
         await reply("Бот временно недоступен. Попробуй позже.");
