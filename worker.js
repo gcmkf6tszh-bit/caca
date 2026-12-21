@@ -185,7 +185,11 @@ async function extractPdfText(buffer, expectedGroup = "") {
    if(normalized&&!candidates.includes(normalized))candidates.push(normalized);
   }
   const matching=wanted?candidates.filter(x=>normalize(x).includes(wanted)):[];
-  const chosen=matching.length?matching:candidates.slice(0,2);
+  // PDF exports from TSPK can mix several embedded fonts inside one page stream.
+  // A single CMap may decode only part of that stream, so keep every decoding
+  // candidate when none contains the requested group instead of discarding all
+  // but the first two font interpretations.
+  const chosen=matching.length?matching:candidates;
   if(chosen.length)chunks.push(...chosen);
  }
  const text=chunks.join("\n").slice(0,100000);if(!text.trim())throw new Error("pdf_text_unavailable");return text;
