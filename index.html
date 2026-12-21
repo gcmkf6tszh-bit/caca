@@ -1079,23 +1079,6 @@ function switchScheduleInstitution(key){
  });
  $("schedule-group").value=schedulePreferences[key]||"";
  const cached=scheduleCacheByInstitution[key];
- if(scheduleCacheIsValid(key,cached)){
-  renderScheduleResult(cached.data);
-  setScheduleStatus("Показано сохранённое расписание этой группы из выбранного учреждения. Нажми «Обновить расписание» для проверки актуальности.");
- }else{
-  if(cached){delete scheduleCacheByInstitution[key];saveScheduleStorage();}
-  $("schedule-results").style.display="none";
-  $("schedule-form-card").style.display="grid";
-  scheduleDays=[];selectedScheduleDay="";renderScheduleDaySelection();
-  setScheduleStatus("Введи название группы для учреждения «"+scheduleInstitutions[key].name+"».");
- }
-}
-document.querySelectorAll("[data-schedule-institution]").forEach(button=>{
-  const active=button.dataset.scheduleInstitution===key;
-  button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
- });
- $("schedule-group").value=schedulePreferences[key]||"";
- const cached=scheduleCacheByInstitution[key];
  if(cached?.data){
   renderScheduleResult(cached.data);
   setScheduleStatus("Показано сохранённое расписание. Нажми «Обновить расписание», чтобы получить актуальные данные.");
