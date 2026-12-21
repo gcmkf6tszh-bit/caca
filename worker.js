@@ -706,23 +706,23 @@ async function handleApi(request, env) {
     }
     const normalize = value => String(value || "").toLocaleUpperCase("ru")
       .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
-      .replace(/[.\\s\\-—–]+/g, "");
+      .replace(/[.\s\-—–]+/g, "");
     const groups = new Map();
     const dates = [];
     for (const row of (inspected.tableRows || [])) {
       const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
-      const header = cells.some(value => /^день\\s*нед/i.test(value)) && cells.some(value => /^№\\s*пары/i.test(value));
+      const header = cells.some(value => /^день\s*нед/i.test(value)) && cells.some(value => /^№\s*пары/i.test(value));
       if (header) {
         for (const raw of cells.slice(2)) {
           const value = raw.trim();
           const normalized = normalize(value);
-          if (!/[-—–]/.test(value) || !/^[А-ЯЁA-Z]{2,5}\\d{2}(?:\\d{1,2})?$/.test(normalized)) continue;
-          const canonical = value.toLocaleUpperCase("ru").replace(/\\s*[—–-]\\s*/g, "-").replace(/\\s+/g, "");
+          if (!/[-—–]/.test(value) || !/^[А-ЯЁA-Z]{2,5}\d{2}(?:\d{1,2})?$/.test(normalized)) continue;
+          const canonical = value.toLocaleUpperCase("ru").replace(/\s*[—–-]\s*/g, "-").replace(/\s+/g, "");
           if (!groups.has(normalized)) groups.set(normalized, canonical);
         }
       }
       const lead = cells.slice(0, 2).filter(Boolean).join(" ");
-      const match = lead.match(/(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{2,4})|(\\d{4})-(\\d{2})-(\\d{2})/);
+      const match = lead.match(/(\d{1,2})[.\\/-](\d{1,2})[.\\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
       if (match) {
         let year = Number(match[3] || match[4]);
         if (year < 100) year += 2000;
