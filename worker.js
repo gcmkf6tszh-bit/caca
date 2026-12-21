@@ -252,7 +252,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
   }
   if (!resultRows.length && !resultTableRows.length && depth < 3) {
-    const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class/i;
+    const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class|\\.pdf(?:$|[?#])|\\.xlsx?(?:$|[?#])|понедельник|вторник|среда|четверг|пятниц|суббот|воскресень/i;
     const candidates = links
       .map(x => {
         const target = new URL(x.url);
