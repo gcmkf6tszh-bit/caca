@@ -154,7 +154,7 @@ async function handleApi(request, env) {
     const webhookResponse = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/setWebhook", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        url: "https://cabot-ip.gcmkf6tszh.workers.dev/telegram/webhook",
+        url: "https://cabot-ip.gcmkf6tszh-bit.workers.dev/telegram/webhook",
         secret_token: env.WEBHOOK_SECRET,
         allowed_updates: ["message"],
         drop_pending_updates: false
