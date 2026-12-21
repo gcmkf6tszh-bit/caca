@@ -163,7 +163,7 @@ async function extractPdfText(buffer, expectedGroup = "") {
   }catch{}
  }
  const decode=(hex,map)=>{const s=hex.replace(/\s/g,"");let out="";for(let i=0;i<s.length;){let ok=false;for(const n of [4,2,1]){const p=s.slice(i,i+n*2);if(p.length!==n*2)continue;const c=parseInt(p,16);if(map?.has(c)){out+=map.get(c);i+=n*2;ok=true;break;}}if(!ok){const c=parseInt(s.slice(i,i+2),16);out+=c>=32&&c<127?String.fromCharCode(c):" ";i+=2;}}return out;};
- const normalize=value=>String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+ const normalize=value=>String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
  const wanted=normalize(expectedGroup),chunks=[];
  for(const body of objects){
   const p=body.indexOf("stream");if(p<0)continue;
@@ -250,7 +250,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (type.includes("application/pdf") || parsed.pathname.toLowerCase().endsWith(".pdf")) {
     let pdfText;
     try { pdfText = await extractPdfText(await response.arrayBuffer(), group); } catch (error) { throw new Error(error?.message === "pdf_text_unavailable" ? "pdf_text_unavailable" : "unsupported_page"); }
-    const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+    const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
     if (!norm(pdfText).includes(norm(group))) throw new Error("group_not_found");
     return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
   }
@@ -300,7 +300,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     .transform(response);
   await transformed.text();
   const normalizeGroup = value => String(value || "").toLocaleUpperCase("ru")
-    .replace(/[ABCEHKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
+    .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
     .replace(/[.\s-]+/g, "");
   const normalizedGroup = normalizeGroup(group);
   const matchedIndexes = rows.map((row, i) => normalizeGroup(row).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
