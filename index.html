@@ -1034,7 +1034,10 @@ function renderScheduleResult(data){
  }else{
   scheduleDays=[];selectedScheduleDay="";renderScheduleDaySelection();
   const fallback=Array.isArray(data.rows)?data.rows:[];
-  target.innerHTML=fallback.length?'<div class="empty">Группа найдена, но не удалось разобрать занятия. Проверь, что ссылка ведёт на расписание для студентов.</div>':'<div class="empty">На странице не удалось найти таблицу с этой группой.</div>';
+  if(data.pdfText){
+   const safe=data.pdfText.slice(0,18000).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+   target.innerHTML='<div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:12px;border-radius:12px;background:var(--card-bg,rgba(127,127,127,.08));font-size:13px">'+safe+'</div><div class="empty">Текст извлечён из PDF. Если файл использует сложные шрифты или таблицы, форматирование может отличаться от оригинала.</div>';
+  }else target.innerHTML=fallback.length?'<div class="empty">Группа найдена, но не удалось разобрать занятия. Проверь, что ссылка ведёт на расписание для студентов.</div>':'<div class="empty">На странице не удалось найти таблицу с этой группой.</div>';
  }
  // Only timetable data is displayed; institution navigation is omitted.
 }
