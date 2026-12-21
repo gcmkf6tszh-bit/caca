@@ -977,7 +977,7 @@ function renderScheduleResult(data){
  $("schedule-result-title").textContent=group?"Расписание группы "+group:"Найденное расписание";
  const rows=Array.isArray(data.tableRows)?data.tableRows:[];
  const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
- const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+ const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
  const wanted=norm(group),days=[];
  for(let i=0;i<rows.length;i++){
   const header=Array.isArray(rows[i])?rows[i].map(clean):[];
