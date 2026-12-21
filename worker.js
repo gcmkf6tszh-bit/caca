@@ -130,12 +130,6 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
-  if (siteHost(host) === "berpt.ru" && /\/spo\/prepodavatelskij-s\/?$/i.test(parsed.pathname)) {
-    const studentScheduleUrl = "https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij";
-    if (visited.has(studentScheduleUrl)) throw new Error("group_not_found");
-    visited.add(studentScheduleUrl);
-    return inspectSchedulePage(studentScheduleUrl, group, depth + 1, visited);
-  }
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
       /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":") || !host.includes(".")) throw new Error("unsafe_schedule_url");
   let response;
@@ -205,7 +199,10 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => normalizeGroup(line).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
-  const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell) === normalizedGroup));
+  const tableMatch = tableRows.findIndex(cells => cells.some(cell => {
+    const normalizedCell = normalizeGroup(cell);
+    return normalizedCell === normalizedGroup || (normalizedGroup.length >= 3 && normalizedCell.includes(normalizedGroup));
+  }));
   if (tableMatch >= 0) {
     // Keep the full set of dated timetable tables; the browser selects only
     // the requested group's subject and adjacent classroom columns.
@@ -217,13 +214,6 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     resultRows = [...indexes].sort((a,b)=>a-b).map(i=>rows[i]).slice(0,40);
   } else if (bodyMatches.length) {
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
-  }
-  if (!resultRows.length && depth === 0 && siteHost(host) === "berpt.ru" && normalizedGroup === "МСР26") {
-    const studentScheduleUrl = "https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij";
-    if (!visited.has(studentScheduleUrl)) {
-      visited.add(studentScheduleUrl);
-      try { return await inspectSchedulePage(studentScheduleUrl, group, depth + 1, visited); } catch {}
-    }
   }
   if (!resultRows.length && depth < 1) {
     const candidates = links.filter(x => /распис|групп|schedule|учеб|занят|колледж|вуз/i.test(x.text)).slice(0, 6);
