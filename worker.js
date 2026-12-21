@@ -546,6 +546,18 @@ async function handleApi(request, env) {
     const count = await env.DB.prepare("SELECT COUNT(*) AS likes FROM photo_likes WHERE photo_id=?").bind(photoId).first();
     return json({ ok: true, liked: !prior, likes: count?.likes || 0 });
   }
+  const ownerPhotoDeleteMatch = path.match(/^\/api\/admin\/photos\/([a-f0-9-]+)\/delete$/i);
+  if (ownerPhotoDeleteMatch && request.method === "DELETE") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
+    if (member.status !== "creator") return json({ error: "owner_required", telegram_status: member.status || "unknown" }, 403);
+    const photoId = ownerPhotoDeleteMatch[1];
+    const photo = await env.DB.prepare("SELECT id FROM photos WHERE id=? AND status IN ('published','pending')").bind(photoId).first();
+    if (!photo) return json({ error: "photo_not_found" }, 404);
+    await env.DB.prepare("UPDATE photos SET status='deleted' WHERE id=?").bind(photoId).run();
+    return json({ ok: true, id: photoId });
+  }
   const photoDeleteMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)$/i);
   if (photoDeleteMatch && request.method === "DELETE") {
     const row = await env.DB.prepare("SELECT object_key FROM photos WHERE id=? AND author_telegram_id=?").bind(photoDeleteMatch[1], uid).first();
