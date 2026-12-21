@@ -1,4 +1,4 @@
-import { expandScheduleRows } from "./schedule-parser.js";
+import { expandScheduleRows } from "./schedule-parser.mjs";
 const CHANNEL_ID = "-1001683046425";
 const MAX_AUTH_AGE_SECONDS = 24 * 60 * 60;
 const FUTURE_CLOCK_TOLERANCE_SECONDS = 60;
