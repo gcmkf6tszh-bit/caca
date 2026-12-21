@@ -2496,8 +2496,9 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 
 </style>
 <style id="schedule-polish">
-#schedule-date-picker,#teachers-date-picker{display:block;width:100%;margin:0;text-align:center;text-align-last:center}
-#schedule-date-picker::-webkit-date-and-time-value,#teachers-date-picker::-webkit-date-and-time-value{text-align:center}
+#schedule-date-picker,#teachers-date-picker{display:block;box-sizing:border-box;width:100%;min-width:0;margin:0;padding-left:0;padding-right:0;text-align:center!important;text-align-last:center!important;-webkit-appearance:none;appearance:none}
+#schedule-date-picker::-webkit-date-and-time-value,#teachers-date-picker::-webkit-date-and-time-value{display:flex;width:100%;min-width:0;justify-content:center;text-align:center;margin:0 auto}
+#schedule-date-picker::-webkit-datetime-edit,#teachers-date-picker::-webkit-datetime-edit{padding:0;text-align:center}
 </style>
 </body>
 </html>
