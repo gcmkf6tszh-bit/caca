@@ -195,7 +195,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const normalizedGroup = normalizeGroup(group);
   const matchedIndexes = rows.map((row, i) => normalizeGroup(row).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
-  const bodyMatches = bodyLines.map((line, i) => line.toLocaleLowerCase("ru").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
+  const bodyMatches = bodyLines.map((line, i) => normalizeGroup(line).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
   const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell).includes(normalizedGroup)));
   if (tableMatch >= 0) resultTableRows = tableRows.slice(tableMatch, Math.min(tableRows.length, tableMatch + 45));
