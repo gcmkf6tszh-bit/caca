@@ -939,6 +939,13 @@ function switchPage(name){
  if(name==="schedule")loadScheduleGroups(true);
  window.scrollTo({top:0,behavior:"smooth"})
 }
+document.querySelectorAll(".nav-btn[data-page]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const page=button.dataset.page;
+  if(page)switchPage(page);
+ });
+});
+
 
 let scheduleBusy=false;
 const BPT_SCHEDULE_SOURCES={
