@@ -1224,7 +1224,8 @@ async function requestSchedule(){
  }finally{scheduleBusy=false;buttons.forEach(button=>button.disabled=false);}
 }
 $("schedule-connect")?.addEventListener("click",requestSchedule);
-$("teachers-load")?.addEventListener("click",loadAllTeachers);\nif($("teachers-date-picker"))$("teachers-date-picker").value=todayScheduleISO();
+$("teachers-load")?.addEventListener("click",loadAllTeachers);
+if($("teachers-date-picker"))$("teachers-date-picker").value=todayScheduleISO();
 $("schedule-refresh")?.addEventListener("click",requestSchedule);
 $("schedule-section")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-section",$("schedule-section").value);}catch{}
