@@ -967,9 +967,9 @@ function renderScheduleResult(data){
    const number=vals.find((v,i)=>i<groupIndex&&/^\d{1,2}$/.test(v))||"";
    if(subject && !norm(subject).includes(norm(data.group))){
     let rest=subject,teacher="",room="";
-    const roomMatch=rest.match(/(?:^|\\s)(\\d{2,4})$/);
+    const roomMatch=rest.match(/(?:^|\s)(\d{2,4})$/);
     if(roomMatch){room=roomMatch[1];rest=rest.slice(0,roomMatch.index).trim();}
-    const teacherMatch=rest.match(/([А-ЯЁ][а-яё-]+\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$)/);
+    const teacherMatch=rest.match(/([А-ЯЁ][а-яё-]+\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$)/);
     if(teacherMatch){teacher=teacherMatch[1].trim();rest=rest.slice(0,teacherMatch.index).trim();}
     items.push({number,subject:rest||subject,teacher,room});
    }
