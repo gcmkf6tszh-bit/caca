@@ -692,47 +692,38 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><div class="owner-control-row" style="display:block"><b>Скорость игры: <span id="owner-game-speed-value">1×</span></b><input id="owner-game-speed" type="range" min="1" max="7" step="0.1" value="1" style="width:100%;margin-top:10px;padding:0;accent-color:#66785b"><div class="muted" style="font-size:11px">Ускоряет или замедляет набор очков, игровой мир и движение персонажа.</div></div><div class="owner-control-row"><div><b>Доступ к сайту</b><div class="muted" style="font-size:11px;margin-top:4px">Закрывает Cabot для всех посетителей, кроме владельца.</div></div><button class="owner-switch" id="owner-maintenance-toggle" type="button" role="switch" aria-checked="false" aria-label="Закрыть сайт"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
 </section>
 <section class="page" id="page-info">
-<div class="section-head"><div><h2>Информация</h2><div class="hint">Как устроены разделы Cabot</div></div></div>
+<div class="section-head"><div><h2>Информация</h2><div class="hint">Коротко о разделах Cabot</div></div></div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Расписание</div>
-<p class="post-copy">Раздел показывает учебное расписание Березниковского политехнического техникума (БПТ), опубликованное на официальном сайте. В подразделе «Расписание» сначала выбери отделение — ПКРиС или ПССЗ, затем учебную группу и дату занятий. Нажми «Показать расписание», чтобы получить занятия выбранной группы на указанную дату. Список групп загружается с сайта техникума; если сайт временно недоступен, Cabot может показать последнюю успешно сохранённую копию списка. Кнопка обновления запрашивает расписание из источника повторно.</p>
-<p class="notice">Официальные источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> и <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>.</p>
+<p class="post-copy">Выбери отделение, группу и дату, затем нажми «Показать расписание». Чтобы получить свежие данные, нажми «Обновить».</p>
 </div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Преподы</div>
-<p class="post-copy">Во вкладке «Преподы» собирается общий список преподавателей, указанных в опубликованных расписаниях обоих отделений — ПКРиС и ПССЗ — на выбранную дату. Для просмотра не нужно выбирать, регистрировать или привязывать учебную группу. Выбери дату и нажми «Показать преподавателей». В списке отображаются преподаватели и сведения о количестве занятий, а также о первом и последнем занятии за день, если эти данные есть в расписании. Если на выбранную дату источник не содержит опубликованных занятий или временно не отвечает, список может оказаться пустым либо появится сообщение об ошибке.</p>
-</div>
-<div class="card" style="margin-top:10px">
-<div class="post-title">Как обновляются данные</div>
-<p class="post-copy">Cabot получает данные с официальных страниц БПТ. Сервис старается сохранять структуру расписания, даты, группы, предметы, преподавателей и номера занятий. Если техникум ещё не опубликовал расписание или изменил его формат, отдельные сведения могут временно отсутствовать. Cabot не должен придумывать занятия или преподавателей вместо данных источника.</p>
+<p class="post-copy">Выбери дату и нажми «Показать преподавателей». Здесь собраны преподаватели обоих отделений; выбирать группу не нужно. Можно посмотреть количество занятий, а также первое и последнее занятие за день.</p>
 </div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Анон</div>
-<p class="post-copy">Здесь можно задать вопрос автору канала или сообществу. Сообщения публикуются анонимно: другие участники и даже владелец канала не видят, кто их написал. Ответы тоже отправляются анонимно.</p>
+<p class="post-copy">Задавай вопросы анонимно — автор сообщения не отображается.</p>
 </div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Тебя любят</div>
-<p class="post-copy">Это место для добрых слов, поддержки и небольших публикаций от участников. Запись можно отправить анонимно или открыто. К опубликованным записям можно отвечать; каждый ответ тоже можно отправить анонимно или открыто. Ответы сначала попадают на проверку владельцу и становятся видны всем только после одобрения.</p>
+<p class="post-copy">Публикуй добрые слова открыто или анонимно. Ответы появляются после проверки.</p>
 </div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Момент</div>
-<p class="post-copy">Здесь находится вопрос дня, на который можно подумать или ответить в разделе «Вопросы», выбор текущего настроения и общий опрос. Выбранное настроение и то, как прошёл твой день, влияют на оформление сайта. Настроение сохраняется только на твоём устройстве. Голос в опросе не анонимный: владелец канала может увидеть, кто выбрал тот или иной вариант.</p>
+<p class="post-copy">Вопрос дня, настроение и общий опрос. Учти: голосование не анонимное.</p>
 </div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Профиль</div>
-<p class="post-copy">Здесь отображается твой профиль Telegram и небольшая личная статистика, например количество отправленных вопросов и предложенных идей.</p>
+<p class="post-copy">Твой профиль Telegram и личная статистика.</p>
 </div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">В планах</div>
-<div class="list-row"><span class="chip">01</span><div><b style="font-size:13px">Подключение других учебных учреждений</b><div class="muted" style="font-size:11px">Планируется добавить в Cabot несколько учебных учреждений и общий список, в котором можно будет выбрать нужное учреждение.</div></div></div>
-<div class="list-row"><span class="chip">02</span><div><b style="font-size:13px">Поэтапная проверка интеграций</b><div class="muted" style="font-size:11px">Каждое новое учреждение будем подключать отдельно: сначала добавим его, затем тщательно проверим и доведём расписание и список преподавателей до стабильной работы — и только после этого перейдём к следующему.</div></div></div>
-<div class="list-row"><span class="chip">03</span><div><b style="font-size:13px">Общий список учреждений</b><div class="muted" style="font-size:11px">Когда появятся дополнительные интеграции, добавим единый список учебных учреждений для удобного переключения.</div></div></div>
-<p class="notice">Это планы на будущее. Новые учреждения будут добавляться постепенно, по одному, с обязательной проверкой качества.</p>
-<div class="notice">cabot · пространство нашего канала</div>
+<p class="post-copy">Добавить несколько учебных учреждений и общий список для выбора. Будем подключать их по одному и тщательно проверять каждое, прежде чем переходить к следующему.</p>
 </div>
-<div class="card" style="margin-top:10px" id="font-size-settings">
+<div class="card" style="margin-top:10px">
 <div class="post-title">Размер шрифта</div>
-<p class="post-copy">Настрой размер текста приложения так, как тебе удобнее.</p>
+<p class="post-copy">Настрой размер текста приложения под себя или сбрось его к стандартному.</p>
 <div class="field" style="margin-top:12px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
 <label for="font-size-range">Размер текста</label>
@@ -742,8 +733,8 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
 </div>
 <button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
-<p class="notice">Стандарт — нынешний размер текста. Выбранный размер сохранится на этом устройстве.</p>
 </div>
+<div class="notice">cabot · пространство нашего канала</div>
 </section>
 </main>
 </div>
