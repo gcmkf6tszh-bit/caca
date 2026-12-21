@@ -310,6 +310,9 @@ async function readResponseBytes(response, maxBytes) {
 async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set(), requestedDate = "") {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
+  // Track the entry page as well as linked documents so institution-specific
+  // PDF handling can verify which official timetable route led to the file.
+  visited.add(parsed.toString());
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
