@@ -384,15 +384,10 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       throw new Error("unsupported_page");
     }
     const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
-    // TSPK publishes timetable PDFs for a selected structural unit, and its
-    // exported PDFs can contain mixed embedded fonts that defeat exact text
-    // matching even when the group is visibly present in the document. For
-    // the official SP #3 timetable route, do not turn that extraction mismatch
-    // into a false "group not found" result; keep the extracted timetable text.
-    const tspkSp3Timetable = tspkSp3Route ||
-      (siteHost(parsed.hostname) === "tspk-mo.ru" && [...visited].some(value => /tspk-mo\.ru\/student\/timetable\/3\//i.test(value)));
-    if (!norm(pdfText).includes(norm(group)) && !tspkSp3Timetable) throw new Error("group_not_found");
-    return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
+    // Never return a PDF timetable for a group that is not actually present.
+    // The old SP #3 exception exposed unrelated groups when text extraction failed.
+    if (!norm(pdfText).includes(norm(group))) throw new Error("group_not_found");
+    return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText, documentUrl: parsed.toString() };
   }
   if (type.includes("spreadsheetml") || /\.xlsx$/i.test(parsed.pathname)) {
     let workbookRows;
@@ -705,7 +700,7 @@ async function handleApi(request, env) {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const sourceUrl = typeof body.url === "string" ? body.url.trim().slice(0, 1500) : "";
     const group = typeof body.group === "string" ? body.group.trim().slice(0, 100) : "";
-    const requestedDate = typeof body.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.date) ? body.date : "";
+    const requestedDate = typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : "";
     if (!sourceUrl || !group) return json({ error: "url_and_group_required" }, 400);
     let inspected;
     try { inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate); }
@@ -716,7 +711,7 @@ async function handleApi(request, env) {
     }
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
     await env.DB.prepare("INSERT INTO participant_schedules (telegram_id, source_url, group_name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET source_url=excluded.source_url, group_name=excluded.group_name, updated_at=excluded.updated_at").bind(uid, sourceUrl, group, Math.floor(Date.now()/1000)).run();
-    return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null });
+    return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null });
   }
   if (path === "/api/schedule" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
