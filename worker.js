@@ -339,14 +339,21 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       .filter(x => x.score > 0 || depth === 0)
       .sort((a,b) => b.score - a.score)
       .slice(0, 32);
+    const failures = [];
     for (const candidate of candidates) {
       if (visited.has(candidate.url)) continue;
       visited.add(candidate.url);
       try {
         const nested = await inspectSchedulePage(candidate.url, group, depth + 1, visited);
         return { ...nested, links: links.filter(x=>x.text.trim()).slice(0,12) };
-      } catch {}
+      } catch (error) {
+        failures.push(error?.message || "unknown_schedule_error");
+      }
     }
+    // Preserve a useful failure reason from linked files/pages instead of
+    // flattening every parse/fetch problem into a misleading group_not_found.
+    const meaningful = failures.find(x => x !== "group_not_found");
+    if (meaningful) throw new Error(meaningful);
   }
   if (!resultRows.length && !resultTableRows.length) throw new Error("group_not_found");
   return { rows: resultRows, tableRows: resultTableRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
