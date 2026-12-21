@@ -714,6 +714,22 @@ async function handleApi(request, env) {
   if (auth.response) return auth.response;
   const user = auth.user;
   const uid = String(user.id);
+  if (path === "/api/schedule/teachers" && request.method === "GET") {
+    const sources = [
+      { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
+      { id: "pssz", label: "ПССЗ", url: "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" }
+    ];
+    const requestedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : "";
+    const results = await Promise.all(sources.map(async source => {
+      try {
+        const inspected = await inspectSchedulePage(source.url, "", 0, new Set(), requestedDate);
+        return { id: source.id, label: source.label, tableRows: inspected.tableRows || [], rows: inspected.rows || [], pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null, ok: true };
+      } catch (error) {
+        return { id: source.id, label: source.label, ok: false, error: String(error?.message || "schedule_site_unavailable") };
+      }
+    }));
+    return json({ sections: results, checkedAt: new Date().toISOString() });
+  }
   if (path === "/api/schedule/groups" && request.method === "GET") {
     const sources = [
       { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
