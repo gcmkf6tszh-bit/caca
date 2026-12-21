@@ -787,9 +787,18 @@ async function handleApi(request, env) {
       const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, tspk_schedule_date_not_published:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
       return json({ error: code }, statuses[code] || 422);
     }
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
-    await env.DB.prepare("INSERT INTO participant_schedules (telegram_id, source_url, group_name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET source_url=excluded.source_url, group_name=excluded.group_name, updated_at=excluded.updated_at").bind(uid, sourceUrl, group, Math.floor(Date.now()/1000)).run();
-    return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null });
+    // Persisting the preferred group is optional. A D1 write failure must never
+    // turn a successfully fetched official timetable into a browser-level
+    // "Load failed" network error.
+    let preferenceSaved = true;
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("INSERT INTO participant_schedules (telegram_id, source_url, group_name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET source_url=excluded.source_url, group_name=excluded.group_name, updated_at=excluded.updated_at").bind(uid, sourceUrl, group, Math.floor(Date.now()/1000)).run();
+    } catch (error) {
+      preferenceSaved = false;
+      console.error("schedule_preference_save_failed", { error: String(error?.message || error).slice(0, 300) });
+    }
+    return json({ ok: true, preferenceSaved, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null });
   }
   if (path === "/api/schedule" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
