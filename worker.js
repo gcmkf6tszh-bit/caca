@@ -696,7 +696,7 @@ async function handleApi(request, env) {
   const user = auth.user;
   const uid = String(user.id);
   if (path === "/api/schedule/groups" && request.method === "GET") {
-    const sourceUrl = "https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij";
+    const sourceUrl = "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij";
     let inspected;
     try { inspected = await inspectSchedulePage(sourceUrl, "", 0, new Set(), ""); }
     catch (error) {
@@ -711,7 +711,8 @@ async function handleApi(request, env) {
     const dates = [];
     for (const row of (inspected.tableRows || [])) {
       const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
-      const header = cells.some(value => /^день\s*нед/i.test(value)) && cells.some(value => /^№\s*пары/i.test(value));
+      const headerText = cells.join(" ").toLocaleLowerCase("ru").replace(/\s+/g, " ");
+      const header = /день/.test(headerText) && /нед/.test(headerText) && /пар/.test(headerText);
       if (header) {
         for (const raw of cells.slice(2)) {
           const value = raw.trim();
@@ -721,8 +722,8 @@ async function handleApi(request, env) {
           if (!groups.has(normalized)) groups.set(normalized, canonical);
         }
       }
-      const lead = cells.slice(0, 2).filter(Boolean).join(" ");
-      const match = lead.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
+      const rowText = cells.join(" ");
+      const match = rowText.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
       if (match) {
         let year = Number(match[3] || match[4]);
         if (year < 100) year += 2000;
