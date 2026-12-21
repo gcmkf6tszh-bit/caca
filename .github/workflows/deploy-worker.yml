@@ -29,7 +29,7 @@ jobs:
         run: node --input-type=module --check < worker.js
 
       - name: Run timetable parser regression tests
-        run: node --test tests/schedule-parser.test.mjs
+        run: node --test tests/*.test.mjs
 
       - name: Check inline browser JavaScript syntax
         run: |
