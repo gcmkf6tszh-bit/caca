@@ -176,7 +176,7 @@ async function extractPdfText(buffer, expectedGroup = "") {
   const mapsToTry=maps.length?maps:[null];let candidates=[];
   for(const map of mapsToTry){
    let out="";
-   for(const m of data.matchAll(/<([0-9a-f\\s]+)>\\s*Tj|\\[((?:[\\s\\S])*?)\\]\\s*TJ|\\(([^)]*)\\)\\s*Tj/gi)){
+   for(const m of data.matchAll(/<([0-9a-f\s]+)>\s*Tj|\[((?:[\s\S])*?)\]\s*TJ|\(([^)]*)\)\s*Tj/gi)){
     if(m[1])out+=decode(m[1],map)+" ";
     else if(m[2])for(const x of m[2].matchAll(/<([0-9a-f\\s]+)>/gi))out+=decode(x[1],map);
     else if(m[3])out+=m[3]+" ";
