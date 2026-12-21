@@ -1050,11 +1050,11 @@ let schedulePreferences={};
 let scheduleCacheByInstitution={};
 function readScheduleStorage(){
  try{schedulePreferences=JSON.parse(localStorage.getItem("cabot-schedule-groups-v1")||"{}")||{};}catch{schedulePreferences={};}
- try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v4")||"{}")||{};}catch{scheduleCacheByInstitution={};}
+ try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v5")||"{}")||{};}catch{scheduleCacheByInstitution={};}
 }
 function saveScheduleStorage(){
  try{localStorage.setItem("cabot-schedule-groups-v1",JSON.stringify(schedulePreferences));}catch{}
- try{localStorage.setItem("cabot-schedule-cache-v4",JSON.stringify(scheduleCacheByInstitution));}catch{}
+ try{localStorage.setItem("cabot-schedule-cache-v5",JSON.stringify(scheduleCacheByInstitution));}catch{}
 }
 function normalizeScheduleGroup(value){
  return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
@@ -1174,7 +1174,8 @@ function renderScheduleResult(data){
  });
  scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));
  const currentPicker=$("schedule-date-picker");
- selectedScheduleDay=data.requestedDate||(currentPicker&&currentPicker.value)||selectedScheduleDay||todayScheduleKey();
+ if(currentPicker&&!currentPicker.value)currentPicker.value=selectedScheduleDay||todayScheduleKey();
+ selectedScheduleDay=(currentPicker&&currentPicker.value)||selectedScheduleDay||todayScheduleKey();
  if(currentPicker)currentPicker.value=selectedScheduleDay;
  renderScheduleDaySelection();renderScheduleDayContent();
  if(!days.length){
