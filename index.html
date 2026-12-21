@@ -1048,7 +1048,7 @@ function renderScheduleResult(data){
    if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
    const rowText=cells.join(" ");
    const dateKey=scheduleDateKey(rowText);
-   if(dateKey){dayLabel=rowText;datedRows++;}
+   if(dateKey){dayLabel=dateKey;datedRows++;}
    const pair=cells[1]||"";
    if(!/^[1-7]$/.test(pair))continue;
    pairRows++;
