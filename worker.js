@@ -195,13 +195,8 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
-  // TSPK links are sometimes copied incompletely (for example /student/timeti).
-  // Route the short student timetable aliases to the known public timetable page.
-  if (siteHost(host) === "tspk-mo.ru" && /^\/student\/timet(?:i|able)?\/?$/i.test(parsed.pathname)) {
-    parsed.pathname = "/student/timetable/3/2";
-    parsed.search = "";
-    parsed.hash = "";
-  }
+  // No institution-specific URL assumptions: discover timetable pages from the
+  // submitted URL and, when a copied deep link is missing, its parent page.
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
       /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":") || !host.includes(".")) throw new Error("unsafe_schedule_url");
   let response;
@@ -221,7 +216,23 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     if (error?.message === "schedule_redirect_not_supported") throw error;
     throw new Error("schedule_site_unavailable");
   }
-  if (!response?.ok) throw new Error("schedule_site_unavailable");
+  if (!response?.ok) {
+    if (response?.status === 404 && depth < 3) {
+      const parent = new URL(parsed.toString());
+      const parts = parent.pathname.split("/").filter(Boolean);
+      if (parts.length) {
+        parts.pop();
+        parent.pathname = "/" + (parts.length ? parts.join("/") + "/" : "");
+        parent.search = "";
+        parent.hash = "";
+        if (!visited.has(parent.toString())) {
+          visited.add(parent.toString());
+          return inspectSchedulePage(parent.toString(), group, depth + 1, visited);
+        }
+      }
+    }
+    throw new Error("schedule_site_unavailable");
+  }
   const type = response.headers.get("content-type") || "";
   const length = Number(response.headers.get("content-length") || 0);
   if (length > 5 * 1024 * 1024) throw new Error("schedule_page_too_large");
@@ -301,7 +312,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   } else if (bodyMatches.length) {
     const i = bodyMatches[0]; resultRows = bodyLines.slice(Math.max(0,i-3),i+14);
   }
-  if (!resultRows.length && !resultTableRows.length && depth < 3) {
+  if (!resultRows.length && !resultTableRows.length && depth < 4) {
     const keyword = /распис|групп|schedule|учеб|занят|колледж|вуз|timetable|lesson|class|\.pdf(?:$|[?#])|\.xlsx?(?:$|[?#])|понедельник|вторник|среда|четверг|пятниц|суббот|воскресень/i;
     const candidates = links
       .map(x => {
@@ -310,7 +321,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       })
       .filter(x => x.score > 0 || depth === 0)
       .sort((a,b) => b.score - a.score)
-      .slice(0, 12);
+      .slice(0, 24);
     for (const candidate of candidates) {
       if (visited.has(candidate.url)) continue;
       visited.add(candidate.url);
