@@ -643,7 +643,21 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
-<section class="page" id="page-schedule"></section>
+<section class="page" id="page-schedule">
+<div class="section-head"><div><h2>Расписание</h2><div class="hint">Подключи расписание своего учебного заведения</div></div></div>
+<div class="card" style="display:grid;gap:12px">
+ <div class="field"><label for="schedule-url">Ссылка на страницу с расписанием</label><input id="schedule-url" type="url" inputmode="url" placeholder="https://сайт-учебного-заведения.ru/расписание"></div>
+ <div class="field"><label for="schedule-group">Название группы</label><input id="schedule-group" type="text" maxlength="100" placeholder="Например, ИСП-21"></div>
+ <button class="primary-btn" id="schedule-connect" type="button">Найти расписание</button>
+ <div class="notice" id="schedule-status">Укажи ссылку на открытую страницу с расписанием и свою группу.</div>
+</div>
+<div class="card" id="schedule-results" style="margin-top:12px;display:none">
+ <div class="post-title" id="schedule-result-title">Найденное расписание</div>
+ <div id="schedule-result-content"></div>
+ <button class="soft-btn" id="schedule-refresh" type="button" style="margin-top:12px">Обновить расписание</button>
+ <button class="soft-btn" id="schedule-disconnect" type="button" style="margin:12px 0 0 8px">Отключить</button>
+</div>
+</section>
 <section class="page" id="page-profile" data-profile-tab="profile">
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
 <div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
@@ -920,8 +934,49 @@ function switchPage(name){
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  if(name==="activity")switchMomentTab("moments");
+ if(name==="schedule")loadSavedSchedule();
  window.scrollTo({top:0,behavior:"smooth"})
 }
+
+let scheduleBusy=false;
+function setScheduleStatus(message){$("schedule-status").textContent=message}
+function renderScheduleResult(data){
+ const panel=$("schedule-results"),target=$("schedule-result-content");
+ panel.style.display="block";
+ $("schedule-result-title").textContent=data.group?"Группа "+data.group:"Найденное расписание";
+ const rows=Array.isArray(data.rows)?data.rows:[];
+ const excerpt=String(data.excerpt||"").trim();
+ target.innerHTML=rows.length?'<div style="display:grid;gap:7px">'+rows.map((row,i)=>'<div style="padding:9px 10px;border:1px solid var(--line);border-radius:11px;font-size:12px;white-space:pre-wrap">'+escapeHtml(row)+'</div>').join("")+'</div>':(excerpt?'<div style="font-size:12px;white-space:pre-wrap">'+escapeHtml(excerpt)+'</div>':'<div class="empty">На странице не удалось выделить строки расписания.</div>');
+ if(data.links?.length)target.innerHTML+='<div class="notice">На странице также найдены дополнительные разделы: '+data.links.map(link=>'<a href="'+escapeHtml(link.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(link.text||"Открыть страницу")+'</a>').join(" · ")+'</div>';
+}
+async function requestSchedule(method="GET"){
+ if(scheduleBusy)return;scheduleBusy=true;
+ const button=$("schedule-connect");if(button)button.disabled=true;
+ $("schedule-refresh").disabled=true;
+ try{
+  const payload={url:$("schedule-url").value.trim(),group:$("schedule-group").value.trim()};
+  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method,headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},...(method==="POST"?{body:JSON.stringify(payload)}:{})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error==="group_not_found"?"Не удалось найти эту группу на странице. Проверь ссылку и название группы.":data.error==="unsupported_page"?"Сайт не отдаёт расписание в доступном для обработки формате.":"Не удалось получить расписание ("+response.status+").");
+  renderScheduleResult(data);setScheduleStatus("Расписание загружено. Его можно обновить в любой момент.");
+ }catch(error){setScheduleStatus(error.message||"Не удалось загрузить расписание.");if(method==="POST")$("schedule-results").style.display="none";}
+ finally{scheduleBusy=false;if(button)button.disabled=false;$("schedule-refresh").disabled=false;}
+}
+async function loadSavedSchedule(){
+ if(!telegramInitData)return;
+ try{
+  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{headers:{"x-telegram-init-data":telegramInitData}});
+  if(response.status===404){$("schedule-results").style.display="none";return;}
+  const data=await response.json();if(response.ok){$("schedule-url").value=data.url||"";$("schedule-group").value=data.group||"";renderScheduleResult(data);setScheduleStatus("Подключённое расписание. Данные можно обновить.");}
+ }catch(e){}
+}
+$("schedule-connect").addEventListener("click",()=>requestSchedule("POST"));
+$("schedule-refresh").addEventListener("click",()=>requestSchedule("GET"));
+$("schedule-disconnect").addEventListener("click",async()=>{
+ try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error();$("schedule-results").style.display="none";$("schedule-url").value="";$("schedule-group").value="";setScheduleStatus("Расписание отключено.");}
+ catch(e){setScheduleStatus("Не удалось отключить расписание.");}
+});
+
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
