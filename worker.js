@@ -148,8 +148,8 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         activeRow = "";
         currentCells = [];
         el.onEndTag(() => {
-          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\\s+/g, " ").trim());
-          if (currentCells.length) tableRows.push(currentCells.map(cell => cell.replace(/\\s+/g, " ").trim()));
+          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim());
+          if (currentCells.length) tableRows.push(currentCells.map(cell => cell.replace(/\s+/g, " ").trim()));
           activeRow = null; currentCell = null; currentCells = [];
         });
       },
@@ -182,8 +182,8 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const bodyLines = bodyText.split(/\n|\r|(?<=\s{2,})/).map(x => x.trim()).filter(Boolean);
   const bodyMatches = bodyLines.map((line, i) => line.toLocaleLowerCase("ru").includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
-  const tableMatch = tableRows.findIndex(cells => cells.some(cell => cell.toLocaleLowerCase("ru").replace(/\\s+/g," ").includes(normalizedGroup)));
-  if (tableMatch >= 0) resultTableRows = tableRows.slice(Math.max(0, tableMatch - 1), Math.min(tableRows.length, tableMatch + 45));
+  const tableMatch = tableRows.findIndex(cells => cells.some(cell => cell.toLocaleLowerCase("ru").replace(/\s+/g," ").includes(normalizedGroup)));
+  if (tableMatch >= 0) resultTableRows = tableRows.slice(tableMatch, Math.min(tableRows.length, tableMatch + 45));
   if (matchedIndexes.length) {
     const indexes = new Set();
     for (const i of matchedIndexes) for (let j = Math.max(0, i - 2); j <= Math.min(rows.length - 1, i + 12); j++) indexes.add(j);
