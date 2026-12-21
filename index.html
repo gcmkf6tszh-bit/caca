@@ -1053,7 +1053,10 @@ async function requestSchedule(method="GET"){
   const payload={url:$("schedule-url").value.trim(),group:$("schedule-group").value.trim()};
   const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method,headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},...(method==="POST"?{body:JSON.stringify(payload)}:{})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error==="group_not_found"?"Не удалось найти эту группу на странице. Проверь ссылку и название группы.":data.error==="unsupported_page"?"Сайт не отдаёт расписание в доступном для обработки формате.":"Не удалось получить расписание ("+response.status+").");
+  if(!response.ok){
+   const messages={group_not_found:"Группа не найдена в извлечённом содержимом. Возможно, сайт загружает расписание скриптом или документ не удалось прочитать.",unsupported_page:"Сайт отдаёт формат, который Cabot пока не умеет читать.",pdf_text_unavailable:"PDF получен, но текст из него извлечь не удалось.",schedule_site_unavailable:"Сайт недоступен для Cabot или блокирует автоматический запрос.",schedule_redirect_not_supported:"Сайт перенаправляет на другой домен; для безопасности Cabot остановил переход.",schedule_page_too_large:"Страница или файл слишком большой для обработки.",invalid_schedule_url:"Проверь HTTPS-ссылку на расписание.",unsafe_schedule_url:"Ссылка отклонена проверкой безопасности."};
+   throw new Error(messages[data.error]||("Ошибка загрузки расписания: "+(data.error||response.status)+"."));
+  }
   renderScheduleResult(data);try{localStorage.setItem("cabot-schedule-cache-v1",JSON.stringify({url:payload.url||$("schedule-url").value.trim(),group:data.group||payload.group||$("schedule-group").value.trim(),data}));}catch{}setScheduleStatus("Расписание обновлено по данным сайта учебного заведения.");
  }catch(error){setScheduleStatus(error.message||"Не удалось загрузить расписание.");if(method==="POST")$("schedule-results").style.display="none";}
  finally{scheduleBusy=false;if(button)button.disabled=false;$("schedule-refresh").disabled=false;}
