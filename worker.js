@@ -724,10 +724,19 @@ async function handleApi(request, env) {
       .replace(/[.\s\-—–]+/g, "");
     const groupCode = value => /^[А-ЯЁA-Z]{2,6}\d{2,4}$/.test(normalize(value));
     const sections = [];
-    for (const source of sources) {
-      let inspected;
-      try { inspected = await inspectSchedulePage(source.url, "", 0, new Set(), ""); }
-      catch (error) {
+    // Fetch both official BPT timetable sections concurrently. Sequential
+    // 15-second upstream waits could push the combined request near the
+    // browser/Worker timeout and surface as a generic "Load failed".
+    const inspectedSections = await Promise.all(sources.map(async source => {
+      try {
+        return { source, inspected: await inspectSchedulePage(source.url, "", 0, new Set(), "") };
+      } catch (error) {
+        return { source, error };
+      }
+    }));
+    for (const result of inspectedSections) {
+      const { source, inspected, error } = result;
+      if (error) {
         const code = String(error?.message || "schedule_site_unavailable");
         const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
         return json({ error: code, section: source.id }, statuses[code] || 422);
