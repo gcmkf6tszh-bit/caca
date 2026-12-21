@@ -1101,7 +1101,7 @@ function renderScheduleResult(data){
  selectedScheduleDay=picker.value;
  renderScheduleDayContent();
  panel.style.display="block";
- renderScheduleTeachers();
+ 
 }
 let allTeacherScheduleSections=[];
 function extractTeachersFromTables(sections,dateKey){
@@ -1185,11 +1185,11 @@ function renderScheduleDayContent(){
   }else{
    target.innerHTML='<div class="empty">В опубликованных таблицах БПТ нет занятий для выбранной даты.'+(latest?' Последняя дата с найденными занятиями: '+escapeHtml(formatScheduleDate(latest.key))+'.':'')+' Проверь дату и обнови данные с сайта.</div>';
   }
-  renderScheduleTeachers();
+  
   return;
  }
  target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
- renderScheduleTeachers();
+ 
 }
 async function requestSchedule(){
  if(scheduleBusy)return;
@@ -1231,12 +1231,12 @@ $("schedule-section")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-section",$("schedule-section").value);}catch{}
  renderScheduleGroupOptions();
  scheduleDays=[];$("schedule-results").style.display="none";
- renderScheduleTeachers();
+ 
 });
 $("schedule-group")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-group",$("schedule-group").value);}catch{}
  scheduleDays=[];$("schedule-results").style.display="none";
- renderScheduleTeachers();
+ 
 });
 $("schedule-date-picker")?.addEventListener("change",()=>{
  selectedScheduleDay=$("schedule-date-picker").value;
