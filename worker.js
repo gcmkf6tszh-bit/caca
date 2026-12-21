@@ -198,7 +198,19 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   const bodyMatches = bodyLines.map((line, i) => normalizeGroup(line).includes(normalizedGroup) ? i : -1).filter(i => i >= 0);
   let resultRows = [], resultTableRows = [];
   const tableMatch = tableRows.findIndex(cells => cells.some(cell => normalizeGroup(cell).includes(normalizedGroup)));
-  if (tableMatch >= 0) resultTableRows = tableRows.slice(tableMatch, Math.min(tableRows.length, tableMatch + 45));
+  if (tableMatch >= 0) {
+    // Stop at the next group's header instead of mixing several groups.
+    const groupHeader = /[А-ЯЁA-Z]{2,}[- ]?\\d{2,}(?:[.]\\d+)?/i;
+    let end = Math.min(tableRows.length, tableMatch + 60);
+    for (let i = tableMatch + 1; i < end; i++) {
+      const otherGroup = tableRows[i].some(cell => {
+        const value = String(cell || "").trim();
+        return groupHeader.test(value) && !normalizeGroup(value).includes(normalizedGroup);
+      });
+      if (otherGroup) { end = i; break; }
+    }
+    resultTableRows = tableRows.slice(tableMatch, end);
+  }
   if (matchedIndexes.length) {
     const indexes = new Set();
     for (const i of matchedIndexes) for (let j = Math.max(0, i - 2); j <= Math.min(rows.length - 1, i + 12); j++) indexes.add(j);
