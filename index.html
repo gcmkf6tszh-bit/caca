@@ -644,20 +644,22 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-schedule">
-<div class="section-head"><div><h2>Расписание</h2><div class="hint">Подключи расписание своего учебного заведения</div></div></div>
-<div class="card" id="schedule-form-card" style="display:grid;gap:12px">
- <div class="field"><label for="schedule-url">Ссылка на страницу с расписанием</label><input id="schedule-url" type="url" inputmode="url" placeholder="https://сайт-учебного-заведения.ru/расписание"></div>
- <div class="field"><label for="schedule-group">Название группы</label><input id="schedule-group" type="text" maxlength="100" placeholder="Например, ИСП-21"></div>
+<div class="section-head"><div><h2>Расписание</h2><div class="hint">Выбери учебное заведение и введи свою группу</div></div></div>
+<div class="question-tabs" id="schedule-institution-tabs" role="tablist" aria-label="Учебные заведения" style="grid-template-columns:1fr;max-width:none">
+ <button class="question-tab active" type="button" data-schedule-institution="tspk" role="tab" aria-selected="true">ТСПК</button>
+ <button class="question-tab" type="button" data-schedule-institution="ppk" role="tab" aria-selected="false">Пермский профессионально-педагогический колледж</button>
+ <button class="question-tab" type="button" data-schedule-institution="berpt" role="tab" aria-selected="false">Березниковский политехнический техникум</button>
+</div>
+<div class="card" id="schedule-form-card" style="display:grid;gap:12px;margin-top:12px">
+ <div class="field"><label for="schedule-group">Название группы</label><input id="schedule-group" type="text" maxlength="100" autocomplete="off" placeholder="Например, ИСП-21"></div>
  <button class="primary-btn" id="schedule-connect" type="button">Показать расписание</button>
- <div class="notice" id="schedule-status">Укажи ссылку на открытую страницу с расписанием и свою группу.</div>
+ <div class="notice" id="schedule-status">Выбери учебное заведение, введи группу и нажми «Показать расписание».</div>
 </div>
 <div class="card" id="schedule-results" style="margin-top:12px;display:none">
- <button class="soft-btn" id="schedule-edit" type="button" style="margin-bottom:12px">Изменить</button>
- <div class="post-title" id="schedule-result-title">Найденное расписание</div>
- <div id="schedule-day-picker" style="display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin" aria-label="Выбор дня расписания"></div>
+ <div class="post-title" id="schedule-result-title">Расписание</div>
+ <div id="schedule-day-picker" style="display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin" aria-label="Вчера, сегодня и завтра"></div>
  <div id="schedule-result-content"></div>
  <button class="soft-btn" id="schedule-refresh" type="button" style="margin-top:12px">Обновить расписание</button>
- <button class="soft-btn" id="schedule-disconnect" type="button" style="margin:12px 0 0 8px">Отключить</button>
 </div>
 </section>
 <section class="page" id="page-profile" data-profile-tab="profile">
@@ -1045,55 +1047,144 @@ $("schedule-day-picker")?.addEventListener("click",event=>{
  const button=event.target.closest("[data-schedule-day]");if(!button)return;
  selectedScheduleDay=button.dataset.scheduleDay;renderScheduleDaySelection();renderScheduleDayContent();
 });
-async function requestSchedule(method="GET"){
- if(scheduleBusy)return;scheduleBusy=true;
- const button=$("schedule-connect");if(button)button.disabled=true;
- $("schedule-refresh").disabled=true;
+const scheduleInstitutions={
+ tspk:{name:"ТСПК",url:"https://www.tspk-mo.ru/student/timetable/3/2"},
+ ppk:{name:"Пермский профессионально-педагогический колледж",url:"https://www.perm-ppk.ru/"},
+ berpt:{name:"Березниковский политехнический техникум",url:"https://berpt.ru/spo/spo-2/raspisanie-uchebnykh-zanyatij"}
+};
+let activeScheduleInstitution="tspk";
+let schedulePreferences={};
+let scheduleCacheByInstitution={};
+function readScheduleStorage(){
+ try{schedulePreferences=JSON.parse(localStorage.getItem("cabot-schedule-groups-v1")||"{}")||{};}catch{schedulePreferences={};}
+ try{scheduleCacheByInstitution=JSON.parse(localStorage.getItem("cabot-schedule-cache-v2")||"{}")||{};}catch{scheduleCacheByInstitution={};}
+}
+function saveScheduleStorage(){
+ try{localStorage.setItem("cabot-schedule-groups-v1",JSON.stringify(schedulePreferences));}catch{}
+ try{localStorage.setItem("cabot-schedule-cache-v2",JSON.stringify(scheduleCacheByInstitution));}catch{}
+}
+function setScheduleStatus(message){$("schedule-status").textContent=message}
+function switchScheduleInstitution(key){
+ if(!scheduleInstitutions[key])return;
+ activeScheduleInstitution=key;
+ document.querySelectorAll("[data-schedule-institution]").forEach(button=>{
+  const active=button.dataset.scheduleInstitution===key;
+  button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
+ });
+ $("schedule-group").value=schedulePreferences[key]||"";
+ const cached=scheduleCacheByInstitution[key];
+ if(cached?.data){
+  renderScheduleResult(cached.data);
+  setScheduleStatus("Показано сохранённое расписание. Нажми «Обновить расписание», чтобы получить актуальные данные.");
+ }else{
+  $("schedule-results").style.display="none";
+  $("schedule-form-card").style.display="grid";
+  scheduleDays=[];selectedScheduleDay="";renderScheduleDaySelection();
+  setScheduleStatus("Введи название группы для учреждения «"+scheduleInstitutions[key].name+"».");
+ }
+}
+document.querySelectorAll("[data-schedule-institution]").forEach(button=>button.addEventListener("click",()=>switchScheduleInstitution(button.dataset.scheduleInstitution)));
+function renderScheduleDaySelection(){
+ const nav=$("schedule-day-picker");
+ if(!nav)return;
+ if(!scheduleDays.length){nav.innerHTML="";nav.style.display="none";return;}
+ nav.style.display="flex";
+ nav.innerHTML=scheduleDays.filter(day=>[relativeScheduleKey(-1),relativeScheduleKey(0),relativeScheduleKey(1)].includes(day.key)).map(day=>{
+  const active=day.key===selectedScheduleDay;
+  const label=day.key===todayScheduleKey()?"Сегодня":day.key===relativeScheduleKey(-1)?"Вчера":"Завтра";
+  return '<button type="button" data-schedule-day="'+escapeHtml(day.key)+'" aria-pressed="'+active+'" class="soft-btn" style="white-space:nowrap;flex:0 0 auto;'+(active?'background:var(--soft);border-color:var(--accent);font-weight:800;':'')+'">'+label+'</button>';
+ }).join("");
+}
+function renderScheduleDayContent(){
+ const target=$("schedule-result-content");
+ const day=scheduleDays.find(x=>x.key===selectedScheduleDay);
+ if(!day||!day.items.length){
+  target.innerHTML='<div class="empty">На эту дату в опубликованном расписании занятий нет.</div>';
+  return;
+ }
+ target.innerHTML='<section style="margin:0 0 14px"><div style="font-size:13px;font-weight:800;margin:0 0 8px">'+escapeHtml(day.label)+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 27px;height:27px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.35;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--soft)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div></section>';
+}
+function renderScheduleResult(data){
+ const panel=$("schedule-results"),form=$("schedule-form-card"),target=$("schedule-result-content");
+ panel.style.display="block";if(form)form.style.display="none";
+ $("schedule-result-title").textContent=scheduleInstitutions[activeScheduleInstitution].name+" · группа "+(data.group||schedulePreferences[activeScheduleInstitution]||"");
+ const rows=Array.isArray(data.tableRows)?data.tableRows:[];
+ const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
+ const norm=value=>clean(value).toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
+ const wanted=norm(data.group||schedulePreferences[activeScheduleInstitution]||""),days=[];
+ for(let i=0;i<rows.length;i++){
+  const header=Array.isArray(rows[i])?rows[i].map(clean):[];
+  const groupCol=header.findIndex(cell=>{const value=norm(cell);return value===wanted||(wanted.length>=3&&value.includes(wanted));});
+  if(groupCol<0)continue;
+  const roomCol=groupCol+1;let dayLabel="";
+  for(let j=i+1;j<rows.length;j++){
+   const cells=(Array.isArray(rows[j])?rows[j]:[]).map(clean);
+   if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
+   const first=cells[0]||"";
+   const hasDate=/(?:\d{1,2}[.\/-]\d{1,2}(?:[.\/-]\d{2,4})?|\d{4}-\d{2}-\d{2})/.test(first);
+   const hasWeekday=/(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/i.test(first);
+   if(hasDate&&(hasWeekday||cells.length<=2||/^\s*\d{1,2}[.\/-]\d{1,2}/.test(first)||/^\s*\d{4}-\d{2}-\d{2}/.test(first))){dayLabel=first;continue;}
+   const pair=cells[1]||"";if(!/^\d{1,2}$/.test(pair))continue;
+   const subject=cells[groupCol]||"",room=cells[roomCol]||"";
+   if(!subject||/^\d{1,2}[-:.]\d{2}$/.test(subject)||/санитарная\s+обработка/i.test(subject))continue;
+   let bucket=days[days.length-1];if(!bucket||bucket.label!==dayLabel){bucket={label:dayLabel||"Расписание",items:[]};days.push(bucket);}
+   bucket.items.push({pair,subject,room});
+  }
+ }
+ scheduleDays=days.map((day,index)=>{
+  const match=day.label.match(/(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?|(\d{4})-(\d{2})-(\d{2})/);
+  const now=new Date();let dayNum=match?(match[1]||match[6]):"",monthNum=match?(match[2]||match[5]):"";
+  let yearNum=match?(match[3]||match[4]||""):"",year=yearNum?(Number(yearNum)<100?2000+Number(yearNum):Number(yearNum)):now.getFullYear();
+  if(match&&!yearNum){const candidates=[now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1];year=candidates.sort((a,b)=>Math.abs(new Date(a,Number(monthNum)-1,Number(dayNum)).getTime()-now.getTime())-Math.abs(new Date(b,Number(monthNum)-1,Number(dayNum)).getTime()-now.getTime()))[0];}
+  const key=match?[year,String(Number(monthNum)).padStart(2,"0"),String(Number(dayNum)).padStart(2,"0")].join("-"):"unknown-"+index;
+  const shortLabel=match?String(Number(dayNum)).padStart(2,"0")+"."+String(Number(monthNum)).padStart(2,"0"):day.label;
+  return {...day,key,shortLabel};
+ });
+ const byKey=new Map(scheduleDays.map(day=>[day.key,day]));
+ for(const offset of [-1,0,1]){const key=relativeScheduleKey(offset);if(!byKey.has(key)){const d=new Date(key+"T12:00:00");scheduleDays.push({key,label:d.toLocaleDateString("ru-RU",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}),shortLabel:offset===-1?"Вчера":offset===0?"Сегодня":"Завтра",items:[]});}}
+ scheduleDays.sort((a,b)=>a.key.localeCompare(b.key));selectedScheduleDay=relativeScheduleKey(0);
+ renderScheduleDaySelection();renderScheduleDayContent();
+ if(!days.length){
+  const fallback=Array.isArray(data.rows)?data.rows:[];
+  if(data.pdfText){const safe=data.pdfText.slice(0,18000).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));target.innerHTML='<div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:12px;border-radius:12px;background:var(--card-bg,rgba(127,127,127,.08));font-size:13px">'+safe+'</div><div class="empty">Текст извлечён из PDF; форматирование может отличаться от оригинала.</div>';}
+  else if(fallback.length)target.innerHTML='<div class="empty">Группа найдена, но занятия не удалось разобрать в таблицу.</div>';
+  else target.innerHTML='<div class="empty">Для этой группы не удалось найти расписание на странице.</div>';
+ }
+}
+$("schedule-day-picker")?.addEventListener("click",event=>{const button=event.target.closest("[data-schedule-day]");if(!button)return;selectedScheduleDay=button.dataset.scheduleDay;renderScheduleDaySelection();renderScheduleDayContent();});
+async function requestSchedule(){
+ if(scheduleBusy)return;
+ const group=$("schedule-group").value.trim();
+ if(!group){setScheduleStatus("Сначала введи название группы.");$("schedule-group").focus();return;}
+ scheduleBusy=true;const button=$("schedule-connect");if(button)button.disabled=true;$("schedule-refresh").disabled=true;
+ schedulePreferences[activeScheduleInstitution]=group;saveScheduleStorage();
  try{
-  const payload={url:$("schedule-url").value.trim(),group:$("schedule-group").value.trim()};
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method,headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},...(method==="POST"?{body:JSON.stringify(payload)}:{})});
+  const payload={url:scheduleInstitutions[activeScheduleInstitution].url,group};
+  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
-   const messages={group_not_found:"Группа не найдена в извлечённом содержимом. Возможно, сайт загружает расписание скриптом или документ не удалось прочитать.",unsupported_page:"Сайт отдаёт формат, который Cabot пока не умеет читать.",pdf_text_unavailable:"PDF получен, но текст из него извлечь не удалось.",spreadsheet_unreadable:"Не удалось прочитать содержимое Excel-файла. Попробуй ссылку на файл .xlsx, доступный без входа.",schedule_site_unavailable:"Сайт недоступен для Cabot или блокирует автоматический запрос.",schedule_redirect_not_supported:"Сайт перенаправляет на другой домен; для безопасности Cabot остановил переход.",schedule_page_too_large:"Страница или файл слишком большой для обработки.",schedule_search_limit:"На сайте слишком много связанных страниц. Укажи прямую ссылку на расписание или файл.",invalid_schedule_url:"Проверь HTTPS-ссылку на расписание.",unsafe_schedule_url:"Ссылка отклонена проверкой безопасности."};
+   const messages={group_not_found:"Такую группу не удалось найти в расписании. Проверь написание группы.",unsupported_page:"Формат расписания этого учреждения пока не поддерживается.",pdf_text_unavailable:"Не удалось извлечь текст из PDF.",spreadsheet_unreadable:"Не удалось прочитать таблицу расписания.",schedule_site_unavailable:"Сайт учебного заведения сейчас недоступен для Cabot.",schedule_redirect_not_supported:"Источник перенаправляет на другой сайт, и Cabot остановил переход.",schedule_page_too_large:"Страница расписания слишком большая для обработки.",schedule_search_limit:"На сайте слишком много страниц для автоматического поиска расписания.",invalid_schedule_url:"Не удалось проверить адрес источника.",unsafe_schedule_url:"Адрес источника отклонён проверкой безопасности."};
    throw new Error(messages[data.error]||("Ошибка загрузки расписания: "+(data.error||response.status)+"."));
   }
-  renderScheduleResult(data);try{localStorage.setItem("cabot-schedule-cache-v1",JSON.stringify({url:payload.url||$("schedule-url").value.trim(),group:data.group||payload.group||$("schedule-group").value.trim(),data}));}catch{}setScheduleStatus("Расписание обновлено по данным сайта учебного заведения.");
- }catch(error){setScheduleStatus(error.message||"Не удалось загрузить расписание.");if(method==="POST")$("schedule-results").style.display="none";}
+  renderScheduleResult(data);
+  scheduleCacheByInstitution[activeScheduleInstitution]={group,data,updatedAt:Date.now()};saveScheduleStorage();
+  setScheduleStatus("Расписание получено из источника «"+scheduleInstitutions[activeScheduleInstitution].name+"».");
+ }catch(error){setScheduleStatus(error.message||"Не удалось загрузить расписание.");$("schedule-results").style.display="none";$("schedule-form-card").style.display="grid";}
  finally{scheduleBusy=false;if(button)button.disabled=false;$("schedule-refresh").disabled=false;}
 }
 async function loadSavedSchedule(){
- let cached=null;
- try{cached=JSON.parse(localStorage.getItem("cabot-schedule-cache-v1")||"null");}catch{}
- if(cached?.data){
-  $("schedule-url").value=cached.url||"";$("schedule-group").value=cached.group||"";
-  renderScheduleResult(cached.data);setScheduleStatus("Показываю сохранённое расписание. Проверяю обновления…");
- }else setScheduleStatus("Загружаю сохранённое расписание…");
- if(!telegramInitData)return;
- try{
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule?refresh="+Date.now(),{cache:"no-store",headers:{"cache-control":"no-cache","x-telegram-init-data":telegramInitData}});
-  if(response.status===404){if(!cached){$("schedule-results").style.display="none";$("schedule-form-card").style.display="grid";}return;}
-  const data=await response.json();
-  if(response.ok){
-   $("schedule-url").value=data.url||cached?.url||"";$("schedule-group").value=data.group||cached?.group||"";
-   renderScheduleResult(data);
-   try{localStorage.setItem("cabot-schedule-cache-v1",JSON.stringify({url:data.url||cached?.url||"",group:data.group||cached?.group||"",data}));}catch{}
-   setScheduleStatus("Расписание обновлено по данным сайта учебного заведения.");
-  }else if(cached)setScheduleStatus("Показано последнее сохранённое расписание. Не удалось обновить данные с сайта.");
-  else setScheduleStatus("Не удалось загрузить сохранённое расписание ("+response.status+").");
- }catch(e){if(cached)setScheduleStatus("Показано последнее сохранённое расписание. Нет соединения для обновления.");else setScheduleStatus("Не удалось загрузить сохранённое расписание.");}
+ readScheduleStorage();
+ const saved=scheduleCacheByInstitution[activeScheduleInstitution];
+ if(saved?.data){$("schedule-group").value=saved.group||"";renderScheduleResult(saved.data);setScheduleStatus("Показываю сохранённые данные. Для проверки обновлений нажми кнопку ниже.");}
+ else switchScheduleInstitution(activeScheduleInstitution);
 }
-$("schedule-connect").addEventListener("click",()=>requestSchedule("POST"));
-$("schedule-refresh").addEventListener("click",()=>requestSchedule("GET"));
-// Refresh the source page periodically while the schedule is open.
+$("schedule-connect").addEventListener("click",requestSchedule);
+$("schedule-refresh").addEventListener("click",requestSchedule);
+$("schedule-group").addEventListener("keydown",event=>{if(event.key==="Enter")requestSchedule();});
 setInterval(()=>{
  if(document.visibilityState!=="visible"||!$("page-schedule")?.classList.contains("active")||$("schedule-results")?.style.display==="none"||scheduleBusy)return;
- requestSchedule("GET");
+ requestSchedule();
 },15*60*1000);
-$("schedule-edit").addEventListener("click",()=>{$("schedule-form-card").style.display="grid";$("schedule-results").style.display="none";setScheduleStatus("Измени ссылку или группу и нажми «Показать расписание».");});
-$("schedule-disconnect").addEventListener("click",async()=>{
- try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"DELETE",headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error();$("schedule-results").style.display="none";$("schedule-form-card").style.display="grid";$("schedule-url").value="";$("schedule-group").value="";try{localStorage.removeItem("cabot-schedule-cache-v1");}catch{}setScheduleStatus("Расписание отключено.");}
- catch(e){setScheduleStatus("Не удалось отключить расписание.");}
-});
 
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
