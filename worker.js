@@ -719,7 +719,7 @@ async function handleApi(request, env) {
       { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
       { id: "pssz", label: "ПССЗ", url: "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" }
     ];
-    const requestedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : "";
+    const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : "";
     const results = await Promise.all(sources.map(async source => {
       try {
         const inspected = await inspectSchedulePage(source.url, "", 0, new Set(), requestedDate);
