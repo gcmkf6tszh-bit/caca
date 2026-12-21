@@ -868,7 +868,8 @@ async function loadMembers(){
    const online=Number(m.is_online)===1;
    const hasStar=String(m.username||"").replace(/^@/,"").toLowerCase()==="kitty_meow618" || String(name).trim()===".";
    const hasHeart=String(m.username||"").replace(/^@/,"").toLowerCase()==="yaronasss";
-   const mark=mine?' <span class="member-verified" title="Подтверждённый профиль" aria-label="Галочка">✓</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':(hasStar?' <span class="member-star" title="Особая отметка" aria-label="Одна звезда">★</span>':''));
+   const isOwner=mine&&!!authenticatedUser?.isOwner;
+    const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':(hasStar?' <span class="member-star" title="Особая отметка" aria-label="Одна звезда">★</span>':''));
    return '<div class="member-row"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
