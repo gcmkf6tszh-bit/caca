@@ -426,7 +426,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         activeRow = "";
         currentCells = [];
         el.onEndTag(() => {
-          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\\s+/g, " ").trim());
+          if (activeRow && activeRow.trim()) rows.push(activeRow.replace(/\s+/g, " ").trim());
           if (currentCells.length) rawTableRows.push({ tableId: currentTableId, cells: currentCells });
           activeRow = null; currentCell = null; currentCells = [];
         });
