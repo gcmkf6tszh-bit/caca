@@ -269,12 +269,45 @@ async function extractXlsxRows(buffer) {
   return output;
 }
 
+async function readResponseBytes(response, maxBytes) {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > maxBytes) throw new Error("schedule_page_too_large");
+    return bytes;
+  }
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("schedule_page_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const result = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return result;
+}
+
 async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()) {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port && parsed.port !== "443") throw new Error("unsafe_schedule_url");
   const host = parsed.hostname.toLowerCase();
   const siteHost = value => String(value || "").toLowerCase().replace(/^www\./, "");
+  if (visited.size > 24) throw new Error("schedule_search_limit");
   // No institution-specific URL assumptions: discover timetable pages from the
   // submitted URL and, when a copied deep link is missing, its parent page.
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
@@ -329,18 +362,29 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   if (length > 5 * 1024 * 1024) throw new Error("schedule_page_too_large");
   if (type.includes("application/pdf") || parsed.pathname.toLowerCase().endsWith(".pdf")) {
     let pdfText;
-    try { pdfText = await extractPdfText(await response.arrayBuffer(), group); } catch (error) { throw new Error(error?.message === "pdf_text_unavailable" ? "pdf_text_unavailable" : "unsupported_page"); }
+    try {
+      const pdfBytes = await readResponseBytes(response, 5 * 1024 * 1024);
+      pdfText = await extractPdfText(pdfBytes, group);
+    } catch (error) {
+      if (error?.message === "pdf_text_unavailable" || error?.message === "schedule_page_too_large") throw error;
+      throw new Error("unsupported_page");
+    }
     const norm = value => String(value || "").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s-]+/g,"");
     if (!norm(pdfText).includes(norm(group))) throw new Error("group_not_found");
     return { rows: pdfText.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,1200), tableRows: [], links: [], excerpt: pdfText.slice(0,5000), pdfText };
   }
   if (type.includes("spreadsheetml") || /\.xlsx$/i.test(parsed.pathname)) {
     let workbookRows;
-    try { workbookRows = await extractXlsxRows(await response.arrayBuffer()); }
-    catch (error) { throw new Error(error?.message === "spreadsheet_unreadable" ? "spreadsheet_unreadable" : "unsupported_page"); }
+    try {
+      const workbookBytes = await readResponseBytes(response, 5 * 1024 * 1024);
+      workbookRows = await extractXlsxRows(workbookBytes);
+    } catch (error) {
+      if (error?.message === "spreadsheet_unreadable" || error?.message === "schedule_page_too_large") throw error;
+      throw new Error("unsupported_page");
+    }
     const normalize = value => String(value || "").toLocaleUpperCase("ru")
       .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
-      .replace(/[.\\s-]+/g, "");
+      .replace(/[.\s-]+/g, "");
     const wanted = normalize(group);
     const found = workbookRows.some(row => row.some(cell => {
       const value = normalize(cell);
@@ -352,6 +396,8 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   }
   if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) throw new Error("unsupported_page");
   if (length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
+  const htmlBytes = await readResponseBytes(response, 2 * 1024 * 1024);
+  const boundedHtmlResponse = new Response(htmlBytes, { headers: response.headers });
   const rows = [], tableRows = [], links = [];
   let activeRow = null, currentCell = null, currentCells = [], bodyText = "", activeAnchor = null;
   const transformed = new HTMLRewriter()
@@ -393,7 +439,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
         if (activeAnchor && activeAnchor.text.length < 180) activeAnchor.text += " " + chunk.text;
       }
     })
-    .transform(response);
+    .transform(boundedHtmlResponse);
   await transformed.text();
   const normalizeGroup = value => String(value || "").toLocaleUpperCase("ru")
     .replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch))
@@ -434,10 +480,11 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
       // site uses an opaque filename and a generic "Download" anchor.
       .filter(x => x.score > 0 || depth === 0)
       .sort((a,b) => b.score - a.score)
-      .slice(0, 32);
+      .slice(0, 12);
     const failures = [];
     for (const candidate of candidates) {
       if (visited.has(candidate.url)) continue;
+      if (visited.size >= 24) break;
       visited.add(candidate.url);
       try {
         const nested = await inspectSchedulePage(candidate.url, group, depth + 1, visited);
@@ -628,7 +675,7 @@ async function handleApi(request, env) {
     try { inspected = await inspectSchedulePage(sourceUrl, group); }
     catch (error) {
       const code = String(error?.message || "schedule_site_unavailable");
-      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, group_not_found:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
+      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
       return json({ error: code }, statuses[code] || 422);
     }
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS participant_schedules (telegram_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, group_name TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
