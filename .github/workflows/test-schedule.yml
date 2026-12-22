@@ -5,7 +5,8 @@ on:
     paths:
       - "schedule-parser.mjs"
       - "tests/**"
-      - "index.html"\n      - "worker.js"
+      - "index.html"
+      - "worker.js"
       - ".github/workflows/test-schedule.yml"
   push:
     branches:
@@ -15,6 +16,7 @@ on:
       - "schedule-parser.mjs"
       - "tests/**"
       - "index.html"
+      - "worker.js"
       - ".github/workflows/test-schedule.yml"
 
 permissions:
@@ -30,5 +32,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Worker module syntax
+        run: node --check --input-type=module < worker.js
       - name: Run schedule parser regression tests
         run: node --test tests/*.test.mjs
