@@ -295,6 +295,19 @@ jobs:
             }
             const selected = parsePppkLines(documentLines, parsed.groups[0]);
             if (!selected.lessons.length) throw new Error("PППК frontend parser could not filter lessons for group " + parsed.groups[0] + ".");
+            if (campus === "khab" && chosenDate === "2026-12-22") {
+              const knownGroup = parsePppkLines(documentLines, "119 по-26");
+              const expected = [
+                { pair: 1, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
+                { pair: 2, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
+                { pair: 3, subject: "инф и икт", teacher: "Бушуев ВО", room: "д/о" }
+              ];
+              const actual = knownGroup.lessons.map(({ pair, subject, teacher, room }) => ({ pair, subject, teacher, room }));
+              if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+                throw new Error("PППК 22.12.2026 group 119 по-26 did not parse correctly: " + JSON.stringify(actual));
+              }
+              console.log("PППК exact group check passed: 119 по-26, 3 lessons, subjects/teachers/rooms matched.");
+            }
             console.log("PППК frontend parser passed:", campus, parsed.groups.length, "groups,", parsed.lessons.length, "lessons,", parsed.teachers.length, "teachers; selected group", parsed.groups[0], selected.lessons.length, "lessons.");
             console.log("PППК smoke test passed:", campus, chosenDate, document.type, groups.size, "groups,", teachers.size, "teachers,", pairs.length, "pair labels,", bytes.byteLength, "bytes.");
           }
