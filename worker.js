@@ -1026,6 +1026,27 @@ async function handleApi(request, env) {
     }
     return json({ sections, checkedAt: new Date().toISOString(), cacheFallback: sections.some(section => section.stale) });
   }
+  if (path === "/api/schedule/lookup" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const sourceUrl = typeof body.url === "string" ? body.url.trim().slice(0, 1500) : "";
+    const group = typeof body.group === "string" ? body.group.trim().slice(0, 100) : "";
+    const requestedDate = typeof body.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.date) ? body.date : "";
+    if (!sourceUrl || !group) return json({ error: "url_and_group_required" }, 400);
+    const allowedScheduleUrls = new Set([
+      "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij",
+      "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij"
+    ]);
+    if (!allowedScheduleUrls.has(sourceUrl.replace(/\\/$/, ""))) return json({ error: "invalid_schedule_url" }, 400);
+    try {
+      const inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate);
+      return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null });
+    } catch (error) {
+      const code = String(error?.message || "schedule_site_unavailable");
+      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, tspk_schedule_date_not_published:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+  }
   const dbError = await requireDb(env);
   if (dbError) return dbError;
   // Telegram Mini Apps may block cross-origin preflight requests in embedded WebViews.
