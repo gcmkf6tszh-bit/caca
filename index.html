@@ -644,7 +644,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-schedule">
-<div class="section-head"><div><h2>Расписание</h2><div class="hint">Березниковский политехнический техникум · данные с официального сайта</div></div></div>
+<div class="section-head"><div><h2>Расписание</h2><div class="hint">Сначала выберите учебное заведение</div></div></div>
+<div class="question-tabs" id="schedule-institution-tabs" role="tablist" aria-label="Учебное заведение" style="margin-top:12px">
+ <button class="question-tab active" type="button" data-schedule-institution="bpt" role="tab" aria-selected="true">1 · БПТ</button>
+ <button class="question-tab" type="button" data-schedule-institution="tspk" role="tab" aria-selected="false">2 · ТСПК</button>
+</div>
+<div id="schedule-institution-bpt">
 <div class="question-tabs" id="schedule-subtabs" role="tablist" aria-label="Раздел расписания" style="margin-top:12px">
  <button class="question-tab active" type="button" data-schedule-tab="schedule" role="tab" aria-selected="true">Расписание</button>
  <button class="question-tab" type="button" data-schedule-tab="teachers" role="tab" aria-selected="false">Преподы</button>
@@ -677,6 +682,13 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 <div class="notice" style="text-align:center;margin-top:12px">Источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> · <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>. Cabot не подменяет отсутствующие публикации вымышленными данными.</div>
 <div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
+</div>
+<div id="schedule-institution-tspk" hidden>
+ <div class="card" style="margin-top:12px;text-align:center;padding:24px 16px">
+  <div class="post-title">ТСПК</div>
+  <div class="notice">Расписание этого учебного заведения пока не подключено. Сейчас доступен только БПТ.</div>
+ </div>
+</div>
 </section>
 <section class="page" id="page-profile" data-profile-tab="profile">
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
@@ -1309,6 +1321,13 @@ $("schedule-date-picker")?.addEventListener("change",()=>{
  selectedScheduleDay=$("schedule-date-picker").value;
  if($("schedule-results").style.display!=="none"||activeScheduleTab==="teachers")renderScheduleDayContent();
 });
+document.querySelectorAll("[data-schedule-institution]").forEach(button=>button.addEventListener("click",()=>{
+ const institution=button.dataset.scheduleInstitution==="tspk"?"tspk":"bpt";
+ document.querySelectorAll("[data-schedule-institution]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
+ const bptPanel=$("schedule-institution-bpt"),tspkPanel=$("schedule-institution-tspk");
+ if(bptPanel)bptPanel.hidden=institution!=="bpt";
+ if(tspkPanel)tspkPanel.hidden=institution!=="tspk";
+}));
 document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEventListener("click",()=>{
  activeScheduleTab=button.dataset.scheduleTab==="teachers"?"teachers":"schedule";
  document.querySelectorAll("[data-schedule-tab]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
