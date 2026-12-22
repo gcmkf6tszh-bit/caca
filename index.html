@@ -710,6 +710,10 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <p class="post-copy">Публикуй добрые слова открыто или анонимно. Ответы появляются после проверки.</p>
 </div>
 <div class="card" style="margin-top:10px">
+<div class="post-title">Лента</div>
+<p class="post-copy">В Ленте публикуются фотографии участников. Все могут отправлять фото для публикации: пришли фотографию владельцу Cabot в личные сообщения Telegram.</p>
+</div>
+<div class="card" style="margin-top:10px">
 <div class="post-title">Момент</div>
 <p class="post-copy">Вопрос дня, настроение и общий опрос. Учти: голосование не анонимное.</p>
 </div>
@@ -964,7 +968,7 @@ function switchPage(name){
  if(name==="schedule")loadScheduleGroups(true);
  window.scrollTo({top:0,behavior:"smooth"})
 }
-document.querySelectorAll(".nav-btn[data-page]").forEach(button=>{
+document.querySelectorAll("button[data-page]").forEach(button=>{
  button.addEventListener("click",()=>{
   const page=button.dataset.page;
   if(page)switchPage(page);
