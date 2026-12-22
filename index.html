@@ -1594,7 +1594,7 @@ async function fetchPppkDocument(date,campus){
  const meta=await metaResponse.json().catch(()=>({}));
  if(!metaResponse.ok)throw new Error(meta.error==="pppk_schedule_date_not_published"?"На эту дату ПППК ещё не опубликовал расписание для выбранного корпуса.":meta.error||("HTTP "+metaResponse.status));
  const fileResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/file"+query,{},4);
- if(!fileResponse.ok){const data=await fileResponse.json().catch(()=>({}));throw new Error(data.error||("HTTP "+fileResponse.status));}
+ if(!fileResponse.ok){const data=await fileResponse.json().catch(()=>({}));throw new Error(data.error==="pppk_schedule_date_not_published"?"На эту дату ПППК ещё не опубликовал расписание для выбранного корпуса.":data.error||("HTTP "+fileResponse.status));}
  return {meta,buffer:await fileResponse.arrayBuffer()};
 }
 async function pppkDocumentLines(buffer,type){
