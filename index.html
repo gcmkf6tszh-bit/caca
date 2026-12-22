@@ -1558,7 +1558,20 @@ function tspkParsePdf(pdf,group){
    const key=[item.pair,item.subject,item.teacher,item.room,item.time].join("|");
    if(!uniqueLessons.has(key))uniqueLessons.set(key,item);
   }
-  return {lessons:[...uniqueLessons.values()].sort((a,b)=>a.pair-b.pair),teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru")),groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}))};
+  const orderedLessons=[...uniqueLessons.values()].sort((a,b)=>a.pair-b.pair);
+  // A vertically merged subject cell can place its teacher or room label
+  // just outside one lesson's text band. Carry those details only when the
+  // adjacent rows have the exact same recognized subject, never across
+  // different subjects.
+  for(let i=0;i<orderedLessons.length-1;i++){
+   const current=orderedLessons[i],next=orderedLessons[i+1];
+   if(next.pair!==current.pair+1||!current.subject||current.subject==="Предмет не распознан"||current.subject!==next.subject)continue;
+   for(const field of ["teacher","room"]){
+    if(!current[field]&&next[field])current[field]=next[field];
+    else if(!next[field]&&current[field])next[field]=current[field];
+   }
+  }
+  return {lessons:orderedLessons,teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru")),groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}))};
  })();
 }
 async function loadTspkSchedule(){
