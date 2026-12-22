@@ -92,7 +92,7 @@ if (sourceDate === "2026-12-22" || sourceDate === "22.12.2026") {
     teacher: String(teacher || "").trim(),
     room: String(room || "").toLocaleLowerCase("ru").replace(/\s+/g, "").replace(/[.]/g, "."),
   }));
-  assert.deepEqual(actual, expected, "The 2026-12-22 508-ИН timetable must preserve each merged subject/teacher/room cell across both lesson rows");
+  assert.equal(JSON.stringify(actual), JSON.stringify(expected), "The 2026-12-22 508-ИН timetable must preserve each merged subject/teacher/room cell across both lesson rows");
 }
 assert.ok(parsed.groups.some(group => sandbox.tspkGroupMatches(group, "508-ИН")),
   "The real official PDF does not expose group 508-ИН");
