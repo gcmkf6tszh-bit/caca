@@ -152,7 +152,7 @@ jobs:
           const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
           const base = "https://cabot-ip.gcmkf6tszh.workers.dev/api/pppk/schedule";
           const today = new Date();
-          const groupPattern = /(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?|[А-ЯЁ]{1,6})-\d{2}\b/giu;
+          const groupPattern = /(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?\s*-\s*\d\s*\d\b|[А-ЯЁ]{1,6}\s*-\s*\d\s*\d\b)/giu;
           const teacherPattern = /[А-ЯЁ][а-яё-]+\s+[А-ЯЁ]{1,2}(?=\s|$)/gu;
           for (const campus of ["bel", "khab"]) {
             let document = null, chosenDate = "", fileResponse = null;
@@ -178,7 +178,26 @@ jobs:
               for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
                 const page = await pdf.getPage(pageNo);
                 const content = await page.getTextContent();
-                text += " " + content.items.map(item => String(item.str || "")).join(" ");
+                const rows = [];
+                for (const item of content.items || []) {
+                  const value = String(item.str || "").trim();
+                  if (!value) continue;
+                  const x = Number(item.transform?.[4] || 0), y = Number(item.transform?.[5] || 0);
+                  let row = rows.find(entry => Math.abs(entry.y-y) < 2);
+                  if (!row) { row = { y, parts: [] }; rows.push(row); }
+                  row.parts.push({ x, width: Number(item.width)||0, value });
+                }
+                rows.sort((a,b)=>b.y-a.y);
+                for (const row of rows) {
+                  row.parts.sort((a,b)=>a.x-b.x);
+                  let line = "", previous = null;
+                  for (const part of row.parts) {
+                    const gap = previous ? part.x-(previous.x+previous.width) : 0;
+                    line += (previous && gap > 1.2 ? " " : "") + part.value;
+                    previous = part;
+                  }
+                  text += " " + line.replace(/\s+/g," ").replace(/пар\s+а/giu,"пара").replace(/уро\s+к/giu,"урок");
+                }
               }
             } else if (document.type === "docx") {
               if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("PППК " + campus + " DOCX signature is invalid.");
