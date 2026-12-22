@@ -1586,7 +1586,7 @@ const PPPK_API_BASE="https://cabot-ip.gcmkf6tszh.workers.dev/api/pppk/schedule";
 let pppkGroups=[],pppkGroupsLoaded=false,pppkBusy=false,pppkTeachers=[];
 function pppkDateISO(){return $("pppk-date-picker")?.value||todayScheduleISO();}
 function setPppkStatus(message){const el=$("pppk-status");if(el)el.textContent=message;}
-function pppkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/ё/g,"е").replace(/\s+/g," ").trim();}
+function pppkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/ё/g,"е").replace(/\s* -\s*/g,"-").replace(/\s+/g," ").replace(/-(\d)\s+(\d)\b/,"-$1$2").trim();}
 function pppkGroupMatches(a,b){return pppkNormalize(a)===pppkNormalize(b);}
 async function fetchPppkDocument(date,campus){
  const query="?date="+encodeURIComponent(date)+"&campus="+encodeURIComponent(campus);
@@ -1609,10 +1609,20 @@ async function pppkDocumentLines(buffer,type){
     const x=Number(item.transform?.[4]||0),y=Number(item.transform?.[5]||0);
     let row=rows.find(entry=>Math.abs(entry.y-y)<2);
     if(!row){row={y,parts:[]};rows.push(row);}
-    row.parts.push({x,value});
+    row.parts.push({x,y,width:Number(item.width)||0,value});
    }
    rows.sort((a,b)=>b.y-a.y);
-   for(const row of rows){row.parts.sort((a,b)=>a.x-b.x);const line=row.parts.map(part=>part.value).join(" ").replace(/\s+/g," ").trim();if(line)lines.push(line);}
+   for(const row of rows){
+    row.parts.sort((a,b)=>a.x-b.x);
+    let line="",previous=null;
+    for(const part of row.parts){
+     const gap=previous?part.x-(previous.x+previous.width):0;
+     line+=(previous&&gap>1.2?" ":"")+part.value;
+     previous=part;
+    }
+    line=line.replace(/\s+/g," ").replace(/пар\s+а/giu,"пара").replace(/уро\s+к/giu,"урок").trim();
+    if(line)lines.push(line);
+   }
   }
   return lines;
  }
@@ -1635,7 +1645,7 @@ async function pppkDocumentLines(buffer,type){
 }
 function parsePppkLines(lines,selectedGroup=""){
  const groups=new Set(),lessons=[],teacherMap=new Map();let currentGroups=[];
- const groupPattern=/(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?|[А-ЯЁ]{1,6})-\d{2}\b/giu;
+ const groupPattern=/(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?\s*-\s*\d\s*\d\b|[А-ЯЁ]{1,6}\s*-\s*\d\s*\d\b)/giu;
  const teacherPattern=/([А-ЯЁ][а-яё-]+)\s+((?:[А-ЯЁ]\.?\s*){1,2})(?=\s|$)/gu;
  const addTeacher=(name,count,subject)=>{
   const clean=String(name||"").replace(/\s+/g," ").trim();if(!clean)return;
@@ -1665,7 +1675,7 @@ function parsePppkLines(lines,selectedGroup=""){
     continue;
    }
   }
-  const found=[...line.matchAll(groupPattern)].map(match=>match[0].replace(/\s+/g," ").trim());
+  const found=[...line.matchAll(groupPattern)].map(match=>match[0].replace(/\s+/g," ").replace(/\s*-\s*/g,"-").replace(/-(\d)\s+(\d)\b/,"-$1$2").trim());
   if(found.length){currentGroups=[...new Set(found)];currentGroups.forEach(value=>groups.add(value));}
   const pairMatch=line.match(/(\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+)*)\s*(?:пара|урок)/iu);
   if(!pairMatch||!currentGroups.length)continue;
