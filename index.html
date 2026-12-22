@@ -2447,6 +2447,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   g.setTransform(scale,0,0,scale,0,0);
   const logicalWidth=pixelWidth/scale,logicalHeight=pixelHeight/scale;
   g.clearRect(0,0,logicalWidth,logicalHeight);
+  // Clear original-canvas overlap before painting the lower continuation.
+  g.clearRect(0,canvasTop,logicalWidth,canvasHeight);
   // Match the extension background to the active scene.
   g.fillStyle=caveMode?"#292d38":"#bfe3fa";g.fillRect(0,0,logicalWidth,logicalHeight);
   if(!caveMode){
@@ -2484,7 +2486,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
    // Clear the overlay over the playable canvas first, then redraw only the
    // edge-crossing silhouettes on top so their contours remain continuous.
-   g.clearRect(0,canvasTop,logicalWidth,canvasHeight);
+   
   // Continue cave decorations through the lower extension, without changing game physics.
   if(caveMode&&caveDecorArt.length){
    const decorCount=caveDecorArt.length,decorSpacing=1040,decorLoopWidth=decorCount*decorSpacing;
