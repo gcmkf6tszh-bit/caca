@@ -788,7 +788,7 @@ async function handleApi(request, env) {
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
 
   if (path === "/api/tspk/schedule/groups" && request.method === "GET") {
-    const requestedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : new Date().toISOString().slice(0,10);
+    const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : new Date().toISOString().slice(0,10);
     try {
       let inspected;
       try { inspected = await inspectTspkForDate(requestedDate, true); }
@@ -810,7 +810,7 @@ async function handleApi(request, env) {
   }
   if (path === "/api/tspk/schedule/teachers" && request.method === "GET") {
     const requestedDate = url.searchParams.get("date") || "";
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)) return json({ error: "invalid_schedule_date" }, 400);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) return json({ error: "invalid_schedule_date" }, 400);
     try {
       const inspected = await inspectTspkForDate(requestedDate, false);
       const teachers = parseTspkTeachers(inspected.pdfText || "");
@@ -824,11 +824,11 @@ async function handleApi(request, env) {
   }
   if (path === "/api/tspk/schedule/pdf" && request.method === "GET") {
     const requestedDate = url.searchParams.get("date") || "";
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)) return json({ error: "invalid_schedule_date" }, 400);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) return json({ error: "invalid_schedule_date" }, 400);
     try {
       const inspected = await inspectTspkForDate(requestedDate, false);
       const documentUrl = new URL(inspected.documentUrl || "");
-      if (documentUrl.protocol !== "https:" || documentUrl.hostname.replace(/^www\\./i,"").toLowerCase() !== "tspk-mo.ru") return json({ error: "invalid_tspk_document_url" }, 422);
+      if (documentUrl.protocol !== "https:" || documentUrl.hostname.replace(/^www\./i,"").toLowerCase() !== "tspk-mo.ru") return json({ error: "invalid_tspk_document_url" }, 422);
       const response = await fetch(documentUrl.toString(), { headers: { "accept": "application/pdf,*/*" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
       if (!response.ok) return json({ error: "tspk_document_unavailable" }, 502);
       const bytes = await readResponseBytes(response, 5 * 1024 * 1024);
