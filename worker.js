@@ -724,13 +724,6 @@ async function handleApi(request, env) {
     }));
     return json({ sections: results, checkedAt: new Date().toISOString() });
   }
-  const dbError = await requireDb(env);
-  if (dbError) return dbError;
-  const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
-  if (auth.response) return auth.response;
-  const user = auth.user;
-  const uid = String(user.id);
-
   if (path === "/api/schedule/groups" && request.method === "GET") {
     const sources = [
       { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
@@ -825,6 +818,13 @@ async function handleApi(request, env) {
     }
     return json({ sections, checkedAt: new Date().toISOString(), cacheFallback: sections.some(section => section.stale) });
   }
+  const dbError = await requireDb(env);
+  if (dbError) return dbError;
+  const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
+  if (auth.response) return auth.response;
+  const user = auth.user;
+  const uid = String(user.id);
+
   if (path === "/api/schedule" && request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (path === "/api/schedule" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
