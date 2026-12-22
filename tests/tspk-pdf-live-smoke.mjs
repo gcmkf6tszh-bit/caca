@@ -20,7 +20,9 @@ if (previewBase) {
   assert.ok(siteHtml.includes('id="tspk-group"'), "Preview did not serve the timetable page");
   const groupsUrl = new URL("/api/tspk/schedule/groups", previewUrl);
   const groupsResponse = await fetch(groupsUrl, { signal: AbortSignal.timeout(30000) });
-  assert.ok(groupsResponse.ok, `Preview TSPK groups API returned HTTP ${groupsResponse.status}: ${await groupsResponse.text()}`);
+  if (!groupsResponse.ok) {
+    throw new Error(`Preview TSPK groups API returned HTTP ${groupsResponse.status}: ${(await groupsResponse.text()).slice(0, 1200)}`);
+  }
   const groupData = await groupsResponse.json();
   assert.ok(Array.isArray(groupData.groups) && groupData.groups.some(group => /508[-‐‑–—]?ИН/iu.test(group)),
     `Preview API did not return group 508-ИН: ${JSON.stringify(groupData)}`);
