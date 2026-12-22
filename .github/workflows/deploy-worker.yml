@@ -94,7 +94,7 @@ jobs:
           if (foundTeachers.size < 1) throw new Error("PDF.js could not recognize teacher names in the TSPK PDF.");
           if (pairLabels < 1 || textItems < 50) throw new Error("TSPK PDF text layout is incomplete: " + JSON.stringify({ pairLabels, textItems }));
           const chosenGroup = [...foundGroups][0];
-          let globalPairCenters = [], recognizedLessons = 0;
+          let globalPairCenters = [], recognizedLessons = 0, parseDebug = {};
           for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
             const page = await pdf.getPage(pageNo);
             const content = await page.getTextContent();
@@ -115,15 +115,15 @@ jobs:
             const index = headers.indexOf(wanted);
             const left = index === 0 ? Math.max(145, wanted.x - ((headers[index+1]?.x - wanted.x) || 180) / 2) : (headers[index-1].x + wanted.x) / 2;
             const right = index === headers.length-1 ? wanted.x + ((wanted.x - headers[index-1]?.x) || 180) / 2 : (wanted.x + headers[index+1].x) / 2;
+            const bandItems = items.filter(item => item.y < wanted.y - 28 && item.x >= left + 2 && item.x <= right - 2);
+            parseDebug = { chosenGroup, wanted: { x: wanted.x, y: wanted.y }, headers: headers.map(item => ({ text: item.text, x: item.x, y: item.y })), pairCenters: globalPairCenters, bandItems: bandItems.slice(0, 30).map(item => ({ text: item.text, x: item.x, y: item.y })) };
             const buckets = new Map();
-            for (const item of items) {
-              if (item.y >= wanted.y - 28 || item.x < left + 2 || item.x > right - 2) continue;
+            for (const item of bandItems) {
               let nearest = globalPairCenters[0], distance = Math.abs(item.y - nearest.y);
               for (const center of globalPairCenters) {
                 const current = Math.abs(item.y - center.y);
                 if (current < distance) { nearest = center; distance = current; }
               }
-              if (distance > 75) continue;
               if (!buckets.has(nearest.pair)) buckets.set(nearest.pair, []);
               buckets.get(nearest.pair).push(item);
             }
@@ -134,6 +134,6 @@ jobs:
               if (subjects.length || teacher || room) recognizedLessons++;
             }
           }
-          if (recognizedLessons < 1) throw new Error("PDF.js found groups and teachers but could not map any lesson to group " + chosenGroup + ". Check the PDF text coordinates.");
+          if (recognizedLessons < 1) throw new Error("PDF.js could not map lessons: " + JSON.stringify(parseDebug));
           console.log("TSPK smoke test passed:", foundGroups.size, "groups,", foundTeachers.size, "teachers,", recognizedLessons, "recognized lesson cells,", pdf.numPages, "pages,", bytes.byteLength, "PDF bytes.");
           NODE
