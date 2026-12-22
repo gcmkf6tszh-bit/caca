@@ -1031,13 +1031,13 @@ async function handleApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const sourceUrl = typeof body.url === "string" ? body.url.trim().slice(0, 1500) : "";
     const group = typeof body.group === "string" ? body.group.trim().slice(0, 100) : "";
-    const requestedDate = typeof body.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.date) ? body.date : "";
+    const requestedDate = typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : "";
     if (!sourceUrl || !group) return json({ error: "url_and_group_required" }, 400);
     const allowedScheduleUrls = new Set([
       "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij",
       "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij"
     ]);
-    if (!allowedScheduleUrls.has(sourceUrl.replace(/\\/$/, ""))) return json({ error: "invalid_schedule_url" }, 400);
+    if (!allowedScheduleUrls.has(sourceUrl.replace(/\/$/, ""))) return json({ error: "invalid_schedule_url" }, 400);
     try {
       const inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate);
       return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null });
