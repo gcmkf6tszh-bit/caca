@@ -172,9 +172,9 @@ test("TSPK PDF parser does not borrow teacher details across different subjects"
 });
 
 
-test("timetable APIs use the current origin so branch previews test their own Worker", () => {
+test("timetable APIs use the Worker origin in production and Cloudflare previews", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /const TSPK_API_BASE=window\.location\.origin\+"\/api\/tspk\/schedule"/);
-  assert.match(html, /const PPPK_API_BASE=window\.location\.origin\+"\/api\/pppk\/schedule"/);
-  assert.doesNotMatch(html, /https:\/\/cabot-ip\.gcmkf6tszh\.workers\.dev\/api\/(?:tspk|pppk)\/schedule/);
+  assert.match(html, /const CABOT_API_ORIGIN=\/\\.workers\\.dev\$\/i\.test\(window\.location\.hostname\)\?window\.location\.origin:"https:\/\/cabot-ip\.gcmkf6tszh\.workers\.dev"/);
+  assert.match(html, /const TSPK_API_BASE=CABOT_API_ORIGIN\+"\/api\/tspk\/schedule"/);
+  assert.match(html, /const PPPK_API_BASE=CABOT_API_ORIGIN\+"\/api\/pppk\/schedule"/);
 });
