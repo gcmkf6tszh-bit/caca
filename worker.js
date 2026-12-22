@@ -848,7 +848,7 @@ async function handleApi(request, env) {
       const document = await inspectPppkForDate(requestedDate, campus);
       const target = new URL(document.url);
       if (target.protocol !== "https:" || target.hostname.replace(/^www\./i,"").toLowerCase() !== "perm-ppk.ru") return json({ error: "invalid_pppk_document_url" }, 422);
-      const response = await fetch(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*" }, cache: "no-store", signal: AbortSignal.timeout(20000) });
+      const response = await fetch(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*", "referer": PPPK_SCHEDULE_PAGE }, cache: "no-store", signal: AbortSignal.timeout(20000) });
       if (!response.ok) return response.status === 404 || response.status === 410 ? json({ error: "pppk_schedule_date_not_published" }, 404) : json({ error: "pppk_document_unavailable" }, 502);
       const bytes = await readResponseBytes(response, 8 * 1024 * 1024);
       if (document.type === "pdf" && String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "pppk_document_invalid" }, 422);
