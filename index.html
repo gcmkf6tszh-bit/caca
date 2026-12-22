@@ -1581,6 +1581,166 @@ $("tspk-teachers-search")?.addEventListener("input",renderTspkTeachers);
 if($("tspk-date-picker"))$("tspk-date-picker").value=todayScheduleISO();
 if($("tspk-teachers-date"))$("tspk-teachers-date").value=todayScheduleISO();
 loadTspkGroups();
+
+const PPPK_API_BASE="https://cabot-ip.gcmkf6tszh.workers.dev/api/pppk/schedule";
+let pppkGroups=[],pppkGroupsLoaded=false,pppkBusy=false,pppkTeachers=[];
+function pppkDateISO(){return $("pppk-date-picker")?.value||todayScheduleISO();}
+function setPppkStatus(message){const el=$("pppk-status");if(el)el.textContent=message;}
+function pppkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/ё/g,"е").replace(/\s+/g," ").trim();}
+function pppkGroupMatches(a,b){return pppkNormalize(a)===pppkNormalize(b);}
+async function fetchPppkDocument(date,campus){
+ const query="?date="+encodeURIComponent(date)+"&campus="+encodeURIComponent(campus);
+ const metaResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/document"+query,{},4);
+ const meta=await metaResponse.json().catch(()=>({}));
+ if(!metaResponse.ok)throw new Error(meta.error==="pppk_schedule_date_not_published"?"На эту дату ПППК ещё не опубликовал расписание для выбранного корпуса.":meta.error||("HTTP "+metaResponse.status));
+ const fileResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/file"+query,{},4);
+ if(!fileResponse.ok){const data=await fileResponse.json().catch(()=>({}));throw new Error(data.error||("HTTP "+fileResponse.status));}
+ return {meta,buffer:await fileResponse.arrayBuffer()};
+}
+async function pppkDocumentLines(buffer,type){
+ if(type==="pdf"){
+  if(!window.pdfjsLib)throw new Error("Не загрузился модуль чтения PDF.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buffer),disableWorker:true}).promise,lines=[];
+  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+   const page=await pdf.getPage(pageNo),content=await page.getTextContent(),rows=[];
+   for(const item of content.items||[]){
+    const value=String(item.str||"").replace(/\s+/g," ").trim();if(!value)continue;
+    const x=Number(item.transform?.[4]||0),y=Number(item.transform?.[5]||0);
+    let row=rows.find(entry=>Math.abs(entry.y-y)<2);
+    if(!row){row={y,parts:[]};rows.push(row);}
+    row.parts.push({x,value});
+   }
+   rows.sort((a,b)=>b.y-a.y);
+   for(const row of rows){row.parts.sort((a,b)=>a.x-b.x);const line=row.parts.map(part=>part.value).join(" ").replace(/\s+/g," ").trim();if(line)lines.push(line);}
+  }
+  return lines;
+ }
+ if(!window.JSZip)throw new Error("Не загрузился модуль чтения DOCX.");
+ const zip=await JSZip.loadAsync(buffer),file=zip.file("word/document.xml");
+ if(!file)throw new Error("В документе DOCX не найдена таблица расписания.");
+ const xmlText=await file.async("text"),xml=new DOMParser().parseFromString(xmlText,"application/xml");
+ if(xml.querySelector("parsererror"))throw new Error("Не удалось прочитать DOCX.");
+ const nodes=Array.from(xml.getElementsByTagNameNS("*","tr")),lines=[];
+ for(const row of nodes){
+  const cells=Array.from(row.getElementsByTagNameNS("*","tc"));
+  const parts=cells.map(cell=>Array.from(cell.getElementsByTagNameNS("*","t")).map(t=>t.textContent||"").join(" ").replace(/\s+/g," ").trim()).filter(Boolean);
+  if(parts.length)lines.push(parts.join(" | "));
+ }
+ if(!lines.length){
+  const paragraphs=Array.from(xml.getElementsByTagNameNS("*","p"));
+  for(const paragraph of paragraphs){const line=Array.from(paragraph.getElementsByTagNameNS("*","t")).map(t=>t.textContent||"").join(" ").trim();if(line)lines.push(line);}
+ }
+ return lines;
+}
+function parsePppkLines(lines,selectedGroup=""){
+ const groups=new Set(),lessons=[],teacherMap=new Map();let currentGroups=[];
+ const groupPattern=/(?:\b\d{1,3}\s+)?(?:[А-ЯЁ]{1,5}\s+)?[А-ЯЁ]{1,6}-\d{2}\b/giu;
+ const teacherPattern=/([А-ЯЁ][а-яё-]+)\s+([А-ЯЁ]{1,2})\b/gu;
+ for(const rawLine of lines){
+  const line=String(rawLine||"").replace(/\s+/g," ").trim();if(!line)continue;
+  const found=[...line.matchAll(groupPattern)].map(match=>match[0].replace(/\s+/g," ").trim());
+  if(found.length){currentGroups=[...new Set(found)];currentGroups.forEach(value=>groups.add(value));}
+  const pairMatch=line.match(/(\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+)*)\s*(?:пара|урок)/iu);
+  if(!pairMatch||!currentGroups.length)continue;
+  const pairNumbers=[];
+  for(const token of pairMatch[1].split(",")){const range=token.match(/(\d+)\s*[-–]\s*(\d+)/);if(range){for(let n=Number(range[1]);n<=Math.min(Number(range[2]),12);n++)pairNumbers.push(n);}else if(Number(token))pairNumbers.push(Number(token));}
+  let teacherMatch=null;for(const match of line.matchAll(teacherPattern))teacherMatch=match;
+  const dashIndex=line.indexOf("-"),afterDash=dashIndex>=0?line.slice(dashIndex+1):line;
+  let subject=afterDash,teacher="",room="";
+  if(teacherMatch&&teacherMatch.index>=line.indexOf(pairMatch[0])){
+   teacher=teacherMatch[1]+" "+teacherMatch[2];
+   const subjectStart=line.indexOf(afterDash);
+   subject=line.slice(Math.max(subjectStart,0),teacherMatch.index).replace(/\s+/g," ").trim();
+   room=line.slice(teacherMatch.index+teacherMatch[0].length).replace(/^[\s,;]+/,"").trim();
+  }
+  subject=subject.replace(/^[\s:–—-]+/,"").replace(/[\s|]+$/,"").trim();
+  if(!subject)subject="Предмет не указан";
+  for(const name of currentGroups){
+   if(selectedGroup&&!pppkGroupMatches(name,selectedGroup))continue;
+   for(const pair of [...new Set(pairNumbers)])lessons.push({group:name,pair,subject,teacher,room});
+  }
+  if(teacher){
+   const key=teacher.toLocaleLowerCase("ru").replace(/ё/g,"е");
+   const entry=teacherMap.get(key)||{name:teacher,count:0,subjects:new Set()};
+   entry.count++;if(subject!=="Предмет не указан")entry.subjects.add(subject);teacherMap.set(key,entry);
+  }
+ }
+ const teachers=[...teacherMap.values()].map(item=>({...item,subjects:[...item.subjects].sort((a,b)=>a.localeCompare(b,"ru"))})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+ return {groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true})),lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers};
+}
+async function loadPppkGroups(force=false){
+ const select=$("pppk-group");if(!select)return;
+ const campus=$("pppk-campus")?.value||"bel",date=pppkDateISO(),cacheKey="cabot-pppk-groups-"+campus;
+ if(pppkGroupsLoaded&&!force){renderPppkGroupOptions();return;}
+ select.disabled=true;setPppkStatus("Получаем список групп из официального расписания ПППК…");
+ try{
+  const {meta,buffer}=await fetchPppkDocument(date,campus),parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type));
+  if(!parsed.groups.length)throw new Error("В документе не удалось распознать группы.");
+  pppkGroups=parsed.groups;pppkGroupsLoaded=true;
+  try{localStorage.setItem(cacheKey,JSON.stringify(pppkGroups));}catch{}
+  renderPppkGroupOptions();setPppkStatus("Список загружен: "+pppkGroups.length+" групп · "+(campus==="bel"?"Белинского, 50":"Хабаровская, 36")+".");
+ }catch(error){
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"[]");if(Array.isArray(saved)&&saved.length){pppkGroups=saved;pppkGroupsLoaded=true;renderPppkGroupOptions();setPppkStatus("Загружен сохранённый список групп. Источник временно недоступен.");return;}}catch{}
+  select.innerHTML='<option value="">Список групп недоступен</option>';setPppkStatus("Не удалось загрузить группы: "+(error.message||"ошибка источника"));
+ }finally{select.disabled=false;}
+}
+function renderPppkGroupOptions(){
+ const select=$("pppk-group");if(!select)return;
+ const campus=$("pppk-campus")?.value||"bel";let saved="";
+ try{saved=localStorage.getItem("cabot-pppk-selected-"+campus)||"";}catch{}
+ const current=select.value||saved;
+ select.innerHTML='<option value="">Выбери группу</option>'+pppkGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
+ if(pppkGroups.includes(current))select.value=current;
+}
+async function loadPppkSchedule(){
+ if(pppkBusy)return;
+ const group=$("pppk-group")?.value||"",date=pppkDateISO(),campus=$("pppk-campus")?.value||"bel";
+ if(!group){setPppkStatus("Сначала выбери учебную группу.");$("pppk-group")?.focus();return;}
+ pppkBusy=true;const buttons=[$("pppk-load"),$("pppk-refresh")].filter(Boolean),controls=[$("pppk-campus"),$("pppk-group"),$("pppk-date-picker")].filter(Boolean);
+ buttons.forEach(button=>button.disabled=true);controls.forEach(control=>control.disabled=true);$("pppk-results").style.display="none";setPppkStatus("Загружаем расписание группы "+group+"…");
+ try{
+  const {meta,buffer}=await fetchPppkDocument(date,campus),parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type),group);
+  if(!parsed.lessons.length)throw new Error("В опубликованном документе не удалось распознать занятия выбранной группы.");
+  try{localStorage.setItem("cabot-pppk-selected-"+campus,group);}catch{}
+  $("pppk-result-title").textContent="ПППК · "+group;
+  $("pppk-source-date").textContent="Источник: официальный документ ПППК · "+formatScheduleDate(date)+" · "+(campus==="bel"?"Белинского, 50":"Хабаровская, 36")+".";
+  $("pppk-schedule-content").innerHTML='<div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">'+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
+  $("pppk-results").style.display="block";setPppkStatus("Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
+ }catch(error){setPppkStatus("Не удалось показать подтверждённое расписание: "+(error.message||"ошибка обработки"));}
+ finally{pppkBusy=false;buttons.forEach(button=>button.disabled=false);controls.forEach(control=>control.disabled=false);}
+}
+async function loadPppkTeachers(){
+ const button=$("pppk-teachers-load"),picker=$("pppk-teachers-date"),campus=$("pppk-teachers-campus")?.value||"bel",status=$("pppk-teachers-status"),host=$("pppk-teachers-content");
+ if(button)button.disabled=true;if(picker)picker.disabled=true;if(host)host.innerHTML="";
+ if(status)status.textContent="Загружаем список преподавателей из официального документа…";
+ try{
+  const date=picker?.value||todayScheduleISO(),{meta,buffer}=await fetchPppkDocument(date,campus),parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type));
+  pppkTeachers=parsed.teachers;renderPppkTeachers();
+  if(status)status.textContent="На "+formatScheduleDate(date)+" распознано преподавателей: "+pppkTeachers.length+".";
+ }catch(error){if(status)status.textContent="Не удалось загрузить преподавателей: "+(error.message||"ошибка источника");}
+ finally{if(button)button.disabled=false;if(picker)picker.disabled=false;}
+}
+function renderPppkTeachers(){
+ const host=$("pppk-teachers-content"),query=String($("pppk-teachers-search")?.value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();if(!host)return;
+ const list=pppkTeachers.filter(item=>(item.name+" "+item.subjects.join(" ")).toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query));
+ host.innerHTML=list.length?'<div style="display:grid;gap:8px;margin-top:12px">'+list.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Занятий: '+item.count+'</div>'+(item.subjects.length?'<div style="font-size:11px;color:var(--muted);margin-top:5px">'+escapeHtml(item.subjects.join(" · "))+'</div>':'')+'</article>').join("")+'</div>':'<div class="empty">По запросу ничего не найдено.</div>';
+}
+document.querySelectorAll("[data-pppk-tab]").forEach(button=>button.addEventListener("click",()=>{
+ const tab=button.dataset.pppkTab==="teachers"?"teachers":"schedule";
+ document.querySelectorAll("[data-pppk-tab]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));});
+ $("pppk-tab-schedule").hidden=tab!=="schedule";$("pppk-tab-teachers").hidden=tab!=="teachers";
+ if(tab==="teachers"&&!pppkTeachers.length)loadPppkTeachers();
+}));
+$("pppk-campus")?.addEventListener("change",()=>{pppkGroupsLoaded=false;pppkGroups=[];$("pppk-results").style.display="none";loadPppkGroups(true);});
+$("pppk-date-picker")?.addEventListener("change",()=>{pppkGroupsLoaded=false;loadPppkGroups(true);});
+$("pppk-load")?.addEventListener("click",loadPppkSchedule);
+$("pppk-refresh")?.addEventListener("click",loadPppkSchedule);
+$("pppk-teachers-load")?.addEventListener("click",loadPppkTeachers);
+$("pppk-teachers-search")?.addEventListener("input",renderPppkTeachers);
+if($("pppk-date-picker"))$("pppk-date-picker").value=todayScheduleISO();
+if($("pppk-teachers-date"))$("pppk-teachers-date").value=todayScheduleISO();
+
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
 document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
