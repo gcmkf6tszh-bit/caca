@@ -691,6 +691,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="notice" style="text-align:center;margin-top:12px">Источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> · <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>. Cabot не подменяет отсутствующие публикации вымышленными данными.</div>
 <div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
+<section class="page" id="page-tspk" aria-label="ТСПК"></section>
 <section class="page" id="page-profile" data-profile-tab="profile">
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
 <div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
@@ -1008,7 +1009,7 @@ document.querySelectorAll("[data-schedule-choice]").forEach(button=>button.addEv
  const choice=button.dataset.scheduleChoice;
  closeScheduleLaunchMenu();
  if(choice==="bpt")switchPage("schedule");
- else if(typeof toast==="function")toast("Раздел ТСПК пока не подключён");
+ else if(choice==="tspk")switchPage("tspk");
 }));
 document.addEventListener("click",event=>{
  if(scheduleLaunchMenu?.classList.contains("open")&&!event.target.closest("#schedule-launch-menu")&&!event.target.closest('.nav-btn[data-page="schedule"]'))closeScheduleLaunchMenu();
