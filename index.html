@@ -1576,10 +1576,13 @@ async function fetchJsonWithTimeout(url,options={},timeoutMs=15000){
   return {response,data};
  }finally{window.clearTimeout(timer);}
 }
+let authAttemptId=0;
 async function authenticate(){
+  const attempt=++authAttemptId;
   const gate=$("auth-gate"), retry=$("auth-retry"), shell=document.querySelector(".shell");
   retry.style.display="none";
   setAuthState("loading","Проверяем подписку","Подтверждаем Telegram и проверяем подписку на канал…","Это займёт несколько секунд");
+  window.setTimeout(()=>{if(attempt===authAttemptId&&gate.dataset.state==="loading"){setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил вовремя. Проверь соединение и нажми «Повторить проверку».","Тайм-аут проверки · 18 секунд");retry.style.display="inline-block";}},18000);
   if(!tg?.initData){
     setAuthState("failed","Открой через Telegram","Для проверки подписки открой Cabot через кнопку меню бота.","Проверка не выполнена");
     retry.style.display="inline-block";return;
@@ -1626,6 +1629,7 @@ function startPresenceHeartbeat(){
   }
 }
 $("auth-retry").addEventListener("click",authenticate);
+authenticate(); // Start authentication before optional page widgets initialize.
 function setAuthPreview(state){
   const card=$("auth-preview-card");
   card.dataset.state=state;
@@ -2286,7 +2290,6 @@ document.addEventListener("DOMContentLoaded",()=>{
  window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
  draw();
 });
-authenticate();
 })();
 </script>
 
