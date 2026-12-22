@@ -555,7 +555,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
 
 const TSPK_TIMETABLE_BASE = "https://www.tspk-mo.ru/student/timetable/3/";
 function tspkRouteForDate(dateValue) {
-  const match = String(dateValue || "").match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const match = String(dateValue || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) throw new Error("invalid_schedule_date");
   const weekday = new Date(Date.UTC(Number(match[1]), Number(match[2])-1, Number(match[3]))).getUTCDay();
   if (weekday < 1 || weekday > 6) throw new Error("tspk_no_weekend_schedule");
@@ -571,20 +571,20 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   }
 }
 function parseTspkGroups(pdfText) {
-  const matches = String(pdfText || "").match(/\\b(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})\\b/giu) || [];
+  const matches = String(pdfText || "").match(/\b(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})\b/giu) || [];
   const groups = new Map();
   for (const raw of matches) {
-    const value = raw.toLocaleUpperCase("ru").replace(/\\s+/g, "");
+    const value = raw.toLocaleUpperCase("ru").replace(/\s+/g, "");
     if (!groups.has(value)) groups.set(value, value);
   }
   return [...groups.values()].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
 }
 function parseTspkTeachers(pdfText) {
-  const matches = String(pdfText || "").match(/[А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?/gu) || [];
+  const matches = String(pdfText || "").match(/[А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?/gu) || [];
   const teachers = new Map();
   for (const raw of matches) {
-    const name = raw.replace(/\\s+/g," ").replace(/\\s*\\.\\s*/g,". ").trim();
-    const key = name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\\s+/g," ").trim();
+    const name = raw.replace(/\s+/g," ").replace(/\s*\.\s*/g,". ").trim();
+    const key = name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\s+/g," ").trim();
     if (!key) continue;
     const item = teachers.get(key) || { name, count: 0 };
     item.count++;
