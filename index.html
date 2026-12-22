@@ -1203,6 +1203,28 @@ function renderScheduleDayContent(){
  target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
  
 }
+async function fetchScheduleWithRetry(url,options={},maxAttempts=3){
+ let lastError=null;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),18000);
+  try{
+   const response=await fetch(url,{...options,signal:controller.signal,cache:"no-store"});
+   clearTimeout(timeout);
+   if(response.ok||![408,425,429,500,502,503,504].includes(response.status)||attempt===maxAttempts-1)return response;
+   lastError=new Error("HTTP "+response.status);
+  }catch(error){
+   clearTimeout(timeout);
+   lastError=error;
+   if(attempt===maxAttempts-1){
+    if(error?.name==="AbortError")throw new Error("Сервер слишком долго не отвечал. Попробуй ещё раз.");
+    throw new Error("Временная ошибка сети. Проверь соединение и попробуй ещё раз.");
+   }
+  }
+  await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+ }
+ throw lastError||new Error("Временная ошибка сети.");
+}
 async function requestSchedule(){
  if(scheduleBusy)return;
  const group=$("schedule-group").value.trim();
@@ -1214,10 +1236,12 @@ async function requestSchedule(){
  const date=$("schedule-date-picker").value||todayScheduleISO();
  scheduleBusy=true;
  const buttons=[$("schedule-connect"),$("schedule-refresh")].filter(Boolean);
+ const controls=[$("schedule-section"),$("schedule-group"),$("schedule-date-picker")].filter(Boolean);
  buttons.forEach(button=>button.disabled=true);
+ controls.forEach(control=>control.disabled=true);
  setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({url:source.url,group,date})});
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({url:source.url,group,date})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
@@ -1232,8 +1256,9 @@ async function requestSchedule(){
   else setScheduleStatus("Расписание "+section.label+" получено с официального сайта БПТ. Дата проверена по опубликованной таблице.");
  }catch(error){
   $("schedule-results").style.display="none";
-  setScheduleStatus("Не удалось получить подтверждённое расписание: "+(error.message||"ошибка загрузки")+".");
- }finally{scheduleBusy=false;buttons.forEach(button=>button.disabled=false);}
+  const reason=error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error?.message||"ошибка загрузки");
+  setScheduleStatus("Не удалось получить подтверждённое расписание: "+reason+" Попробуй ещё раз через несколько секунд.");
+ }finally{scheduleBusy=false;buttons.forEach(button=>button.disabled=false);controls.forEach(control=>control.disabled=false);}
 }
 $("schedule-connect")?.addEventListener("click",requestSchedule);
 $("teachers-load")?.addEventListener("click",loadAllTeachers);
