@@ -67,6 +67,24 @@ vm.runInNewContext(
 );
 
 const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
+const debugPage = await pdf.getPage(1);
+const debugItems = (await debugPage.getTextContent()).items
+  .map(item => ({ text: String(item.str || "").replace(/\\s+/g, " ").trim(), x: Number(item.transform?.[4] || 0), y: Number(item.transform?.[5] || 0), width: Number(item.width) || 0 }))
+  .filter(item => item.text);
+const debugHeaders = debugItems
+  .filter(item => /^(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})$/iu.test(item.text))
+  .map(item => ({ ...item, center: item.x + item.width / 2 }))
+  .sort((a, b) => a.center - b.center);
+const debugIndex = debugHeaders.findIndex(item => sandbox.tspkGroupMatches(item.text, "508-ИН"));
+if (debugIndex >= 0) {
+  const h = debugHeaders[debugIndex];
+  const left = debugIndex === 0 ? 30 : (debugHeaders[debugIndex - 1].center + h.center) / 2;
+  const right = debugIndex === debugHeaders.length - 1 ? h.center + (h.center - debugHeaders[debugIndex - 1].center) / 2 : (h.center + debugHeaders[debugIndex + 1].center) / 2;
+  console.log("TSPK_508IN_COORDS", JSON.stringify({
+    page: 1, header: h, left, right,
+    items: debugItems.filter(item => item.x + item.width >= left && item.x <= right).sort((a, b) => b.y - a.y)
+  }, null, 2));
+}
 const parsed = await sandbox.tspkParsePdf(pdf, "508-ИН");
 assert.ok(parsed.groups.some(group => sandbox.tspkGroupMatches(group, "508-ИН")),
   "The real official PDF does not expose group 508-ИН");
