@@ -212,3 +212,19 @@ test("BPT Telegram timetable POST avoids cross-origin preflight", () => {
   assert.match(worker, /scheduleAuthBody\?\.initData/);
   assert.match(html, /<option value="khab" selected>Хабаровская, 36<\/option>/);
 });
+
+
+test("PPPK document discovery uses the official direct Khab PDF URL and year-folder Bel DOCX URL", async () => {
+  const worker = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+  const start = worker.indexOf("const PPPK_SCHEDULE_PAGE =");
+  const end = worker.indexOf("\nasync function inspectPppkForDate", start);
+  assert.ok(start >= 0 && end > start, "PPPK document discovery function must exist");
+  const sandbox = { URL, String, Number, Error, encodeURIComponent };
+  vm.runInNewContext(worker.slice(start, end), sandbox);
+  const khab = await sandbox.discoverPppkDocument("2026-12-22", "khab");
+  const bel = await sandbox.discoverPppkDocument("2026-12-22", "bel");
+  assert.equal(khab.url,
+    "https://www.perm-ppk.ru/student/schedule_and_timetables_of_the_educational_process/schedule_of_extramural/22%20%D0%B4%D0%B5%D0%BA%2026%20%D0%A5%D0%B0%D0%B1.pdf");
+  assert.equal(bel.url,
+    "https://www.perm-ppk.ru/student/schedule_and_timetables_of_the_educational_process/schedule_of_extramural/2026/22%20%D0%B4%D0%B5%D0%BA%D0%B0%D0%B1%D1%80%D1%8F.docx");
+});
