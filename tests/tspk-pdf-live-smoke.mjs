@@ -50,7 +50,7 @@ const invalid = parsed.lessons.filter(item =>
   !Number.isInteger(item.pair) || item.pair < 1 || item.pair > 8 ||
   !item.subject || item.subject === "Предмет не распознан"
 );
-assert.deepEqual(invalid, [], `Parser returned incomplete or invalid lessons: ${JSON.stringify(invalid)}`);
+assert.equal(invalid.length, 0, `Parser returned incomplete or invalid lessons: ${JSON.stringify(invalid)}`);
 const repeatedAdjacentSubject = parsed.lessons.some((item, index, list) =>
   list.some(next => next.pair === item.pair + 1 && next.subject === item.subject)
 );
