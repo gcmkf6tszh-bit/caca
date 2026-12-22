@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   node-tests:
@@ -55,5 +56,56 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Install PDF.js for live official timetable validation
         run: npm install --no-save --no-package-lock pdfjs-dist@3.11.174
+      - name: Resolve deployed Cloudflare PR preview
+        if: github.event_name == 'pull_request'
+        id: cloudflare-preview
+        env:
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          PR_NUMBER: \${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
+        run: |
+          node <<'NODE'
+          const headers = {
+            accept: "application/vnd.github+json",
+            authorization: "Bearer " + process.env.GH_TOKEN,
+            "x-github-api-version": "2022-11-28"
+          };
+          const repo = process.env.REPOSITORY;
+          const commentsResponse = await fetch(
+            "https://api.github.com/repos/" + repo + "/issues/" + process.env.PR_NUMBER + "/comments?per_page=100",
+            { headers }
+          );
+          if (!commentsResponse.ok) throw new Error("Cannot read PR preview comment: HTTP " + commentsResponse.status);
+          const comments = await commentsResponse.json();
+          const comment = comments.find(item => item.body?.includes("[cloudflare-bot-data]: #"));
+          if (!comment) throw new Error("Cloudflare did not publish a preview comment for this PR.");
+          const encoded = comment.body.match(/\[cloudflare-bot-data\]: #([A-Za-z0-9+/=]+)/);
+          if (!encoded) throw new Error("Cloudflare preview metadata is malformed.");
+          const metadata = JSON.parse(Buffer.from(encoded[1], "base64").toString("utf8"));
+          let selected = null;
+          for (const row of metadata.rows || []) {
+            if (row.status !== "Deployed" || !row.commit_hash || !row.deployment_urls?.length) continue;
+            const comparisonResponse = await fetch(
+              "https://api.github.com/repos/" + repo + "/compare/" + row.commit_hash + "..." + process.env.PR_HEAD_SHA,
+              { headers }
+            );
+            if (!comparisonResponse.ok) continue;
+            const comparison = await comparisonResponse.json();
+            if (comparison.status === "ahead" || comparison.status === "identical") {
+              selected = row;
+              break;
+            }
+          }
+          if (!selected) throw new Error("No deployed Cloudflare preview contains the current PR code.");
+          const preview = new URL(selected.deployment_urls[0]);
+          if (preview.protocol !== "https:" || !preview.hostname.endsWith(".workers.dev")) {
+            throw new Error("Cloudflare preview URL failed host validation.");
+          }
+          require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, "url=" + preview.origin + "\n");
+          console.log("Using Cloudflare preview from commit " + selected.commit_hash + ": " + preview.origin);
+          NODE
       - name: Test frontend parser against the live official TSPK PDF
+        env:
+          TSPK_PREVIEW_URL: \${{ steps.cloudflare-preview.outputs.url }}
         run: node tests/tspk-pdf-live-smoke.mjs
