@@ -1433,7 +1433,7 @@ function renderTspkGroupOptions(){
 function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$/u.test(String(value||"").trim());}
 function tspkPairText(value){const match=String(value||"").match(/^([1-8])\s*урок/i);return match?Number(match[1]):0;}
 function tspkParsePdf(pdf,group){
- const lessons=[],teachers=new Map(),dateText="";
+ const lessons=[],teachers=new Map();let globalPairCenters=[];
  const normalizeText=value=>String(value||"").replace(/\s+/g," ").trim();
  const pages=pdf.numPages;
  return (async()=>{
@@ -1442,14 +1442,15 @@ function tspkParsePdf(pdf,group){
    for(const item of content.items||[]){
     const text=normalizeText(item.str);if(!text)continue;
     const x=Number(item.transform?.[4]||0),y=Number(item.transform?.[5]||0);
-    items.push({text,x,y});
+    items.push({text,x,y,width:Number(item.width)||0});
    }
    const headerItems=items.filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text));
-   const headers=headerItems.sort((a,b)=>a.x-b.x);
+   const headers=headerItems.map(item=>({...item,x:item.x+(Number(item.width)||0)/2})).sort((a,b)=>a.x-b.x);
    if(!headers.length)continue;
    const wanted=headers.find(item=>tspkGroupMatches(item.text,group));
    const pairLabels=items.filter(item=>item.x<150&&tspkPairText(item.text)).map(item=>({pair:tspkPairText(item.text),y:item.y}));
-   const pairCenters=[...new Map(pairLabels.map(item=>[item.pair,item])).values()].sort((a,b)=>b.y-a.y);
+   if(pairLabels.length)globalPairCenters=[...new Map(pairLabels.map(item=>[item.pair,item])).values()].sort((a,b)=>b.y-a.y);
+   const pairCenters=globalPairCenters;
    if(wanted){
     const index=headers.indexOf(wanted);
     const left=index===0?Math.max(145,wanted.x-(headers[index+1]?.x-wanted.x||180)/2):(headers[index-1].x+wanted.x)/2;
