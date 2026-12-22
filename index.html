@@ -1495,7 +1495,7 @@ function tspkParsePdf(pdf,group){
    // Group headers and lesson rows are page-local: never reuse coordinates
    // from a previous PDF page, because page layouts can differ.
    const rawHeaders=items
-    .filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
+    .filter(item=>/^(?:\d{2,6}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
     .map(item=>({...item,x:item.x+(Number(item.width)||0)/2}));
    // Some PDFs contain stray group-like labels near the page footer. Build
    // column boundaries only from the densest horizontal header row.
@@ -1540,7 +1540,7 @@ function tspkParsePdf(pdf,group){
      const roomItems=ordered.filter(item=>/^(?:\d{2,4}[а-яё]?|с\.?\s*з\.?|спортзал|актовый зал)$/iu.test(item.text));
      const excluded=item=>teacherItems.includes(item)||roomItems.includes(item)||
       /^\d+\s*урок/i.test(item.text)||/^Практика:$/u.test(item.text)||parseLessonTime(item.text)||
-      /^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text);
+      /^(?:\d{2,6}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text);
      const unique=[];
      for(const part of ordered.filter(item=>!excluded(item))){
       if(!unique.some(x=>x.text===part.text&&Math.abs(x.y-part.y)<2.5))unique.push(part);
@@ -1631,7 +1631,7 @@ async function loadTspkSchedule(){
   const pdf=await fetchTspkPdf(date);
   const parsed=await tspkParsePdf(pdf,group);
   const unrecognized=parsed.lessons.filter(item=>item.subject==="Предмет не распознан");
-  if(!parsed.lessons.length)throw new Error("PDF получен, но не удалось надёжно распознать предметы выбранной группы. Проверь файл на официальном сайте.");
+  if(!parsed.lessons.length)throw new Error("В PDF на "+formatScheduleDate(date)+" не найдена колонка группы "+group+". Проверь дату и выбери группу из списка, загруженного для этой даты.");
   if(unrecognized.length)throw new Error("В PDF не удалось распознать предметы для "+unrecognized.length+" занятий. Неполное расписание скрыто, чтобы не показать неверные данные.");
   tspkScheduleItems=parsed.lessons;
   try{localStorage.setItem("cabot-tspk-selected-group",group);}catch{}
@@ -1668,6 +1668,7 @@ document.querySelectorAll("[data-tspk-tab]").forEach(button=>button.addEventList
  if(tab==="teachers"&&!tspkTeachers.length)loadTspkTeachers();
 }));
 $("tspk-group")?.addEventListener("change",()=>{try{localStorage.setItem("cabot-tspk-selected-group",$("tspk-group").value);}catch{} $("tspk-results").style.display="none";});
+$("tspk-date-picker")?.addEventListener("change",()=>{tspkGroupsLoaded=false;tspkGroups=[];$("tspk-results").style.display="none";const select=$("tspk-group");if(select)select.value="";loadTspkGroups(true);});
 $("tspk-load")?.addEventListener("click",loadTspkSchedule);
 $("tspk-refresh")?.addEventListener("click",loadTspkSchedule);
 $("tspk-teachers-load")?.addEventListener("click",loadTspkTeachers);
