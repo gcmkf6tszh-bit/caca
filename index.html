@@ -1585,7 +1585,9 @@ async function loadTspkSchedule(){
  try{
   const pdf=await fetchTspkPdf(date);
   const parsed=await tspkParsePdf(pdf,group);
+  const unrecognized=parsed.lessons.filter(item=>item.subject==="Предмет не распознан");
   if(!parsed.lessons.length)throw new Error("PDF получен, но не удалось надёжно распознать предметы выбранной группы. Проверь файл на официальном сайте.");
+  if(unrecognized.length)throw new Error("В PDF не удалось распознать предметы для "+unrecognized.length+" занятий. Неполное расписание скрыто, чтобы не показать неверные данные.");
   tspkScheduleItems=parsed.lessons;
   try{localStorage.setItem("cabot-tspk-selected-group",group);}catch{}
   $("tspk-result-title").textContent="ТСПК · "+group;
