@@ -629,6 +629,46 @@ function parseTspkTeachers(pdfText) {
   }
   return [...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru"));
 }
+const PPPK_SCHEDULE_PAGE = "https://www.perm-ppk.ru/student/schedule_and_timetables_of_the_educational_process/schedule_of_extramural/";
+async function discoverPppkDocument(dateValue, campusValue) {
+  const match = String(dateValue || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) throw new Error("invalid_schedule_date");
+  const campus = campusValue === "khab" ? "khab" : "bel";
+  let response;
+  try { response = await fetch(PPPK_SCHEDULE_PAGE, { headers: { "accept": "text/html,application/xhtml+xml" }, cache: "no-store", signal: AbortSignal.timeout(15000) }); }
+  catch { throw new Error("pppk_schedule_site_unavailable"); }
+  if (!response.ok) throw new Error("pppk_schedule_site_unavailable");
+  const html = await response.text();
+  if (html.length > 3 * 1024 * 1024) throw new Error("pppk_schedule_page_too_large");
+  const day = String(Number(match[3]));
+  const month = Number(match[2]);
+  const monthNames = ["","январ","феврал","март","апрел","ма","июн","июл","август","сентябр","октябр","ноябр","декабр"];
+  const monthShort = ["","янв","фев","мар","апр","ма","июн","июл","авг","сен","окт","ноя","дек"];
+  const candidates = [];
+  for (const item of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const hrefMatch = item[1].match(/\bhref\s*=\s*["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    try {
+      const target = new URL(hrefMatch[1].replace(/&amp;/g, "&"), PPPK_SCHEDULE_PAGE);
+      if (target.protocol !== "https:" || target.hostname.replace(/^www\./i,"").toLowerCase() !== "perm-ppk.ru") continue;
+      if (!/\.(?:pdf|docx)(?:$|[?#])/i.test(target.pathname)) continue;
+      const decoded = decodeURIComponent(target.pathname + " " + item[2].replace(/<[^>]*>/g," "));
+      const lower = decoded.toLocaleLowerCase("ru").replace(/ё/g,"е");
+      const isKhab = /хаб|khab/i.test(lower);
+      if (campus === "khab" ? !isKhab : isKhab) continue;
+      const dayOk = new RegExp("(^|[^0-9])0?" + day + "([^0-9]|$)").test(lower);
+      const monthOk = lower.includes(monthNames[month]) || lower.includes(monthShort[month]) || lower.includes(String(month).padStart(2,"0") + "." + match[3]) || lower.includes(String(month) + "." + match[3]);
+      if (!dayOk || !monthOk) continue;
+      candidates.push({ url: target.toString(), label: item[2].replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim(), type: target.pathname.toLowerCase().endsWith(".docx") ? "docx" : "pdf" });
+    } catch {}
+  }
+  if (!candidates.length) throw new Error("pppk_schedule_date_not_published");
+  return candidates[0];
+}
+async function inspectPppkForDate(dateValue, campusValue) {
+  const document = await discoverPppkDocument(dateValue, campusValue);
+  return { ...document, date: dateValue, campus: campusValue === "khab" ? "khab" : "bel" };
+}
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -787,6 +827,37 @@ async function handleApi(request, env) {
   }
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
 
+  if (path === "/api/pppk/schedule/document" && request.method === "GET") {
+    const requestedDate = url.searchParams.get("date") || "";
+    const campus = url.searchParams.get("campus") === "khab" ? "khab" : "bel";
+    try {
+      const document = await inspectPppkForDate(requestedDate, campus);
+      return json({ ok: true, ...document, checkedAt: new Date().toISOString() });
+    } catch (error) {
+      const code = String(error?.message || "pppk_schedule_unavailable");
+      const statuses = { invalid_schedule_date:400, pppk_schedule_date_not_published:404, pppk_schedule_site_unavailable:502, pppk_schedule_page_too_large:413 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+  }
+  if (path === "/api/pppk/schedule/file" && request.method === "GET") {
+    const requestedDate = url.searchParams.get("date") || "";
+    const campus = url.searchParams.get("campus") === "khab" ? "khab" : "bel";
+    try {
+      const document = await inspectPppkForDate(requestedDate, campus);
+      const target = new URL(document.url);
+      if (target.protocol !== "https:" || target.hostname.replace(/^www\./i,"").toLowerCase() !== "perm-ppk.ru") return json({ error: "invalid_pppk_document_url" }, 422);
+      const response = await fetch(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*" }, cache: "no-store", signal: AbortSignal.timeout(20000) });
+      if (!response.ok) return json({ error: "pppk_document_unavailable" }, 502);
+      const bytes = await readResponseBytes(response, 8 * 1024 * 1024);
+      if (document.type === "pdf" && String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "pppk_document_invalid" }, 422);
+      if (document.type === "docx" && (bytes[0] !== 0x50 || bytes[1] !== 0x4b)) return json({ error: "pppk_document_invalid" }, 422);
+      return new Response(bytes, { headers: { "content-type": document.type === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, cache-control", "vary": "Origin" } });
+    } catch (error) {
+      const code = String(error?.message || "pppk_schedule_unavailable");
+      const statuses = { invalid_schedule_date:400, pppk_schedule_date_not_published:404, pppk_schedule_site_unavailable:502, pppk_schedule_page_too_large:413 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+  }
   if (path === "/api/tspk/schedule/groups" && request.method === "GET") {
     const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : new Date().toISOString().slice(0,10);
     try {
