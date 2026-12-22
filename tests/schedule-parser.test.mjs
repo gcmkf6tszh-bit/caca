@@ -178,3 +178,38 @@ test("timetable APIs use the Worker origin in production and Cloudflare previews
   assert.match(html, /const TSPK_API_BASE=CABOT_API_ORIGIN\+"\/api\/tspk\/schedule"/);
   assert.match(html, /const PPPK_API_BASE=CABOT_API_ORIGIN\+"\/api\/pppk\/schedule"/);
 });
+
+
+test("PPPK PDF text parser recognizes the real 22.12.2026 timetable row layout", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const normalizeStart = html.indexOf("function pppkNormalize");
+  const parserStart = html.indexOf("function parsePppkLines", normalizeStart);
+  const parserEnd = html.indexOf("async function loadPppkGroups", parserStart);
+  assert.ok(normalizeStart >= 0 && parserStart > normalizeStart && parserEnd > parserStart,
+    "PPPK group normalization and parser functions must exist");
+  const sandbox = { Set, Map, String, Number, Array, RegExp };
+  vm.runInNewContext(html.slice(normalizeStart, parserEnd), sandbox);
+  const parsed = sandbox.parsePppkLines([
+    "119 по-26 1,2 пара - инф и икт Бушуев ВО 5",
+    "119 по-26 3 пара - инф и икт Бушуев ВО д/о",
+    "129 по-26 1,2 пара - осн.психол Орос ЮВ 21"
+  ], "119 ПО-26");
+  assert.ok(parsed.groups.some(group => sandbox.pppkGroupMatches(group, "119 ПО-26")));
+  assert.deepEqual(
+    parsed.lessons.map(({ pair, subject, teacher, room }) => ({ pair, subject, teacher, room })),
+    [
+      { pair: 1, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
+      { pair: 2, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
+      { pair: 3, subject: "инф и икт", teacher: "Бушуев ВО", room: "д/о" }
+    ]
+  );
+});
+
+test("BPT Telegram timetable POST avoids cross-origin preflight", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const worker = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+  assert.match(html, /content-type":"text\/plain;charset=UTF-8"/);
+  assert.match(html, /body:JSON\.stringify\(\{url:source\.url,group,date,initData:telegramInitData\}\)/);
+  assert.match(worker, /scheduleAuthBody\?\.initData/);
+  assert.match(html, /<option value="khab" selected>Хабаровская, 36<\/option>/);
+});
