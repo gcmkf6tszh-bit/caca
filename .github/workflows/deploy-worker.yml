@@ -61,6 +61,7 @@ jobs:
           npm install --no-save --no-package-lock pdfjs-dist@3.11.174
           node --input-type=module <<'NODE'
           import { createRequire } from "node:module";
+          import { readFileSync } from "node:fs";
           const require = createRequire(import.meta.url);
           const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
           const base = "https://cabot-ip.gcmkf6tszh.workers.dev/api/tspk/schedule";
@@ -154,6 +155,13 @@ jobs:
           const today = new Date();
           const groupPattern = /(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?\s*-\s*\d\s*\d\b|[А-ЯЁ]{1,6}\s*-\s*\d\s*\d\b)/giu;
           const teacherPattern = /[А-ЯЁ][а-яё-]+\s+[А-ЯЁ]{1,2}(?=\s|$)/gu;
+          const html = readFileSync("index.html", "utf8");
+          const parserStart = html.indexOf("function parsePppkLines(");
+          const parserEnd = html.indexOf("async function loadPppkGroups", parserStart);
+          if (parserStart < 0 || parserEnd < 0) throw new Error("PППК frontend parser was not found in index.html.");
+          const parserSource = html.slice(parserStart, parserEnd).replace("function parsePppkLines", "return function parsePppkLines");
+          const normalizeGroup = value => String(value || "").toLocaleUpperCase("ru").replace(/ё/g,"е").replace(/\s*-\s*/g,"-").replace(/\s+/g," ").replace(/-(\d)\s+(\d)\b/,"-$1$2").trim();
+          const parsePppkLines = new Function("pppkGroupMatches", parserSource)((a,b)=>normalizeGroup(a)===normalizeGroup(b));
           for (const campus of ["bel", "khab"]) {
             let document = null, chosenDate = "", fileResponse = null;
             for (let offset = 0; offset <= 10 && !document; offset++) {
@@ -171,7 +179,7 @@ jobs:
             if (!document || !fileResponse) throw new Error("No recent official PППК timetable found for campus " + campus);
             const bytes = new Uint8Array(await fileResponse.arrayBuffer());
             if (bytes.byteLength < 1000) throw new Error("PППК " + campus + " document is unexpectedly small.");
-            let text = "", docxGroups = new Set(), docxTeachers = new Set(), docxPairs = [];
+            let text = "", docxGroups = new Set(), docxTeachers = new Set(), docxPairs = [], documentLines = [];
             if (document.type === "pdf") {
               if (String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") throw new Error("PППК " + campus + " PDF signature is invalid.");
               const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
@@ -196,7 +204,7 @@ jobs:
                     line += (previous && gap > 1.2 ? " " : "") + part.value;
                     previous = part;
                   }
-                  text += " " + line.replace(/\s+/g," ").replace(/пар\s+а/giu,"пара").replace(/уро\s+к/giu,"урок");
+                  line = line.replace(/\s+/g," ").replace(/пар\s+а/giu,"пара").replace(/уро\s+к/giu,"урок").trim(); documentLines.push(line); text += " " + line;
                 }
               }
             } else if (document.type === "docx") {
@@ -211,6 +219,7 @@ jobs:
               for (const row of rows) {
                 const cells = Array.from(row.getElementsByTagNameNS("*", "tc"));
                 const values = cells.map(cell => Array.from(cell.getElementsByTagNameNS("*", "p")).map(paragraph => Array.from(paragraph.getElementsByTagNameNS("*", "t")).map(node => node.textContent || "").join("")).join(" ").replace(/\s+/g," ").trim());
+                documentLines.push(values.join(" | "));
                 const rowGroups = [...(values[0] || "").matchAll(groupPattern)].map(match => match[0]);
                 if (rowGroups.length) { currentGroups = rowGroups; rowGroups.forEach(value => foundGroups.add(value)); }
                 if (values.length >= 5 && currentGroups.length) {
@@ -228,6 +237,13 @@ jobs:
             if (groups.size < 3) throw new Error("PППК " + campus + " document has too few recognized groups: " + [...groups].join(", ") + " Extracted text: " + text.slice(0,5000));
             if (!teachers.size) throw new Error("PППК " + campus + " document has no recognizable teacher names. Extracted text: " + text.slice(0,5000));
             if (!pairs.length) throw new Error("PППК " + campus + " document has no recognizable lesson pairs.");
+            const parsed = parsePppkLines(documentLines);
+            if (parsed.groups.length < 3 || parsed.lessons.length < 5 || parsed.teachers.length < 1) {
+              throw new Error("PППК frontend parser did not extract enough schedule data for " + campus + ": " + JSON.stringify({ groups: parsed.groups.length, lessons: parsed.lessons.length, teachers: parsed.teachers.length }));
+            }
+            const selected = parsePppkLines(documentLines, parsed.groups[0]);
+            if (!selected.lessons.length) throw new Error("PППК frontend parser could not filter lessons for group " + parsed.groups[0] + ".");
+            console.log("PППК frontend parser passed:", campus, parsed.groups.length, "groups,", parsed.lessons.length, "lessons,", parsed.teachers.length, "teachers; selected group", parsed.groups[0], selected.lessons.length, "lessons.");
             console.log("PППК smoke test passed:", campus, chosenDate, document.type, groups.size, "groups,", teachers.size, "teachers,", pairs.length, "pair labels,", bytes.byteLength, "bytes.");
           }
           NODE
