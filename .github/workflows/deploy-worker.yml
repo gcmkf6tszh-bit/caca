@@ -56,6 +56,41 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Smoke-test Worker API routing and Telegram preflight
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://cabot-ip.gcmkf6tszh.workers.dev";
+          const health = await fetch(base + "/api/health");
+          if (!health.ok) throw new Error("Worker health route failed: HTTP " + health.status);
+          const groups = await fetch(base + "/api/schedule/groups/");
+          const payload = await groups.json().catch(() => ({}));
+          if (!groups.ok || !Array.isArray(payload.sections) || !payload.sections.length) {
+            throw new Error("BPT group route failed: HTTP " + groups.status + " " + JSON.stringify(payload));
+          }
+          const preflight = await fetch(base + "/api/schedule/", {
+            method: "OPTIONS",
+            headers: {
+              "Origin": "https://telegram.org",
+              "Access-Control-Request-Method": "POST",
+              "Access-Control-Request-Headers": "content-type,x-telegram-init-data"
+            }
+          });
+          if (preflight.status !== 204) throw new Error("BPT Telegram preflight failed: HTTP " + preflight.status);
+          const route = await fetch(base + "/api/schedule/", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij", group: "TEST" })
+          });
+          const routeBody = await route.json().catch(() => ({}));
+          if (route.status === 404 || route.status >= 500 || routeBody.error === "not_found") {
+            throw new Error("BPT POST route is not reachable: HTTP " + route.status + " " + JSON.stringify(routeBody));
+          }
+          if (route.status !== 401 && route.status !== 503) {
+            throw new Error("BPT POST route returned an unexpected unauthenticated status: HTTP " + route.status + " " + JSON.stringify(routeBody));
+          }
+          console.log("Worker API routing passed: health, BPT groups, trailing-slash aliases, CORS preflight, and authenticated POST route.");
+          NODE
+
       - name: Smoke-test official TSPK timetable integration
         run: |
           npm install --no-save --no-package-lock pdfjs-dist@3.11.174
