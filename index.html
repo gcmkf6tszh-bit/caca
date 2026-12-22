@@ -1184,8 +1184,8 @@ function renderScheduleGroupOptions(){
  select.innerHTML='<option value="">Выбери группу</option>'+scheduleGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(scheduleGroups.includes(current))select.value=current;
 }
-function parseLessonTime(value){const match=String(value||"").match(/([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";}
 function renderScheduleResult(data){
+ const parseLessonTime=value=>{const match=String(value||"").match(/([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";};
  const panel=$("schedule-results"),target=$("schedule-result-content"),picker=$("schedule-date-picker");
  const group=String(data.group||""),rows=Array.isArray(data.tableRows)?data.tableRows:[];
  const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
