@@ -76,18 +76,18 @@ jobs:
           const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
           const foundGroups = new Set(), foundTeachers = new Set();
           let pairLabels = 0, textItems = 0;
-          const groupPattern = /^(?:\\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\\d{2,3})$/iu;
-          const teacherPattern = /^[А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$/u;
+          const groupPattern = /^(?:[0-9]{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-[0-9]{2,3})$/iu;
+          const teacherPattern = /^[А-ЯЁ][а-яё-]+( +[А-ЯЁ][а-яё-]+)? +[А-ЯЁ][.][ ]*[А-ЯЁ][.]?$/u;
           for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
             const page = await pdf.getPage(pageNo);
             const content = await page.getTextContent();
             for (const item of content.items) {
-              const value = String(item.str || "").replace(/\\s+/g, " ").trim();
+              const value = String(item.str || "").trim().split(" ").filter(Boolean).join(" ");
               if (!value) continue;
               textItems++;
               if (groupPattern.test(value)) foundGroups.add(value);
               if (teacherPattern.test(value)) foundTeachers.add(value);
-              if (/^[1-8]\\s*урок/i.test(value)) pairLabels++;
+              if (/^[1-8] *урок/i.test(value)) pairLabels++;
             }
           }
           if (foundGroups.size < 5) throw new Error("PDF.js could not recognize enough TSPK group headers: " + [...foundGroups].join(", "));
