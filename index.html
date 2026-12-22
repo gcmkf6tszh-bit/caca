@@ -1464,7 +1464,7 @@ function tspkParsePdf(pdf,group){
    const pairCenters=globalPairCenters;
    if(wanted){
     const index=headers.indexOf(wanted);
-    const left=index===0?Math.max(145,wanted.x-(headers[index+1]?.x-wanted.x||180)/2):(headers[index-1].x+wanted.x)/2;
+    const left=index===0?Math.max(35,wanted.x-(headers[index+1]?.x-wanted.x||180)/2):(headers[index-1].x+wanted.x)/2;
     const right=index===headers.length-1?wanted.x+(wanted.x-headers[index-1]?.x||180)/2:(wanted.x+headers[index+1].x)/2;
     const buckets=new Map();
     for(const item of items){
