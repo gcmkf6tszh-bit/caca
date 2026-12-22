@@ -11,8 +11,9 @@ let sourceLabel = "official timetable page";
 const previewBase = process.env.TSPK_PREVIEW_URL;
 if (previewBase) {
   const previewUrl = new URL(previewBase);
-  assert.equal(previewUrl.protocol, "https:", "Cloudflare preview must use HTTPS");
-  assert.ok(previewUrl.hostname.endsWith(".workers.dev"), "Unexpected Cloudflare preview host");
+  const isLocalPreview = previewUrl.protocol === "http:" && ["127.0.0.1", "localhost"].includes(previewUrl.hostname);
+  const isCloudflarePreview = previewUrl.protocol === "https:" && previewUrl.hostname.endsWith(".workers.dev");
+  assert.ok(isLocalPreview || isCloudflarePreview, "Unexpected timetable preview host");
   const siteResponse = await fetch(previewUrl, { signal: AbortSignal.timeout(20000) });
   const siteHtml = await siteResponse.text();
   assert.ok(siteResponse.ok, `Cloudflare preview site returned HTTP ${siteResponse.status}: ${siteHtml.slice(0, 1200)}`);
@@ -26,7 +27,7 @@ if (previewBase) {
   assert.match(groupData.latestDate || "", /^\d{4}-\d{2}-\d{2}$/,
     `Preview API did not detect the official PDF date: ${JSON.stringify(groupData)}`);
   pdfUrl = new URL("/api/tspk/schedule/pdf?date=" + encodeURIComponent(groupData.latestDate), previewUrl);
-  sourceLabel = "Cloudflare PR preview Worker";
+  sourceLabel = isLocalPreview ? "local Wrangler Worker preview" : "Cloudflare PR preview Worker";
 } else {
   const timetableUrl = "https://tspk-mo.ru/student/timetable/3/2";
   const pageResponse = await fetch(timetableUrl, { signal: AbortSignal.timeout(20000) });
