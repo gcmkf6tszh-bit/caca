@@ -8,6 +8,7 @@ const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
 let pdfUrl;
 let pdfResponse;
 let sourceLabel = "official timetable page";
+let sourceDate = "";
 const previewBase = process.env.TSPK_PREVIEW_URL;
 if (previewBase) {
   const previewUrl = new URL(previewBase);
@@ -28,6 +29,7 @@ if (previewBase) {
     `Preview API did not return group 508-ИН: ${JSON.stringify(groupData)}`);
   assert.match(groupData.latestDate || "", /^\d{4}-\d{2}-\d{2}$/,
     `Preview API did not detect the official PDF date: ${JSON.stringify(groupData)}`);
+  sourceDate = groupData.latestDate;
   pdfUrl = new URL("/api/tspk/schedule/pdf?date=" + encodeURIComponent(groupData.latestDate), previewUrl);
   sourceLabel = isLocalPreview ? "local Wrangler Worker preview" : "Cloudflare PR preview Worker";
 } else {
@@ -67,30 +69,31 @@ vm.runInNewContext(
 );
 
 const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
-const debugPage = await pdf.getPage(1);
-const debugItems = (await debugPage.getTextContent()).items
-  .map(item => ({ text: String(item.str || "").replace(/\s+/g, " ").trim(), x: Number(item.transform?.[4] || 0), y: Number(item.transform?.[5] || 0), width: Number(item.width) || 0 }))
-  .filter(item => item.text);
-const debugHeaders = debugItems
-  .filter(item => /^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
-  .map(item => ({ ...item, center: item.x + item.width / 2 }))
-  .sort((a, b) => a.center - b.center);
-const debugIndex = debugHeaders.findIndex(item => sandbox.tspkGroupMatches(item.text, "508-ИН"));
-const debugPairMarkers = debugItems.filter(item => /^(?:[1-8]\\s*урок|[1-8]\\s*пара)$/iu.test(item.text) || /^(?:[1-8])$/u.test(item.text) && item.x < 170);
-console.log("TSPK_DEBUG_PAIR_MARKERS", JSON.stringify(debugPairMarkers));
-console.log("TSPK_LEFT_COLUMN", JSON.stringify(debugItems.filter(item => item.x < 165).sort((a,b)=>b.y-a.y)));
-console.log("TSPK_DEBUG_HEADERS", JSON.stringify(debugHeaders));
-console.log("TSPK_PAIR_LABELS", JSON.stringify(debugItems.filter(item => item.x < 165 && /^[1-8]\\s*урок/i.test(item.text)).map(item => ({text:item.text,x:item.x,y:item.y}))));
-if (debugIndex >= 0) {
-  const h = debugHeaders[debugIndex];
-  const left = debugIndex === 0 ? 30 : (debugHeaders[debugIndex - 1].center + h.center) / 2;
-  const right = debugIndex === debugHeaders.length - 1 ? h.center + (h.center - debugHeaders[debugIndex - 1].center) / 2 : (h.center + debugHeaders[debugIndex + 1].center) / 2;
-  console.log("TSPK_508IN_COORDS", JSON.stringify({
-    page: 1, header: h, left, right,
-    items: debugItems.filter(item => item.x + item.width >= left && item.x <= right).sort((a, b) => b.y - a.y)
-  }, null, 2));
-}
 const parsed = await sandbox.tspkParsePdf(pdf, "508-ИН");
+if (!sourceDate) {
+  const firstPageText = (await (await pdf.getPage(1)).getTextContent()).items.map(item => item.str || "").join(" ");
+  sourceDate = firstPageText.match(/\d{2}\.\d{2}\.\d{4}/)?.[0] || "";
+}
+if (sourceDate === "2026-12-22" || sourceDate === "22.12.2026") {
+  const expectedSubject = "МДК.01.02 Разработка мобильных приложений с поддержкой искусственного интеллекта";
+  const expected = [
+    { pair: 1, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "206" },
+    { pair: 2, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "206" },
+    { pair: 3, subject: "СГ.02 Иностранный язык в профессиональной деятельности", teacher: "Ястребова Т.А.", room: "120" },
+    { pair: 4, subject: "СГ.02 Иностранный язык в профессиональной деятельности", teacher: "Ястребова Т.А.", room: "120" },
+    { pair: 5, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "122" },
+    { pair: 6, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "122" },
+    { pair: 7, subject: "ООД.09 Физическая культура", teacher: "Брынин Э.И.", room: "с.з." },
+    { pair: 8, subject: "ООД.09 Физическая культура", teacher: "Брынин Э.И.", room: "с.з." },
+  ];
+  const actual = parsed.lessons.map(({ pair, subject, teacher, room }) => ({
+    pair,
+    subject: String(subject || "").replace(/\s+/g, " ").trim(),
+    teacher: String(teacher || "").trim(),
+    room: String(room || "").toLocaleLowerCase("ru").replace(/\s+/g, "").replace(/[.]/g, "."),
+  }));
+  assert.deepEqual(actual, expected, "The 2026-12-22 508-ИН timetable must preserve each merged subject/teacher/room cell across both lesson rows");
+}
 assert.ok(parsed.groups.some(group => sandbox.tspkGroupMatches(group, "508-ИН")),
   "The real official PDF does not expose group 508-ИН");
 assert.ok(parsed.lessons.length >= 3,
