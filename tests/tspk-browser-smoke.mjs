@@ -5,7 +5,6 @@ const baseUrl = process.env.TSPK_PREVIEW_URL;
 assert.ok(baseUrl, "TSPK_PREVIEW_URL is required");
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
-await page.setViewportSize({ width: 390, height: 844 });
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -17,20 +16,7 @@ try {
   await page.locator(".shell").evaluate(element => element.classList.add("authed"));
   await page.locator('.nav-btn[data-page="schedule"]').click();
   await page.locator('.schedule-launch-option[data-schedule-choice="tspk"]').click();
-  const pageState = await page.locator("#page-tspk").evaluate(element => {
-    const chain = [];
-    for (let node = element; node; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      const rect = node.getBoundingClientRect();
-      chain.push({ tag: node.tagName, id: node.id, className: node.className,
-        display: style.display, visibility: style.visibility, hidden: node.hidden,
-        width: rect.width, height: rect.height });
-    }
-    return chain;
-  });
-  console.log("TSPK browser page visibility:", JSON.stringify(pageState));
-  assert.ok(pageState[0].className.split(" ").includes("active"),
-    "TSPK page navigation handler did not activate the TSPK section");
+  await page.locator("#page-tspk").waitFor({ state: "visible", timeout: 10000 });
   await page.locator("#tspk-date-picker").evaluate(element => {
     element.value = "2026-12-22";
     element.dispatchEvent(new Event("change", { bubbles: true }));
