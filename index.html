@@ -1663,7 +1663,7 @@ function parsePppkLines(lines,selectedGroup=""){
   if(teacher){
    const key=teacher.toLocaleLowerCase("ru").replace(/ё/g,"е");
    const entry=teacherMap.get(key)||{name:teacher,count:0,subjects:new Set()};
-   entry.count++;if(subject!=="Предмет не указан")entry.subjects.add(subject);teacherMap.set(key,entry);
+   entry.count+=[...new Set(pairNumbers)].length;if(subject!=="Предмет не указан")entry.subjects.add(subject);teacherMap.set(key,entry);
   }
  }
  const teachers=[...teacherMap.values()].map(item=>({...item,subjects:[...item.subjects].sort((a,b)=>a.localeCompare(b,"ru"))})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
