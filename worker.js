@@ -662,7 +662,15 @@ async function discoverPppkDocument(dateValue, campusValue) {
       candidates.push({ url: target.toString(), label: item[2].replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim(), type: target.pathname.toLowerCase().endsWith(".docx") ? "docx" : "pdf" });
     } catch {}
   }
-  if (!candidates.length) throw new Error("pppk_schedule_date_not_published");
+  if (!candidates.length) {
+    const fullMonths = ["","января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+    const shortMonths = ["","янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+    const filename = campus === "khab"
+      ? day + " " + shortMonths[month] + " " + match[1].slice(-2) + " Хаб.pdf"
+      : day + " " + fullMonths[month] + ".docx";
+    const target = new URL(match[1] + "/" + encodeURIComponent(filename), PPPK_SCHEDULE_PAGE);
+    return { url: target.toString(), label: filename, type: campus === "khab" ? "pdf" : "docx" };
+  }
   return candidates[0];
 }
 async function inspectPppkForDate(dateValue, campusValue) {
