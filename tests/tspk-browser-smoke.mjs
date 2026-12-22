@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 const baseUrl = process.env.TSPK_PREVIEW_URL;
 assert.ok(baseUrl, "TSPK_PREVIEW_URL is required");
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-const page = await browser.newPage();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
 await page.setViewportSize({ width: 390, height: 844 });
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
