@@ -60,10 +60,10 @@ jobs:
         if: github.event_name == 'pull_request'
         id: cloudflare-preview
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          PR_NUMBER: \${{ github.event.pull_request.number }}
-          PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           node --input-type=module <<'NODE'
           import { appendFileSync } from "node:fs";
@@ -108,5 +108,5 @@ jobs:
           NODE
       - name: Test frontend parser against the live official TSPK PDF
         env:
-          TSPK_PREVIEW_URL: \${{ steps.cloudflare-preview.outputs.url }}
+          TSPK_PREVIEW_URL: ${{ steps.cloudflare-preview.outputs.url }}
         run: node tests/tspk-pdf-live-smoke.mjs
