@@ -1479,7 +1479,7 @@ function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-
 function tspkPairText(value){const match=String(value||"").match(/^([1-8])\s*урок/i);return match?Number(match[1]):0;}
 function tspkParsePdf(pdf,group){
  const lessons=[],teachers=new Map(),groups=new Set();
- const normalizeText=value=>String(value||"").replace(/[\\u00ad\\u200b\\ufeff]/g,"").replace(/\\s+/g," ").trim();
+ const normalizeText=value=>String(value||"").replace(/[\u00ad\u200b\ufeff]/g,"").replace(/\s+/g," ").trim();
  const pages=pdf.numPages;
  return (async()=>{
   for(let pageNo=1;pageNo<=pages;pageNo++){
@@ -1493,7 +1493,7 @@ function tspkParsePdf(pdf,group){
    // Group headers and lesson rows are page-local: never reuse coordinates
    // from a previous PDF page, because page layouts can differ.
    const headers=items
-    .filter(item=>/^(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})$/iu.test(item.text))
+    .filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
     .map(item=>({...item,x:item.x+(Number(item.width)||0)/2}))
     .sort((a,b)=>a.x-b.x);
    for(const header of headers)groups.add(header.text);
@@ -1529,16 +1529,16 @@ function tspkParsePdf(pdf,group){
      parts.sort((a,b)=>b.y-a.y||a.x-b.x);
 
      const teacherItems=parts.filter(item=>tspkTeacherName(item.text));
-     const roomItems=parts.filter(item=>/^(?:\\d{2,4}[а-яё]?|с\\.?\\s*з\\.?|спортзал|актовый зал)$/iu.test(item.text));
+     const roomItems=parts.filter(item=>/^(?:\d{2,4}[а-яё]?|с\.?\s*з\.?|спортзал|актовый зал)$/iu.test(item.text));
      const excluded=item=>teacherItems.includes(item)||roomItems.includes(item)||
-      /^\\d+\\s*урок/i.test(item.text)||parseLessonTime(item.text)||
-      /^(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})$/iu.test(item.text);
+      /^\d+\s*урок/i.test(item.text)||parseLessonTime(item.text)||
+      /^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text);
      const subjectParts=parts.filter(item=>!excluded(item));
      const unique=[];
      for(const part of subjectParts){
       if(!unique.some(x=>x.text===part.text&&Math.abs(x.y-part.y)<2.5))unique.push(part);
      }
-     const subject=unique.map(x=>x.text).join(" ").replace(/\\s+/g," ").trim();
+     const subject=unique.map(x=>x.text).join(" ").replace(/\s+/g," ").trim();
      const teacher=[...new Set(teacherItems.map(x=>x.text))].join(", ");
      const room=[...new Set(roomItems.map(x=>x.text))].join(", ");
      const nearestTime=pairTimes.slice().sort((a,b)=>Math.abs(a.y-center.y)-Math.abs(b.y-center.y))[0]?.time||"";
@@ -1548,7 +1548,7 @@ function tspkParsePdf(pdf,group){
 
    for(const item of items){
     if(tspkTeacherName(item.text)){
-     const name=item.text.replace(/\\s+/g," ").trim(),key=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\\s+/g," ").trim();
+     const name=item.text.replace(/\s+/g," ").trim(),key=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\s+/g," ").trim();
      const entry=teachers.get(key)||{name,count:0};entry.count++;teachers.set(key,entry);
     }
    }
