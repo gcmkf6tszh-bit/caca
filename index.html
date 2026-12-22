@@ -1880,7 +1880,7 @@ function renderMood(){
   gradients.push(`radial-gradient(ellipse 42% 38% at ${x}% ${y}%, ${colors[0]} 0%, transparent 72%)`);
   gradients.push(`radial-gradient(ellipse 38% 34% at ${x2}% ${y2}%, ${colors[1]} 0%, transparent 74%)`);
  });
- document.body.style.setProperty("--cabot-mood-clouds",selected.length>1?gradients.join(","):"none");
+ document.body.style.setProperty("--cabot-mood-clouds",selected.length>0?gradients.join(","):"none");
  document.querySelectorAll(".mood-choice").forEach(button=>{
   const active=selected.includes(button.dataset.mood);
   button.classList.toggle("selected",active);
@@ -3245,5 +3245,103 @@ body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero)
  body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) *{transition:none!important}
 }
 </style>
+
+<style id="cabot-mood-refined">
+/* Keep the chosen base theme visible; mood colors are localized, translucent light. */
+body[data-theme="light"][data-mood]{background:var(--bg)!important}
+body[data-theme="dark"][data-mood]{background:var(--dark-bg,#090b14)!important}
+body::before{
+  z-index:0!important;inset:-12%!important;
+  background:var(--cabot-mood-clouds,none)!important;
+  background-size:145% 145%!important;
+  background-position:0% 40%;
+  filter:blur(58px) saturate(125%)!important;
+  opacity:0!important;
+  animation:none;
+  transform:translate3d(0,0,0) scale(1);
+  will-change:background-position,transform;
+}
+body[data-mood-count="1"]::before,
+body[data-mood-count="2"]::before,
+body[data-mood-count="3"]::before,
+body[data-mood-count="4"]::before,
+body[data-mood-count="5"]::before,
+body[data-mood-count="6"]::before,
+body[data-mood-count="7"]::before,
+body[data-mood-count="8"]::before{
+  opacity:.52!important;
+  animation:cabotMoodDrift 22s ease-in-out infinite alternate!important;
+}
+@keyframes cabotMoodDrift{
+  0%{background-position:0% 35%;transform:translate3d(-2%,-1%,0) scale(1.02)}
+  50%{background-position:55% 60%;transform:translate3d(2%,1%,0) scale(1.08)}
+  100%{background-position:100% 40%;transform:translate3d(-1%,2%,0) scale(1.04)}
+}
+/* Keep app content above the moving atmosphere. */
+.shell{position:relative;z-index:1}
+.toast,.profile-popover{z-index:1000}
+@media(prefers-reduced-motion:reduce){
+  body::before{animation:none!important;transition:none!important}
+}
+/* The selected mood must remain unmistakable after the global button theme. */
+body[data-mood] .mood-choice{
+  position:relative;
+  border:1px solid var(--mood-line,var(--line))!important;
+  background:var(--mood-panel,var(--panel))!important;
+  color:var(--mood-ink,var(--text))!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+}
+body[data-mood] .mood-choice.selected{
+  border:2px solid var(--mood-deep,var(--accent))!important;
+  background:var(--mood-highlight,var(--panel2))!important;
+  color:var(--mood-ink,var(--text))!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--mood-deep,var(--accent)) 24%,transparent),
+             0 7px 18px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  transform:translateY(-2px);
+}
+body[data-mood] .mood-choice.selected::after{
+  content:"✓";position:absolute;top:5px;right:7px;
+  width:17px;height:17px;display:grid;place-items:center;
+  border-radius:50%;background:var(--mood-deep,var(--accent));
+  color:var(--mood-deep-ink,#fff);font-size:11px;font-weight:900;
+}
+/* Dark + "Так себе": dark translucent glass, not a bright recoloring. */
+body[data-theme="dark"][data-mood="bad"] .top,
+body[data-theme="dark"][data-mood="bad"] .bottom-nav,
+body[data-theme="dark"][data-mood="bad"] .card:not(.moment-question):not(.moment-hero),
+body[data-theme="dark"][data-mood="bad"] .hero:not(.moment-question):not(.moment-hero),
+body[data-theme="dark"][data-mood="bad"] .profile-popover-card,
+body[data-theme="dark"][data-mood="bad"] .theme-switch-card{
+  background:rgba(17,17,19,.68)!important;
+  border:1px solid rgba(220,220,230,.17)!important;
+  color:#f4f4f6!important;
+  -webkit-backdrop-filter:blur(20px) saturate(125%);
+  backdrop-filter:blur(20px) saturate(125%);
+  box-shadow:0 10px 30px rgba(0,0,0,.28),
+             inset 0 1px 0 rgba(255,255,255,.075),
+             inset 0 0 22px rgba(255,255,255,.018)!important;
+}
+body[data-theme="dark"][data-mood="bad"] .hero:not(.moment-hero){
+  background:rgba(25,25,27,.76)!important;
+}
+body[data-theme="dark"][data-mood="bad"] .soft-btn,
+body[data-theme="dark"][data-mood="bad"] .poll-option,
+body[data-theme="dark"][data-mood="bad"] .mood-choice,
+body[data-theme="dark"][data-mood="bad"] .thread-reply,
+body[data-theme="dark"][data-mood="bad"] .reply-text{
+  background:rgba(30,30,32,.72)!important;
+  border-color:rgba(220,220,230,.16)!important;
+  color:#eee!important;
+}
+body[data-theme="dark"][data-mood="bad"] .mood-choice.selected{
+  background:rgba(65,65,68,.88)!important;
+  border:2px solid rgba(245,245,248,.72)!important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.10),0 7px 18px #0008!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-mood] .mood-choice{transition:none!important}
+}
+</style>
+
 </body>
 </html>
