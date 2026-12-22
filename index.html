@@ -1403,6 +1403,14 @@ function setTspkStatus(message){const el=$("tspk-status");if(el)el.textContent=m
 function tspkDateISO(){return $("tspk-date-picker")?.value||todayScheduleISO();}
 function tspkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s\-—–]+/g,"");}
 function tspkGroupMatches(a,b){return tspkNormalize(a)===tspkNormalize(b);}
+async function fetchTspkPdf(date){
+ if(!window.pdfjsLib)throw new Error("Не загрузился модуль чтения PDF. Обнови страницу и попробуй снова.");
+ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/pdf?date="+encodeURIComponent(date),{},4);
+ if(!response.ok){const errorData=await response.json().catch(()=>({}));const messages={tspk_schedule_date_not_published:"На эту дату ТСПК ещё не опубликовал расписание.",tspk_no_weekend_schedule:"На выбранный день расписание не публикуется."};throw new Error(messages[errorData.error]||errorData.error||("HTTP "+response.status));}
+ const bytes=new Uint8Array(await response.arrayBuffer());
+ return await pdfjsLib.getDocument({data:bytes,disableWorker:true}).promise;
+}
 async function loadTspkGroups(force=false){
  const select=$("tspk-group");if(!select)return;
  if(tspkGroupsLoaded&&!force){renderTspkGroupOptions();return;}
@@ -1412,8 +1420,10 @@ async function loadTspkGroups(force=false){
   const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/groups?date="+encodeURIComponent(date),{},4);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  if(!Array.isArray(data.groups)||!data.groups.length)throw new Error("Сайт не вернул список групп.");
-  tspkGroups=data.groups;tspkGroupsLoaded=true;
+  if(!data.latestDate)throw new Error("Не удалось определить дату официального PDF ТСПК.");
+  const pdf=await fetchTspkPdf(data.latestDate),parsed=await tspkParsePdf(pdf,"");
+  tspkGroups=parsed.groups;tspkGroupsLoaded=true;
+  if(!tspkGroups.length)throw new Error("В PDF не удалось распознать заголовки учебных групп.");
   try{localStorage.setItem(cacheKey,JSON.stringify(tspkGroups));}catch{}
   renderTspkGroupOptions();
   setTspkStatus("Список загружен: "+tspkGroups.length+" групп. Источник — официальный PDF ТСПК.");
@@ -1433,7 +1443,7 @@ function renderTspkGroupOptions(){
 function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$/u.test(String(value||"").trim());}
 function tspkPairText(value){const match=String(value||"").match(/^([1-8])\s*урок/i);return match?Number(match[1]):0;}
 function tspkParsePdf(pdf,group){
- const lessons=[],teachers=new Map();let globalPairCenters=[];
+ const lessons=[],teachers=new Map(),groups=new Set();let globalPairCenters=[];
  const normalizeText=value=>String(value||"").replace(/\s+/g," ").trim();
  const pages=pdf.numPages;
  return (async()=>{
@@ -1446,6 +1456,7 @@ function tspkParsePdf(pdf,group){
    }
    const headerItems=items.filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text));
    const headers=headerItems.map(item=>({...item,x:item.x+(Number(item.width)||0)/2})).sort((a,b)=>a.x-b.x);
+   for(const header of headers)groups.add(header.text);
    if(!headers.length)continue;
    const wanted=headers.find(item=>tspkGroupMatches(item.text,group));
    const pairLabels=items.filter(item=>item.x<150&&tspkPairText(item.text)).map(item=>({pair:tspkPairText(item.text),y:item.y}));
@@ -1482,7 +1493,7 @@ function tspkParsePdf(pdf,group){
     }
    }
   }
-  return {lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru"))};
+  return {lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru")),groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}))};
  })();
 }
 async function loadTspkSchedule(){
@@ -1494,12 +1505,7 @@ async function loadTspkSchedule(){
  buttons.forEach(x=>x.disabled=true);controls.forEach(x=>x.disabled=true);
  $("tspk-results").style.display="none";setTspkStatus("Загружаем PDF и разбираем расписание группы "+group+"…");
  try{
-  if(!window.pdfjsLib)throw new Error("Не загрузился модуль чтения PDF. Обнови страницу и попробуй снова.");
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/pdf?date="+encodeURIComponent(date),{},4);
-  if(!response.ok){const errorData=await response.json().catch(()=>({}));const messages={tspk_schedule_date_not_published:"На эту дату ТСПК ещё не опубликовал расписание.",tspk_no_weekend_schedule:"На выбранный день расписание не публикуется."};throw new Error(messages[errorData.error]||errorData.error||("HTTP "+response.status));}
-  const bytes=new Uint8Array(await response.arrayBuffer());
-  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  const pdf=await fetchTspkPdf(date);
   const parsed=await tspkParsePdf(pdf,group);
   if(!parsed.lessons.length)throw new Error("PDF получен, но не удалось надёжно распознать предметы выбранной группы. Проверь файл на официальном сайте.");
   tspkScheduleItems=parsed.lessons;
@@ -1517,10 +1523,8 @@ async function loadTspkTeachers(){
  if(status)status.textContent="Загружаем список преподавателей из PDF…";
  try{
   const date=picker?.value||todayScheduleISO();
-  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/teachers?date="+encodeURIComponent(date),{},4);
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  tspkTeachers=Array.isArray(data.teachers)?data.teachers:[];
+  const pdf=await fetchTspkPdf(date),parsed=await tspkParsePdf(pdf,"");
+  tspkTeachers=parsed.teachers;
   renderTspkTeachers();
   if(status)status.textContent="Из официального расписания на "+formatScheduleDate(date)+" распознано преподавателей: "+tspkTeachers.length+".";
  }catch(error){if(status)status.textContent="Не удалось загрузить преподавателей: "+(error.message||"ошибка источника");}
