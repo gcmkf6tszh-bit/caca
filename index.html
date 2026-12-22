@@ -21,7 +21,7 @@ input,textarea,select{font-size:16px!important}
 .profile-popover{position:fixed;inset:0;z-index:1000;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.profile-popover.open{display:flex}.profile-popover-card{width:min(100%,360px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}.profile-popover-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--line);margin:0 auto 12px}.profile-popover-close{display:block;margin:14px auto 0}
 
 .auth-offline-art{opacity:0;pointer-events:none;position:absolute;inset:0;display:grid;place-items:center}
-.auth-offline-art svg{width:100%;height:100%;overflow:visible}
+.auth-offline-art svg{width:100%;height:100%;overflow:visible}.auth-offline-art .offline-ufo,.auth-offline-art .offline-cow{fill:#26394c}.auth-offline-art .offline-beam{fill:#26394c;stroke:none}
 .auth-check-card[data-state="offline"] .auth-wave,.auth-check-card[data-state="offline"] .auth-cross,.auth-check-card[data-state="offline"] .auth-check,.auth-check-card[data-state="offline"] .auth-maintenance-art{opacity:0}
 .auth-check-card[data-state="offline"] .auth-offline-art{opacity:1}
 .auth-check-card[data-state="offline"]{background:radial-gradient(ellipse at 50% 0%,rgba(111,190,224,.22),transparent 65%),linear-gradient(145deg,#edf7fc,#dcecf5 58%,#e8f4fa);border-color:#b9d8e8;box-shadow:0 18px 55px rgba(48,115,151,.14)}
@@ -560,7 +560,33 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
         </g>
       </svg>
     </div>
-    <div class="auth-symbol auth-offline-art" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation"><defs><linearGradient id="ufoGlow" x1="0" x2="1"><stop stop-color="#b8f4ff"/><stop offset="1" stop-color="#72b8ff"/></linearGradient></defs><g class="offline-ufo"><ellipse cx="100" cy="58" rx="43" ry="12" fill="#b9c9dc" stroke="#607b9c" stroke-width="3"/><path d="M66 57 Q70 28 100 25 Q130 28 134 57Z" fill="#8de0ee" stroke="#607b9c" stroke-width="3"/><path d="M79 47 Q100 38 121 47" fill="none" stroke="#eaffff" stroke-width="4" stroke-linecap="round"/><circle cx="91" cy="39" r="5" fill="#eaffff"/><circle cx="109" cy="39" r="5" fill="#eaffff"/><circle cx="100" cy="59" r="4" fill="#fff3a6"/></g><path class="offline-beam" d="M76 69 L124 69 L145 161 L55 161Z" fill="url(#ufoGlow)" opacity=".55"/><g class="offline-cow" fill="#26394c" stroke="#26394c" stroke-linejoin="round"><path d="M77 139 Q80 124 98 125 L119 128 Q128 132 126 145 L119 151 L81 151Z"/><path d="M82 130 L75 121 L84 117 L94 127 M116 130 L126 119 L132 124 L123 137" stroke-width="5" fill="none"/><path d="M84 148 L82 164 M97 149 L97 164 M115 149 L118 164" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M77 134 Q65 130 68 121" fill="none" stroke-width="3"/><path d="M92 128 Q100 119 108 129 Q103 137 95 136Z" fill="#f3f6fa" stroke="none"/><circle cx="88" cy="137" r="2" fill="#fff"/><circle cx="117" cy="138" r="2" fill="#fff"/></g><path d="M37 178 Q100 168 163 178" fill="none" stroke="#9eb4c9" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg></div>
+    <div class="auth-symbol auth-offline-art" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation">
+  <g class="offline-ufo" fill="#26394c">
+    <path d="M56 59 Q61 48 78 44 Q100 39 122 44 Q139 48 144 59 Q139 69 100 72 Q61 69 56 59Z"/>
+    <path d="M77 47 Q78 25 100 22 Q122 25 123 47 Q112 53 100 53 Q88 53 77 47Z"/>
+    <path d="M84 43 Q84 31 94 29 Q89 38 94 47Z" opacity=".18"/>
+    <path d="M91 46 Q88 35 96 32 Q104 35 101 47Z"/>
+    <path d="M105 46 Q102 35 110 32 Q118 35 115 47Z"/>
+    <path d="M62 61 Q100 75 138 61 L132 67 Q100 81 68 67Z"/>
+  </g>
+  <path class="offline-beam" d="M72 73 Q100 82 128 73 L151 166 Q100 178 49 166Z" fill="#26394c" opacity=".2"/>
+  <g class="offline-cow" fill="#26394c">
+    <path d="M49 130 Q51 116 69 113 L111 113 Q124 114 132 124 L145 124 Q153 124 157 133 L153 145 L139 147 L130 139 L125 151 L119 151 L116 138 L78 138 L75 155 L68 155 L67 137 L59 151 L52 149 L56 132Z"/>
+    <path d="M130 124 Q132 111 145 108 Q156 107 161 116 L168 119 L165 127 L154 130 L145 127Z"/>
+    <path d="M139 110 L135 102 L143 105 L148 110Z M154 110 L161 103 L160 114Z"/>
+    <path d="M143 109 L145 101 L149 109Z M156 108 L161 101 L162 111Z"/>
+    <path d="M53 119 Q44 115 43 106 Q42 101 47 103 Q49 113 58 113Z"/>
+    <path d="M54 128 Q45 125 40 119 L38 122 Q42 134 54 136Z"/>
+    <path d="M83 136 L82 161 Q82 166 76 166 L70 166 L72 157 L72 136Z"/>
+    <path d="M111 136 L112 160 Q112 166 118 166 L124 166 L121 156 L120 136Z"/>
+    <path d="M137 142 L139 160 Q140 166 145 166 L151 166 L147 156 L148 143Z"/>
+    <path d="M67 116 Q76 106 88 113 Q91 121 82 126 Q72 128 67 116Z"/>
+    <path d="M105 115 Q114 108 122 119 L116 128 L105 126Z"/>
+    <path d="M153 130 Q159 127 164 131 L161 138 L151 138Z"/>
+    <path d="M148 121 Q152 118 156 122" fill="none" stroke="#26394c" stroke-width="2"/>
+  </g>
+  <path d="M35 178 Q100 170 165 178" fill="none" stroke="#26394c" stroke-width="2" opacity=".35"/>
+</svg></div>
   </div>
   <div class="auth-copy">
     <div class="auth-kicker">CABOT · ДОСТУП</div>
@@ -589,7 +615,33 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
         </g>
       </svg>
     </div>
-    <div class="auth-symbol auth-offline-art" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation"><defs><linearGradient id="ufoGlowPreview" x1="0" x2="1"><stop stop-color="#b8f4ff"/><stop offset="1" stop-color="#72b8ff"/></linearGradient></defs><g class="offline-ufo"><ellipse cx="100" cy="58" rx="43" ry="12" fill="#b9c9dc" stroke="#607b9c" stroke-width="3"/><path d="M66 57 Q70 28 100 25 Q130 28 134 57Z" fill="#8de0ee" stroke="#607b9c" stroke-width="3"/><path d="M79 47 Q100 38 121 47" fill="none" stroke="#eaffff" stroke-width="4" stroke-linecap="round"/><circle cx="91" cy="39" r="5" fill="#eaffff"/><circle cx="109" cy="39" r="5" fill="#eaffff"/><circle cx="100" cy="59" r="4" fill="#fff3a6"/></g><path class="offline-beam" d="M76 69 L124 69 L145 161 L55 161Z" fill="url(#ufoGlowPreview)" opacity=".55"/><g class="offline-cow" fill="#26394c" stroke="#26394c" stroke-linejoin="round"><path d="M77 139 Q80 124 98 125 L119 128 Q128 132 126 145 L119 151 L81 151Z"/><path d="M82 130 L75 121 L84 117 L94 127 M116 130 L126 119 L132 124 L123 137" stroke-width="5" fill="none"/><path d="M84 148 L82 164 M97 149 L97 164 M115 149 L118 164" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M77 134 Q65 130 68 121" fill="none" stroke-width="3"/><path d="M92 128 Q100 119 108 129 Q103 137 95 136Z" fill="#f3f6fa" stroke="none"/><circle cx="88" cy="137" r="2" fill="#fff"/><circle cx="117" cy="138" r="2" fill="#fff"/></g><path d="M37 178 Q100 168 163 178" fill="none" stroke="#9eb4c9" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg></div>
+    <div class="auth-symbol auth-offline-art" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation">
+  <g class="offline-ufo" fill="#26394c">
+    <path d="M56 59 Q61 48 78 44 Q100 39 122 44 Q139 48 144 59 Q139 69 100 72 Q61 69 56 59Z"/>
+    <path d="M77 47 Q78 25 100 22 Q122 25 123 47 Q112 53 100 53 Q88 53 77 47Z"/>
+    <path d="M84 43 Q84 31 94 29 Q89 38 94 47Z" opacity=".18"/>
+    <path d="M91 46 Q88 35 96 32 Q104 35 101 47Z"/>
+    <path d="M105 46 Q102 35 110 32 Q118 35 115 47Z"/>
+    <path d="M62 61 Q100 75 138 61 L132 67 Q100 81 68 67Z"/>
+  </g>
+  <path class="offline-beam" d="M72 73 Q100 82 128 73 L151 166 Q100 178 49 166Z" fill="#26394c" opacity=".2"/>
+  <g class="offline-cow" fill="#26394c">
+    <path d="M49 130 Q51 116 69 113 L111 113 Q124 114 132 124 L145 124 Q153 124 157 133 L153 145 L139 147 L130 139 L125 151 L119 151 L116 138 L78 138 L75 155 L68 155 L67 137 L59 151 L52 149 L56 132Z"/>
+    <path d="M130 124 Q132 111 145 108 Q156 107 161 116 L168 119 L165 127 L154 130 L145 127Z"/>
+    <path d="M139 110 L135 102 L143 105 L148 110Z M154 110 L161 103 L160 114Z"/>
+    <path d="M143 109 L145 101 L149 109Z M156 108 L161 101 L162 111Z"/>
+    <path d="M53 119 Q44 115 43 106 Q42 101 47 103 Q49 113 58 113Z"/>
+    <path d="M54 128 Q45 125 40 119 L38 122 Q42 134 54 136Z"/>
+    <path d="M83 136 L82 161 Q82 166 76 166 L70 166 L72 157 L72 136Z"/>
+    <path d="M111 136 L112 160 Q112 166 118 166 L124 166 L121 156 L120 136Z"/>
+    <path d="M137 142 L139 160 Q140 166 145 166 L151 166 L147 156 L148 143Z"/>
+    <path d="M67 116 Q76 106 88 113 Q91 121 82 126 Q72 128 67 116Z"/>
+    <path d="M105 115 Q114 108 122 119 L116 128 L105 126Z"/>
+    <path d="M153 130 Q159 127 164 131 L161 138 L151 138Z"/>
+    <path d="M148 121 Q152 118 156 122" fill="none" stroke="#26394c" stroke-width="2"/>
+  </g>
+  <path d="M35 178 Q100 170 165 178" fill="none" stroke="#26394c" stroke-width="2" opacity=".35"/>
+</svg></div>
       </div>
       <div class="auth-copy">
         <div class="auth-kicker">CABOT · ПРЕДПРОСМОТР</div>
