@@ -77,20 +77,21 @@ if (!sourceDate) {
 if (sourceDate === "2026-12-22" || sourceDate === "22.12.2026") {
   const expectedSubject = "МДК.01.02 Разработка мобильных приложений с поддержкой искусственного интеллекта";
   const expected = [
-    { pair: 1, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "206" },
-    { pair: 2, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "206" },
-    { pair: 3, subject: "СГ.02 Иностранный язык в профессиональной деятельности", teacher: "Ястребова Т.А.", room: "120" },
-    { pair: 4, subject: "СГ.02 Иностранный язык в профессиональной деятельности", teacher: "Ястребова Т.А.", room: "120" },
-    { pair: 5, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "122" },
-    { pair: 6, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "122" },
-    { pair: 7, subject: "ООД.09 Физическая культура", teacher: "Брынин Э.И.", room: "с.з." },
-    { pair: 8, subject: "ООД.09 Физическая культура", teacher: "Брынин Э.И.", room: "с.з." },
+    { pair: 1, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "206", time: "08:30–09:15" },
+    { pair: 2, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "206", time: "09:25–10:10" },
+    { pair: 3, subject: "СГ.02 Иностранный язык в профессиональной деятельности", teacher: "Ястребова Т.А.", room: "120", time: "10:20–11:05" },
+    { pair: 4, subject: "СГ.02 Иностранный язык в профессиональной деятельности", teacher: "Ястребова Т.А.", room: "120", time: "11:15–12:00" },
+    { pair: 5, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "122", time: "12:15–13:00" },
+    { pair: 6, subject: expectedSubject, teacher: "Гаврилюк И.А.", room: "122", time: "13:15–14:00" },
+    { pair: 7, subject: "ООД.09 Физическая культура", teacher: "Брынин Э.И.", room: "с.з.", time: "14:10–14:55" },
+    { pair: 8, subject: "ООД.09 Физическая культура", teacher: "Брынин Э.И.", room: "с.з.", time: "15:05–15:50" },
   ];
   const actual = parsed.lessons.map(({ pair, subject, teacher, room }) => ({
     pair,
     subject: String(subject || "").replace(/\s+/g, " ").trim(),
     teacher: String(teacher || "").trim(),
     room: String(room || "").toLocaleLowerCase("ru").replace(/\s+/g, "").replace(/[.]/g, "."),
+    time: String(parsed.lessons.find(item => item.pair === pair)?.time || "").trim(),
   }));
   assert.equal(JSON.stringify(actual), JSON.stringify(expected), "The 2026-12-22 508-ИН timetable must preserve each merged subject/teacher/room cell across both lesson rows");
 }
