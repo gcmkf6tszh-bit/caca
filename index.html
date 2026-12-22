@@ -47,6 +47,14 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}.shell{ma
 .stack{display:grid;gap:12px}.card{background:linear-gradient(145deg,#171d2dF2,#111625F2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 12px 35px #0002}.card-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.channel{display:flex;gap:9px;align-items:center;font-size:12px;font-weight:650}.avatar{width:29px;height:29px;border-radius:11px;background:linear-gradient(140deg,#9b8cff,#5d9bb8);display:grid;place-items:center;color:#0c1220;font-weight:800}.time{font-size:10px;color:var(--muted)}.post-title{font-size:17px;font-weight:750;line-height:1.25;margin:3px 0 7px}.post-copy{font-size:13px;color:#c4cad9;white-space:pre-wrap}.post-art{height:142px;border-radius:16px;margin:13px 0;background:radial-gradient(circle at 75% 30%,#e0c2ff66,transparent 20%),linear-gradient(125deg,#2c4260,#26213e 55%,#111827);display:flex;align-items:end;padding:14px;font-size:11px;letter-spacing:1px;color:#e7e2ff;text-transform:uppercase}.actions{display:flex;gap:9px;align-items:center;margin-top:14px}.soft-btn,.primary-btn{border:1px solid var(--line);background:#ffffff0b;padding:9px 13px;border-radius:13px;font-size:12px}.primary-btn{background:linear-gradient(120deg,#a991ff,#7dc9d8);border:0;color:#101321;font-weight:750}.soft-btn:active,.primary-btn:active{transform:scale(.98)}
 textarea,input{width:100%;border:1px solid var(--line);background:#0b1020;color:var(--text);border-radius:14px;padding:12px;outline:none;font-size:13px}textarea{resize:vertical;min-height:92px}input:focus,textarea:focus{border-color:#a88bff88}.field{display:grid;gap:8px}.field label{font-size:12px;color:#c3c9d8}.notice{font-size:11px;color:var(--muted);margin-top:9px}
 .tabs{display:none}.page{display:none}.page.active{display:block;animation:appear .24s ease}@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bottom-nav{position:relative}
+.schedule-launch-menu{position:absolute;z-index:30;left:50%;bottom:calc(100% + 9px);display:flex;gap:10px;transform:translate(-50%,10px) scale(.96);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility .24s;transform-origin:50% 100%}
+.schedule-launch-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.schedule-launch-option{min-width:104px;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 17px;border:1px solid rgba(196,177,255,.32);border-radius:16px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;font-weight:750;box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transform:translateY(15px) scale(.92);transition:transform .38s cubic-bezier(.18,.85,.25,1.25),opacity .24s ease}
+.schedule-launch-menu.open .schedule-launch-option{opacity:1;transform:translateY(0) scale(1)}
+.schedule-launch-menu.open .schedule-launch-option:nth-child(2){transition-delay:.07s}
+.schedule-launch-number{width:23px;height:23px;display:grid;place-items:center;border-radius:8px;background:rgba(168,139,255,.2);color:#b9a5ff;font-size:11px}
+@media(prefers-reduced-motion:reduce){.schedule-launch-menu,.schedule-launch-option{transition:none}}
 .bottom-nav{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:25;width:100%;margin:0 0 24px;padding:7px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.055));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.19);border-radius:23px;box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);display:flex;justify-content:center}.nav-inner{width:100%;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.nav-btn{border:0;background:transparent;color:#9aa3bb;padding:9px 2px 8px;border-radius:16px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav-btn .ico{font-size:18px;line-height:1.2}.nav-btn .nav-drawing{width:22px;height:22px;display:grid;place-items:center}.nav-btn .nav-drawing svg{width:22px;height:22px;display:block;overflow:visible}.nav-btn.active{color:#e5ddff;background:rgba(168,139,255,.2);box-shadow:inset 0 0 0 1px rgba(196,177,255,.18)}.nav-btn.active .ico{filter:drop-shadow(0 0 8px #a88bff88)}
 .question-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 auto 10px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#ffffff0a;max-width:320px}
 .question-tab{min-height:31px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:10px;font-weight:650;padding:4px 8px}
@@ -589,7 +597,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button class="nav-btn" data-page="schedule"><span class="ico" aria-hidden="true">▦</span>Расписание</button>
 <button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
 
-</div></nav>
+</div>
+<div class="schedule-launch-menu" id="schedule-launch-menu" aria-hidden="true">
+ <button type="button" class="schedule-launch-option" data-schedule-choice="bpt"><span class="schedule-launch-number">1</span><span>БПТ</span></button>
+ <button type="button" class="schedule-launch-option" data-schedule-choice="tspk"><span class="schedule-launch-number">2</span><span>ТСПК</span></button>
+</div>
+</nav>
 <main>
 <section class="page" id="page-questions">
 <div class="question-tabs" role="tablist" aria-label="Разделы анона">
@@ -644,12 +657,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-schedule">
-<div class="section-head"><div><h2>Расписание</h2><div class="hint">Сначала выберите учебное заведение</div></div></div>
-<div class="question-tabs" id="schedule-institution-tabs" role="tablist" aria-label="Учебное заведение" style="margin-top:12px">
- <button class="question-tab active" type="button" data-schedule-institution="bpt" role="tab" aria-selected="true">1 · БПТ</button>
- <button class="question-tab" type="button" data-schedule-institution="tspk" role="tab" aria-selected="false">2 · ТСПК</button>
-</div>
-<div id="schedule-institution-bpt">
+<div class="section-head"><div><h2>Расписание</h2><div class="hint">Березниковский политехнический техникум · данные с официального сайта</div></div></div>
 <div class="question-tabs" id="schedule-subtabs" role="tablist" aria-label="Раздел расписания" style="margin-top:12px">
  <button class="question-tab active" type="button" data-schedule-tab="schedule" role="tab" aria-selected="true">Расписание</button>
  <button class="question-tab" type="button" data-schedule-tab="teachers" role="tab" aria-selected="false">Преподы</button>
@@ -682,13 +690,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 <div class="notice" style="text-align:center;margin-top:12px">Источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> · <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>. Cabot не подменяет отсутствующие публикации вымышленными данными.</div>
 <div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
-</div>
-<div id="schedule-institution-tspk" hidden>
- <div class="card" style="margin-top:12px;text-align:center;padding:24px 16px">
-  <div class="post-title">ТСПК</div>
-  <div class="notice">Расписание этого учебного заведения пока не подключено. Сейчас доступен только БПТ.</div>
- </div>
-</div>
 </section>
 <section class="page" id="page-profile" data-profile-tab="profile">
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
@@ -984,12 +985,35 @@ function switchPage(name){
  if(name==="schedule")loadScheduleGroups(true);
  window.scrollTo({top:0,behavior:"smooth"})
 }
+const scheduleLaunchMenu=$("schedule-launch-menu");
+function closeScheduleLaunchMenu(){
+ scheduleLaunchMenu?.classList.remove("open");
+ scheduleLaunchMenu?.setAttribute("aria-hidden","true");
+}
+function openScheduleLaunchMenu(){
+ if(!scheduleLaunchMenu)return;
+ const willOpen=!scheduleLaunchMenu.classList.contains("open");
+ closeScheduleLaunchMenu();
+ if(willOpen){scheduleLaunchMenu.classList.add("open");scheduleLaunchMenu.setAttribute("aria-hidden","false");}
+}
 document.querySelectorAll("button[data-page]").forEach(button=>{
  button.addEventListener("click",()=>{
   const page=button.dataset.page;
+  if(page==="schedule"){openScheduleLaunchMenu();return;}
+  closeScheduleLaunchMenu();
   if(page)switchPage(page);
  });
 });
+document.querySelectorAll("[data-schedule-choice]").forEach(button=>button.addEventListener("click",()=>{
+ const choice=button.dataset.scheduleChoice;
+ closeScheduleLaunchMenu();
+ if(choice==="bpt")switchPage("schedule");
+ else if(typeof toast==="function")toast("Раздел ТСПК пока не подключён");
+}));
+document.addEventListener("click",event=>{
+ if(scheduleLaunchMenu?.classList.contains("open")&&!event.target.closest("#schedule-launch-menu")&&!event.target.closest('.nav-btn[data-page="schedule"]'))closeScheduleLaunchMenu();
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeScheduleLaunchMenu();});
 document.querySelectorAll("[data-open-info]").forEach(button=>{
  button.addEventListener("click",()=>switchPage("info"));
 });
