@@ -38,6 +38,7 @@ input,textarea,select{font-size:16px!important}
 <link rel="preload" as="image" href="https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172" fetchpriority="high">
 <meta name="theme-color" content="#f3f0e8">
 <title>cabot — пространство канала</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090b14;--panel:#121625;--panel2:#171d30;--line:rgba(255,255,255,.09);--muted:#929bb2;--text:#f4f6ff;--accent:#a88bff;--cyan:#83d8e8;--radius:22px}
@@ -691,7 +692,40 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="notice" style="text-align:center;margin-top:12px">Источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> · <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>. Cabot не подменяет отсутствующие публикации вымышленными данными.</div>
 <div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
-<section class="page" id="page-tspk" aria-label="ТСПК"></section>
+<section class="page" id="page-tspk" aria-label="ТСПК">
+<div class="section-head"><div><h2>Расписание ТСПК</h2><div class="hint">МЦК · Техникум имени С.П. Королёва · официальный источник</div></div></div>
+<div class="question-tabs" id="tspk-subtabs" role="tablist" aria-label="Разделы ТСПК" style="margin-top:12px">
+ <button class="question-tab active" type="button" data-tspk-tab="schedule" role="tab" aria-selected="true">Расписание</button>
+ <button class="question-tab" type="button" data-tspk-tab="teachers" role="tab" aria-selected="false">Преподы</button>
+</div>
+<div id="tspk-tab-schedule">
+ <div class="card" style="display:grid;gap:12px;margin-top:12px">
+  <div class="field"><label for="tspk-group">Учебная группа</label><select id="tspk-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
+  <div class="field"><label for="tspk-date-picker">Дата занятий</label><input id="tspk-date-picker" type="date"></div>
+  <button class="primary-btn" id="tspk-load" type="button">Показать расписание</button>
+  <div class="notice" id="tspk-status">Загружаем группы из официального расписания ТСПК…</div>
+ </div>
+ <div class="card" id="tspk-results" style="margin-top:12px;display:none">
+  <div class="post-title" id="tspk-result-title">Расписание ТСПК</div>
+  <div id="tspk-source-date" class="notice" style="margin:5px 0 12px"></div>
+  <div id="tspk-schedule-content"></div>
+  <button class="soft-btn" id="tspk-refresh" type="button" style="margin-top:12px">Обновить из источника</button>
+ </div>
+</div>
+<div id="tspk-tab-teachers" hidden>
+ <div class="card" style="display:grid;gap:12px;margin-top:12px">
+  <div class="post-title">Преподаватели ТСПК</div>
+  <div class="notice">Общий список преподавателей из опубликованного расписания на выбранную дату.</div>
+  <div class="field"><label for="tspk-teachers-date">Дата занятий</label><input id="tspk-teachers-date" type="date"></div>
+  <button class="primary-btn" id="tspk-teachers-load" type="button">Показать преподавателей</button>
+  <div class="notice" id="tspk-teachers-status">Выбери дату, чтобы загрузить список.</div>
+  <div class="field"><label for="tspk-teachers-search">Поиск преподавателя</label><input id="tspk-teachers-search" type="search" placeholder="Фамилия или имя" autocomplete="off"></div>
+  <div id="tspk-teachers-content"></div>
+ </div>
+</div>
+<div class="notice" style="text-align:center;margin-top:12px">Источник: <a href="https://www.tspk-mo.ru/student/timetable/3/2" target="_blank" rel="noopener" style="color:inherit">официальное расписание ТСПК</a>. Если файл на выбранную дату не опубликован, приложение сообщит об этом.</div>
+<div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
+</section>
 <section class="page" id="page-profile" data-profile-tab="profile">
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
 <div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
@@ -1361,6 +1395,155 @@ document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEvent
  if(teachersPanel)teachersPanel.hidden=activeScheduleTab!=="teachers";
  if(activeScheduleTab==="teachers"&&!allTeacherScheduleSections.length)loadAllTeachers();
 }));
+
+const TSPK_API_BASE="https://cabot-ip.gcmkf6tszh.workers.dev/api/tspk/schedule";
+let tspkGroups=[],tspkPdf=null,tspkScheduleItems=[],tspkTeachers=[];
+let tspkGroupsLoaded=false,tspkBusy=false;
+function setTspkStatus(message){const el=$("tspk-status");if(el)el.textContent=message;}
+function tspkDateISO(){return $("tspk-date-picker")?.value||todayScheduleISO();}
+function tspkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\\s\\-—–]+/g,"");}
+function tspkGroupMatches(a,b){return tspkNormalize(a)===tspkNormalize(b);}
+async function loadTspkGroups(force=false){
+ const select=$("tspk-group");if(!select)return;
+ if(tspkGroupsLoaded&&!force){renderTspkGroupOptions();return;}
+ select.disabled=true;setTspkStatus("Получаем список групп из официального расписания ТСПК…");
+ const date=tspkDateISO(),cacheKey="cabot-tspk-groups-v1";
+ try{
+  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/groups?date="+encodeURIComponent(date),{},4);
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  if(!Array.isArray(data.groups)||!data.groups.length)throw new Error("Сайт не вернул список групп.");
+  tspkGroups=data.groups;tspkGroupsLoaded=true;
+  try{localStorage.setItem(cacheKey,JSON.stringify(tspkGroups));}catch{}
+  renderTspkGroupOptions();
+  setTspkStatus("Список загружен: "+tspkGroups.length+" групп. Источник — официальный PDF ТСПК.");
+ }catch(error){
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"[]");if(Array.isArray(saved)&&saved.length){tspkGroups=saved;tspkGroupsLoaded=true;renderTspkGroupOptions();setTspkStatus("Загружен сохранённый список групп. Источник временно недоступен.");return;}}catch{}
+  select.innerHTML='<option value="">Список групп недоступен</option>';
+  setTspkStatus("Не удалось загрузить список групп: "+(error.message||"ошибка источника"));
+ }finally{select.disabled=false;}
+}
+function renderTspkGroupOptions(){
+ const select=$("tspk-group");if(!select)return;
+ let saved="";try{saved=localStorage.getItem("cabot-tspk-selected-group")||"";}catch{}
+ const current=select.value||saved;
+ select.innerHTML='<option value="">Выбери группу</option>'+tspkGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
+ if(tspkGroups.includes(current))select.value=current;
+}
+function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$/u.test(String(value||"").trim());}
+function tspkPairText(value){const match=String(value||"").match(/^([1-8])\\s*урок/i);return match?Number(match[1]):0;}
+function tspkParsePdf(pdf,group){
+ const lessons=[],teachers=new Map(),dateText="";
+ const normalizeText=value=>String(value||"").replace(/\\s+/g," ").trim();
+ const pages=pdf.numPages;
+ return (async()=>{
+  for(let pageNo=1;pageNo<=pages;pageNo++){
+   const page=await pdf.getPage(pageNo),content=await page.getTextContent(),items=[];
+   for(const item of content.items||[]){
+    const text=normalizeText(item.str);if(!text)continue;
+    const x=Number(item.transform?.[4]||0),y=Number(item.transform?.[5]||0);
+    items.push({text,x,y});
+   }
+   const headerItems=items.filter(item=>/^(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})$/iu.test(item.text));
+   const headers=headerItems.sort((a,b)=>a.x-b.x);
+   if(!headers.length)continue;
+   const wanted=headers.find(item=>tspkGroupMatches(item.text,group));
+   const pairLabels=items.filter(item=>item.x<150&&tspkPairText(item.text)).map(item=>({pair:tspkPairText(item.text),y:item.y}));
+   const pairCenters=[...new Map(pairLabels.map(item=>[item.pair,item])).values()].sort((a,b)=>b.y-a.y);
+   if(wanted){
+    const index=headers.indexOf(wanted);
+    const left=index===0?Math.max(145,wanted.x-(headers[index+1]?.x-wanted.x||180)/2):(headers[index-1].x+wanted.x)/2;
+    const right=index===headers.length-1?wanted.x+(wanted.x-headers[index-1]?.x||180)/2:(wanted.x+headers[index+1].x)/2;
+    const buckets=new Map();
+    for(const item of items){
+     if(item.y>=wanted.y-28||item.x<left+2||item.x>right-2)continue;
+     if(!pairCenters.length)continue;
+     let nearest=pairCenters[0],distance=Math.abs(item.y-nearest.y);
+     for(const center of pairCenters){const d=Math.abs(item.y-center.y);if(d<distance){nearest=center;distance=d;}}
+     if(distance>75)continue;
+     if(!buckets.has(nearest.pair))buckets.set(nearest.pair,[]);
+     buckets.get(nearest.pair).push(item);
+    }
+    for(const [pair,parts] of buckets){
+     parts.sort((a,b)=>b.y-a.y||a.x-b.x);
+     const teacherItem=parts.find(item=>tspkTeacherName(item.text));
+     const roomItem=parts.find(item=>/^(?:\\d{2,3}|с\\.?з\\.?)$/i.test(item.text));
+     const subjectParts=parts.filter(item=>item!==teacherItem&&item!==roomItem&&!/^\\d+\\s*урок/i.test(item.text)&&!/^\\d{1,2}[.:]\\d{2}/.test(item.text));
+     const unique=[];for(const part of subjectParts){if(!unique.some(x=>x.text===part.text))unique.push(part);}
+     const subject=unique.map(x=>x.text).join(" ").replace(/\\s+/g," ").trim();
+     if(subject||teacherItem||roomItem)lessons.push({pair,subject:subject||"Предмет не распознан",teacher:teacherItem?.text||"",room:roomItem?.text||""});
+    }
+   }
+   for(const item of items){
+    if(tspkTeacherName(item.text)){
+     const name=item.text.replace(/\\s+/g," ").trim(),key=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\\s+/g," ").trim();
+     const entry=teachers.get(key)||{name,count:0};entry.count++;teachers.set(key,entry);
+    }
+   }
+  }
+  return {lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru"))};
+ })();
+}
+async function loadTspkSchedule(){
+ if(tspkBusy)return;
+ const group=$("tspk-group")?.value||"",date=tspkDateISO();
+ if(!group){setTspkStatus("Сначала выбери учебную группу.");$("tspk-group")?.focus();return;}
+ tspkBusy=true;
+ const buttons=[$("tspk-load"),$("tspk-refresh")].filter(Boolean),controls=[$("tspk-group"),$("tspk-date-picker")].filter(Boolean);
+ buttons.forEach(x=>x.disabled=true);controls.forEach(x=>x.disabled=true);
+ $("tspk-results").style.display="none";setTspkStatus("Загружаем PDF и разбираем расписание группы "+group+"…");
+ try{
+  if(!window.pdfjsLib)throw new Error("Не загрузился модуль чтения PDF. Обнови страницу и попробуй снова.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/pdf?date="+encodeURIComponent(date),{},4);
+  if(!response.ok){const errorData=await response.json().catch(()=>({}));const messages={tspk_schedule_date_not_published:"На эту дату ТСПК ещё не опубликовал расписание.",tspk_no_weekend_schedule:"На выбранный день расписание не публикуется."};throw new Error(messages[errorData.error]||errorData.error||("HTTP "+response.status));}
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  const parsed=await tspkParsePdf(pdf,group);
+  if(!parsed.lessons.length)throw new Error("PDF получен, но не удалось надёжно распознать предметы выбранной группы. Проверь файл на официальном сайте.");
+  tspkScheduleItems=parsed.lessons;
+  try{localStorage.setItem("cabot-tspk-selected-group",group);}catch{}
+  $("tspk-result-title").textContent="ТСПК · "+group;
+  $("tspk-source-date").textContent="Источник: официальный PDF ТСПК · "+formatScheduleDate(date)+".";
+  $("tspk-schedule-content").innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(date))+'</div><div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
+  $("tspk-results").style.display="block";setTspkStatus("Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
+ }catch(error){setTspkStatus("Не удалось показать подтверждённое расписание: "+(error.message||"ошибка обработки"));}
+ finally{tspkBusy=false;buttons.forEach(x=>x.disabled=false);controls.forEach(x=>x.disabled=false);}
+}
+async function loadTspkTeachers(){
+ const button=$("tspk-teachers-load"),picker=$("tspk-teachers-date"),status=$("tspk-teachers-status"),host=$("tspk-teachers-content");
+ if(button)button.disabled=true;if(picker)picker.disabled=true;if(host)host.innerHTML="";
+ if(status)status.textContent="Загружаем список преподавателей из PDF…";
+ try{
+  const date=picker?.value||todayScheduleISO();
+  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/teachers?date="+encodeURIComponent(date),{},4);
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  tspkTeachers=Array.isArray(data.teachers)?data.teachers:[];
+  renderTspkTeachers();
+  if(status)status.textContent="Из официального расписания на "+formatScheduleDate(date)+" распознано преподавателей: "+tspkTeachers.length+".";
+ }catch(error){if(status)status.textContent="Не удалось загрузить преподавателей: "+(error.message||"ошибка источника");}
+ finally{if(button)button.disabled=false;if(picker)picker.disabled=false;}
+}
+function renderTspkTeachers(){
+ const host=$("tspk-teachers-content"),query=String($("tspk-teachers-search")?.value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+ if(!host)return;
+ const list=tspkTeachers.filter(item=>(item.name||"").toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query));
+ host.innerHTML=list.length?'<div style="display:grid;gap:8px;margin-top:12px">'+list.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Упоминаний в расписании: '+item.count+'</div></article>').join("")+'</div>':'<div class="empty">По запросу ничего не найдено.</div>';
+}
+document.querySelectorAll("[data-tspk-tab]").forEach(button=>button.addEventListener("click",()=>{
+ const tab=button.dataset.tspkTab==="teachers"?"teachers":"schedule";
+ document.querySelectorAll("[data-tspk-tab]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));});
+ $("tspk-tab-schedule").hidden=tab!=="schedule";$("tspk-tab-teachers").hidden=tab!=="teachers";
+ if(tab==="teachers"&&!tspkTeachers.length)loadTspkTeachers();
+}));
+$("tspk-load")?.addEventListener("click",loadTspkSchedule);
+$("tspk-refresh")?.addEventListener("click",loadTspkSchedule);
+$("tspk-teachers-load")?.addEventListener("click",loadTspkTeachers);
+$("tspk-teachers-search")?.addEventListener("input",renderTspkTeachers);
+if($("tspk-date-picker"))$("tspk-date-picker").value=todayScheduleISO();
+if($("tspk-teachers-date"))$("tspk-teachers-date").value=todayScheduleISO();
+loadTspkGroups();
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
 document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
