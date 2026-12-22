@@ -3252,15 +3252,15 @@ body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero)
 body[data-theme="light"][data-mood]{background:var(--bg)!important}
 body[data-theme="dark"][data-mood]{background:var(--dark-bg,#090b14)!important}
 body::before{
-  z-index:0!important;inset:-12%!important;
+  z-index:0!important;inset:-4%!important;
   background:var(--cabot-mood-clouds,none)!important;
   background-size:145% 145%!important;
-  background-position:0% 40%;
-  filter:blur(18px) saturate(190%)!important;
+  background-position:50% 50%;
+  filter:blur(8px) saturate(190%)!important;
   opacity:0!important;
   animation:none;
   transform:translate3d(0,0,0) scale(1);
-  will-change:background-position,transform;
+  will-change:transform;
 }
 body[data-mood-count="2"]::before,
 body[data-mood-count="3"]::before,
@@ -3270,18 +3270,22 @@ body[data-mood-count="6"]::before,
 body[data-mood-count="7"]::before,
 body[data-mood-count="8"]::before{
   opacity:.76!important;
-  animation:cabotMoodDrift 11s ease-in-out infinite alternate!important;
+  animation:cabotMoodDrift 18s ease-in-out infinite alternate!important;
 }
 @keyframes cabotMoodDrift{
-  0%{background-position:0% 15%;transform:translate3d(-7%,-4%,0) scale(1.06)}
-  25%{background-position:85% 85%;transform:translate3d(6%,5%,0) scale(1.13)}
-  50%{background-position:25% 100%;transform:translate3d(-5%,7%,0) scale(1.08)}
-  75%{background-position:100% 10%;transform:translate3d(7%,-5%,0) scale(1.15)}
-  100%{background-position:10% 70%;transform:translate3d(-6%,3%,0) scale(1.07)}
+  /* Animate only transform so the browser can keep motion on the compositor. */
+  0%{transform:translate3d(-3%,-2%,0) scale(1.02)}
+  25%{transform:translate3d(3%,2%,0) scale(1.07)}
+  50%{transform:translate3d(-2%,3%,0) scale(1.03)}
+  75%{transform:translate3d(3%,-2%,0) scale(1.08)}
+  100%{transform:translate3d(-3%,1%,0) scale(1.02)}
 }
 /* Keep app content above the moving atmosphere. */
 .shell{position:relative;z-index:1}
 .toast,.profile-popover{z-index:1000}
+@media(max-width:600px){
+  body::before{filter:blur(6px) saturate(185%)!important}
+}
 @media(prefers-reduced-motion:reduce){
   body::before{animation:none!important;transition:none!important}
 }
