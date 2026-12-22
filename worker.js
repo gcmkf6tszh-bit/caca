@@ -631,7 +631,7 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   return { documentUrl: document.url, documentLabel: document.label, pdfText };
 }
 function parseTspkGroups(pdfText) {
-  const matches = String(pdfText || "").match(/(?:\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
+  const matches = String(pdfText || "").match(/(?:\d{2,6}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
   const groups = new Map();
   for (const raw of matches) {
     const value = raw.toLocaleUpperCase("ru").replace(/\s+/g, "");
