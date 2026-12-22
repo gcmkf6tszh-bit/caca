@@ -1431,7 +1431,7 @@ document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEvent
  if(activeScheduleTab==="teachers"&&!allTeacherScheduleSections.length)loadAllTeachers();
 }));
 
-// Keep Cloudflare preview builds aligned with the same-origin timetable UI.
+// Keep Cloudflare preview builds aligned with the same-origin timetable UI and parser tests.
 const TSPK_API_BASE=window.location.origin+"/api/tspk/schedule";
 let tspkGroups=[],tspkPdf=null,tspkScheduleItems=[],tspkTeachers=[];
 let tspkGroupsLoaded=false,tspkBusy=false;
