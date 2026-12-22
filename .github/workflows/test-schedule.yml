@@ -73,7 +73,6 @@ jobs:
             "x-github-api-version": "2022-11-28"
           };
           const repo = process.env.REPOSITORY;
-          const repo = process.env.REPOSITORY;
           let selected = null;
           for (let attempt = 0; attempt < 20 && !selected; attempt++) {
             const commentsResponse = await fetch(
