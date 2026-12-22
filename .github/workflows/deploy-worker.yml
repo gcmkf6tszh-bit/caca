@@ -124,6 +124,7 @@ jobs:
                   const current = Math.abs(item.y - center.y);
                   if (current < distance) { nearest = center; distance = current; }
                 }
+                if (distance > 75) continue;
                 if (!buckets.has(nearest.pair)) buckets.set(nearest.pair, []);
                 buckets.get(nearest.pair).push(item);
               }
