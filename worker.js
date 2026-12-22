@@ -664,7 +664,10 @@ async function discoverPppkDocument(dateValue, campusValue) {
   const filename = campus === "khab"
     ? day + " " + shortMonths[month] + " " + match[1].slice(-2) + " Хаб.pdf"
     : day + " " + fullMonths[month] + ".docx";
-  const target = new URL(match[1] + "/" + encodeURIComponent(filename), PPPK_SCHEDULE_PAGE);
+  // Habarovskaya PDFs are linked directly from the schedule page; Belinskogo DOCX files are stored under the year folder.
+  const target = campus === "khab"
+    ? new URL(encodeURIComponent(filename), PPPK_SCHEDULE_PAGE)
+    : new URL(match[1] + "/" + encodeURIComponent(filename), PPPK_SCHEDULE_PAGE);
   return { url: target.toString(), label: filename, type: campus === "khab" ? "pdf" : "docx" };
 }
 async function inspectPppkForDate(dateValue, campusValue) {
