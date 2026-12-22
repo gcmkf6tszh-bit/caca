@@ -1624,7 +1624,7 @@ async function pppkDocumentLines(buffer,type){
  const nodes=Array.from(xml.getElementsByTagNameNS("*","tr")),lines=[];
  for(const row of nodes){
   const cells=Array.from(row.getElementsByTagNameNS("*","tc"));
-  const parts=cells.map(cell=>Array.from(cell.getElementsByTagNameNS("*","t")).map(t=>t.textContent||"").join(" ").replace(/\s+/g," ").trim()).filter(Boolean);
+  const parts=cells.map(cell=>Array.from(cell.getElementsByTagNameNS("*","p")).map(paragraph=>Array.from(paragraph.getElementsByTagNameNS("*","t")).map(t=>t.textContent||"").join("")).join(" ").replace(/\s+/g," ").trim());
   if(parts.length)lines.push(parts.join(" | "));
  }
  if(!lines.length){
@@ -1635,10 +1635,36 @@ async function pppkDocumentLines(buffer,type){
 }
 function parsePppkLines(lines,selectedGroup=""){
  const groups=new Set(),lessons=[],teacherMap=new Map();let currentGroups=[];
- const groupPattern=/(?:\b\d{1,3}\s+)?(?:[А-ЯЁ]{1,5}\s+)?[А-ЯЁ]{1,6}-\d{2}\b/giu;
- const teacherPattern=/([А-ЯЁ][а-яё-]+)\s+([А-ЯЁ]{1,2})(?=\s|$)/gu;
+ const groupPattern=/(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?|[А-ЯЁ]{1,6})-\d{2}\b/giu;
+ const teacherPattern=/([А-ЯЁ][а-яё-]+)\s+((?:[А-ЯЁ]\.?\s*){1,2})(?=\s|$)/gu;
+ const addTeacher=(name,count,subject)=>{
+  const clean=String(name||"").replace(/\s+/g," ").trim();if(!clean)return;
+  const key=clean.toLocaleLowerCase("ru").replace(/ё/g,"е");
+  const entry=teacherMap.get(key)||{name:clean,count:0,subjects:new Set()};
+  entry.count+=count;if(subject&&subject!=="Предмет не указан")entry.subjects.add(subject);teacherMap.set(key,entry);
+ };
+ const addLessons=(names,pairs,subject,teacher,room)=>{
+  for(const name of names){
+   if(selectedGroup&&!pppkGroupMatches(name,selectedGroup))continue;
+   for(const pair of [...new Set(pairs)])lessons.push({group:name,pair,subject:subject||"Предмет не указан",teacher:teacher||"",room:room||""});
+  }
+  if(teacher)addTeacher(teacher,[...new Set(pairs)].length,subject);
+ };
  for(const rawLine of lines){
   const line=String(rawLine||"").replace(/\s+/g," ").trim();if(!line)continue;
+  if(line.includes("|")){
+   const cells=line.split("|").map(value=>value.trim());
+   if(cells.length>=5){
+    const found=[...cells[0].matchAll(groupPattern)].map(match=>match[0].replace(/\s+/g," ").trim());
+    if(found.length){currentGroups=[...new Set(found)];currentGroups.forEach(value=>groups.add(value));}
+    const pairNumbers=(cells[1].match(/\d+/g)||[]).map(Number).filter(value=>value>0&&value<=12);
+    if(pairNumbers.length&&currentGroups.length){
+     const subject=cells[3]||"Предмет не указан",teacher=cells[4]||"",room=cells[5]||"";
+     addLessons(currentGroups,pairNumbers,subject,teacher,room);
+    }
+    continue;
+   }
+  }
   const found=[...line.matchAll(groupPattern)].map(match=>match[0].replace(/\s+/g," ").trim());
   if(found.length){currentGroups=[...new Set(found)];currentGroups.forEach(value=>groups.add(value));}
   const pairMatch=line.match(/(\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+)*)\s*(?:пара|урок)/iu);
@@ -1649,22 +1675,13 @@ function parsePppkLines(lines,selectedGroup=""){
   const dashIndex=line.indexOf("-",pairMatch.index+pairMatch[0].length),afterDash=dashIndex>=0?line.slice(dashIndex+1):line;
   let subject=afterDash,teacher="",room="";
   if(teacherMatch&&teacherMatch.index>=line.indexOf(pairMatch[0])){
-   teacher=teacherMatch[1]+" "+teacherMatch[2];
+   teacher=teacherMatch[1]+" "+teacherMatch[2].replace(/\s+/g,"").replace(/\./g,"");
    const subjectStart=line.indexOf(afterDash);
    subject=line.slice(Math.max(subjectStart,0),teacherMatch.index).replace(/\s+/g," ").trim();
    room=line.slice(teacherMatch.index+teacherMatch[0].length).replace(/^[\s,;]+/,"").trim();
   }
   subject=subject.replace(/^[\s:–—-]+/,"").replace(/[\s|]+$/,"").trim();
-  if(!subject)subject="Предмет не указан";
-  for(const name of currentGroups){
-   if(selectedGroup&&!pppkGroupMatches(name,selectedGroup))continue;
-   for(const pair of [...new Set(pairNumbers)])lessons.push({group:name,pair,subject,teacher,room});
-  }
-  if(teacher){
-   const key=teacher.toLocaleLowerCase("ru").replace(/ё/g,"е");
-   const entry=teacherMap.get(key)||{name:teacher,count:0,subjects:new Set()};
-   entry.count+=[...new Set(pairNumbers)].length;if(subject!=="Предмет не указан")entry.subjects.add(subject);teacherMap.set(key,entry);
-  }
+  addLessons(currentGroups,pairNumbers,subject,teacher,room);
  }
  const teachers=[...teacherMap.values()].map(item=>({...item,subjects:[...item.subjects].sort((a,b)=>a.localeCompare(b,"ru"))})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
  return {groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true})),lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers};
