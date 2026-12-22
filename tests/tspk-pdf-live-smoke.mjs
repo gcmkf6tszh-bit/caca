@@ -17,7 +17,7 @@ if (previewBase) {
   assert.ok(siteResponse.ok, `Cloudflare preview site returned HTTP ${siteResponse.status}`);
   const siteHtml = await siteResponse.text();
   assert.ok(siteHtml.includes('id="tspk-group"'), "Preview did not serve the timetable page");
-  const groupsUrl = new URL("/api/tspk/schedule/groups?date=2026-12-22", previewUrl);
+  const groupsUrl = new URL("/api/tspk/schedule/groups", previewUrl);
   const groupsResponse = await fetch(groupsUrl, { signal: AbortSignal.timeout(30000) });
   assert.ok(groupsResponse.ok, `Preview TSPK groups API returned HTTP ${groupsResponse.status}: ${await groupsResponse.text()}`);
   const groupData = await groupsResponse.json();
