@@ -671,6 +671,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
   <div class="field"><label for="teachers-date-picker">Дата занятий</label><input id="teachers-date-picker" type="date"></div>
   <button class="primary-btn" id="teachers-load" type="button">Показать преподавателей</button>
   <div class="notice" id="teachers-status">Загрузи расписания отделений, чтобы собрать список преподавателей.</div>
+  <div class="field"><label for="teachers-search">Поиск преподавателя или предмета</label><input id="teachers-search" type="search" placeholder="Фамилия или название предмета" autocomplete="off"></div>
   <div id="schedule-teachers-content"></div>
  </div>
 </div>
@@ -1153,8 +1154,10 @@ function extractTeachersFromTables(sections,dateKey){
      const name=match[1].replace(/\s+/g," ").replace(/\s*\.\s*/g,". ").trim();
      const key=normalizeTeacherName(name);
      if(!key)continue;
-     if(!teachers.has(key))teachers.set(key,{name,pairs:new Set(),sections:new Set(),groups:new Set()});
+     if(!teachers.has(key))teachers.set(key,{name,pairs:new Set(),sections:new Set(),groups:new Set(),subjects:new Set()});
      const item=teachers.get(key);
+     const subject=raw.slice(0,match.index).replace(/[–—-]+$/,"").trim();
+     if(subject)item.subjects.add(subject);
      item.sections.add(section.label);
      if(header[col])item.groups.add(header[col]);
      if(dayLabel===dateKey)item.pairs.add(pair);
@@ -1162,7 +1165,14 @@ function extractTeachersFromTables(sections,dateKey){
    }
   }
  }
- return [...teachers.values()].map(item=>({name:item.name,count:item.pairs.size,start:item.pairs.size?Math.min(...item.pairs):null,end:item.pairs.size?Math.max(...item.pairs):null,sections:[...item.sections],groups:[...item.groups]})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+ return [...teachers.values()].map(item=>({name:item.name,count:item.pairs.size,start:item.pairs.size?Math.min(...item.pairs):null,end:item.pairs.size?Math.max(...item.pairs):null,sections:[...item.sections],groups:[...item.groups],subjects:[...item.subjects]})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+}
+let allTeachersForSearch=[];
+function renderAllTeachers(){
+ const host=$("schedule-teachers-content"),query=String($("teachers-search")?.value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+ if(!host)return;
+ const filtered=allTeachersForSearch.filter(item=>(item.name+" "+item.subjects.join(" ")).toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query));
+ host.innerHTML=filtered.length?'<div style="display:grid;gap:8px;margin-top:12px">'+filtered.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+(item.count?item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара':'На выбранную дату пар нет')+'</div>'+(item.subjects.length?'<div style="font-size:12px;margin-top:6px">'+escapeHtml(item.subjects.join(" · "))+'</div>':'')+'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+escapeHtml(item.sections.join(" · "))+'</div></article>').join("")+'</div>':allTeachersForSearch.length?'<div class="empty">По запросу ничего не найдено.</div>':'<div class="empty">В опубликованных таблицах не удалось распознать преподавателей.</div>';
 }
 async function loadAllTeachers(){
  const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
@@ -1178,13 +1188,14 @@ async function loadAllTeachers(){
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   allTeacherScheduleSections=Array.isArray(data.sections)?data.sections:[];
   const successful=allTeacherScheduleSections.filter(section=>section.ok);
-  const teachers=extractTeachersFromTables(successful,date);
+  allTeachersForSearch=extractTeachersFromTables(successful,date);
   const failed=allTeacherScheduleSections.filter(section=>!section.ok);
   if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+".";
-  if(host)host.innerHTML=teachers.length?'<div style="display:grid;gap:8px;margin-top:12px">'+teachers.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+(item.count?item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара':'На выбранную дату пар нет')+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+escapeHtml(item.sections.join(" · "))+'</div></article>').join("")+'</div>':'<div class="empty">В опубликованных таблицах на эту дату не удалось распознать преподавателей. Проверь дату и доступность расписаний БПТ.</div>';
+  renderAllTeachers();
  }catch(error){if(status)status.textContent="Не удалось загрузить общий список преподавателей: "+(error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error.message||"ошибка загрузки"))+" Попробуй ещё раз через несколько секунд.";
  }finally{if(button)button.disabled=false;if(dateControl)dateControl.disabled=false;}
 }
+$("teachers-search")?.addEventListener("input",renderAllTeachers);
 function renderScheduleTeachers(){
  const host=$("schedule-teachers-content"),caption=$("schedule-teachers-caption");
  if(!host||!caption)return;
