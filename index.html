@@ -1493,9 +1493,17 @@ function tspkParsePdf(pdf,group){
 
    // Group headers and lesson rows are page-local: never reuse coordinates
    // from a previous PDF page, because page layouts can differ.
-   const headers=items
+   const rawHeaders=items
     .filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
-    .map(item=>({...item,x:item.x+(Number(item.width)||0)/2}))
+    .map(item=>({...item,x:item.x+(Number(item.width)||0)/2}));
+   // Some PDFs contain stray group-like labels near the page footer. Build
+   // column boundaries only from the densest horizontal header row.
+   const headerAnchor=rawHeaders.map(item=>({
+    y:item.y,
+    count:rawHeaders.filter(other=>Math.abs(other.y-item.y)<=15).length
+   })).sort((a,b)=>b.count-a.count||b.y-a.y)[0];
+   const headers=rawHeaders
+    .filter(item=>!headerAnchor||Math.abs(item.y-headerAnchor.y)<=15)
     .sort((a,b)=>a.x-b.x);
    for(const header of headers)groups.add(header.text);
    const pairByNumber=new Map();
