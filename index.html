@@ -1586,7 +1586,7 @@ const PPPK_API_BASE="https://cabot-ip.gcmkf6tszh.workers.dev/api/pppk/schedule";
 let pppkGroups=[],pppkGroupsLoaded=false,pppkBusy=false,pppkTeachers=[];
 function pppkDateISO(){return $("pppk-date-picker")?.value||todayScheduleISO();}
 function setPppkStatus(message){const el=$("pppk-status");if(el)el.textContent=message;}
-function pppkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/ё/g,"е").replace(/\s* -\s*/g,"-").replace(/\s+/g," ").replace(/-(\d)\s+(\d)\b/,"-$1$2").trim();}
+function pppkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/ё/g,"е").replace(/\s*-\s*/g,"-").replace(/\s+/g," ").replace(/-(\d)\s+(\d)\b/,"-$1$2").trim();}
 function pppkGroupMatches(a,b){return pppkNormalize(a)===pppkNormalize(b);}
 async function fetchPppkDocument(date,campus){
  const query="?date="+encodeURIComponent(date)+"&campus="+encodeURIComponent(campus);
