@@ -561,14 +561,48 @@ function tspkRouteForDate(dateValue) {
   if (weekday < 1 || weekday > 6) throw new Error("tspk_no_weekend_schedule");
   return TSPK_TIMETABLE_BASE + weekday;
 }
+async function discoverTspkDocumentUrl(route, requestedDate = "") {
+  let response;
+  try {
+    response = await fetch(route, { headers: { "accept": "text/html,application/xhtml+xml" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
+  } catch { throw new Error("schedule_site_unavailable"); }
+  if (!response.ok) throw new Error("schedule_site_unavailable");
+  const html = await response.text();
+  if (html.length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
+  const candidates = [];
+  for (const match of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
+    try {
+      const target = new URL(match[1].replace(/&amp;/g, "&"), route);
+      if (target.protocol !== "https:" || target.hostname.replace(/^www\./i, "").toLowerCase() !== "tspk-mo.ru") continue;
+      if (!/\.pdf(?:$|[?#])/i.test(target.pathname + target.search)) continue;
+      const dateParts = requestedDate ? requestedDate.split("-").reverse() : [];
+      const dateFormats = dateParts.length ? [
+        dateParts.join("."),
+        dateParts.map((part,index)=>index===2?part.slice(-2):String(Number(part))).join("."),
+        [String(Number(dateParts[0])),String(Number(dateParts[1])),dateParts[2].slice(-2)].join(".")
+      ] : [];
+      const dateMatch = !requestedDate || dateFormats.some(value => target.href.includes(value));
+      candidates.push({ url: target.toString(), dateMatch });
+    } catch {}
+  }
+  if (!candidates.length) throw new Error("tspk_timetable_document_not_found");
+  if (requestedDate) {
+    const exact = candidates.find(item => item.dateMatch);
+    if (!exact) throw new Error("tspk_schedule_date_not_published");
+    return exact.url;
+  }
+  return candidates[0].url;
+}
 async function inspectTspkForDate(dateValue, allowLatest = false) {
   const route = tspkRouteForDate(dateValue);
-  try {
-    return await inspectSchedulePage(route, "", 0, new Set(), allowLatest ? "" : dateValue);
-  } catch (error) {
-    if (!allowLatest || error?.message !== "tspk_schedule_date_not_published") throw error;
-    return await inspectSchedulePage(route, "", 0, new Set(), "");
+  let documentUrl;
+  try { documentUrl = await discoverTspkDocumentUrl(route, allowLatest ? "" : dateValue); }
+  catch (error) {
+    if (allowLatest && error?.message === "tspk_schedule_date_not_published") {
+      documentUrl = await discoverTspkDocumentUrl(route, "");
+    } else throw error;
   }
+  return await inspectSchedulePage(documentUrl, "", 0, new Set([route]), allowLatest ? "" : dateValue);
 }
 function parseTspkGroups(pdfText) {
   const matches = String(pdfText || "").match(/(?:\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
