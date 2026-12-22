@@ -113,7 +113,7 @@ jobs:
             if (pairLabelsOnPage.length) globalPairCenters = [...new Map(pairLabelsOnPage.map(item => [item.pair,item])).values()];
             if (!wanted || !globalPairCenters.length) continue;
             const index = headers.indexOf(wanted);
-            const left = index === 0 ? Math.max(145, wanted.x - ((headers[index+1]?.x - wanted.x) || 180) / 2) : (headers[index-1].x + wanted.x) / 2;
+            const left = index === 0 ? Math.max(35, wanted.x - ((headers[index+1]?.x - wanted.x) || 180) / 2) : (headers[index-1].x + wanted.x) / 2;
             const right = index === headers.length-1 ? wanted.x + ((wanted.x - headers[index-1]?.x) || 180) / 2 : (wanted.x + headers[index+1].x) / 2;
             const bandItems = items.filter(item => item.y < wanted.y - 28 && item.x >= left + 2 && item.x <= right - 2);
             parseDebug = { chosenGroup, wanted: { x: wanted.x, y: wanted.y }, headers: headers.map(item => ({ text: item.text, x: item.x, y: item.y })), pairCenters: globalPairCenters, bandItems: bandItems.slice(0, 30).map(item => ({ text: item.text, x: item.x, y: item.y })) };
