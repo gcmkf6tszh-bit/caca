@@ -65,7 +65,8 @@ jobs:
           PR_NUMBER: \${{ github.event.pull_request.number }}
           PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
         run: |
-          node <<'NODE'
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
           const headers = {
             accept: "application/vnd.github+json",
             authorization: "Bearer " + process.env.GH_TOKEN,
@@ -102,7 +103,7 @@ jobs:
           if (preview.protocol !== "https:" || !preview.hostname.endsWith(".workers.dev")) {
             throw new Error("Cloudflare preview URL failed host validation.");
           }
-          require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, "url=" + preview.origin + "\n");
+          appendFileSync(process.env.GITHUB_OUTPUT, "url=" + preview.origin + "\n");
           console.log("Using Cloudflare preview from commit " + selected.commit_hash + ": " + preview.origin);
           NODE
       - name: Test frontend parser against the live official TSPK PDF
