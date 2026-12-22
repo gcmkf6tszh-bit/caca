@@ -5,7 +5,7 @@ on:
     paths:
       - "schedule-parser.mjs"
       - "tests/**"
-      - "index.html"
+      - "index.html"\n      - "worker.js"
       - ".github/workflows/test-schedule.yml"
   push:
     branches:
