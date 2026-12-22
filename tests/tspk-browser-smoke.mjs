@@ -15,7 +15,7 @@ try {
   await page.waitForFunction(() => {
     const select = document.querySelector("#tspk-group");
     return select && [...select.options].some(option => option.value === "508-ИН");
-  }, { timeout: 45000 });
+  }, null, { timeout: 45000 });
   await page.locator("#tspk-group").selectOption("508-ИН");
   await page.locator("#tspk-load").click();
   await page.locator("#tspk-results").waitFor({ state: "visible", timeout: 45000 });
