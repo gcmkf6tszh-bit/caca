@@ -570,39 +570,42 @@ async function discoverTspkDocumentUrl(route, requestedDate = "") {
   const html = await response.text();
   if (html.length > 2 * 1024 * 1024) throw new Error("schedule_page_too_large");
   const candidates = [];
-  for (const match of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
+  for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const hrefMatch = match[1].match(/\bhref\s*=\s*["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
     try {
-      const target = new URL(match[1].replace(/&amp;/g, "&"), route);
+      const target = new URL(hrefMatch[1].replace(/&amp;/g, "&"), route);
       if (target.protocol !== "https:" || target.hostname.replace(/^www\./i, "").toLowerCase() !== "tspk-mo.ru") continue;
       if (!/\.pdf(?:$|[?#])/i.test(target.pathname + target.search)) continue;
+      const label = match[2].replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
       const dateParts = requestedDate ? requestedDate.split("-").reverse() : [];
       const dateFormats = dateParts.length ? [
         dateParts.join("."),
         dateParts.map((part,index)=>index===2?part.slice(-2):String(Number(part))).join("."),
         [String(Number(dateParts[0])),String(Number(dateParts[1])),dateParts[2].slice(-2)].join(".")
       ] : [];
-      const dateMatch = !requestedDate || dateFormats.some(value => target.href.includes(value));
-      candidates.push({ url: target.toString(), dateMatch });
+      const dateMatch = !requestedDate || dateFormats.some(value => (target.href + " " + label).includes(value));
+      candidates.push({ url: target.toString(), label, dateMatch });
     } catch {}
   }
   if (!candidates.length) throw new Error("tspk_timetable_document_not_found");
   if (requestedDate) {
     const exact = candidates.find(item => item.dateMatch);
     if (!exact) throw new Error("tspk_schedule_date_not_published");
-    return exact.url;
+    return exact;
   }
-  return candidates[0].url;
+  return candidates[0];
 }
 async function inspectTspkForDate(dateValue, allowLatest = false) {
   const route = tspkRouteForDate(dateValue);
-  let documentUrl;
-  try { documentUrl = await discoverTspkDocumentUrl(route, allowLatest ? "" : dateValue); }
+  let document;
+  try { document = await discoverTspkDocumentUrl(route, allowLatest ? "" : dateValue); }
   catch (error) {
     if (allowLatest && error?.message === "tspk_schedule_date_not_published") {
-      documentUrl = await discoverTspkDocumentUrl(route, "");
+      document = await discoverTspkDocumentUrl(route, "");
     } else throw error;
   }
-  return { documentUrl };
+  return { documentUrl: document.url, documentLabel: document.label };
 }
 function parseTspkGroups(pdfText) {
   const matches = String(pdfText || "").match(/(?:\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
@@ -796,9 +799,9 @@ async function handleApi(request, env) {
         inspected = await inspectTspkForDate(fallback.toISOString().slice(0,10), true);
       }
       const groups = parseTspkGroups(inspected.pdfText || "");
-      const dateMatch = String(inspected.documentUrl || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.pdfText || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+      const dateMatch = String(inspected.documentLabel || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.documentUrl || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.pdfText || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
       const latestDate = dateMatch ? [dateMatch[3].length===2 ? "20"+dateMatch[3] : dateMatch[3],dateMatch[2].padStart(2,"0"),dateMatch[1].padStart(2,"0")].join("-") : null;
-      return json({ ok: true, groups: [], latestDate, documentUrl: inspected.documentUrl, checkedAt: new Date().toISOString() });
+      return json({ ok: true, groups: [], latestDate, documentUrl: inspected.documentUrl, documentLabel: inspected.documentLabel, checkedAt: new Date().toISOString() });
     } catch (error) {
       const code = String(error?.message || "tspk_schedule_unavailable");
       const statuses = { tspk_schedule_date_not_published:404, tspk_no_weekend_schedule:422, schedule_site_unavailable:502, unsupported_page:422, pdf_text_unavailable:422, schedule_page_too_large:413 };
