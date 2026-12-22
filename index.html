@@ -1029,37 +1029,42 @@ async function loadScheduleGroups(force=false){
  if(scheduleBusy)return;
  const select=$("schedule-group"),sectionSelect=$("schedule-section");
  if(!force&&scheduleGroupsLoaded&&scheduleSections.length){renderScheduleGroupOptions();return;}
- setScheduleStatus("Загружаем списки групп ПКРиС и ПССЗ с официального сайта БПТ…");
+ setScheduleStatus("Загружаем списки групп ПКРиС и ПССЗ…");
  if(select)select.disabled=true;if(sectionSelect)sectionSelect.disabled=true;
  const datePicker=$("schedule-date-picker");if(datePicker&&!datePicker.value)datePicker.value=todayScheduleISO();
- try{
-  let response=null,lastNetworkError=null;
-  for(let attempt=0;attempt<3&&!response;attempt++){
-   try{
-    response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/groups",{headers:{"x-telegram-init-data":telegramInitData},cache:"no-store"});
-   }catch(error){
-    lastNetworkError=error;
-    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
-   }
-  }
-  if(!response)throw lastNetworkError||new Error("Load failed");
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  scheduleSections=Array.isArray(data.sections)?data.sections:[];
-  if(!scheduleSections.length)throw new Error("На страницах БПТ не удалось обнаружить отделения.");
-  scheduleGroupsLoaded=true;
-  let savedSection="pkris";try{savedSection=localStorage.getItem("cabot-bpt-selected-section")||savedSection;}catch{}
+ const cacheKey="cabot-bpt-groups-cache-v2";
+ const validSections=value=>Array.isArray(value)&&value.length>0&&value.every(section=>section&&typeof section.id==="string"&&typeof section.label==="string"&&Array.isArray(section.groups)&&section.groups.length>0);
+ const applySections=(sections,savedSection)=>{
+  scheduleSections=sections;scheduleGroupsLoaded=true;
   if(sectionSelect){
    sectionSelect.innerHTML=scheduleSections.map(section=>'<option value="'+escapeHtml(section.id)+'">'+escapeHtml(section.label)+'</option>').join("");
-   sectionSelect.value=scheduleSections.some(x=>x.id===savedSection)?savedSection:scheduleSections[0].id;
+   sectionSelect.value=scheduleSections.some(x=>x.id===savedSection)?savedSection:(scheduleSections.some(x=>x.id==="pkris")?"pkris":scheduleSections[0].id);
   }
   renderScheduleGroupOptions();
+ };
+ let savedSection="pkris";try{savedSection=localStorage.getItem("cabot-bpt-selected-section")||savedSection;}catch{}
+ try{
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/groups",{},4);
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  if(!validSections(data.sections))throw new Error("Сервер вернул неполный список групп.");
+  const freshSections=data.sections;
+  applySections(freshSections,savedSection);
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),sections:freshSections}));}catch{}
   const totals=scheduleSections.map(section=>section.label+": "+section.groups.length+" групп").join(" · ");
-  const cachedNotice=scheduleSections.some(section=>section.stale)?" Часть списка взята из последней успешной загрузки, потому что сайт БПТ временно не ответил.":"";
+  const cachedNotice=scheduleSections.some(section=>section.stale)?" Часть списка взята из резервной копии на сервере.":"";
   setScheduleStatus("Списки загружены: "+totals+"."+cachedNotice);
  }catch(error){
-  setScheduleStatus("Не удалось получить списки групп с сайта БПТ: "+(error.message||"ошибка загрузки")+". Попробуй обновить список позже.");
-  if(select)select.innerHTML='<option value="">Список групп временно недоступен</option>';
+  let cached=null;
+  try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))cached=parsed.sections;}catch{}
+  if(cached){
+   applySections(cached,savedSection);
+   const ageText="Сохранённый список групп загружен из памяти устройства.";
+   setScheduleStatus(ageText+" Источник временно недоступен; можно выбрать группу и продолжить.");
+  }else{
+   setScheduleStatus("Список групп пока не удалось обновить, и на этом устройстве ещё нет сохранённой копии. Проверь интернет и нажми «Обновить список».");
+   if(select)select.innerHTML='<option value="">Нет сохранённого списка групп</option>';
+  }
  }finally{if(select)select.disabled=false;if(sectionSelect)sectionSelect.disabled=false;}
 }
 function renderScheduleGroupOptions(){
