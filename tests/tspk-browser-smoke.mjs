@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const baseUrl = process.env.TSPK_PREVIEW_URL;
+assert.ok(baseUrl, "TSPK_PREVIEW_URL is required");
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const page = await browser.newPage();
+const pageErrors = [];
+page.on("pageerror", error => pageErrors.push(error.message));
+
+try {
+  const response = await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.ok(response?.ok(), "Timetable page failed to load: HTTP " + response?.status());
+  await page.locator("#tspk-date-picker").fill("2026-12-22");
+  await page.waitForFunction(() => {
+    const select = document.querySelector("#tspk-group");
+    return select && [...select.options].some(option => option.value === "508-ИН");
+  }, { timeout: 45000 });
+  await page.locator("#tspk-group").selectOption("508-ИН");
+  await page.locator("#tspk-load").click();
+  await page.locator("#tspk-results").waitFor({ state: "visible", timeout: 45000 });
+  const result = await page.locator("#tspk-schedule-content").innerText();
+  const cards = await page.locator("#tspk-schedule-content article").count();
+  assert.equal(cards, 8, "Expected eight rendered lessons, got " + cards + ": " + result);
+  for (const expected of [
+    "МДК.01.02 Разработка мобильных приложений с поддержкой искусственного интеллекта",
+    "СГ.02 Иностранный язык в профессиональной деятельности",
+    "ООД.09 Физическая культура",
+    "Гаврилюк И.А.",
+    "Ястребова Т.А.",
+    "Брынин Э.И.",
+    "206", "120", "122", "с.з.",
+    "08:30–09:15", "15:05–15:50",
+  ]) {
+    assert.ok(result.includes(expected), 'Rendered timetable is missing "' + expected + '": ' + result);
+  }
+  assert.equal(pageErrors.length, 0, "Browser runtime errors: " + pageErrors.join("; "));
+  console.log("TSPK browser smoke test passed", JSON.stringify({ cards, result }, null, 2));
+} finally {
+  await browser.close();
+}
