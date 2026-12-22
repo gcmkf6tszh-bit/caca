@@ -737,7 +737,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 <div id="pppk-tab-schedule">
  <div class="card" style="display:grid;gap:12px;margin-top:12px">
-  <div class="field"><label for="pppk-campus">Учебный корпус</label><select id="pppk-campus" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="bel">Белинского, 50</option><option value="khab">Хабаровская, 36</option></select></div>
+  <div class="field"><label for="pppk-campus">Учебный корпус</label><select id="pppk-campus" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="khab" selected>Хабаровская, 36</option><option value="bel">Белинского, 50</option></select></div>
   <div class="field"><label for="pppk-group">Учебная группа</label><select id="pppk-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
   <div class="field"><label for="pppk-date-picker">Дата занятий</label><input id="pppk-date-picker" type="date"></div>
   <button class="primary-btn" id="pppk-load" type="button">Показать расписание</button><div class="notice" id="pppk-status">Получаем расписание из официального источника ПППК…</div>
@@ -1376,7 +1376,7 @@ async function requestSchedule(){
  controls.forEach(control=>control.disabled=true);
  setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({url:source.url,group,date})});
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date,initData:telegramInitData})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
