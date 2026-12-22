@@ -1179,7 +1179,7 @@ function renderScheduleGroupOptions(){
  const sectionId=sectionSelect?.value||"pkris";
  const section=scheduleSections.find(item=>item.id===sectionId);
  scheduleGroups=section&&Array.isArray(section.groups)?section.groups:[];
- let saved="";try{saved=localStorage.getItem("cabot-bpt-selected-group")||"";}catch{}
+ let saved="";try{saved=localStorage.getItem("cabot-bpt-selected-group-"+sectionId)||localStorage.getItem("cabot-bpt-selected-group")||"";}catch{}
  const current=select.value||saved;
  select.innerHTML='<option value="">Выбери группу</option>'+scheduleGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(scheduleGroups.includes(current))select.value=current;
@@ -1382,7 +1382,7 @@ async function requestSchedule(){
   }
   if(normalizeScheduleGroup(data.group)!==normalizeScheduleGroup(group)||new URL(data.url).href!==new URL(source.url).href)throw new Error("Сервер вернул данные не для выбранной группы или отделения.");
   data.requestedDate=date;
-  try{localStorage.setItem("cabot-bpt-selected-group",group);localStorage.setItem("cabot-bpt-selected-section",sectionId);}catch{}
+  try{localStorage.setItem("cabot-bpt-selected-group-"+sectionId,group);localStorage.setItem("cabot-bpt-selected-group",group);localStorage.setItem("cabot-bpt-selected-section",sectionId);}catch{}
   renderScheduleResult(data);
   const latest=scheduleDays.filter(day=>day.key).slice(-1)[0];
   if(latest&&latest.key<date)setScheduleStatus("ВНИМАНИЕ: последняя найденная дата расписания "+section.label+" — "+formatScheduleDate(latest.key)+". Публикации на "+formatScheduleDate(date)+" пока нет.");
@@ -1399,12 +1399,13 @@ if($("teachers-date-picker"))$("teachers-date-picker").value=todayScheduleISO();
 $("schedule-refresh")?.addEventListener("click",requestSchedule);
 $("schedule-section")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-section",$("schedule-section").value);}catch{}
+ $("schedule-group").value="";
  renderScheduleGroupOptions();
  scheduleDays=[];$("schedule-results").style.display="none";
  
 });
 $("schedule-group")?.addEventListener("change",()=>{
- try{localStorage.setItem("cabot-bpt-selected-group",$("schedule-group").value);}catch{}
+ try{const sectionId=$("schedule-section")?.value||"pkris";localStorage.setItem("cabot-bpt-selected-group-"+sectionId,$("schedule-group").value);localStorage.setItem("cabot-bpt-selected-group",$("schedule-group").value);}catch{}
  scheduleDays=[];$("schedule-results").style.display="none";
  
 });
@@ -1468,7 +1469,7 @@ async function loadTspkGroups(force=false){
 function renderTspkGroupOptions(){
  const select=$("tspk-group");if(!select)return;
  let saved="";try{saved=localStorage.getItem("cabot-tspk-selected-group")||"";}catch{}
- const current=select.value||saved;
+ const current=saved||select.value;
  select.innerHTML='<option value="">Выбери группу</option>'+tspkGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(tspkGroups.includes(current))select.value=current;
 }
@@ -1574,6 +1575,7 @@ document.querySelectorAll("[data-tspk-tab]").forEach(button=>button.addEventList
  $("tspk-tab-schedule").hidden=tab!=="schedule";$("tspk-tab-teachers").hidden=tab!=="teachers";
  if(tab==="teachers"&&!tspkTeachers.length)loadTspkTeachers();
 }));
+$("tspk-group")?.addEventListener("change",()=>{try{localStorage.setItem("cabot-tspk-selected-group",$("tspk-group").value);}catch{} $("tspk-results").style.display="none";});
 $("tspk-load")?.addEventListener("click",loadTspkSchedule);
 $("tspk-refresh")?.addEventListener("click",loadTspkSchedule);
 $("tspk-teachers-load")?.addEventListener("click",loadTspkTeachers);
@@ -1716,7 +1718,7 @@ function renderPppkGroupOptions(){
  const select=$("pppk-group");if(!select)return;
  const campus=$("pppk-campus")?.value||"bel";let saved="";
  try{saved=localStorage.getItem("cabot-pppk-selected-"+campus)||"";}catch{}
- const current=select.value||saved;
+ const current=saved||select.value;
  select.innerHTML='<option value="">Выбери группу</option>'+pppkGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(pppkGroups.includes(current))select.value=current;
 }
@@ -1759,13 +1761,15 @@ document.querySelectorAll("[data-pppk-tab]").forEach(button=>button.addEventList
  $("pppk-tab-schedule").hidden=tab!=="schedule";$("pppk-tab-teachers").hidden=tab!=="teachers";
  if(tab==="teachers"&&!pppkTeachers.length)loadPppkTeachers();
 }));
-$("pppk-campus")?.addEventListener("change",()=>{pppkGroupsLoaded=false;pppkGroups=[];$("pppk-results").style.display="none";loadPppkGroups(true);});
+$("pppk-campus")?.addEventListener("change",()=>{try{localStorage.setItem("cabot-pppk-selected-campus",$("pppk-campus").value);}catch{} $("pppk-group").value="";pppkGroupsLoaded=false;pppkGroups=[];$("pppk-results").style.display="none";loadPppkGroups(true);});
+$("pppk-group")?.addEventListener("change",()=>{try{const campus=$("pppk-campus")?.value||"bel";localStorage.setItem("cabot-pppk-selected-"+campus,$("pppk-group").value);}catch{} $("pppk-results").style.display="none";});
 $("pppk-date-picker")?.addEventListener("change",()=>{pppkGroupsLoaded=false;loadPppkGroups(true);});
 $("pppk-load")?.addEventListener("click",loadPppkSchedule);
 $("pppk-refresh")?.addEventListener("click",loadPppkSchedule);
 $("pppk-teachers-load")?.addEventListener("click",loadPppkTeachers);
 $("pppk-teachers-search")?.addEventListener("input",renderPppkTeachers);
 if($("pppk-date-picker"))$("pppk-date-picker").value=todayScheduleISO();
+try{const savedCampus=localStorage.getItem("cabot-pppk-selected-campus");if(savedCampus&&["bel","khab"].includes(savedCampus))$("pppk-campus").value=savedCampus;}catch{}
 if($("pppk-teachers-date"))$("pppk-teachers-date").value=todayScheduleISO();
 
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
