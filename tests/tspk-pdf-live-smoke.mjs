@@ -69,13 +69,14 @@ vm.runInNewContext(
 const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
 const debugPage = await pdf.getPage(1);
 const debugItems = (await debugPage.getTextContent()).items
-  .map(item => ({ text: String(item.str || "").replace(/\\s+/g, " ").trim(), x: Number(item.transform?.[4] || 0), y: Number(item.transform?.[5] || 0), width: Number(item.width) || 0 }))
+  .map(item => ({ text: String(item.str || "").replace(/\s+/g, " ").trim(), x: Number(item.transform?.[4] || 0), y: Number(item.transform?.[5] || 0), width: Number(item.width) || 0 }))
   .filter(item => item.text);
 const debugHeaders = debugItems
-  .filter(item => /^(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})$/iu.test(item.text))
+  .filter(item => /^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
   .map(item => ({ ...item, center: item.x + item.width / 2 }))
   .sort((a, b) => a.center - b.center);
 const debugIndex = debugHeaders.findIndex(item => sandbox.tspkGroupMatches(item.text, "508-ИН"));
+console.log("TSPK_DEBUG_HEADERS", JSON.stringify(debugHeaders));
 if (debugIndex >= 0) {
   const h = debugHeaders[debugIndex];
   const left = debugIndex === 0 ? 30 : (debugHeaders[debugIndex - 1].center + h.center) / 2;
