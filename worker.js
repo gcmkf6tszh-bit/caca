@@ -673,7 +673,7 @@ async function inspectPppkForDate(dateValue, campusValue) {
 }
 async function handleApi(request, env) {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (request.method === "OPTIONS" && path.startsWith("/api/")) {
     return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": "*",
