@@ -12,8 +12,11 @@ page.on("pageerror", error => pageErrors.push(error.message));
 try {
   const response = await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.ok(response?.ok(), "Timetable page failed to load: HTTP " + response?.status());
-  await page.locator('.nav-btn[data-page="schedule"]').evaluate(element => element.click());
-  await page.locator('.schedule-launch-option[data-schedule-choice="tspk"]').evaluate(element => element.click());
+  // Authentication is intentionally outside this schedule-rendering smoke test.
+  // Expose the app shell only in this isolated browser context.
+  await page.locator(".shell").evaluate(element => element.classList.add("authed"));
+  await page.locator('.nav-btn[data-page="schedule"]').click();
+  await page.locator('.schedule-launch-option[data-schedule-choice="tspk"]').click();
   await page.locator("#page-tspk").waitFor({ state: "visible", timeout: 10000 });
   await page.locator("#tspk-date-picker").waitFor({ state: "visible", timeout: 10000 });
   await page.locator("#tspk-date-picker").fill("2026-12-22");
