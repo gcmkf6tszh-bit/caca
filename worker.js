@@ -930,9 +930,8 @@ async function handleApi(request, env) {
     const rows = await env.DB.prepare(`SELECT gr.telegram_id, gr.best_score,
       COALESCE(NULLIF(p.display_name,''), NULLIF(p.username,''), NULLIF(trim(p.first_name || ' ' || p.last_name),''), 'Игрок') AS name
       FROM game_records gr JOIN profiles p ON p.telegram_id=gr.telegram_id
-      ORDER BY gr.best_score DESC, gr.updated_at ASC LIMIT 1000`).all();
-    const records = rows.results || [];
-    return json({ leaderboard: records.slice(0, 3), records });
+      ORDER BY gr.best_score DESC, gr.updated_at ASC LIMIT 3`).all();
+    return json({ leaderboard: rows.results || [] });
   }
   if (path === "/api/game/leaderboard" && request.method === "POST") {
     let body;
