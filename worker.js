@@ -611,7 +611,7 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   // then attempted to parse a missing pdfText field and silently returned [].
   const parsedUrl = new URL(document.url);
   if (parsedUrl.protocol !== "https:" ||
-      parsedUrl.hostname.replace(/^www\\./i, "").toLowerCase() !== "tspk-mo.ru") {
+      parsedUrl.hostname.replace(/^www\./i, "").toLowerCase() !== "tspk-mo.ru") {
     throw new Error("invalid_tspk_document_url");
   }
   let response;
