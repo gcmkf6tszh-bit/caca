@@ -3428,15 +3428,13 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .she
 
 
 <style id="cabot-mood-remove-feed-base">
-/* With combined moods, remove the large page/feed backing surface.
-   Individual cards and panels keep their own glass treatment and frames. */
-body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell,
-body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) main,
-body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .page,
-body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) #page-activity,
-body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .moment-tab-panel {
+/* The mood/full-UI layer colors any class containing "-panel".
+   Explicitly clear only the large moments-tab backing, not its individual cards. */
+body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) #page-activity #moment-tab-moments.moment-tab-panel,
+body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) #page-activity #moment-tab-feed.moment-tab-panel {
   background:transparent!important;
-  border-color:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
   box-shadow:none!important;
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
