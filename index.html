@@ -2464,7 +2464,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const bottomHeight=Math.max(0,logicalHeight-canvasBottom);
   if(bottomHeight>0){
    // Continue the scene's floor texture below the game canvas.
-   g.save();g.beginPath();g.rect(0,canvasBottom-3,logicalWidth,bottomHeight+3);g.clip();
+   g.save();g.beginPath();g.rect(0,canvasBottom-(caveMode?52:3),logicalWidth,bottomHeight+(caveMode?52:3));g.clip();
    const lowerArt=caveMode?caveFloorArt:caveWallArt;
    if(lowerArt&&lowerArt.naturalWidth){
     const tileW=960,sourceTop=0,sourceHeight=lowerArt.naturalHeight,tileH=tileW*sourceHeight/lowerArt.naturalWidth;
