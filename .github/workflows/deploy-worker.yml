@@ -55,3 +55,24 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke-test official TSPK timetable integration
+        run: |
+          node <<'NODE'
+          const base = "https://cabot-ip.gcmkf6tszh.workers.dev/api/tspk/schedule";
+          const date = new Date().toISOString().slice(0, 10);
+          const groupsResponse = await fetch(base + "/groups?date=" + date);
+          const groups = await groupsResponse.json();
+          if (!groupsResponse.ok) throw new Error("TSPK groups failed: " + JSON.stringify(groups));
+          if (!Array.isArray(groups.groups) || groups.groups.length < 5) throw new Error("TSPK group list is incomplete: " + JSON.stringify(groups));
+          if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(groups.latestDate || "")) throw new Error("TSPK latest PDF date was not detected: " + JSON.stringify(groups));
+          const pdfResponse = await fetch(base + "/pdf?date=" + groups.latestDate);
+          if (!pdfResponse.ok) throw new Error("TSPK PDF proxy failed: HTTP " + pdfResponse.status + " " + await pdfResponse.text());
+          const type = pdfResponse.headers.get("content-type") || "";
+          const bytes = await pdfResponse.arrayBuffer();
+          if (!type.includes("application/pdf") || bytes.byteLength < 1000) throw new Error("TSPK PDF response is invalid.");
+          const teachersResponse = await fetch(base + "/teachers?date=" + groups.latestDate);
+          const teachers = await teachersResponse.json();
+          if (!teachersResponse.ok || !Array.isArray(teachers.teachers) || teachers.teachers.length < 1) throw new Error("TSPK teachers failed: " + JSON.stringify(teachers));
+          console.log("TSPK smoke test passed:", groups.groups.length, "groups,", teachers.teachers.length, "teachers,", bytes.byteLength, "PDF bytes.");
+          NODE
