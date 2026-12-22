@@ -1646,7 +1646,7 @@ function parsePppkLines(lines,selectedGroup=""){
   const pairNumbers=[];
   for(const token of pairMatch[1].split(",")){const range=token.match(/(\d+)\s*[-–]\s*(\d+)/);if(range){for(let n=Number(range[1]);n<=Math.min(Number(range[2]),12);n++)pairNumbers.push(n);}else if(Number(token))pairNumbers.push(Number(token));}
   let teacherMatch=null;for(const match of line.matchAll(teacherPattern))teacherMatch=match;
-  const dashIndex=line.indexOf("-"),afterDash=dashIndex>=0?line.slice(dashIndex+1):line;
+  const dashIndex=line.indexOf("-",pairMatch.index+pairMatch[0].length),afterDash=dashIndex>=0?line.slice(dashIndex+1):line;
   let subject=afterDash,teacher="",room="";
   if(teacherMatch&&teacherMatch.index>=line.indexOf(pairMatch[0])){
    teacher=teacherMatch[1]+" "+teacherMatch[2];
