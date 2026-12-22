@@ -14,8 +14,8 @@ if (previewBase) {
   assert.equal(previewUrl.protocol, "https:", "Cloudflare preview must use HTTPS");
   assert.ok(previewUrl.hostname.endsWith(".workers.dev"), "Unexpected Cloudflare preview host");
   const siteResponse = await fetch(previewUrl, { signal: AbortSignal.timeout(20000) });
-  assert.ok(siteResponse.ok, `Cloudflare preview site returned HTTP ${siteResponse.status}`);
   const siteHtml = await siteResponse.text();
+  assert.ok(siteResponse.ok, `Cloudflare preview site returned HTTP ${siteResponse.status}: ${siteHtml.slice(0, 1200)}`);
   assert.ok(siteHtml.includes('id="tspk-group"'), "Preview did not serve the timetable page");
   const groupsUrl = new URL("/api/tspk/schedule/groups", previewUrl);
   const groupsResponse = await fetch(groupsUrl, { signal: AbortSignal.timeout(30000) });
