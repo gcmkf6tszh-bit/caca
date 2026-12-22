@@ -65,7 +65,7 @@ jobs:
           const groups = await groupsResponse.json();
           if (!groupsResponse.ok) throw new Error("TSPK groups failed: " + JSON.stringify(groups));
           if (!Array.isArray(groups.groups) || groups.groups.length < 5) throw new Error("TSPK group list is incomplete: " + JSON.stringify(groups));
-          if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(groups.latestDate || "")) throw new Error("TSPK latest PDF date was not detected: " + JSON.stringify(groups));
+          if (typeof groups.latestDate !== "string" || groups.latestDate.length !== 10 || groups.latestDate[4] !== "-") throw new Error("TSPK latest PDF date was not detected: " + JSON.stringify(groups));
           const pdfResponse = await fetch(base + "/pdf?date=" + groups.latestDate);
           if (!pdfResponse.ok) throw new Error("TSPK PDF proxy failed: HTTP " + pdfResponse.status + " " + await pdfResponse.text());
           const type = pdfResponse.headers.get("content-type") || "";
