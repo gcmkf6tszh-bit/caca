@@ -1869,7 +1869,7 @@ const moodAtmosphereColors={
 function renderMood(){
  const selected=Array.isArray(state.moods)&&state.moods.length?state.moods:(state.mood?[state.mood]:[]);
  const primary=selected[0]||"sunny";
- if(selected.length>1)document.body.dataset.mood=primary;
+ if(selected.length>0)document.body.dataset.mood=primary;
  else delete document.body.dataset.mood;
  document.body.dataset.moodCount=String(selected.length);
  const gradients=[];
@@ -3262,7 +3262,6 @@ body::before{
   transform:translate3d(0,0,0) scale(1);
   will-change:background-position,transform;
 }
-body[data-mood-count="1"]::before,
 body[data-mood-count="2"]::before,
 body[data-mood-count="3"]::before,
 body[data-mood-count="4"]::before,
@@ -3348,7 +3347,7 @@ body[data-mood] [class*="-card"] + [class*="-card"],
 body[data-mood] [class*="-panel"] + [class*="-panel"]{
   margin-top:12px!important;
 }
-
+</style>
 
 <style id="cabot-mood-glass-mode">
 /* A single selected mood keeps the original light/dark interface untouched. */
@@ -3408,8 +3407,6 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .she
     .profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row
   ){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
-</style>
-
 </style>
 
 </body>
