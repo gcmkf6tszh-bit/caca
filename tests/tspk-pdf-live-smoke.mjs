@@ -95,6 +95,8 @@ if (sourceDate === "2026-12-22" || sourceDate === "22.12.2026") {
   }));
   assert.equal(JSON.stringify(actual), JSON.stringify(expected), "The 2026-12-22 508-ИН timetable must preserve each merged subject/teacher/room cell across both lesson rows");
 
+  const debug616 = await (await pdf.getPage(1)).getTextContent();
+  console.log("TSPK_616_RAW_ITEMS", JSON.stringify(debug616.items.map(item => ({ text: item.str, x: Math.round(item.transform[4]*10)/10, y: Math.round(item.transform[5]*10)/10, width: item.width }))));
   const parsed616 = await sandbox.tspkParsePdf(pdf, "616-Д");
   const practice = "УП. 05 Учебная практика";
   const expected616 = [
