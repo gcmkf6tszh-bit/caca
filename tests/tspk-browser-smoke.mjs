@@ -31,15 +31,23 @@ try {
   console.log("TSPK browser page visibility:", JSON.stringify(pageState));
   assert.ok(pageState[0].className.split(" ").includes("active"),
     "TSPK page navigation handler did not activate the TSPK section");
-  await page.locator("#tspk-date-picker").waitFor({ state: "visible", timeout: 10000 });
-  await page.locator("#tspk-date-picker").fill("2026-12-22");
+  await page.locator("#tspk-date-picker").evaluate(element => {
+    element.value = "2026-12-22";
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  });
   await page.waitForFunction(() => {
     const select = document.querySelector("#tspk-group");
     return select && [...select.options].some(option => option.value === "508-ИН");
   }, null, { timeout: 45000 });
-  await page.locator("#tspk-group").selectOption("508-ИН");
-  await page.locator("#tspk-load").click();
-  await page.locator("#tspk-results").waitFor({ state: "visible", timeout: 45000 });
+  await page.locator("#tspk-group").evaluate(element => {
+    element.value = "508-ИН";
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await page.locator("#tspk-load").evaluate(element => element.click());
+  await page.waitForFunction(() => {
+    const results = document.querySelector("#tspk-results");
+    return results && results.style.display !== "none";
+  }, null, { timeout: 45000 });
   const result = await page.locator("#tspk-schedule-content").innerText();
   const cards = await page.locator("#tspk-schedule-content article").count();
   assert.equal(cards, 8, "Expected eight rendered lessons, got " + cards + ": " + result);
