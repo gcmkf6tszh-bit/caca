@@ -1142,22 +1142,24 @@ function extractTeachersFromTables(sections,dateKey){
     if(cells.some(cell=>/^день\s*нед/i.test(cell)))break;
     const date=scheduleDateKey(cells.join(" "));
     if(date)dayLabel=date;
-    if(dateKey&&dayLabel!==dateKey)continue;
     const pair=Number(cells[1]||"");
     if(!Number.isInteger(pair)||pair<1||pair>7)continue;
     for(const col of groupCols){
      const raw=String(cells[col]||"");
      if(!raw||/^\d{1,2}[-:.]\d{2}$/.test(raw)||/санитарная\s+обработка/i.test(raw))continue;
-     const match=raw.match(/\s+([А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$)/);
+     const match=raw.match(/\s+([А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?)$/);
      if(!match)continue;
      const name=match[1].replace(/\s+/g," ").trim();
      if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),sections:new Set(),groups:new Set()});
-     const item=teachers.get(name);item.pairs.add(pair);item.sections.add(section.label);if(header[col])item.groups.add(header[col]);
+     const item=teachers.get(name);
+     item.sections.add(section.label);
+     if(header[col])item.groups.add(header[col]);
+     if(dayLabel===dateKey)item.pairs.add(pair);
     }
    }
   }
  }
- return [...teachers.values()].map(item=>({name:item.name,count:item.pairs.size,start:Math.min(...item.pairs),end:Math.max(...item.pairs),sections:[...item.sections],groups:[...item.groups]})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+ return [...teachers.values()].map(item=>({name:item.name,count:item.pairs.size,start:item.pairs.size?Math.min(...item.pairs):null,end:item.pairs.size?Math.max(...item.pairs):null,sections:[...item.sections],groups:[...item.groups]})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
 }
 async function loadAllTeachers(){
  const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
@@ -1176,7 +1178,7 @@ async function loadAllTeachers(){
   const teachers=extractTeachersFromTables(successful,date);
   const failed=allTeacherScheduleSections.filter(section=>!section.ok);
   if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+".";
-  if(host)host.innerHTML=teachers.length?'<div style="display:grid;gap:8px;margin-top:12px">'+teachers.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+escapeHtml(item.sections.join(" · "))+'</div></article>').join("")+'</div>':'<div class="empty">В опубликованных таблицах на эту дату не удалось распознать преподавателей. Проверь дату и доступность расписаний БПТ.</div>';
+  if(host)host.innerHTML=teachers.length?'<div style="display:grid;gap:8px;margin-top:12px">'+teachers.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;line-height:1.35;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+(item.count?item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+' · начало — '+item.start+' пара · конец — '+item.end+' пара':'На выбранную дату пар нет')+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+escapeHtml(item.sections.join(" · "))+'</div></article>').join("")+'</div>':'<div class="empty">В опубликованных таблицах на эту дату не удалось распознать преподавателей. Проверь дату и доступность расписаний БПТ.</div>';
  }catch(error){if(status)status.textContent="Не удалось загрузить общий список преподавателей: "+(error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error.message||"ошибка загрузки"))+" Попробуй ещё раз через несколько секунд.";
  }finally{if(button)button.disabled=false;if(dateControl)dateControl.disabled=false;}
 }
