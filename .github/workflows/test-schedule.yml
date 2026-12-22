@@ -73,32 +73,37 @@ jobs:
             "x-github-api-version": "2022-11-28"
           };
           const repo = process.env.REPOSITORY;
-          const commentsResponse = await fetch(
-            "https://api.github.com/repos/" + repo + "/issues/" + process.env.PR_NUMBER + "/comments?per_page=100",
-            { headers }
-          );
-          if (!commentsResponse.ok) throw new Error("Cannot read PR preview comment: HTTP " + commentsResponse.status);
-          const comments = await commentsResponse.json();
-          const comment = comments.find(item => item.body?.includes("[cloudflare-bot-data]: #"));
-          if (!comment) throw new Error("Cloudflare did not publish a preview comment for this PR.");
-          const encoded = comment.body.match(/\[cloudflare-bot-data\]: #([A-Za-z0-9+/=]+)/);
-          if (!encoded) throw new Error("Cloudflare preview metadata is malformed.");
-          const metadata = JSON.parse(Buffer.from(encoded[1], "base64").toString("utf8"));
+          const repo = process.env.REPOSITORY;
           let selected = null;
-          for (const row of metadata.rows || []) {
-            if (row.status !== "Deployed" || !row.commit_hash || !row.deployment_urls?.length) continue;
-            const comparisonResponse = await fetch(
-              "https://api.github.com/repos/" + repo + "/compare/" + row.commit_hash + "..." + process.env.PR_HEAD_SHA,
+          for (let attempt = 0; attempt < 20 && !selected; attempt++) {
+            const commentsResponse = await fetch(
+              "https://api.github.com/repos/" + repo + "/issues/" + process.env.PR_NUMBER + "/comments?per_page=100",
               { headers }
             );
-            if (!comparisonResponse.ok) continue;
-            const comparison = await comparisonResponse.json();
-            if (comparison.status === "ahead" || comparison.status === "identical") {
-              selected = row;
-              break;
+            if (!commentsResponse.ok) throw new Error("Cannot read PR preview comment: HTTP " + commentsResponse.status);
+            const comments = await commentsResponse.json();
+            const comment = comments.find(item => item.body?.includes("[cloudflare-bot-data]: #"));
+            if (comment) {
+              const encoded = comment.body.match(/\[cloudflare-bot-data\]: #([A-Za-z0-9+/=]+)/);
+              if (!encoded) throw new Error("Cloudflare preview metadata is malformed.");
+              const metadata = JSON.parse(Buffer.from(encoded[1], "base64").toString("utf8"));
+              for (const row of metadata.rows || []) {
+                if (row.status !== "Deployed" || !row.commit_hash || !row.deployment_urls?.length) continue;
+                const comparisonResponse = await fetch(
+                  "https://api.github.com/repos/" + repo + "/compare/" + row.commit_hash + "..." + process.env.PR_HEAD_SHA,
+                  { headers }
+                );
+                if (!comparisonResponse.ok) continue;
+                const comparison = await comparisonResponse.json();
+                if (comparison.status === "ahead" || comparison.status === "identical") {
+                  selected = row;
+                  break;
+                }
+              }
             }
+            if (!selected) await new Promise(resolve => setTimeout(resolve, 5000));
           }
-          if (!selected) throw new Error("No deployed Cloudflare preview contains the current PR code.");
+          if (!selected) throw new Error("No deployed Cloudflare preview contains the current PR code after waiting 100 seconds.");
           const preview = new URL(selected.deployment_urls[0]);
           if (preview.protocol !== "https:" || !preview.hostname.endsWith(".workers.dev")) {
             throw new Error("Cloudflare preview URL failed host validation.");
