@@ -3386,11 +3386,28 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .she
   .poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,
   .photo-post,.member-row,.profile-subtabs,.profile-panel
 ):not(.moment-question):not(.moment-hero){
-  background:var(--cabot-glass-bg)!important;
-  border:1px solid var(--cabot-glass-border)!important;
-  box-shadow:var(--cabot-glass-shadow)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(155%)!important;
-  backdrop-filter:blur(22px) saturate(155%)!important;
+  /* Glassy text panels with soft top-edge reflections; original frames stay intact. */
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.08) 34%,transparent 62%),
+    linear-gradient(315deg,rgba(255,255,255,.10),transparent 55%),
+    var(--cabot-glass-bg)!important;
+  box-shadow:var(--cabot-glass-shadow),inset 0 1px 0 rgba(255,255,255,.38),inset 1px 0 0 rgba(255,255,255,.13)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+  backdrop-filter:blur(24px) saturate(165%)!important;
+}
+body[data-theme="dark"][data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
+  .top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,
+  .profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,
+  .schedule-launch-option,.schedule-launch-menu,.question-tabs,
+  .question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,
+  .poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,
+  .photo-post,.member-row,.profile-subtabs,.profile-panel
+):not(.moment-question):not(.moment-hero){
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.045) 34%,transparent 62%),
+    linear-gradient(315deg,rgba(255,255,255,.055),transparent 55%),
+    var(--cabot-glass-bg)!important;
+  box-shadow:var(--cabot-glass-shadow),inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06)!important;
 }
 body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
   input,textarea,select,.soft-btn,.poll-option,.question-tab,.mood-choice,
