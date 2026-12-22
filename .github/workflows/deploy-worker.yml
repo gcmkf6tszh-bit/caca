@@ -140,3 +140,55 @@ jobs:
           if (recognizedLessons < 5) throw new Error("PDF.js could not map enough group lesson cells: " + JSON.stringify(recognizedByGroup));
           console.log("TSPK smoke test passed:", foundGroups.size, "groups,", foundTeachers.size, "teachers,", recognizedLessons, "recognized lesson cells across", Object.keys(recognizedByGroup).length, "groups,", pdf.numPages, "pages,", bytes.byteLength, "PDF bytes.");
           NODE
+
+      - name: Smoke-test official PППК timetable integration
+        run: |
+          npm install --no-save --no-package-lock pdfjs-dist@3.11.174 jszip@3.10.1
+          node --input-type=module <<'NODE'
+          import { createRequire } from "node:module";
+          import JSZip from "jszip";
+          const require = createRequire(import.meta.url);
+          const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
+          const base = "https://cabot-ip.gcmkf6tszh.workers.dev/api/pppk/schedule";
+          const today = new Date();
+          const groupPattern = /(?:\b\d{1,3}\s+)?(?:[А-ЯЁ]{1,5}\s+)?[А-ЯЁ]{1,6}-\d{2}\b/giu;
+          const teacherPattern = /[А-ЯЁ][а-яё-]+\s+[А-ЯЁ]{1,2}(?=\s|$)/gu;
+          for (const campus of ["bel", "khab"]) {
+            let document = null, chosenDate = "";
+            for (let offset = 0; offset <= 10 && !document; offset++) {
+              const date = new Date(today);
+              date.setUTCDate(date.getUTCDate() - offset);
+              const dateText = date.toISOString().slice(0,10);
+              const response = await fetch(base + "/document?date=" + dateText + "&campus=" + campus);
+              if (response.ok) { document = await response.json(); chosenDate = dateText; }
+              else if (response.status !== 404) throw new Error("PППК " + campus + " document lookup failed: HTTP " + response.status + " " + await response.text());
+            }
+            if (!document) throw new Error("No recent official PППК timetable found for campus " + campus);
+            const fileResponse = await fetch(base + "/file?date=" + chosenDate + "&campus=" + campus);
+            if (!fileResponse.ok) throw new Error("PППК " + campus + " file proxy failed: HTTP " + fileResponse.status + " " + await fileResponse.text());
+            const bytes = new Uint8Array(await fileResponse.arrayBuffer());
+            if (bytes.byteLength < 1000) throw new Error("PППК " + campus + " document is unexpectedly small.");
+            let text = "";
+            if (document.type === "pdf") {
+              if (String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") throw new Error("PППК " + campus + " PDF signature is invalid.");
+              const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
+              for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+                const page = await pdf.getPage(pageNo);
+                const content = await page.getTextContent();
+                text += " " + content.items.map(item => String(item.str || "")).join(" ");
+              }
+            } else if (document.type === "docx") {
+              if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("PППК " + campus + " DOCX signature is invalid.");
+              const zip = await JSZip.loadAsync(bytes);
+              const xml = await zip.file("word/document.xml").async("text");
+              text = [...xml.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/gi)].map(match => match[1]).join(" ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+            } else throw new Error("Unknown PППК document type: " + document.type);
+            const groups = new Set(text.match(groupPattern) || []);
+            const teachers = new Set(text.match(teacherPattern) || []);
+            const pairs = text.match(/\d+\s*(?:пара|урок)/giu) || [];
+            if (groups.size < 3) throw new Error("PППК " + campus + " document has too few recognized groups: " + [...groups].join(", "));
+            if (!teachers.size) throw new Error("PППК " + campus + " document has no recognizable teacher names.");
+            if (!pairs.length) throw new Error("PППК " + campus + " document has no recognizable lesson pairs.");
+            console.log("PППК smoke test passed:", campus, chosenDate, document.type, groups.size, "groups,", teachers.size, "teachers,", pairs.length, "pair labels,", bytes.byteLength, "bytes.");
+          }
+          NODE
