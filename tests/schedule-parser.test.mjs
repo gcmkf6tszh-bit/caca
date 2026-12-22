@@ -40,3 +40,55 @@ test("does not carry merged cells from one timetable table into another", () => 
   ]);
   assert.deepEqual(rows[1], ["Группа", "Ауд."]);
 });
+
+
+test("keeps multi-line subject names together in one cell", () => {
+  const rows = expandScheduleRows([
+    { tableId: 7, cells: [
+      { text: "№ занятия" },
+      { text: "Основы\nбезопасности\nжизнедеятельности" },
+      { text: "каб. 12" }
+    ] }
+  ]);
+  assert.deepEqual(rows[0], [
+    "№ занятия",
+    "Основы безопасности жизнедеятельности",
+    "каб. 12"
+  ]);
+});
+
+test("does not shift cells after an empty merged colspan cell", () => {
+  const rows = expandScheduleRows([
+    { tableId: 8, cells: [
+      { text: "Группа", colspan: 2 },
+      { text: "Аудитория" }
+    ] },
+    { tableId: 8, cells: [
+      { text: "МСР-26" },
+      { text: "Предмет" },
+      { text: "214" }
+    ] }
+  ]);
+  assert.deepEqual(rows[0], ["Группа", "", "Аудитория"]);
+  assert.deepEqual(rows[1], ["МСР-26", "Предмет", "214"]);
+});
+
+test("normalizes whitespace without joining neighboring subject columns", () => {
+  const rows = expandScheduleRows([
+    { tableId: 9, cells: [
+      { text: "  Русский\n   язык  " },
+      { text: "Литература" },
+      { text: "  305  " }
+    ] }
+  ]);
+  assert.deepEqual(rows[0], ["Русский язык", "Литература", "305"]);
+});
+
+test("resets rowspans when a table changes even after empty rows", () => {
+  const rows = expandScheduleRows([
+    { tableId: 10, cells: [{ text: "Понедельник", rowspan: 3 }, { text: "1" }] },
+    { tableId: 10, cells: [] },
+    { tableId: 11, cells: [{ text: "Вторник" }, { text: "2" }] }
+  ]);
+  assert.deepEqual(rows[2], ["Вторник", "2"]);
+});
