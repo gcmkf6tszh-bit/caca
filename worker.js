@@ -552,6 +552,46 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
   return { rows: resultRows, tableRows: resultTableRows, links: links.filter(x=>x.text.trim()).slice(0,12), excerpt: bodyText.slice(0,5000) };
 }
 
+
+const TSPK_TIMETABLE_BASE = "https://www.tspk-mo.ru/student/timetable/3/";
+function tspkRouteForDate(dateValue) {
+  const match = String(dateValue || "").match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if (!match) throw new Error("invalid_schedule_date");
+  const weekday = new Date(Date.UTC(Number(match[1]), Number(match[2])-1, Number(match[3]))).getUTCDay();
+  if (weekday < 1 || weekday > 6) throw new Error("tspk_no_weekend_schedule");
+  return TSPK_TIMETABLE_BASE + weekday;
+}
+async function inspectTspkForDate(dateValue, allowLatest = false) {
+  const route = tspkRouteForDate(dateValue);
+  try {
+    return await inspectSchedulePage(route, "", 0, new Set(), allowLatest ? "" : dateValue);
+  } catch (error) {
+    if (!allowLatest || error?.message !== "tspk_schedule_date_not_published") throw error;
+    return await inspectSchedulePage(route, "", 0, new Set(), "");
+  }
+}
+function parseTspkGroups(pdfText) {
+  const matches = String(pdfText || "").match(/\\b(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})\\b/giu) || [];
+  const groups = new Map();
+  for (const raw of matches) {
+    const value = raw.toLocaleUpperCase("ru").replace(/\\s+/g, "");
+    if (!groups.has(value)) groups.set(value, value);
+  }
+  return [...groups.values()].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
+}
+function parseTspkTeachers(pdfText) {
+  const matches = String(pdfText || "").match(/[А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?/gu) || [];
+  const teachers = new Map();
+  for (const raw of matches) {
+    const name = raw.replace(/\\s+/g," ").replace(/\\s*\\.\\s*/g,". ").trim();
+    const key = name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\\s+/g," ").trim();
+    if (!key) continue;
+    const item = teachers.get(key) || { name, count: 0 };
+    item.count++;
+    teachers.set(key,item);
+  }
+  return [...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+}
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -709,6 +749,61 @@ async function handleApi(request, env) {
 
   }
   if (!path.startsWith("/api/")) return json({ error: "not_found" }, 404);
+
+  if (path === "/api/tspk/schedule/groups" && request.method === "GET") {
+    const requestedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : new Date().toISOString().slice(0,10);
+    try {
+      let inspected;
+      try { inspected = await inspectTspkForDate(requestedDate, true); }
+      catch (error) {
+        if (error?.message !== "tspk_no_weekend_schedule") throw error;
+        const fallback = new Date(requestedDate + "T12:00:00Z");
+        fallback.setUTCDate(fallback.getUTCDate() + (fallback.getUTCDay() === 0 ? -1 : 1));
+        inspected = await inspectTspkForDate(fallback.toISOString().slice(0,10), true);
+      }
+      const groups = parseTspkGroups(inspected.pdfText || "");
+      if (!groups.length) return json({ error: "tspk_groups_not_found" }, 422);
+      const dateMatch = String(inspected.pdfText || "").match(/(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})/);
+      const latestDate = dateMatch ? [dateMatch[3].length===2 ? "20"+dateMatch[3] : dateMatch[3],dateMatch[2].padStart(2,"0"),dateMatch[1].padStart(2,"0")].join("-") : null;
+      return json({ ok: true, groups, latestDate, documentUrl: inspected.documentUrl || null, checkedAt: new Date().toISOString() });
+    } catch (error) {
+      const code = String(error?.message || "tspk_schedule_unavailable");
+      const statuses = { tspk_schedule_date_not_published:404, tspk_no_weekend_schedule:422, schedule_site_unavailable:502, unsupported_page:422, pdf_text_unavailable:422, schedule_page_too_large:413 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+  }
+  if (path === "/api/tspk/schedule/teachers" && request.method === "GET") {
+    const requestedDate = url.searchParams.get("date") || "";
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)) return json({ error: "invalid_schedule_date" }, 400);
+    try {
+      const inspected = await inspectTspkForDate(requestedDate, false);
+      const teachers = parseTspkTeachers(inspected.pdfText || "");
+      if (!teachers.length) return json({ error: "tspk_teachers_not_found" }, 422);
+      return json({ ok: true, teachers, date: requestedDate, documentUrl: inspected.documentUrl || null });
+    } catch (error) {
+      const code = String(error?.message || "tspk_schedule_unavailable");
+      const statuses = { tspk_schedule_date_not_published:404, tspk_no_weekend_schedule:422, schedule_site_unavailable:502, unsupported_page:422, pdf_text_unavailable:422, schedule_page_too_large:413 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+  }
+  if (path === "/api/tspk/schedule/pdf" && request.method === "GET") {
+    const requestedDate = url.searchParams.get("date") || "";
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)) return json({ error: "invalid_schedule_date" }, 400);
+    try {
+      const inspected = await inspectTspkForDate(requestedDate, false);
+      const documentUrl = new URL(inspected.documentUrl || "");
+      if (documentUrl.protocol !== "https:" || documentUrl.hostname.replace(/^www\\./i,"").toLowerCase() !== "tspk-mo.ru") return json({ error: "invalid_tspk_document_url" }, 422);
+      const response = await fetch(documentUrl.toString(), { headers: { "accept": "application/pdf,*/*" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
+      if (!response.ok) return json({ error: "tspk_document_unavailable" }, 502);
+      const bytes = await readResponseBytes(response, 5 * 1024 * 1024);
+      if (bytes.length < 5 || String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "tspk_document_invalid" }, 422);
+      return new Response(bytes, { headers: { "content-type": "application/pdf", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, cache-control", "vary": "Origin" } });
+    } catch (error) {
+      const code = String(error?.message || "tspk_schedule_unavailable");
+      const statuses = { tspk_schedule_date_not_published:404, tspk_no_weekend_schedule:422, schedule_site_unavailable:502, unsupported_page:422, pdf_text_unavailable:422, schedule_page_too_large:413 };
+      return json({ error: code }, statuses[code] || 422);
+    }
+  }
   if (path === "/api/schedule/teachers" && request.method === "GET") {
     const sources = [
       { id: "pkris", label: "ПКРиС", url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" },
