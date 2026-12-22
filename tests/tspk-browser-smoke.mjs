@@ -17,7 +17,20 @@ try {
   await page.locator(".shell").evaluate(element => element.classList.add("authed"));
   await page.locator('.nav-btn[data-page="schedule"]').click();
   await page.locator('.schedule-launch-option[data-schedule-choice="tspk"]').click();
-  await page.locator("#page-tspk").waitFor({ state: "visible", timeout: 10000 });
+  const pageState = await page.locator("#page-tspk").evaluate(element => {
+    const chain = [];
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      chain.push({ tag: node.tagName, id: node.id, className: node.className,
+        display: style.display, visibility: style.visibility, hidden: node.hidden,
+        width: rect.width, height: rect.height });
+    }
+    return chain;
+  });
+  console.log("TSPK browser page visibility:", JSON.stringify(pageState));
+  assert.ok(pageState[0].className.split(" ").includes("active"),
+    "TSPK page navigation handler did not activate the TSPK section");
   await page.locator("#tspk-date-picker").waitFor({ state: "visible", timeout: 10000 });
   await page.locator("#tspk-date-picker").fill("2026-12-22");
   await page.waitForFunction(() => {
