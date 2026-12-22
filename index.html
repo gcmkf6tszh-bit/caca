@@ -1538,7 +1538,7 @@ function tspkParsePdf(pdf,group){
      const teacherItems=ordered.filter(item=>tspkTeacherName(item.text));
      const roomItems=ordered.filter(item=>/^(?:\d{2,4}[а-яё]?|с\.?\s*з\.?|спортзал|актовый зал)$/iu.test(item.text));
      const excluded=item=>teacherItems.includes(item)||roomItems.includes(item)||
-      /^\d+\s*урок/i.test(item.text)||parseLessonTime(item.text)||
+      /^\d+\s*урок/i.test(item.text)||/^Практика:?$/iu.test(item.text)||parseLessonTime(item.text)||
       /^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text);
      const unique=[];
      for(const part of ordered.filter(item=>!excluded(item))){
