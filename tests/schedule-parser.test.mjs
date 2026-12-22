@@ -195,14 +195,13 @@ test("PPPK PDF text parser recognizes the real 22.12.2026 timetable row layout",
     "129 по-26 1,2 пара - осн.психол Орос ЮВ 21"
   ], "119 ПО-26");
   assert.ok(parsed.groups.some(group => sandbox.pppkGroupMatches(group, "119 ПО-26")));
-  assert.deepEqual(
-    parsed.lessons.map(({ pair, subject, teacher, room }) => ({ pair, subject, teacher, room })),
-    [
-      { pair: 1, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
-      { pair: 2, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
-      { pair: 3, subject: "инф и икт", teacher: "Бушуев ВО", room: "д/о" }
-    ]
-  );
+  const actual = parsed.lessons.map(({ pair, subject, teacher, room }) => ({ pair, subject, teacher, room }));
+  const expected = [
+    { pair: 1, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
+    { pair: 2, subject: "инф и икт", teacher: "Бушуев ВО", room: "5" },
+    { pair: 3, subject: "инф и икт", teacher: "Бушуев ВО", room: "д/о" }
+  ];
+  assert.equal(JSON.stringify(actual), JSON.stringify(expected));
 });
 
 test("BPT Telegram timetable POST avoids cross-origin preflight", () => {
