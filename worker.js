@@ -1496,7 +1496,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/") || url.pathname === "/telegram/webhook") return handleApi(request, env);
-    // Serve the frontend and timetable APIs from one origin so preview deployments exercise the full Worker.\n    const assetResponse = await env.ASSETS.fetch(request);
+    // Serve the frontend and timetable APIs from one origin so preview deployments exercise the full Worker.
+    const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get("content-type") || "";
     if (contentType.includes("text/html")) {
       const headers = new Headers(assetResponse.headers);
