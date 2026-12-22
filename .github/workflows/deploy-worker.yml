@@ -88,7 +88,22 @@ jobs:
           if (route.status !== 401 && route.status !== 503) {
             throw new Error("BPT POST route returned an unexpected unauthenticated status: HTTP " + route.status + " " + JSON.stringify(routeBody));
           }
-          console.log("Worker API routing passed: health, BPT groups, trailing-slash aliases, CORS preflight, and authenticated POST route.");
+          const simplePost = await fetch(base + "/api/schedule", {
+            method: "POST",
+            headers: {
+              "Origin": "https://gcmkf6tszh-bit.github.io",
+              "content-type": "text/plain;charset=UTF-8"
+            },
+            body: JSON.stringify({
+              url: "https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij",
+              group: "TEST",
+              initData: ""
+            })
+          });
+          if (![401, 503].includes(simplePost.status) || simplePost.headers.get("access-control-allow-origin") !== "*") {
+            throw new Error("BPT simple Telegram POST failed: HTTP " + simplePost.status + " " + await simplePost.text());
+          }
+          console.log("Worker API routing passed: health, BPT groups, preflight compatibility, simple cross-origin POST, and authenticated POST route.");
           NODE
 
       - name: Smoke-test official TSPK timetable integration
@@ -209,6 +224,7 @@ jobs:
                 const candidate = await response.json();
                 const candidateFile = await fetch(base + "/file?date=" + dateText + "&campus=" + campus);
                 if (candidateFile.ok) { document = candidate; chosenDate = dateText; fileResponse = candidateFile; }
+                else if (offset === 0) throw new Error("PППК " + campus + " current-date file proxy failed for " + dateText + ": HTTP " + candidateFile.status + " URL " + candidate.url + " " + (await candidateFile.text()).slice(0,1000));
                 else if (candidateFile.status !== 404 && candidateFile.status !== 502) throw new Error("PППК " + campus + " file proxy failed: HTTP " + candidateFile.status + " " + await candidateFile.text());
               } else if (response.status !== 404) throw new Error("PППК " + campus + " document lookup failed: HTTP " + response.status + " " + await response.text());
             }
