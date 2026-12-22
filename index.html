@@ -1503,7 +1503,7 @@ function tspkParsePdf(pdf,group){
     const pair=tspkPairText(item.text);
     if(!pair)continue;
     const prior=pairByNumber.get(pair);
-    if(!prior||Math.abs(item.y-prior.y)<Math.abs(item.y-(prior.y||0)))pairByNumber.set(pair,{pair,y:item.y});
+    if(!prior)pairByNumber.set(pair,{pair,y:item.y});
    }
    const pairCenters=[...pairByNumber.values()].sort((a,b)=>b.y-a.y);
    const pairTimes=items
