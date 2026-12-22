@@ -3341,6 +3341,13 @@ body[data-theme="dark"][data-mood="bad"] .mood-choice.selected{
 @media(prefers-reduced-motion:reduce){
   body[data-mood] .mood-choice{transition:none!important}
 }
+/* Give adjacent interface windows real breathing room; borders should not touch. */
+body[data-mood] .card + .card,
+body[data-mood] [class*="-card"] + [class*="-card"],
+body[data-mood] [class*="-panel"] + [class*="-panel"]{
+  margin-top:12px!important;
+}
+
 </style>
 
 </body>
