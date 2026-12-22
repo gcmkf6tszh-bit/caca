@@ -36,3 +36,7 @@ jobs:
         run: node --check --input-type=module < worker.js
       - name: Run schedule parser regression tests
         run: node --test tests/*.test.mjs
+      - name: Install PDF.js for live official timetable validation
+        run: npm install --no-save --no-package-lock pdfjs-dist@3.11.174
+      - name: Test frontend parser against the live official TSPK PDF
+        run: node tests/tspk-pdf-live-smoke.mjs
