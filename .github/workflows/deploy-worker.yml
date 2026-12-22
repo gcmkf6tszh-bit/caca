@@ -58,7 +58,7 @@ jobs:
 
       - name: Smoke-test official TSPK timetable integration
         run: |
-          node <<'NODE'
+          node --input-type=module <<'NODE'
           const base = "https://cabot-ip.gcmkf6tszh.workers.dev/api/tspk/schedule";
           const date = new Date().toISOString().slice(0, 10);
           const groupsResponse = await fetch(base + "/groups?date=" + date);
