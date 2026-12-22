@@ -40,3 +40,141 @@ test("does not carry merged cells from one timetable table into another", () => 
   ]);
   assert.deepEqual(rows[1], ["Группа", "Ауд."]);
 });
+
+
+test("keeps multi-line subject names together in one cell", () => {
+  const rows = expandScheduleRows([
+    { tableId: 7, cells: [
+      { text: "№ занятия" },
+      { text: "Основы\nбезопасности\nжизнедеятельности" },
+      { text: "каб. 12" }
+    ] }
+  ]);
+  assert.deepEqual(rows[0], [
+    "№ занятия",
+    "Основы безопасности жизнедеятельности",
+    "каб. 12"
+  ]);
+});
+
+test("does not shift cells after an empty merged colspan cell", () => {
+  const rows = expandScheduleRows([
+    { tableId: 8, cells: [
+      { text: "Группа", colspan: 2 },
+      { text: "Аудитория" }
+    ] },
+    { tableId: 8, cells: [
+      { text: "МСР-26" },
+      { text: "Предмет" },
+      { text: "214" }
+    ] }
+  ]);
+  assert.deepEqual(rows[0], ["Группа", "", "Аудитория"]);
+  assert.deepEqual(rows[1], ["МСР-26", "Предмет", "214"]);
+});
+
+test("normalizes whitespace without joining neighboring subject columns", () => {
+  const rows = expandScheduleRows([
+    { tableId: 9, cells: [
+      { text: "  Русский\n   язык  " },
+      { text: "Литература" },
+      { text: "  305  " }
+    ] }
+  ]);
+  assert.deepEqual(rows[0], ["Русский язык", "Литература", "305"]);
+});
+
+test("resets rowspans when a table changes even after empty rows", () => {
+  const rows = expandScheduleRows([
+    { tableId: 10, cells: [{ text: "Понедельник", rowspan: 3 }, { text: "1" }] },
+    { tableId: 10, cells: [] },
+    { tableId: 11, cells: [{ text: "Вторник" }, { text: "2" }] }
+  ]);
+  assert.deepEqual(rows[2], ["Вторник", "2"]);
+});
+
+
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+function loadTspkPdfParser() {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const normalizeStart = html.indexOf("function tspkNormalize");
+  const normalizeEnd = html.indexOf("async function fetchTspkPdf", normalizeStart);
+  const parserStart = html.indexOf("function tspkTeacherName");
+  const parserEnd = html.indexOf("async function loadTspkSchedule", parserStart);
+  const timeStart = html.indexOf("function parseLessonTime");
+  const timeEnd = html.indexOf("function parsePppkLines", timeStart);
+  assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart, "TSPK group helpers must exist");
+  assert.ok(parserStart >= 0 && parserEnd > parserStart, "TSPK PDF parser must exist");
+  assert.ok(timeStart >= 0 && timeEnd > timeStart, "lesson time parser must exist");
+  const sandbox = { Map, Set, Math, Number, String, RegExp };
+  vm.runInNewContext(
+    html.slice(normalizeStart, normalizeEnd) +
+    html.slice(timeStart, timeEnd) +
+    html.slice(parserStart, parserEnd),
+    sandbox
+  );
+  return sandbox.tspkParsePdf;
+}
+
+function pdfItem(text, x, y, width = 90) {
+  return { str: text, width, transform: [1, 0, 0, 1, x, y] };
+}
+
+test("TSPK PDF parser keeps teacher and room attached to both lessons in a merged subject cell", async () => {
+  const parse = loadTspkPdfParser();
+  const items = [
+    pdfItem("508-ИН", 200, 780, 30),
+    pdfItem("1 урок", 20, 700), pdfItem("2 урок", 20, 650),
+    pdfItem("3 урок", 20, 600), pdfItem("4 урок", 20, 550),
+    pdfItem("5 урок", 20, 500), pdfItem("6 урок", 20, 450),
+    pdfItem("7 урок", 20, 400), pdfItem("8 урок", 20, 350),
+    pdfItem("08:00-08:45", 50, 700), pdfItem("08:55-09:40", 50, 650),
+    pdfItem("09:50-10:35", 50, 600), pdfItem("10:45-11:30", 50, 550),
+    pdfItem("11:40-12:25", 50, 500), pdfItem("12:35-13:20", 50, 450),
+    pdfItem("13:30-14:15", 50, 400), pdfItem("14:25-15:10", 50, 350),
+    pdfItem("МДК.01.02 Разработка мобильных приложений", 150, 675),
+    pdfItem("Гаврилюк И.А.", 150, 654),
+    pdfItem("206", 150, 652)
+  ];
+  const pdf = {
+    numPages: 1,
+    getPage: async () => ({ getTextContent: async () => ({ items }) })
+  };
+  const result = await parse(pdf, "508-ИН");
+  const first = result.lessons.find(item => item.pair === 1);
+  const second = result.lessons.find(item => item.pair === 2);
+  assert.ok(first && second, "both lesson rows should be present");
+  assert.equal(first.subject, second.subject);
+  assert.equal(first.teacher, "Гаврилюк И.А.");
+  assert.equal(second.teacher, "Гаврилюк И.А.");
+  assert.equal(first.room, "206");
+  assert.equal(second.room, "206");
+});
+
+test("TSPK PDF parser does not borrow teacher details across different subjects", async () => {
+  const parse = loadTspkPdfParser();
+  const items = [
+    pdfItem("508-ИН", 200, 780, 30),
+    pdfItem("1 урок", 20, 700), pdfItem("2 урок", 20, 650),
+    pdfItem("Математика", 150, 700), pdfItem("Гаврилюк И.А.", 150, 700),
+    pdfItem("Физика", 150, 650)
+  ];
+  const pdf = {
+    numPages: 1,
+    getPage: async () => ({ getTextContent: async () => ({ items }) })
+  };
+  const result = await parse(pdf, "508-ИН");
+  assert.equal(result.lessons.find(item => item.pair === 1)?.subject, "Математика");
+  assert.equal(result.lessons.find(item => item.pair === 2)?.subject, "Физика");
+  assert.equal(result.lessons.find(item => item.pair === 2)?.teacher, "");
+});
+
+
+test("timetable APIs use the current origin so branch previews test their own Worker", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /const TSPK_API_BASE=window\.location\.origin\+"\/api\/tspk\/schedule"/);
+  assert.match(html, /const PPPK_API_BASE=window\.location\.origin\+"\/api\/pppk\/schedule"/);
+  assert.doesNotMatch(html, /https:\/\/cabot-ip\.gcmkf6tszh\.workers\.dev\/api\/(?:tspk|pppk)\/schedule/);
+});

@@ -1185,7 +1185,7 @@ function renderScheduleGroupOptions(){
  if(scheduleGroups.includes(current))select.value=current;
 }
 function renderScheduleResult(data){
- const parseLessonTime=value=>{const match=String(value||"").match(/([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";};
+ const parseLessonTime=value=>{const match=String(value||"").match(/([01]?\d|2[0-3])[:.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[:.]([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";};
  const panel=$("schedule-results"),target=$("schedule-result-content"),picker=$("schedule-date-picker");
  const group=String(data.group||""),rows=Array.isArray(data.tableRows)?data.tableRows:[];
  const clean=value=>String(value||"").replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
@@ -1431,7 +1431,8 @@ document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEvent
  if(activeScheduleTab==="teachers"&&!allTeacherScheduleSections.length)loadAllTeachers();
 }));
 
-const TSPK_API_BASE="https://cabot-ip.gcmkf6tszh.workers.dev/api/tspk/schedule";
+// Keep Cloudflare preview builds aligned with the same-origin timetable UI and parser tests.
+const TSPK_API_BASE=window.location.origin+"/api/tspk/schedule";
 let tspkGroups=[],tspkPdf=null,tspkScheduleItems=[],tspkTeachers=[];
 let tspkGroupsLoaded=false,tspkBusy=false;
 function setTspkStatus(message){const el=$("tspk-status");if(el)el.textContent=message;}
@@ -1478,8 +1479,8 @@ function renderTspkGroupOptions(){
 function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$/u.test(String(value||"").trim());}
 function tspkPairText(value){const match=String(value||"").match(/^([1-8])\s*урок/i);return match?Number(match[1]):0;}
 function tspkParsePdf(pdf,group){
- const lessons=[],teachers=new Map(),groups=new Set();let globalPairCenters=[];
- const normalizeText=value=>String(value||"").replace(/\s+/g," ").trim();
+ const lessons=[],teachers=new Map(),groups=new Set();
+ const normalizeText=value=>String(value||"").replace(/[\u00ad\u200b\ufeff]/g,"").replace(/\s+/g," ").trim();
  const pages=pdf.numPages;
  return (async()=>{
   for(let pageNo=1;pageNo<=pages;pageNo++){
@@ -1489,40 +1490,106 @@ function tspkParsePdf(pdf,group){
     const x=Number(item.transform?.[4]||0),y=Number(item.transform?.[5]||0);
     items.push({text,x,y,width:Number(item.width)||0});
    }
-   const headerItems=items.filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text));
-   const headers=headerItems.map(item=>({...item,x:item.x+(Number(item.width)||0)/2})).sort((a,b)=>a.x-b.x);
+
+   // Group headers and lesson rows are page-local: never reuse coordinates
+   // from a previous PDF page, because page layouts can differ.
+   const rawHeaders=items
+    .filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text))
+    .map(item=>({...item,x:item.x+(Number(item.width)||0)/2}));
+   // Some PDFs contain stray group-like labels near the page footer. Build
+   // column boundaries only from the densest horizontal header row.
+   const headerAnchor=rawHeaders.map(item=>({
+    y:item.y,
+    count:rawHeaders.filter(other=>Math.abs(other.y-item.y)<=15).length
+   })).sort((a,b)=>b.count-a.count||b.y-a.y)[0];
+   const headers=rawHeaders
+    .filter(item=>!headerAnchor||Math.abs(item.y-headerAnchor.y)<=15)
+    .sort((a,b)=>a.x-b.x);
    for(const header of headers)groups.add(header.text);
-   if(!headers.length)continue;
+   const pairByNumber=new Map();
+   for(const item of items){
+    if(item.x>=165)continue;
+    const pair=tspkPairText(item.text);
+    if(!pair)continue;
+    const prior=pairByNumber.get(pair);
+    if(!prior)pairByNumber.set(pair,{pair,y:item.y});
+   }
+   const pairCenters=[...pairByNumber.values()].sort((a,b)=>b.y-a.y);
+   const pairTimes=items
+    .filter(item=>item.x<190&&parseLessonTime(item.text))
+    .map(item=>({time:parseLessonTime(item.text),y:item.y}));
+   if(!headers.length||!pairCenters.length)continue;
+
    const wanted=headers.find(item=>tspkGroupMatches(item.text,group));
-   const pairLabels=items.filter(item=>item.x<150&&tspkPairText(item.text)).map(item=>({pair:tspkPairText(item.text),y:item.y}));
-   const pairTimes=items.filter(item=>item.x<180&&parseLessonTime(item.text)).map(item=>({time:parseLessonTime(item.text),y:item.y}));
-   if(pairLabels.length)globalPairCenters=[...new Map(pairLabels.map(item=>[item.pair,item])).values()].sort((a,b)=>b.y-a.y);
-   const pairCenters=globalPairCenters;
    if(wanted){
     const index=headers.indexOf(wanted);
-    const left=index===0?Math.max(35,wanted.x-(headers[index+1]?.x-wanted.x||180)/2):(headers[index-1].x+wanted.x)/2;
+    const left=index===0?Math.max(30,wanted.x-(headers[index+1]?.x-wanted.x||180)/2):(headers[index-1].x+wanted.x)/2;
     const right=index===headers.length-1?wanted.x+(wanted.x-headers[index-1]?.x||180)/2:(wanted.x+headers[index+1].x)/2;
-    const buckets=new Map();
-    for(const item of items){
-     if(item.y>=wanted.y-28||item.x<left+2||item.x>right-2)continue;
-     if(!pairCenters.length)continue;
-     let nearest=pairCenters[0],distance=Math.abs(item.y-nearest.y);
-     for(const center of pairCenters){const d=Math.abs(item.y-center.y);if(d<distance){nearest=center;distance=d;}}
-     if(distance>75)continue;
-     if(!buckets.has(nearest.pair))buckets.set(nearest.pair,[]);
-     buckets.get(nearest.pair).push(item);
-    }
-    for(const [pair,parts] of buckets){
-     parts.sort((a,b)=>b.y-a.y||a.x-b.x);
-     const teacherItem=parts.find(item=>tspkTeacherName(item.text));
-     const roomItem=parts.find(item=>/^(?:\d{2,3}|с\.?з\.?)$/i.test(item.text));
-     const subjectParts=parts.filter(item=>item!==teacherItem&&item!==roomItem&&!/^\d+\s*урок/i.test(item.text)&&!/^\d{1,2}[.:]\d{2}/.test(item.text));
-     const unique=[];for(const part of subjectParts){if(!unique.some(x=>x.text===part.text))unique.push(part);}
-     const subject=unique.map(x=>x.text).join(" ").replace(/\s+/g," ").trim();
-     const pairCenter=pairCenters.find(center=>center.pair===pair);const time=pairCenter?pairTimes.sort((a,b)=>Math.abs(a.y-pairCenter.y)-Math.abs(b.y-pairCenter.y))[0]?.time||"":"";
-     if(subject||teacherItem||roomItem)lessons.push({pair,subject:subject||"Предмет не распознан",teacher:teacherItem?.text||"",room:roomItem?.text||"",time});
+    const columnItems=items.filter(item=>item.x>=left+2&&item.x<=right-2);
+    const subjectStartPattern=/^(?:[А-ЯЁ]{1,8}\.?\s*\d{1,3}(?:\.\d{1,3})*|[А-ЯЁ]{2,8}\s+\d{1,3})\b/iu;
+    const subjectStarts=columnItems
+     .filter(item=>subjectStartPattern.test(item.text))
+     .sort((a,b)=>b.y-a.y);
+    const nearestPairNumber=y=>pairCenters
+     .slice()
+     .sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0]?.pair||0;
+    const parseCellParts=parts=>{
+     const ordered=parts.slice().sort((a,b)=>b.y-a.y||a.x-b.x);
+     const teacherItems=ordered.filter(item=>tspkTeacherName(item.text));
+     const roomItems=ordered.filter(item=>/^(?:\d{2,4}[а-яё]?|с\.?\s*з\.?|спортзал|актовый зал)$/iu.test(item.text));
+     const excluded=item=>teacherItems.includes(item)||roomItems.includes(item)||
+      /^\d+\s*урок/i.test(item.text)||/^Практика:$/u.test(item.text)||parseLessonTime(item.text)||
+      /^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text);
+     const unique=[];
+     for(const part of ordered.filter(item=>!excluded(item))){
+      if(!unique.some(x=>x.text===part.text&&Math.abs(x.y-part.y)<2.5))unique.push(part);
+     }
+     return {
+      subject:unique.map(x=>x.text).join(" ").replace(/\s+/g," ").trim(),
+      teacher:[...new Set(teacherItems.map(x=>x.text))].join(", "),
+      room:[...new Set(roomItems.map(x=>x.text))].join(", ")
+     };
+    };
+
+    if(subjectStarts.length){
+     const blocks=subjectStarts.map((startItem,index)=>{
+      const nextStart=subjectStarts[index+1];
+      const parts=columnItems.filter(item=>
+       item.y<=startItem.y+2&&(!nextStart||item.y>nextStart.y+2)
+      );
+      return {startItem,nextStart,parts,startPair:nearestPairNumber(startItem.y)};
+     }).filter(block=>block.startPair);
+     for(let blockIndex=0;blockIndex<blocks.length;blockIndex++){
+      const block=blocks[blockIndex],next=blocks[blockIndex+1];
+      const endPair=next?Math.max(block.startPair,next.startPair-1):pairCenters.length;
+      const parsedCell=parseCellParts(block.parts);
+      if(!parsedCell.subject)continue;
+      for(let pair=block.startPair;pair<=endPair;pair++){
+       const center=pairCenters.find(item=>item.pair===pair);
+       if(!center)continue;
+       const nearestTime=pairTimes.slice().sort((a,b)=>Math.abs(a.y-center.y)-Math.abs(b.y-center.y))[0]?.time||"";
+       lessons.push({pair,subject:parsedCell.subject,teacher:parsedCell.teacher,room:parsedCell.room,time:nearestTime});
+      }
+     }
+    }else{
+     // Fallback for older TSPK layouts whose subject names have no coded prefix.
+     for(let i=0;i<pairCenters.length;i++){
+      const center=pairCenters[i];
+      const gapAbove=i===0?(pairCenters[i+1]?Math.abs(center.y-pairCenters[i+1].y):150):Math.abs(pairCenters[i-1].y-center.y);
+      const gapBelow=i===pairCenters.length-1?gapAbove:Math.abs(center.y-pairCenters[i+1].y);
+      const upper=center.y+(gapAbove/2)+12;
+      const lower=center.y-(gapBelow/2)-12;
+      const parts=columnItems.filter(item=>item.y<=upper&&item.y>=lower);
+      if(!parts.length)continue;
+      const parsedCell=parseCellParts(parts);
+      const nearestTime=pairTimes.slice().sort((a,b)=>Math.abs(a.y-center.y)-Math.abs(b.y-center.y))[0]?.time||"";
+      if(parsedCell.subject||parsedCell.teacher||parsedCell.room){
+       lessons.push({pair:center.pair,subject:parsedCell.subject||"Предмет не распознан",teacher:parsedCell.teacher,room:parsedCell.room,time:nearestTime});
+      }
+     }
     }
    }
+
    for(const item of items){
     if(tspkTeacherName(item.text)){
      const name=item.text.replace(/\s+/g," ").trim(),key=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\s+/g," ").trim();
@@ -1530,7 +1597,25 @@ function tspkParsePdf(pdf,group){
     }
    }
   }
-  return {lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru")),groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}))};
+  const uniqueLessons=new Map();
+  for(const item of lessons){
+   const key=[item.pair,item.subject,item.teacher,item.room,item.time].join("|");
+   if(!uniqueLessons.has(key))uniqueLessons.set(key,item);
+  }
+  const orderedLessons=[...uniqueLessons.values()].sort((a,b)=>a.pair-b.pair);
+  // A vertically merged subject cell can place its teacher or room label
+  // just outside one lesson's text band. Carry those details only when the
+  // adjacent rows have the exact same recognized subject, never across
+  // different subjects.
+  for(let i=0;i<orderedLessons.length-1;i++){
+   const current=orderedLessons[i],next=orderedLessons[i+1];
+   if(next.pair!==current.pair+1||!current.subject||current.subject==="Предмет не распознан"||current.subject!==next.subject)continue;
+   for(const field of ["teacher","room"]){
+    if(!current[field]&&next[field])current[field]=next[field];
+    else if(!next[field]&&current[field])next[field]=current[field];
+   }
+  }
+  return {lessons:orderedLessons,teachers:[...teachers.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru")),groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}))};
  })();
 }
 async function loadTspkSchedule(){
@@ -1544,7 +1629,9 @@ async function loadTspkSchedule(){
  try{
   const pdf=await fetchTspkPdf(date);
   const parsed=await tspkParsePdf(pdf,group);
+  const unrecognized=parsed.lessons.filter(item=>item.subject==="Предмет не распознан");
   if(!parsed.lessons.length)throw new Error("PDF получен, но не удалось надёжно распознать предметы выбранной группы. Проверь файл на официальном сайте.");
+  if(unrecognized.length)throw new Error("В PDF не удалось распознать предметы для "+unrecognized.length+" занятий. Неполное расписание скрыто, чтобы не показать неверные данные.");
   tspkScheduleItems=parsed.lessons;
   try{localStorage.setItem("cabot-tspk-selected-group",group);}catch{}
   $("tspk-result-title").textContent="ТСПК · "+group;
@@ -1588,7 +1675,7 @@ if($("tspk-date-picker"))$("tspk-date-picker").value=todayScheduleISO();
 if($("tspk-teachers-date"))$("tspk-teachers-date").value=todayScheduleISO();
 loadTspkGroups();
 
-const PPPK_API_BASE="https://cabot-ip.gcmkf6tszh.workers.dev/api/pppk/schedule";
+const PPPK_API_BASE=window.location.origin+"/api/pppk/schedule";
 let pppkGroups=[],pppkGroupsLoaded=false,pppkBusy=false,pppkTeachers=[];
 function pppkDateISO(){return $("pppk-date-picker")?.value||todayScheduleISO();}
 function setPppkStatus(message){const el=$("pppk-status");if(el)el.textContent=message;}
@@ -1649,9 +1736,9 @@ async function pppkDocumentLines(buffer,type){
  }
  return lines;
 }
-function parseLessonTime(value){const match=String(value||"").match(/([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";}
+function parseLessonTime(value){const match=String(value||"").match(/([01]?\d|2[0-3])[:.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[:.]([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";}
 function parsePppkLines(lines,selectedGroup=""){
- const parseLessonTime=value=>{const match=String(value||"").match(/([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";};
+ const parseLessonTime=value=>{const match=String(value||"").match(/([01]?\d|2[0-3])[:.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[:.]([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";};
  const groups=new Set(),lessons=[],teacherMap=new Map();let currentGroups=[];
  const groupPattern=/(?:\b\d{1,3}\s*[А-ЯЁ]{1,6}(?:\s+[А-ЯЁ]{1,6})?\s*-\s*\d\s*\d\b|[А-ЯЁ]{1,6}\s*-\s*\d\s*\d\b)/giu;
  const teacherPattern=/([А-ЯЁ][а-яё-]+)\s+((?:[А-ЯЁ]\.?\s*){1,2})(?=\s|$)/gu;

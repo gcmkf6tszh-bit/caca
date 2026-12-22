@@ -1,0 +1,78 @@
+name: Schedule parser tests
+
+on:
+  pull_request:
+    paths:
+      - "schedule-parser.mjs"
+      - "tests/**"
+      - "index.html"
+      - "worker.js"
+      - ".github/workflows/test-schedule.yml"
+  push:
+    branches:
+      - main
+      - "fix/**"
+    paths:
+      - "schedule-parser.mjs"
+      - "tests/**"
+      - "index.html"
+      - "worker.js"
+      - ".github/workflows/test-schedule.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker module syntax
+        run: node --check --input-type=module < worker.js
+      - name: Check inline browser JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(([, attrs, body]) => {
+              if (/\bsrc\s*=/.test(attrs) || !body.trim()) return false;
+              const type = (attrs.match(/\btype\s*=\s*["']?([^\s"'>]+)/i) || [])[1];
+              return !type || /^(text|application)\/(javascript|ecmascript|x-javascript)$/i.test(type);
+            });
+          if (!scripts.length) throw new Error("No inline JavaScript blocks found");
+          for (let i = 0; i < scripts.length; i++) new Function(scripts[i][2]);
+          console.log("Validated " + scripts.length + " inline JavaScript blocks.");
+          NODE
+      - name: Validate Wrangler configuration and static asset bundle
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc --dry-run
+      - name: Run schedule parser regression tests
+        run: node --test tests/*.test.mjs
+      - name: Start local Worker and test the live official TSPK PDF
+        run: |
+          npm install --no-save --no-package-lock pdfjs-dist@3.11.174 playwright
+          npx playwright install --with-deps chromium
+          npx --yes wrangler@4 dev --local --ip 127.0.0.1 --port 8787 > /tmp/cabot-wrangler.log 2>&1 &
+          WRANGLER_PID=$!
+          cleanup() { kill "$WRANGLER_PID" 2>/dev/null || true; }
+          trap cleanup EXIT
+          READY=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/ -o /tmp/cabot-index.html; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$READY" -ne 1 ]; then
+            cat /tmp/cabot-wrangler.log
+            exit 1
+          fi
+          grep -q 'id="tspk-group"' /tmp/cabot-index.html
+          TSPK_PREVIEW_URL=http://127.0.0.1:8787 node tests/tspk-pdf-live-smoke.mjs
+          TSPK_PREVIEW_URL=http://127.0.0.1:8787 node tests/tspk-browser-smoke.mjs

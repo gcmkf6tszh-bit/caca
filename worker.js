@@ -605,7 +605,30 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
       document = await discoverTspkDocumentUrl(route, "");
     } else throw error;
   }
-  return { documentUrl: document.url, documentLabel: document.label };
+
+  // Resolve the timetable document once and extract its text for every TSPK
+  // endpoint. Previously the groups endpoint received only the document URL,
+  // then attempted to parse a missing pdfText field and silently returned [].
+  const parsedUrl = new URL(document.url);
+  if (parsedUrl.protocol !== "https:" ||
+      parsedUrl.hostname.replace(/^www\./i, "").toLowerCase() !== "tspk-mo.ru") {
+    throw new Error("invalid_tspk_document_url");
+  }
+  let response;
+  try {
+    response = await fetch(parsedUrl.toString(), {
+      headers: { "accept": "application/pdf,application/octet-stream" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000)
+    });
+  } catch {
+    throw new Error("schedule_site_unavailable");
+  }
+  if (!response.ok) throw new Error("schedule_site_unavailable");
+  const bytes = await readResponseBytes(response, 5 * 1024 * 1024);
+  const pdfText = await extractPdfText(bytes);
+  if (!pdfText.trim()) throw new Error("pdf_text_unavailable");
+  return { documentUrl: document.url, documentLabel: document.label, pdfText };
 }
 function parseTspkGroups(pdfText) {
   const matches = String(pdfText || "").match(/(?:\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
@@ -851,7 +874,7 @@ async function handleApi(request, env) {
       const groups = parseTspkGroups(inspected.pdfText || "");
       const dateMatch = String(inspected.documentLabel || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.documentUrl || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.pdfText || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
       const latestDate = dateMatch ? [dateMatch[3].length===2 ? "20"+dateMatch[3] : dateMatch[3],dateMatch[2].padStart(2,"0"),dateMatch[1].padStart(2,"0")].join("-") : null;
-      return json({ ok: true, groups: [], latestDate, documentUrl: inspected.documentUrl, documentLabel: inspected.documentLabel, checkedAt: new Date().toISOString() });
+      return json({ ok: true, groups, latestDate, documentUrl: inspected.documentUrl, documentLabel: inspected.documentLabel, checkedAt: new Date().toISOString() });
     } catch (error) {
       const code = String(error?.message || "tspk_schedule_unavailable");
       const statuses = { tspk_schedule_date_not_published:404, tspk_no_weekend_schedule:422, schedule_site_unavailable:502, unsupported_page:422, pdf_text_unavailable:422, schedule_page_too_large:413 };
@@ -1473,6 +1496,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/") || url.pathname === "/telegram/webhook") return handleApi(request, env);
+    // Serve the frontend and timetable APIs from one origin so preview deployments exercise the full Worker.
     const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get("content-type") || "";
     if (contentType.includes("text/html")) {
