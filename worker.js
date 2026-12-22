@@ -602,7 +602,7 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
       documentUrl = await discoverTspkDocumentUrl(route, "");
     } else throw error;
   }
-  return await inspectSchedulePage(documentUrl, "", 0, new Set([route]), allowLatest ? "" : dateValue);
+  return { documentUrl };
 }
 function parseTspkGroups(pdfText) {
   const matches = String(pdfText || "").match(/(?:\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
@@ -798,7 +798,7 @@ async function handleApi(request, env) {
       const groups = parseTspkGroups(inspected.pdfText || "");
       const dateMatch = String(inspected.documentUrl || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.pdfText || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
       const latestDate = dateMatch ? [dateMatch[3].length===2 ? "20"+dateMatch[3] : dateMatch[3],dateMatch[2].padStart(2,"0"),dateMatch[1].padStart(2,"0")].join("-") : null;
-      return json({ ok: true, groups, latestDate, documentUrl: inspected.documentUrl || null, links: inspected.links || [], excerpt: inspected.excerpt || "", checkedAt: new Date().toISOString() });
+      return json({ ok: true, groups: [], latestDate, documentUrl: inspected.documentUrl, checkedAt: new Date().toISOString() });
     } catch (error) {
       const code = String(error?.message || "tspk_schedule_unavailable");
       const statuses = { tspk_schedule_date_not_published:404, tspk_no_weekend_schedule:422, schedule_site_unavailable:502, unsupported_page:422, pdf_text_unavailable:422, schedule_page_too_large:413 };
