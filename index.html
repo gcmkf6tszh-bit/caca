@@ -1856,7 +1856,7 @@ document.querySelectorAll("[data-pppk-tab]").forEach(button=>button.addEventList
  $("pppk-tab-schedule").hidden=tab!=="schedule";$("pppk-tab-teachers").hidden=tab!=="teachers";
  if(tab==="teachers"&&!pppkTeachers.length)loadPppkTeachers();
 }));
-$("pppk-campus")?.addEventListener("change",()=>{try{localStorage.setItem("cabot-pppk-selected-campus",$("pppk-campus").value);}catch{} $("pppk-group").value="";pppkGroupsLoaded=false;pppkGroups=[];$("pppk-results").style.display="none";loadPppkGroups(true);});
+$("pppk-campus")?.addEventListener("change",()=>{try{localStorage.setItem("cabot-pppk-selected-campus-v2",$("pppk-campus").value);}catch{} $("pppk-group").value="";pppkGroupsLoaded=false;pppkGroups=[];$("pppk-results").style.display="none";loadPppkGroups(true);});
 $("pppk-group")?.addEventListener("change",()=>{try{const campus=$("pppk-campus")?.value||"bel";localStorage.setItem("cabot-pppk-selected-"+campus,$("pppk-group").value);}catch{} $("pppk-results").style.display="none";});
 $("pppk-date-picker")?.addEventListener("change",()=>{pppkGroupsLoaded=false;loadPppkGroups(true);});
 $("pppk-load")?.addEventListener("click",loadPppkSchedule);
@@ -1864,7 +1864,7 @@ $("pppk-refresh")?.addEventListener("click",loadPppkSchedule);
 $("pppk-teachers-load")?.addEventListener("click",loadPppkTeachers);
 $("pppk-teachers-search")?.addEventListener("input",renderPppkTeachers);
 if($("pppk-date-picker"))$("pppk-date-picker").value=todayScheduleISO();
-try{const savedCampus=localStorage.getItem("cabot-pppk-selected-campus");if(savedCampus&&["bel","khab"].includes(savedCampus))$("pppk-campus").value=savedCampus;}catch{}
+try{const savedCampus=localStorage.getItem("cabot-pppk-selected-campus-v2");if(savedCampus&&["bel","khab"].includes(savedCampus))$("pppk-campus").value=savedCampus;}catch{}
 if($("pppk-teachers-date"))$("pppk-teachers-date").value=todayScheduleISO();
 
 function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
