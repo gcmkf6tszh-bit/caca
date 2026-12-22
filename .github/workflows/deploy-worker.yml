@@ -103,7 +103,25 @@ jobs:
           if (![401, 503].includes(simplePost.status) || simplePost.headers.get("access-control-allow-origin") !== "*") {
             throw new Error("BPT simple Telegram POST failed: HTTP " + simplePost.status + " " + await simplePost.text());
           }
-          console.log("Worker API routing passed: health, BPT groups, preflight compatibility, simple cross-origin POST, and authenticated POST route.");
+          const bptLookup = await fetch(base + "/api/schedule/lookup", {
+            method: "POST",
+            headers: {
+              "Origin": "https://gcmkf6tszh-bit.github.io",
+              "content-type": "text/plain;charset=UTF-8"
+            },
+            body: JSON.stringify({
+              url: "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij",
+              group: "ТРП-26.1",
+              date: "2026-12-22"
+            })
+          });
+          const bptData = await bptLookup.json().catch(() => ({}));
+          if (!bptLookup.ok || bptData.group !== "ТРП-26.1" || !Array.isArray(bptData.tableRows) || !bptData.tableRows.length) {
+            throw new Error("BPT public timetable lookup failed: HTTP " + bptLookup.status + " " + JSON.stringify(bptData).slice(0,2000));
+          }
+          if (bptLookup.headers.get("access-control-allow-origin") !== "*") throw new Error("BPT public timetable lookup omitted CORS response header.");
+          console.log("BPT live timetable lookup passed:", bptData.group, bptData.tableRows.length, "table rows.");
+          console.log("Worker API routing passed: health, BPT groups, simple cross-origin POST, and live public timetable lookup.");
           NODE
 
       - name: Smoke-test official TSPK timetable integration
