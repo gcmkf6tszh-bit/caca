@@ -3177,5 +3177,73 @@ body[data-mood-count="8"]::before{opacity:.76;animation:cabotMoodDrift 34s ease-
 }
 </style>
 
+
+<style id="cabot-mood-full-ui">
+/* One final mood layer for the whole interface. The daily reflection card stays monochrome. */
+body[data-mood]{
+  --ui-surface:var(--mood-panel,var(--panel));
+  --ui-raised:var(--mood-panel2,var(--panel2));
+  --ui-soft:var(--mood-soft,var(--panel2));
+  --ui-ink:var(--mood-ink,var(--text));
+  --ui-muted:var(--mood-muted,var(--muted));
+  --ui-border:var(--mood-line,var(--line));
+  --ui-accent:var(--mood-deep,var(--accent));
+}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  .card,[class*="-card"],[class*="-panel"],.profile-popover-card,.game-window,
+  .thread-reply,.reply-text,.list-row,.poll-result,.datebox,.stat,.chip,
+  .theme-switch,.schedule-launch-option,.schedule-launch-menu
+){
+  background-color:var(--ui-surface)!important;
+  border-color:var(--ui-border)!important;
+  color:var(--ui-ink);
+}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  button:not(.game-start):not(.game-close),[role="button"],select
+){
+  background-color:var(--ui-soft)!important;
+  border-color:var(--ui-border)!important;
+  color:var(--ui-ink)!important;
+}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  .primary-btn,.nav-btn.active,.logo,.owner-switch[aria-checked="true"],
+  .poll-result span,.theme-switch button.selected
+){
+  background-color:var(--ui-accent)!important;
+  border-color:var(--ui-accent)!important;
+  color:var(--mood-deep-ink,#fff)!important;
+}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  input,textarea,select
+){
+  background-color:var(--ui-surface)!important;
+  border-color:var(--ui-border)!important;
+  color:var(--ui-ink)!important;
+  caret-color:var(--ui-accent);
+}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  input,textarea,select
+)::placeholder{color:var(--ui-muted)!important;opacity:1}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  h1,h2,h3,h4,.brand-name,.post-title,.section-head h2,.field label,.member-name,
+  .profile-name,.settings-title,.modal-title
+){color:var(--ui-ink)!important}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  .brand-sub,.hint,.muted,.time,.notice,.post-copy,.member-meta,.empty,.swipe-hint,
+  .description,.secondary-text
+){color:var(--ui-muted)!important}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  .nav-btn,.eyebrow,.moment-kicker,.reply-label,.moment-mark,.stat-label
+){color:var(--ui-accent)}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  .thread,.reply-area,.list-row,.member-row,.section-divider
+){border-color:var(--ui-border)!important}
+body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(
+  button,a,input,textarea,select,.card,[class*="-card"],[class*="-panel"]
+){transition:background-color .45s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease}
+@media(prefers-reduced-motion:reduce){
+ body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) *{transition:none!important}
+}
+</style>
 </body>
 </html>
