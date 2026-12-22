@@ -206,7 +206,7 @@ jobs:
             const groups = document.type === "docx" ? docxGroups : new Set(text.match(groupPattern) || []);
             const teachers = document.type === "docx" ? docxTeachers : new Set(text.match(teacherPattern) || []);
             const pairs = document.type === "docx" ? docxPairs : (text.match(/\d+\s*(?:пара|урок)/giu) || []);
-            if (groups.size < 3) throw new Error("PППК " + campus + " document has too few recognized groups: " + [...groups].join(", "));
+            if (groups.size < 3) throw new Error("PППК " + campus + " document has too few recognized groups: " + [...groups].join(", ") + " Extracted text: " + text.slice(0,5000));
             if (!teachers.size) throw new Error("PППК " + campus + " document has no recognizable teacher names. Extracted text: " + text.slice(0,5000));
             if (!pairs.length) throw new Error("PППК " + campus + " document has no recognizable lesson pairs.");
             console.log("PППК smoke test passed:", campus, chosenDate, document.type, groups.size, "groups,", teachers.size, "teachers,", pairs.length, "pair labels,", bytes.byteLength, "bytes.");
