@@ -1432,7 +1432,8 @@ document.querySelectorAll("[data-schedule-tab]").forEach(button=>button.addEvent
 }));
 
 // Keep Cloudflare preview builds aligned with the same-origin timetable UI and parser tests.
-const TSPK_API_BASE=window.location.origin+"/api/tspk/schedule";
+const CABOT_API_ORIGIN=/\.workers\.dev$/i.test(window.location.hostname)?window.location.origin:"https://cabot-ip.gcmkf6tszh.workers.dev";
+const TSPK_API_BASE=CABOT_API_ORIGIN+"/api/tspk/schedule";
 let tspkGroups=[],tspkPdf=null,tspkScheduleItems=[],tspkTeachers=[];
 let tspkGroupsLoaded=false,tspkBusy=false;
 function setTspkStatus(message){const el=$("tspk-status");if(el)el.textContent=message;}
@@ -1675,7 +1676,7 @@ if($("tspk-date-picker"))$("tspk-date-picker").value=todayScheduleISO();
 if($("tspk-teachers-date"))$("tspk-teachers-date").value=todayScheduleISO();
 loadTspkGroups();
 
-const PPPK_API_BASE=window.location.origin+"/api/pppk/schedule";
+const PPPK_API_BASE=CABOT_API_ORIGIN+"/api/pppk/schedule";
 let pppkGroups=[],pppkGroupsLoaded=false,pppkBusy=false,pppkTeachers=[];
 function pppkDateISO(){return $("pppk-date-picker")?.value||todayScheduleISO();}
 function setPppkStatus(message){const el=$("pppk-status");if(el)el.textContent=message;}
