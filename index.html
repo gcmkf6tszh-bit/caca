@@ -2447,10 +2447,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   g.setTransform(scale,0,0,scale,0,0);
   const logicalWidth=pixelWidth/scale,logicalHeight=pixelHeight/scale;
   g.clearRect(0,0,logicalWidth,logicalHeight);
-  // Clear original-canvas overlap before painting the lower continuation.
-  g.clearRect(0,canvasTop,logicalWidth,canvasHeight);
-  // Match the extension background to the active scene.
+  // Paint the extension background, then restore transparency over the playable canvas.
+  // Otherwise this overlay hides the original ground and scene.
   g.fillStyle=caveMode?"#292d38":"#bfe3fa";g.fillRect(0,0,logicalWidth,logicalHeight);
+  g.clearRect(0,canvasTop,logicalWidth,canvasHeight);
   if(!caveMode){
    g.save();
    g.beginPath();g.rect(0,0,logicalWidth,canvasTop);g.clip();
