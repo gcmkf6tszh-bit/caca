@@ -58,21 +58,40 @@ jobs:
 
       - name: Smoke-test official TSPK timetable integration
         run: |
+          npm install --no-save --no-package-lock pdfjs-dist@3.11.174
           node --input-type=module <<'NODE'
+          import { createRequire } from "node:module";
+          const require = createRequire(import.meta.url);
+          const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
           const base = "https://cabot-ip.gcmkf6tszh.workers.dev/api/tspk/schedule";
           const date = new Date().toISOString().slice(0, 10);
           const groupsResponse = await fetch(base + "/groups?date=" + date);
           const groups = await groupsResponse.json();
-          if (!groupsResponse.ok) throw new Error("TSPK groups failed: " + JSON.stringify(groups));
-          if (!Array.isArray(groups.groups) || groups.groups.length < 5) throw new Error("TSPK group list is incomplete: " + JSON.stringify(groups));
-          if (typeof groups.latestDate !== "string" || groups.latestDate.length !== 10 || groups.latestDate[4] !== "-") throw new Error("TSPK latest PDF date was not detected: " + JSON.stringify(groups));
+          if (!groupsResponse.ok) throw new Error("TSPK timetable discovery failed: " + JSON.stringify(groups));
+          if (typeof groups.latestDate !== "string" || groups.latestDate.length !== 10 || groups.latestDate[4] !== "-") throw new Error("TSPK PDF date was not detected: " + JSON.stringify(groups));
           const pdfResponse = await fetch(base + "/pdf?date=" + groups.latestDate);
           if (!pdfResponse.ok) throw new Error("TSPK PDF proxy failed: HTTP " + pdfResponse.status + " " + await pdfResponse.text());
-          const type = pdfResponse.headers.get("content-type") || "";
-          const bytes = await pdfResponse.arrayBuffer();
-          if (!type.includes("application/pdf") || bytes.byteLength < 1000) throw new Error("TSPK PDF response is invalid.");
-          const teachersResponse = await fetch(base + "/teachers?date=" + groups.latestDate);
-          const teachers = await teachersResponse.json();
-          if (!teachersResponse.ok || !Array.isArray(teachers.teachers) || teachers.teachers.length < 1) throw new Error("TSPK teachers failed: " + JSON.stringify(teachers));
-          console.log("TSPK smoke test passed:", groups.groups.length, "groups,", teachers.teachers.length, "teachers,", bytes.byteLength, "PDF bytes.");
+          const bytes = new Uint8Array(await pdfResponse.arrayBuffer());
+          if (!(pdfResponse.headers.get("content-type") || "").includes("application/pdf") || bytes.byteLength < 1000) throw new Error("TSPK PDF response is invalid.");
+          const pdf = await pdfjs.getDocument({ data: bytes, disableWorker: true }).promise;
+          const foundGroups = new Set(), foundTeachers = new Set();
+          let pairLabels = 0, textItems = 0;
+          const groupPattern = /^(?:\\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\\d{2,3})$/iu;
+          const teacherPattern = /^[А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$/u;
+          for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+            const page = await pdf.getPage(pageNo);
+            const content = await page.getTextContent();
+            for (const item of content.items) {
+              const value = String(item.str || "").replace(/\\s+/g, " ").trim();
+              if (!value) continue;
+              textItems++;
+              if (groupPattern.test(value)) foundGroups.add(value);
+              if (teacherPattern.test(value)) foundTeachers.add(value);
+              if (/^[1-8]\\s*урок/i.test(value)) pairLabels++;
+            }
+          }
+          if (foundGroups.size < 5) throw new Error("PDF.js could not recognize enough TSPK group headers: " + [...foundGroups].join(", "));
+          if (foundTeachers.size < 1) throw new Error("PDF.js could not recognize teacher names in the TSPK PDF.");
+          if (pairLabels < 1 || textItems < 50) throw new Error("TSPK PDF text layout is incomplete: " + JSON.stringify({ pairLabels, textItems }));
+          console.log("TSPK smoke test passed:", foundGroups.size, "groups,", foundTeachers.size, "teachers,", pdf.numPages, "pages,", bytes.byteLength, "PDF bytes.");
           NODE
