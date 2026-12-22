@@ -39,6 +39,7 @@ input,textarea,select{font-size:16px!important}
 <meta name="theme-color" content="#f3f0e8">
 <title>cabot — пространство канала</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090b14;--panel:#121625;--panel2:#171d30;--line:rgba(255,255,255,.09);--muted:#929bb2;--text:#f4f6ff;--accent:#a88bff;--cyan:#83d8e8;--radius:22px}
@@ -54,6 +55,7 @@ textarea,input{width:100%;border:1px solid var(--line);background:#0b1020;color:
 .schedule-launch-option{min-width:78px;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border:1px solid rgba(196,177,255,.38);border-radius:8px 8px 13px 13px;background:var(--panel);color:var(--text);font:inherit;font-size:11px;font-weight:750;box-shadow:0 7px 17px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.65);opacity:0;transform:translateY(-13px) scale(.72,.9);transition:transform .42s cubic-bezier(.16,1.35,.35,1),opacity .2s ease}
 .schedule-launch-menu.open .schedule-launch-option{opacity:1;transform:translateY(0) scale(1)}
 .schedule-launch-menu.open .schedule-launch-option:nth-child(2){transition-delay:.055s}
+.schedule-launch-menu.open .schedule-launch-option:nth-child(3){transition-delay:.11s}
 .schedule-launch-number{width:17px;height:17px;display:grid;place-items:center;border-radius:6px;background:rgba(168,139,255,.16);color:#8d78ce;font-size:9px}
 @media(prefers-reduced-motion:reduce){.schedule-launch-menu,.schedule-launch-option{transition:none}}
 .bottom-nav{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:25;width:100%;margin:0 0 24px;padding:7px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.055));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.19);border-radius:23px;box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);display:flex;justify-content:center}.nav-inner{width:100%;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.nav-btn{border:0;background:transparent;color:#9aa3bb;padding:9px 2px 8px;border-radius:16px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav-btn .ico{font-size:18px;line-height:1.2}.nav-btn .nav-drawing{width:22px;height:22px;display:grid;place-items:center}.nav-btn .nav-drawing svg{width:22px;height:22px;display:block;overflow:visible}.nav-btn.active{color:#e5ddff;background:rgba(168,139,255,.2);box-shadow:inset 0 0 0 1px rgba(196,177,255,.18)}.nav-btn.active .ico{filter:drop-shadow(0 0 8px #a88bff88)}
@@ -602,6 +604,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="schedule-launch-menu" id="schedule-launch-menu" aria-hidden="true">
  <button type="button" class="schedule-launch-option" data-schedule-choice="bpt"><span class="schedule-launch-number">1</span><span>БПТ</span></button>
  <button type="button" class="schedule-launch-option" data-schedule-choice="tspk"><span class="schedule-launch-number">2</span><span>ТСПК</span></button>
+ <button type="button" class="schedule-launch-option" data-schedule-choice="pppk"><span class="schedule-launch-number">3</span><span>ПППК</span></button>
 </div>
 </nav>
 <main>
@@ -724,6 +727,33 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
  </div>
 </div>
 <div class="notice" style="text-align:center;margin-top:12px">Источник: <a href="https://www.tspk-mo.ru/student/timetable/3/2" target="_blank" rel="noopener" style="color:inherit">официальное расписание ТСПК</a>. Если файл на выбранную дату не опубликован, приложение сообщит об этом.</div>
+<div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
+</section>
+<section class="page" id="page-pppk" aria-label="ПППК">
+<div class="section-head"><div><h2>Расписание ПППК</h2><div class="hint">Пермский профессионально-педагогический колледж · официальный источник</div></div></div>
+<div class="question-tabs" id="pppk-subtabs" role="tablist" aria-label="Разделы ПППК" style="margin-top:12px">
+ <button class="question-tab active" type="button" data-pppk-tab="schedule" role="tab" aria-selected="true">Расписание</button>
+ <button class="question-tab" type="button" data-pppk-tab="teachers" role="tab" aria-selected="false">Преподы</button>
+</div>
+<div id="pppk-tab-schedule">
+ <div class="card" style="display:grid;gap:12px;margin-top:12px">
+  <div class="field"><label for="pppk-campus">Учебный корпус</label><select id="pppk-campus" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="bel">Белинского, 50</option><option value="khab">Хабаровская, 36</option></select></div>
+  <div class="field"><label for="pppk-group">Учебная группа</label><select id="pppk-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
+  <div class="field"><label for="pppk-date-picker">Дата занятий</label><input id="pppk-date-picker" type="date"></div>
+  <button class="primary-btn" id="pppk-load" type="button">Показать расписание</button><div class="notice" id="pppk-status">Получаем расписание из официального источника ПППК…</div>
+ </div>
+ <div class="card" id="pppk-results" style="margin-top:12px;display:none"><div class="post-title" id="pppk-result-title">Расписание ПППК</div><div id="pppk-source-date" class="notice" style="margin:5px 0 12px"></div><div id="pppk-schedule-content"></div><button class="soft-btn" id="pppk-refresh" type="button" style="margin-top:12px">Обновить из источника</button></div>
+</div>
+<div id="pppk-tab-teachers" hidden>
+ <div class="card" style="display:grid;gap:12px;margin-top:12px">
+  <div class="post-title">Преподаватели ПППК</div><div class="notice">Список преподавателей из расписания выбранного корпуса на указанную дату.</div>
+  <div class="field"><label for="pppk-teachers-campus">Учебный корпус</label><select id="pppk-teachers-campus" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="bel">Белинского, 50</option><option value="khab">Хабаровская, 36</option></select></div>
+  <div class="field"><label for="pppk-teachers-date">Дата занятий</label><input id="pppk-teachers-date" type="date"></div>
+  <button class="primary-btn" id="pppk-teachers-load" type="button">Показать преподавателей</button><div class="notice" id="pppk-teachers-status">Выбери дату, чтобы загрузить список.</div>
+  <div class="field"><label for="pppk-teachers-search">Поиск преподавателя или предмета</label><input id="pppk-teachers-search" type="search" placeholder="Фамилия или название предмета" autocomplete="off"></div><div id="pppk-teachers-content"></div>
+ </div>
+</div>
+<div class="notice" style="text-align:center;margin-top:12px">Источник: <a href="https://www.perm-ppk.ru/student/schedule_and_timetables_of_the_educational_process/schedule_of_extramural/" target="_blank" rel="noopener" style="color:inherit">официальное расписание ПППК</a>. Расписание публикуется отдельно для двух учебных корпусов.</div>
 <div class="how-it-works-link" style="text-align:center;padding:22px 0 8px"><button type="button" data-open-info="schedule" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-profile" data-profile-tab="profile">
@@ -1013,11 +1043,12 @@ function switchMomentTab(name){
 document.querySelectorAll("[data-moment-tab]").forEach(b=>b.addEventListener("click",()=>switchMomentTab(b.dataset.momentTab)));
 function switchPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"?"schedule":name)));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"||name==="pppk"?"schedule":name)));
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  if(name==="activity")switchMomentTab("moments");
  if(name==="schedule")loadScheduleGroups(true);
+ if(name==="pppk")loadPppkGroups(true);
  window.scrollTo({top:0,behavior:"smooth"})
 }
 const scheduleLaunchMenu=$("schedule-launch-menu");
@@ -1044,6 +1075,7 @@ document.querySelectorAll("[data-schedule-choice]").forEach(button=>button.addEv
  closeScheduleLaunchMenu();
  if(choice==="bpt")switchPage("schedule");
  else if(choice==="tspk")switchPage("tspk");
+ else if(choice==="pppk")switchPage("pppk");
 }));
 document.addEventListener("click",event=>{
  if(scheduleLaunchMenu?.classList.contains("open")&&!event.target.closest("#schedule-launch-menu")&&!event.target.closest('.nav-btn[data-page="schedule"]'))closeScheduleLaunchMenu();
