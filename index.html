@@ -1013,7 +1013,7 @@ function switchMomentTab(name){
 document.querySelectorAll("[data-moment-tab]").forEach(b=>b.addEventListener("click",()=>switchMomentTab(b.dataset.momentTab)));
 function switchPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"?"schedule":name)));
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  if(name==="activity")switchMomentTab("moments");
@@ -1401,7 +1401,7 @@ let tspkGroups=[],tspkPdf=null,tspkScheduleItems=[],tspkTeachers=[];
 let tspkGroupsLoaded=false,tspkBusy=false;
 function setTspkStatus(message){const el=$("tspk-status");if(el)el.textContent=message;}
 function tspkDateISO(){return $("tspk-date-picker")?.value||todayScheduleISO();}
-function tspkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\\s\\-—–]+/g,"");}
+function tspkNormalize(value){return String(value||"").toLocaleUpperCase("ru").replace(/[ABCEHIKMOPTXY]/g,ch=>({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch]||ch)).replace(/[.\s\-—–]+/g,"");}
 function tspkGroupMatches(a,b){return tspkNormalize(a)===tspkNormalize(b);}
 async function loadTspkGroups(force=false){
  const select=$("tspk-group");if(!select)return;
@@ -1430,11 +1430,11 @@ function renderTspkGroupOptions(){
  select.innerHTML='<option value="">Выбери группу</option>'+tspkGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(tspkGroups.includes(current))select.value=current;
 }
-function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\\s+[А-ЯЁ][а-яё-]+)?\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.?$/u.test(String(value||"").trim());}
-function tspkPairText(value){const match=String(value||"").match(/^([1-8])\\s*урок/i);return match?Number(match[1]):0;}
+function tspkTeacherName(value){return /^[А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?$/u.test(String(value||"").trim());}
+function tspkPairText(value){const match=String(value||"").match(/^([1-8])\s*урок/i);return match?Number(match[1]):0;}
 function tspkParsePdf(pdf,group){
  const lessons=[],teachers=new Map(),dateText="";
- const normalizeText=value=>String(value||"").replace(/\\s+/g," ").trim();
+ const normalizeText=value=>String(value||"").replace(/\s+/g," ").trim();
  const pages=pdf.numPages;
  return (async()=>{
   for(let pageNo=1;pageNo<=pages;pageNo++){
@@ -1444,7 +1444,7 @@ function tspkParsePdf(pdf,group){
     const x=Number(item.transform?.[4]||0),y=Number(item.transform?.[5]||0);
     items.push({text,x,y});
    }
-   const headerItems=items.filter(item=>/^(?:\\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\\d{2,3})$/iu.test(item.text));
+   const headerItems=items.filter(item=>/^(?:\d{3}-[А-ЯЁ]{1,5}|[А-ЯЁ]{1,5}-\d{2,3})$/iu.test(item.text));
    const headers=headerItems.sort((a,b)=>a.x-b.x);
    if(!headers.length)continue;
    const wanted=headers.find(item=>tspkGroupMatches(item.text,group));
@@ -1467,16 +1467,16 @@ function tspkParsePdf(pdf,group){
     for(const [pair,parts] of buckets){
      parts.sort((a,b)=>b.y-a.y||a.x-b.x);
      const teacherItem=parts.find(item=>tspkTeacherName(item.text));
-     const roomItem=parts.find(item=>/^(?:\\d{2,3}|с\\.?з\\.?)$/i.test(item.text));
-     const subjectParts=parts.filter(item=>item!==teacherItem&&item!==roomItem&&!/^\\d+\\s*урок/i.test(item.text)&&!/^\\d{1,2}[.:]\\d{2}/.test(item.text));
+     const roomItem=parts.find(item=>/^(?:\d{2,3}|с\.?з\.?)$/i.test(item.text));
+     const subjectParts=parts.filter(item=>item!==teacherItem&&item!==roomItem&&!/^\d+\s*урок/i.test(item.text)&&!/^\d{1,2}[.:]\d{2}/.test(item.text));
      const unique=[];for(const part of subjectParts){if(!unique.some(x=>x.text===part.text))unique.push(part);}
-     const subject=unique.map(x=>x.text).join(" ").replace(/\\s+/g," ").trim();
+     const subject=unique.map(x=>x.text).join(" ").replace(/\s+/g," ").trim();
      if(subject||teacherItem||roomItem)lessons.push({pair,subject:subject||"Предмет не распознан",teacher:teacherItem?.text||"",room:roomItem?.text||""});
     }
    }
    for(const item of items){
     if(tspkTeacherName(item.text)){
-     const name=item.text.replace(/\\s+/g," ").trim(),key=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\\s+/g," ").trim();
+     const name=item.text.replace(/\s+/g," ").trim(),key=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\s+/g," ").trim();
      const entry=teachers.get(key)||{name,count:0};entry.count++;teachers.set(key,entry);
     }
    }
