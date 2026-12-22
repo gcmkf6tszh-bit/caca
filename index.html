@@ -1184,6 +1184,7 @@ function renderScheduleGroupOptions(){
  select.innerHTML='<option value="">Выбери группу</option>'+scheduleGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(scheduleGroups.includes(current))select.value=current;
 }
+function parseLessonTime(value){const match=String(value||"").match(/([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)/);return match?match[1].padStart(2,"0")+":"+match[2]+"–"+match[3].padStart(2,"0")+":"+match[4]:"";}
 function renderScheduleResult(data){
  const panel=$("schedule-results"),target=$("schedule-result-content"),picker=$("schedule-date-picker");
  const group=String(data.group||""),rows=Array.isArray(data.tableRows)?data.tableRows:[];
@@ -1206,6 +1207,7 @@ function renderScheduleResult(data){
    if(dateKey){dayLabel=dateKey;datedRows++;}
    const pair=cells[1]||"";
    if(!/^[1-7]$/.test(pair))continue;
+   const time=parseLessonTime(cells[0])||parseLessonTime(cells.join(" "));
    pairRows++;
    const rawSubject=cells[groupCol]||"",room=cells[groupCol+1]||"";
    if(!rawSubject||/^\d{1,2}[-:.]\d{2}$/.test(rawSubject)||/санитарная\s+обработка/i.test(rawSubject))continue;
@@ -1216,7 +1218,7 @@ function renderScheduleResult(data){
    const subject=teacherMatch?rawSubject.slice(0,teacherMatch.index).trim():rawSubject;
    let day=days[days.length-1];
    if(!day||day.label!==dayLabel){day={label:dayLabel||"Дата не указана",key:scheduleDateKey(dayLabel),items:[]};days.push(day);}
-   day.items.push({pair,subject,teacher,room});
+   day.items.push({pair,subject,teacher,room,time});
   }
  }
  scheduleDays=days.filter(day=>day.items.length).sort((a,b)=>a.key.localeCompare(b.key));
@@ -1308,10 +1310,10 @@ function renderScheduleTeachers(){
  const day=scheduleDays.find(item=>item.key===selectedScheduleDay);
  if(!day){caption.textContent="Преподаватели этой группы на выбранную дату.";host.innerHTML='<div class="empty">Нет загруженных занятий на выбранную дату.</div>';return;}
  const teachers=new Map();
- for(const item of day.items){const name=String(item.teacher||"").replace(/\s+/g," ").trim();if(!name)continue;const pair=Number(item.pair);if(!Number.isInteger(pair))continue;if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair});const entry=teachers.get(name);entry.pairs.add(pair);entry.start=Math.min(entry.start,pair);entry.end=Math.max(entry.end,pair);}
+ for(const item of day.items){const name=String(item.teacher||"").replace(/\s+/g," ").trim();if(!name)continue;const pair=Number(item.pair);if(!Number.isInteger(pair))continue;if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),start:pair,end:pair,startTime:item.time||"",endTime:item.time||""});const entry=teachers.get(name);entry.pairs.add(pair);if(pair<entry.start){entry.start=pair;entry.startTime=item.time||"";}if(pair>entry.end){entry.end=pair;entry.endTime=item.time||"";}}
  const entries=[...teachers.values()].sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name,"ru"));
  caption.textContent="Только выбранная группа · "+formatScheduleDate(day.key)+".";
- host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.pairs.size+' пар · начало — '+item.start+' пара · конец — '+item.end+' пара</div></article>').join("")+'</div>':'<div class="empty">Не удалось распознать преподавателей этой группы.</div>';
+ host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">'+escapeHtml(item.name)+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">'+item.pairs.size+' пар · начало — '+item.start+' пара'+(item.startTime?' ('+escapeHtml(item.startTime)+')':'')+' · конец — '+item.end+' пара'+(item.endTime?' ('+escapeHtml(item.endTime)+')':'')</div></article>').join("")+'</div>':'<div class="empty">Не удалось распознать преподавателей этой группы.</div>';
 }
 function renderScheduleDayContent(){
  const target=$("schedule-result-content");
@@ -1333,7 +1335,7 @@ function renderScheduleDayContent(){
   
   return;
  }
- target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
+ target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+(item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:650">('+escapeHtml(item.time)+')</span>':'')+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
  
 }
 async function fetchScheduleWithRetry(url,options={},maxAttempts=3){
@@ -1493,6 +1495,7 @@ function tspkParsePdf(pdf,group){
    if(!headers.length)continue;
    const wanted=headers.find(item=>tspkGroupMatches(item.text,group));
    const pairLabels=items.filter(item=>item.x<150&&tspkPairText(item.text)).map(item=>({pair:tspkPairText(item.text),y:item.y}));
+   const pairTimes=items.filter(item=>item.x<180&&parseLessonTime(item.text)).map(item=>({time:parseLessonTime(item.text),y:item.y}));
    if(pairLabels.length)globalPairCenters=[...new Map(pairLabels.map(item=>[item.pair,item])).values()].sort((a,b)=>b.y-a.y);
    const pairCenters=globalPairCenters;
    if(wanted){
@@ -1516,7 +1519,8 @@ function tspkParsePdf(pdf,group){
      const subjectParts=parts.filter(item=>item!==teacherItem&&item!==roomItem&&!/^\d+\s*урок/i.test(item.text)&&!/^\d{1,2}[.:]\d{2}/.test(item.text));
      const unique=[];for(const part of subjectParts){if(!unique.some(x=>x.text===part.text))unique.push(part);}
      const subject=unique.map(x=>x.text).join(" ").replace(/\s+/g," ").trim();
-     if(subject||teacherItem||roomItem)lessons.push({pair,subject:subject||"Предмет не распознан",teacher:teacherItem?.text||"",room:roomItem?.text||""});
+     const pairCenter=pairCenters.find(center=>center.pair===pair);const time=pairCenter?pairTimes.sort((a,b)=>Math.abs(a.y-pairCenter.y)-Math.abs(b.y-pairCenter.y))[0]?.time||"":"";
+     if(subject||teacherItem||roomItem)lessons.push({pair,subject:subject||"Предмет не распознан",teacher:teacherItem?.text||"",room:roomItem?.text||"",time});
     }
    }
    for(const item of items){
@@ -1545,7 +1549,7 @@ async function loadTspkSchedule(){
   try{localStorage.setItem("cabot-tspk-selected-group",group);}catch{}
   $("tspk-result-title").textContent="ТСПК · "+group;
   $("tspk-source-date").textContent="Источник: официальный PDF ТСПК · "+formatScheduleDate(date)+".";
-  $("tspk-schedule-content").innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(date))+'</div><div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
+  $("tspk-schedule-content").innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(date))+'</div><div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+(item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:650">('+escapeHtml(item.time)+')</span>':'')+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
   $("tspk-results").style.display="block";setTspkStatus("Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
  }catch(error){setTspkStatus("Не удалось показать подтверждённое расписание: "+(error.message||"ошибка обработки"));}
  finally{tspkBusy=false;buttons.forEach(x=>x.disabled=false);controls.forEach(x=>x.disabled=false);}
@@ -1655,10 +1659,10 @@ function parsePppkLines(lines,selectedGroup=""){
   const entry=teacherMap.get(key)||{name:clean,count:0,subjects:new Set()};
   entry.count+=count;if(subject&&subject!=="Предмет не указан")entry.subjects.add(subject);teacherMap.set(key,entry);
  };
- const addLessons=(names,pairs,subject,teacher,room)=>{
+ const addLessons=(names,pairs,subject,teacher,room,time="")=>{
   for(const name of names){
    if(selectedGroup&&!pppkGroupMatches(name,selectedGroup))continue;
-   for(const pair of [...new Set(pairs)])lessons.push({group:name,pair,subject:subject||"Предмет не указан",teacher:teacher||"",room:room||""});
+   for(const pair of [...new Set(pairs)])lessons.push({group:name,pair,subject:subject||"Предмет не указан",teacher:teacher||"",room:room||"",time});
   }
   if(teacher)addTeacher(teacher,[...new Set(pairs)].length,subject);
  };
@@ -1671,8 +1675,8 @@ function parsePppkLines(lines,selectedGroup=""){
     if(found.length){currentGroups=[...new Set(found)];currentGroups.forEach(value=>groups.add(value));}
     const pairNumbers=(cells[1].match(/\d+/g)||[]).map(Number).filter(value=>value>0&&value<=12);
     if(pairNumbers.length&&currentGroups.length){
-     const subject=cells[3]||"Предмет не указан",teacher=cells[4]||"",room=cells[5]||"";
-     addLessons(currentGroups,pairNumbers,subject,teacher,room);
+     const subject=cells[3]||"Предмет не указан",teacher=cells[4]||"",room=cells[5]||"",time=parseLessonTime(cells.join(" "));
+     addLessons(currentGroups,pairNumbers,subject,teacher,room,time);
     }
     continue;
    }
@@ -1693,7 +1697,7 @@ function parsePppkLines(lines,selectedGroup=""){
    room=line.slice(teacherMatch.index+teacherMatch[0].length).replace(/^[\s,;]+/,"").trim();
   }
   subject=subject.replace(/^[\s:–—-]+/,"").replace(/[\s|]+$/,"").trim();
-  addLessons(currentGroups,pairNumbers,subject,teacher,room);
+  addLessons(currentGroups,pairNumbers,subject,teacher,room,parseLessonTime(line));
  }
  const teachers=[...teacherMap.values()].map(item=>({...item,subjects:[...item.subjects].sort((a,b)=>a.localeCompare(b,"ru"))})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
  return {groups:[...groups].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true})),lessons:lessons.sort((a,b)=>a.pair-b.pair),teachers};
@@ -1734,7 +1738,7 @@ async function loadPppkSchedule(){
   try{localStorage.setItem("cabot-pppk-selected-"+campus,group);}catch{}
   $("pppk-result-title").textContent="ПППК · "+group;
   $("pppk-source-date").textContent="Источник: официальный документ ПППК · "+formatScheduleDate(date)+" · "+(campus==="bel"?"Белинского, 50":"Хабаровская, 36")+".";
-  $("pppk-schedule-content").innerHTML='<div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">'+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
+  $("pppk-schedule-content").innerHTML='<div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+(item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:650">('+escapeHtml(item.time)+')</span>':'')+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">'+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
   $("pppk-results").style.display="block";setPppkStatus("Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
  }catch(error){setPppkStatus("Не удалось показать подтверждённое расписание: "+(error.message||"ошибка обработки"));}
  finally{pppkBusy=false;buttons.forEach(button=>button.disabled=false);controls.forEach(control=>control.disabled=false);}
