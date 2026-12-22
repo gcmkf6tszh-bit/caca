@@ -1025,7 +1025,12 @@ async function handleApi(request, env) {
   }
   const dbError = await requireDb(env);
   if (dbError) return dbError;
-  const auth = await authenticate(request.headers.get("x-telegram-init-data"), env);
+  // Telegram Mini Apps may block cross-origin preflight requests in embedded WebViews.
+  // Read the signed initData from a cloned JSON body as a fallback to the legacy header.
+  const scheduleAuthBody = path === "/api/schedule" && request.method === "POST"
+    ? await request.clone().json().catch(() => null)
+    : null;
+  const auth = await authenticate(request.headers.get("x-telegram-init-data") || scheduleAuthBody?.initData, env);
   if (auth.response) return auth.response;
   const user = auth.user;
   const uid = String(user.id);
