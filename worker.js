@@ -762,8 +762,7 @@ async function handleApi(request, env) {
         inspected = await inspectTspkForDate(fallback.toISOString().slice(0,10), true);
       }
       const groups = parseTspkGroups(inspected.pdfText || "");
-      if (!groups.length) return json({ error: "tspk_groups_not_found", preview: String(inspected.pdfText || "").slice(0, 2200), documentUrl: inspected.documentUrl || null }, 422);
-      const dateMatch = String(inspected.pdfText || "").match(/(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})/);
+      const dateMatch = String(inspected.documentUrl || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/) || String(inspected.pdfText || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
       const latestDate = dateMatch ? [dateMatch[3].length===2 ? "20"+dateMatch[3] : dateMatch[3],dateMatch[2].padStart(2,"0"),dateMatch[1].padStart(2,"0")].join("-") : null;
       return json({ ok: true, groups, latestDate, documentUrl: inspected.documentUrl || null, checkedAt: new Date().toISOString() });
     } catch (error) {
