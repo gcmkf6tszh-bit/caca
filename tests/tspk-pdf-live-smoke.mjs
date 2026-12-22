@@ -5,21 +5,44 @@ import vm from "node:vm";
 
 const require = createRequire(import.meta.url);
 const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
-const timetableUrl = "https://tspk-mo.ru/student/timetable/3/2";
-const pageResponse = await fetch(timetableUrl, { signal: AbortSignal.timeout(20000) });
-assert.ok(pageResponse.ok, `Official TSPK timetable page returned HTTP ${pageResponse.status}`);
-const pageHtml = await pageResponse.text();
-const hrefs = [...pageHtml.matchAll(/href=["']([^"']+\.pdf(?:\?[^"']*)?)["']/giu)].map(match => match[1]);
-assert.ok(hrefs.length, "Official TSPK Tuesday timetable page did not link a PDF");
-const pdfUrl = new URL(hrefs[0].replace(/&amp;/g, "&"), timetableUrl);
-assert.equal(pdfUrl.protocol, "https:", "Official timetable PDF must use HTTPS");
-assert.equal(pdfUrl.hostname, "tspk-mo.ru", "Timetable PDF must come from the official TSPK host");
-
-const pdfResponse = await fetch(pdfUrl, { signal: AbortSignal.timeout(30000) });
-assert.ok(pdfResponse.ok, `Official TSPK PDF returned HTTP ${pdfResponse.status}`);
+let pdfUrl;
+let pdfResponse;
+let sourceLabel = "official timetable page";
+const previewBase = process.env.TSPK_PREVIEW_URL;
+if (previewBase) {
+  const previewUrl = new URL(previewBase);
+  assert.equal(previewUrl.protocol, "https:", "Cloudflare preview must use HTTPS");
+  assert.ok(previewUrl.hostname.endsWith(".workers.dev"), "Unexpected Cloudflare preview host");
+  const siteResponse = await fetch(previewUrl, { signal: AbortSignal.timeout(20000) });
+  assert.ok(siteResponse.ok, \`Cloudflare preview site returned HTTP \${siteResponse.status}\`);
+  const siteHtml = await siteResponse.text();
+  assert.ok(siteHtml.includes('id="tspk-group"'), "Preview did not serve the timetable page");
+  const groupsUrl = new URL("/api/tspk/schedule/groups?date=2026-12-22", previewUrl);
+  const groupsResponse = await fetch(groupsUrl, { signal: AbortSignal.timeout(30000) });
+  assert.ok(groupsResponse.ok, \`Preview TSPK groups API returned HTTP \${groupsResponse.status}: \${await groupsResponse.text()}\`);
+  const groupData = await groupsResponse.json();
+  assert.ok(Array.isArray(groupData.groups) && groupData.groups.some(group => /508[-‐‑–—]?ИН/iu.test(group)),
+    \`Preview API did not return group 508-ИН: \${JSON.stringify(groupData)}\`);
+  assert.match(groupData.latestDate || "", /^\d{4}-\d{2}-\d{2}$/,
+    \`Preview API did not detect the official PDF date: \${JSON.stringify(groupData)}\`);
+  pdfUrl = new URL("/api/tspk/schedule/pdf?date=" + encodeURIComponent(groupData.latestDate), previewUrl);
+  sourceLabel = "Cloudflare PR preview Worker";
+} else {
+  const timetableUrl = "https://tspk-mo.ru/student/timetable/3/2";
+  const pageResponse = await fetch(timetableUrl, { signal: AbortSignal.timeout(20000) });
+  assert.ok(pageResponse.ok, \`Official TSPK timetable page returned HTTP \${pageResponse.status}\`);
+  const pageHtml = await pageResponse.text();
+  const hrefs = [...pageHtml.matchAll(/href=["']([^"']+\.pdf(?:\?[^"']*)?)["']/giu)].map(match => match[1]);
+  assert.ok(hrefs.length, "Official TSPK Tuesday timetable page did not link a PDF");
+  pdfUrl = new URL(hrefs[0].replace(/&amp;/g, "&"), timetableUrl);
+  assert.equal(pdfUrl.protocol, "https:", "Official timetable PDF must use HTTPS");
+  assert.equal(pdfUrl.hostname, "tspk-mo.ru", "Timetable PDF must come from the official TSPK host");
+}
+pdfResponse = await fetch(pdfUrl, { signal: AbortSignal.timeout(30000) });
+assert.ok(pdfResponse.ok, \`\${sourceLabel} PDF returned HTTP \${pdfResponse.status}\`);
 const bytes = new Uint8Array(await pdfResponse.arrayBuffer());
 assert.ok(bytes.length > 1000, "Official TSPK PDF is unexpectedly small");
-assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-", "Official timetable response is not a PDF");
+assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-", "Timetable response is not a PDF");
 
 const source = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const normalizeStart = source.indexOf("function tspkNormalize");
