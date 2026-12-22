@@ -605,7 +605,30 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
       document = await discoverTspkDocumentUrl(route, "");
     } else throw error;
   }
-  return { documentUrl: document.url, documentLabel: document.label };
+
+  // Resolve the timetable document once and extract its text for every TSPK
+  // endpoint. Previously the groups endpoint received only the document URL,
+  // then attempted to parse a missing pdfText field and silently returned [].
+  const parsedUrl = new URL(document.url);
+  if (parsedUrl.protocol !== "https:" ||
+      parsedUrl.hostname.replace(/^www\\./i, "").toLowerCase() !== "tspk-mo.ru") {
+    throw new Error("invalid_tspk_document_url");
+  }
+  let response;
+  try {
+    response = await fetch(parsedUrl.toString(), {
+      headers: { "accept": "application/pdf,application/octet-stream" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000)
+    });
+  } catch {
+    throw new Error("schedule_site_unavailable");
+  }
+  if (!response.ok) throw new Error("schedule_site_unavailable");
+  const bytes = await readResponseBytes(response, 5 * 1024 * 1024);
+  const pdfText = await extractPdfText(bytes);
+  if (!pdfText.trim()) throw new Error("pdf_text_unavailable");
+  return { documentUrl: document.url, documentLabel: document.label, pdfText };
 }
 function parseTspkGroups(pdfText) {
   const matches = String(pdfText || "").match(/(?:\d{3}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
