@@ -1376,7 +1376,7 @@ async function requestSchedule(){
  controls.forEach(control=>control.disabled=true);
  setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date,initData:telegramInitData})});
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
