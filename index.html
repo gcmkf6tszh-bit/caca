@@ -58,7 +58,7 @@ textarea,input{width:100%;border:1px solid var(--line);background:#0b1020;color:
 .schedule-launch-menu.open .schedule-launch-option:nth-child(3){transition-delay:.11s}
 .schedule-launch-number{width:17px;height:17px;display:grid;place-items:center;border-radius:6px;background:rgba(168,139,255,.16);color:#8d78ce;font-size:9px}
 @media(prefers-reduced-motion:reduce){.schedule-launch-menu,.schedule-launch-option{transition:none}}
-.bottom-nav{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:25;width:100%;margin:0 0 24px;padding:7px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.055));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.19);border-radius:23px;box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);display:flex;justify-content:center}.nav-inner{width:100%;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.nav-btn{border:0;background:transparent;color:#9aa3bb;padding:9px 2px 8px;border-radius:16px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav-btn .ico{font-size:18px;line-height:1.2}.nav-btn .nav-drawing{width:22px;height:22px;display:grid;place-items:center}.nav-btn .nav-drawing svg{width:22px;height:22px;display:block;overflow:visible}.nav-btn.active{color:#e5ddff;background:rgba(168,139,255,.2);box-shadow:inset 0 0 0 1px rgba(196,177,255,.18)}.nav-btn.active .ico{filter:drop-shadow(0 0 8px #a88bff88)}
+.bottom-nav{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:25;width:100%;margin:0 0 24px;padding:7px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.055));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.19);border-radius:23px;box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);display:flex;justify-content:center}.nav-inner{width:100%;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.nav-btn{border:0;background:transparent;color:#9aa3bb;padding:9px 2px 8px;border-radius:16px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav-btn .ico{font-size:18px;line-height:1.2}.nav-btn .nav-drawing{width:22px;height:22px;display:grid;place-items:center}.nav-btn .nav-drawing svg{width:22px;height:22px;display:block;overflow:visible}.nav-btn.active{color:#e5ddff;background:rgba(168,139,255,.2);box-shadow:inset 0 0 0 1px rgba(196,177,255,.18)}.nav-btn.active .ico{filter:drop-shadow(0 0 8px #a88bff88)}
 .question-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 auto 10px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#ffffff0a;max-width:320px}
 .question-tab{min-height:31px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:10px;font-weight:650;padding:4px 8px}
 .question-tab.active{background:rgba(168,139,255,.2);color:var(--text);box-shadow:inset 0 0 0 1px rgba(196,177,255,.18)}
@@ -597,7 +597,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 <button class="nav-btn" data-page="questions"><span class="nav-drawing anon-mask" aria-hidden="true"></span>Анон</button>
 <button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">★</span>Момент</button>
-<button class="nav-btn" data-page="schedule"><span class="ico" aria-hidden="true">▦</span>Расписание</button>
 <button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
 
 </div>
@@ -645,7 +644,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <button class="mood-choice" data-mood="inspired"><span>✨</span><b>Вдохновлённое</b></button>
 <button class="mood-choice" data-mood="energetic"><span>⚡</span><b>Энергичное</b></button>
 <button class="mood-choice" data-mood="dreamy"><span>🌙</span><b>Мечтательное</b></button>
-</div><div class="theme-switch-card"><div class="theme-switch-question">Как прошёл твой день?</div><div class="theme-switch" id="theme-switch" role="group" aria-label="Как прошёл твой день?"><button type="button" data-theme-choice="light">☀️ Отлично</button><button type="button" data-theme-choice="dark">🌑 Так себе</button></div></div><p class="notice">Пока настроение сохраняется только на этом устройстве и не показывается другим участникам.</p>
+</div><div class="theme-switch-card"><div class="theme-switch-question">Как прошёл твой день?</div><div class="theme-switch" id="theme-switch" role="group" aria-label="Как прошёл твой день?"><button type="button" data-theme-choice="light">☀️ Отлично</button><button type="button" data-theme-choice="dark">🌑 Так себе</button></div></div><p class="notice">Можно выбрать несколько настроений — их сочетание создаст собственную атмосферу Cabot. Выбор сохраняется только на этом устройстве.</p>
 
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Напишите идею подробно, чтобы команда поняла, что вы предлагаете</label><textarea id="idea-text" maxlength="400" placeholder="Опишите, что изменить и как это должно работать…"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div>
@@ -1867,10 +1866,44 @@ if($("pppk-date-picker"))$("pppk-date-picker").value=todayScheduleISO();
 try{const savedCampus=localStorage.getItem("cabot-pppk-selected-campus-v2");if(savedCampus&&["bel","khab"].includes(savedCampus))$("pppk-campus").value=savedCampus;}catch{}
 if($("pppk-teachers-date"))$("pppk-teachers-date").value=todayScheduleISO();
 
-function renderMood(){const selected=state.mood||"";document.body.dataset.mood=selected||"sunny";document.querySelectorAll(".mood-choice").forEach(b=>{b.classList.toggle("selected",b.dataset.mood===selected);b.setAttribute("aria-pressed",String(b.dataset.mood===selected));});}
+const moodAtmosphereColors={
+ sunny:["#ffb56b","#ffe0a3"],normal:["#91a7b5","#c8d6dc"],tired:["#58a8d1","#a0d8ec"],
+ bad:["#8b7898","#c2b1cb"],calm:["#71b99a","#b1ddc2"],inspired:["#a77bd5","#e0b7f4"],
+ energetic:["#f0785d","#ffc078"],dreamy:["#7484d6","#b7a8ef"]
+};
+function renderMood(){
+ const selected=Array.isArray(state.moods)&&state.moods.length?state.moods:(state.mood?[state.mood]:[]);
+ const primary=selected[0]||"sunny";
+ document.body.dataset.mood=primary;
+ document.body.dataset.moodCount=String(selected.length);
+ const gradients=[];
+ const positions=[[22,30],[76,28],[62,76],[25,78],[50,48],[86,64],[14,58],[52,16]];
+ selected.forEach((mood,index)=>{
+  const colors=moodAtmosphereColors[mood]||moodAtmosphereColors.normal;
+  const [x,y]=positions[index%positions.length];
+  const [x2,y2]=positions[(index+3)%positions.length];
+  gradients.push(`radial-gradient(ellipse 42% 38% at ${x}% ${y}%, ${colors[0]} 0%, transparent 72%)`);
+  gradients.push(`radial-gradient(ellipse 38% 34% at ${x2}% ${y2}%, ${colors[1]} 0%, transparent 74%)`);
+ });
+ document.body.style.setProperty("--cabot-mood-clouds",selected.length>1?gradients.join(","):"none");
+ document.querySelectorAll(".mood-choice").forEach(button=>{
+  const active=selected.includes(button.dataset.mood);
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+}
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
 document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
-$("mood-grid").addEventListener("click",e=>{const b=e.target.closest("[data-mood]");if(!b)return;state.mood=b.dataset.mood;save();renderMood();toast("Настроение отмечено на этом устройстве");});
+$("mood-grid").addEventListener("click",e=>{
+ const button=e.target.closest("[data-mood]");if(!button)return;
+ const moods=Array.isArray(state.moods)?[...state.moods]:(state.mood?[state.mood]:[]);
+ const index=moods.indexOf(button.dataset.mood);
+ if(index>=0)moods.splice(index,1);else moods.push(button.dataset.mood);
+ state.moods=moods;
+ state.mood=moods[0]||"";
+ save();renderMood();
+ toast(moods.length>1?"Настроения сочетаются":"Настроение обновлено");
+});
 $("go-to-questions").addEventListener("click",()=>switchPage("questions"));
 $("loved-post-send").addEventListener("click",async()=>{
  const text=$("loved-post-text").value.trim();if(!text)return toast("Сначала напиши запись");
@@ -3121,5 +3154,33 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
 #schedule-date-picker::-webkit-date-and-time-value,#teachers-date-picker::-webkit-date-and-time-value{display:flex;width:100%;min-width:0;justify-content:center;text-align:center;margin:0 auto}
 #schedule-date-picker::-webkit-datetime-edit,#teachers-date-picker::-webkit-datetime-edit{padding:0;text-align:center}
 </style>
+
+<style id="cabot-mood-atmosphere">
+/* Soft, low-cost mood atmosphere: only active when two or more moods are combined. */
+body{position:relative;isolation:isolate}
+body::before{
+ content:"";position:fixed;inset:-28%;z-index:-1;pointer-events:none;
+ background:var(--cabot-mood-clouds,none);background-size:160% 160%;
+ background-position:0% 40%;filter:blur(76px) saturate(118%);
+ opacity:0;transform:translate3d(-2%,0,0) scale(1.04);
+ transition:opacity 1.1s ease;will-change:transform,background-position;
+}
+body[data-mood-count="2"]::before,
+body[data-mood-count="3"]::before,
+body[data-mood-count="4"]::before,
+body[data-mood-count="5"]::before,
+body[data-mood-count="6"]::before,
+body[data-mood-count="7"]::before,
+body[data-mood-count="8"]::before{opacity:.76;animation:cabotMoodDrift 34s ease-in-out infinite alternate}
+@keyframes cabotMoodDrift{
+ 0%{background-position:0% 35%;transform:translate3d(-2%,-1%,0) scale(1.02)}
+ 50%{background-position:55% 60%;transform:translate3d(2%,1%,0) scale(1.08)}
+ 100%{background-position:100% 40%;transform:translate3d(-1%,2%,0) scale(1.04)}
+}
+@media(prefers-reduced-motion:reduce){
+ body::before{filter:blur(58px) saturate(110%);animation:none!important;transition:none!important}
+}
+</style>
+
 </body>
 </html>
