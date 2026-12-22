@@ -94,6 +94,28 @@ if (sourceDate === "2026-12-22" || sourceDate === "22.12.2026") {
     time: String(parsed.lessons.find(item => item.pair === pair)?.time || "").trim(),
   }));
   assert.equal(JSON.stringify(actual), JSON.stringify(expected), "The 2026-12-22 508-ИН timetable must preserve each merged subject/teacher/room cell across both lesson rows");
+
+  const parsed616 = await sandbox.tspkParsePdf(pdf, "616-Д");
+  const practice = "УП. 05 Учебная практика";
+  const expected616 = [
+    { pair: 1, subject: practice, teacher: "Афонасьева М.К.", room: "121", time: "08:30–09:15" },
+    { pair: 2, subject: practice, teacher: "Афонасьева М.К.", room: "121", time: "09:25–10:10" },
+    { pair: 3, subject: practice, teacher: "Афонасьева М.К.", room: "121", time: "10:20–11:05" },
+    { pair: 4, subject: practice, teacher: "Афонасьева М.К.", room: "121", time: "11:15–12:00" },
+    { pair: 5, subject: practice, teacher: "Афонасьева М.К.", room: "121", time: "12:15–13:00" },
+    { pair: 6, subject: practice, teacher: "Афонасьева М.К.", room: "121", time: "13:15–14:00" },
+    { pair: 7, subject: "ООД.01 Русский язык", teacher: "Казарян Л.Г.", room: "303", time: "14:10–14:55" },
+    { pair: 8, subject: "ООД.01 Русский язык", teacher: "Казарян Л.Г.", room: "303", time: "15:05–15:50" },
+  ];
+  const actual616 = parsed616.lessons.map(({ pair, subject, teacher, room, time }) => ({
+    pair,
+    subject: String(subject || "").replace(/\s+/g, " ").trim(),
+    teacher: String(teacher || "").trim(),
+    room: String(room || "").toLocaleLowerCase("ru").replace(/\s+/g, ""),
+    time: String(time || "").trim(),
+  }));
+  assert.equal(JSON.stringify(actual616), JSON.stringify(expected616),
+    "The 2026-12-22 616-Д timetable must preserve its merged practice cells and pair-specific teachers/times");
 }
 assert.ok(parsed.groups.some(group => sandbox.tspkGroupMatches(group, "508-ИН")),
   "The real official PDF does not expose group 508-ИН");
