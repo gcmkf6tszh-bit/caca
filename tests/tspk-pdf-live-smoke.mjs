@@ -77,6 +77,7 @@ const debugHeaders = debugItems
   .sort((a, b) => a.center - b.center);
 const debugIndex = debugHeaders.findIndex(item => sandbox.tspkGroupMatches(item.text, "508-ИН"));
 console.log("TSPK_DEBUG_HEADERS", JSON.stringify(debugHeaders));
+console.log("TSPK_PAIR_LABELS", JSON.stringify(debugItems.filter(item => item.x < 165 && /^[1-8]\\s*урок/i.test(item.text)).map(item => ({text:item.text,x:item.x,y:item.y}))));
 if (debugIndex >= 0) {
   const h = debugHeaders[debugIndex];
   const left = debugIndex === 0 ? 30 : (debugHeaders[debugIndex - 1].center + h.center) / 2;
