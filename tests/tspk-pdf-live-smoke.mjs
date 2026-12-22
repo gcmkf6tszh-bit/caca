@@ -78,6 +78,7 @@ const debugHeaders = debugItems
 const debugIndex = debugHeaders.findIndex(item => sandbox.tspkGroupMatches(item.text, "508-ИН"));
 const debugPairMarkers = debugItems.filter(item => /^(?:[1-8]\\s*урок|[1-8]\\s*пара)$/iu.test(item.text) || /^(?:[1-8])$/u.test(item.text) && item.x < 170);
 console.log("TSPK_DEBUG_PAIR_MARKERS", JSON.stringify(debugPairMarkers));
+console.log("TSPK_LEFT_COLUMN", JSON.stringify(debugItems.filter(item => item.x < 165).sort((a,b)=>b.y-a.y)));
 console.log("TSPK_DEBUG_HEADERS", JSON.stringify(debugHeaders));
 console.log("TSPK_PAIR_LABELS", JSON.stringify(debugItems.filter(item => item.x < 165 && /^[1-8]\\s*урок/i.test(item.text)).map(item => ({text:item.text,x:item.x,y:item.y}))));
 if (debugIndex >= 0) {
