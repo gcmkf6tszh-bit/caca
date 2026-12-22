@@ -76,3 +76,4 @@ jobs:
           grep -q 'id="tspk-group"' /tmp/cabot-index.html
           TSPK_PREVIEW_URL=http://127.0.0.1:8787 node tests/tspk-pdf-live-smoke.mjs
           TSPK_PREVIEW_URL=http://127.0.0.1:8787 node tests/tspk-browser-smoke.mjs
+          PPPK_PREVIEW_URL=http://127.0.0.1:8787 node tests/pppk-browser-smoke.mjs
