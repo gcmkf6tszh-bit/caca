@@ -1127,6 +1127,7 @@ function renderScheduleResult(data){
 let allTeacherScheduleSections=[];
 function extractTeachersFromTables(sections,dateKey){
  const teachers=new Map();
+ const normalizeTeacherName=value=>String(value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[.]/g,"").replace(/\s+/g," ").trim();
  for(const section of sections||[]){
   const rows=Array.isArray(section.tableRows)?section.tableRows:[];
   for(let i=0;i<rows.length;i++){
@@ -1149,9 +1150,11 @@ function extractTeachersFromTables(sections,dateKey){
      if(!raw||/^\d{1,2}[-:.]\d{2}$/.test(raw)||/санитарная\s+обработка/i.test(raw))continue;
      const match=raw.match(/\s+([А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.?)$/);
      if(!match)continue;
-     const name=match[1].replace(/\s+/g," ").trim();
-     if(!teachers.has(name))teachers.set(name,{name,pairs:new Set(),sections:new Set(),groups:new Set()});
-     const item=teachers.get(name);
+     const name=match[1].replace(/\s+/g," ").replace(/\s*\.\s*/g,". ").trim();
+     const key=normalizeTeacherName(name);
+     if(!key)continue;
+     if(!teachers.has(key))teachers.set(key,{name,pairs:new Set(),sections:new Set(),groups:new Set()});
+     const item=teachers.get(key);
      item.sections.add(section.label);
      if(header[col])item.groups.add(header[col]);
      if(dayLabel===dateKey)item.pairs.add(pair);
