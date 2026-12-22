@@ -34,6 +34,23 @@ jobs:
           node-version: 22
       - name: Check Worker module syntax
         run: node --check --input-type=module < worker.js
+      - name: Check inline browser JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(([, attrs, body]) => {
+              if (/\\bsrc\\s*=/.test(attrs) || !body.trim()) return false;
+              const type = (attrs.match(/\\btype\\s*=\\s*["']?([^\\s"'>]+)/i) || [])[1];
+              return !type || /^(text|application)\\/(javascript|ecmascript|x-javascript)$/i.test(type);
+            });
+          if (!scripts.length) throw new Error("No inline JavaScript blocks found");
+          for (let i = 0; i < scripts.length; i++) new Function(scripts[i][2]);
+          console.log("Validated " + scripts.length + " inline JavaScript blocks.");
+          NODE
+      - name: Validate Wrangler configuration and static asset bundle
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc --dry-run
       - name: Run schedule parser regression tests
         run: node --test tests/*.test.mjs
       - name: Install PDF.js for live official timetable validation
