@@ -1565,7 +1565,7 @@ async function loadScheduleGroups(force=false){
  };
  let savedSection="pkris";try{savedSection=localStorage.getItem("cabot-bpt-selected-section")||savedSection;}catch{}
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/groups",{},4);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},5);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   if(!validSections(data.sections))throw new Error("Сервер вернул неполный список групп.");
@@ -1854,11 +1854,12 @@ function renderScheduleDayContent(){
 }
 if(!window.bptScheduleLiveClock){window.bptScheduleLiveClock=setInterval(()=>{if($("schedule-results")?.style.display!=="none"&&activeScheduleTab==="schedule")renderScheduleDayContent();},1000);}
 
-async function fetchScheduleWithRetry(url,options={},maxAttempts=3){
+const BPT_API_BASE = /\\.workers\\.dev$/i.test(window.location.hostname) ? window.location.origin : "https://cabot-ip.gcmkf6tszh.workers.dev";
+async function fetchScheduleWithRetry(url,options={},maxAttempts=5){
  let lastError=null;
  for(let attempt=0;attempt<maxAttempts;attempt++){
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),18000);
+  const timeout=setTimeout(()=>controller.abort(),25000);
   try{
    const response=await fetch(url,{...options,signal:controller.signal,cache:"no-store"});
    clearTimeout(timeout);
@@ -1868,13 +1869,13 @@ async function fetchScheduleWithRetry(url,options={},maxAttempts=3){
    clearTimeout(timeout);
    lastError=error;
    if(attempt===maxAttempts-1){
-    if(error?.name==="AbortError")throw new Error("Сервер слишком долго не отвечал. Попробуй ещё раз.");
-    throw new Error("Временная ошибка сети. Проверь соединение и попробуй ещё раз.");
+    if(error?.name==="AbortError")throw new Error("Сервер расписания не ответил за 25 секунд.");
+    throw new Error("Не удалось связаться с сервером расписания после нескольких попыток.");
    }
   }
-  await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+  await new Promise(resolve=>setTimeout(resolve,750*Math.pow(2,attempt)));
  }
- throw lastError||new Error("Временная ошибка сети.");
+ throw lastError||new Error("Не удалось связаться с сервером расписания.");
 }
 async function requestSchedule(){
  if(scheduleBusy)return;
@@ -1892,7 +1893,7 @@ async function requestSchedule(){
  controls.forEach(control=>control.disabled=true);
  setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})});
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},5);
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
@@ -1900,15 +1901,36 @@ async function requestSchedule(){
   }
   if(normalizeScheduleGroup(data.group)!==normalizeScheduleGroup(group)||new URL(data.url).href!==new URL(source.url).href)throw new Error("Сервер вернул данные не для выбранной группы или отделения.");
   data.requestedDate=date;
-  try{localStorage.setItem("cabot-bpt-selected-group-"+sectionId,group);localStorage.setItem("cabot-bpt-selected-group",group);localStorage.setItem("cabot-bpt-selected-section",sectionId);}catch{}
+  try{
+   localStorage.setItem("cabot-bpt-selected-group-"+sectionId,group);
+   localStorage.setItem("cabot-bpt-selected-group",group);
+   localStorage.setItem("cabot-bpt-selected-section",sectionId);
+   if(!data.cacheFallback){
+    localStorage.setItem("cabot-bpt-schedule-cache-v1:"+sectionId+":"+normalizeScheduleGroup(group)+":"+date,JSON.stringify({savedAt:Date.now(),data}));
+   }
+  }catch{}
   renderScheduleResult(data);
   const latest=scheduleDays.filter(day=>day.key).slice(-1)[0];
-  if(latest&&latest.key<date)setScheduleStatus("ВНИМАНИЕ: последняя найденная дата расписания "+section.label+" — "+formatScheduleDate(latest.key)+". Публикации на "+formatScheduleDate(date)+" пока нет.");
+  if(data.cacheFallback){
+   const when=data.cacheSavedAt?new Date(data.cacheSavedAt).toLocaleString("ru-RU"):"в неизвестное время";
+   setScheduleStatus("БПТ временно не отвечает. Показана ранее проверенная копия этого расписания ("+when+"). Обновим её, когда источник снова станет доступен.");
+  }else if(latest&&latest.key<date)setScheduleStatus("ВНИМАНИЕ: последняя найденная дата расписания "+section.label+" — "+formatScheduleDate(latest.key)+". Публикации на "+formatScheduleDate(date)+" пока нет.");
   else setScheduleStatus("Расписание "+section.label+" получено с официального сайта БПТ. Дата проверена по опубликованной таблице.");
  }catch(error){
-  $("schedule-results").style.display="none";
-  const reason=error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error?.message||"ошибка загрузки");
-  setScheduleStatus("Не удалось получить подтверждённое расписание: "+reason+" Попробуй ещё раз через несколько секунд.");
+  const cacheKey="cabot-bpt-schedule-cache-v1:"+sectionId+":"+normalizeScheduleGroup(group)+":"+date;
+  let cached=null;
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.data&&saved.data.ok===true&&saved.data.group===group&&saved.data.url===source.url&&saved.data.tableRows?.length)cached=saved;}catch{}
+  if(cached){
+   cached.data.requestedDate=date;
+   cached.data.cacheFallback=true;
+   renderScheduleResult(cached.data);
+   $("schedule-results").style.display="";
+   setScheduleStatus("Связь с сервером временно пропала. Показана сохранённая копия расписания этой же группы и даты ("+new Date(cached.savedAt).toLocaleString("ru-RU")+"). Это не новая проверка сайта БПТ.");
+  }else{
+   $("schedule-results").style.display="none";
+   const reason=error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error?.message||"ошибка загрузки");
+   setScheduleStatus("Не удалось получить расписание: "+reason+" Для этой группы и даты ещё нет сохранённой проверенной копии.");
+  }
  }finally{scheduleBusy=false;buttons.forEach(button=>button.disabled=false);controls.forEach(control=>control.disabled=false);}
 }
 $("schedule-connect")?.addEventListener("click",requestSchedule);
