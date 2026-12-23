@@ -1580,7 +1580,7 @@ async function loadScheduleGroups(force=false){
  try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))localCached=parsed;}catch{}
  if(localCached){applySections(localCached.sections,savedSection);const age=localCached.savedAt?" от "+new Date(localCached.savedAt).toLocaleString("ru-RU"):"";setScheduleStatus("Сразу показан сохранённый список групп"+age+". Проверяем, появились ли обновления…");}
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},4,14000);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},2,25000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   if(!validSections(data.sections))throw new Error("Сервер вернул неполный список групп.");
@@ -1777,7 +1777,7 @@ async function loadAllTeachers(){
  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.date===date&&Array.isArray(saved.teachers)&&saved.teachers.length)cachedAtStart=saved;}catch{}
  if(cachedAtStart){allTeachersForSearch=cachedAtStart.teachers;renderAllTeachers();if(status)status.textContent="Сразу показан сохранённый список преподавателей от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем обновления…";}
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},4,14000);
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},2,25000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   allTeacherScheduleSections=Array.isArray(data.sections)?data.sections:[];
@@ -1933,7 +1933,7 @@ async function requestSchedule(){
  if(cachedAtStart){const cachedData={...cachedAtStart.data,requestedDate:date,cacheFallback:true};renderScheduleResult(cachedData);$("schedule-results").style.display="";setScheduleStatus("Сразу показана сохранённая копия расписания от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем актуальную версию…");}
  else setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},4,16000);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},2,45000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
@@ -2020,7 +2020,7 @@ function tspkGroupMatches(a,b){return tspkNormalize(a)===tspkNormalize(b);}
 async function fetchTspkPdf(date){
  if(!window.pdfjsLib)throw new Error("Не загрузился модуль чтения PDF. Обнови страницу и попробуй снова.");
  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
- const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/pdf?date="+encodeURIComponent(date),{},4);
+ const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/pdf?date="+encodeURIComponent(date),{},2,45000);
  if(!response.ok){const errorData=await response.json().catch(()=>({}));const messages={tspk_schedule_date_not_published:"На эту дату ТСПК ещё не опубликовал расписание.",tspk_no_weekend_schedule:"На выбранный день расписание не публикуется."};throw new Error(messages[errorData.error]||errorData.error||("HTTP "+response.status));}
  const bytes=new Uint8Array(await response.arrayBuffer());
  return await pdfjsLib.getDocument({data:bytes,disableWorker:true}).promise;
@@ -2034,7 +2034,7 @@ async function loadTspkGroups(force=false){
  else setTspkStatus("Получаем список групп из официального расписания ТСПК…");
  select.disabled=true;
  try{
-  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/groups?date="+encodeURIComponent(date),{},3,12000);
+  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/groups?date="+encodeURIComponent(date),{},2,35000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   if(!data.latestDate)throw new Error("Не удалось определить дату официального PDF ТСПК.");
@@ -2288,10 +2288,10 @@ function pppkNormalize(value){return String(value||"").toLocaleUpperCase("ru").r
 function pppkGroupMatches(a,b){return pppkNormalize(a)===pppkNormalize(b);}
 async function fetchPppkDocument(date,campus){
  const query="?date="+encodeURIComponent(date)+"&campus="+encodeURIComponent(campus);
- const metaResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/document"+query,{},4);
+ const metaResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/document"+query,{},2,20000);
  const meta=await metaResponse.json().catch(()=>({}));
  if(!metaResponse.ok)throw new Error(meta.error==="pppk_schedule_date_not_published"?"На эту дату ПППК ещё не опубликовал расписание для выбранного корпуса.":meta.error||("HTTP "+metaResponse.status));
- const fileResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/file"+query,{},4);
+ const fileResponse=await fetchScheduleWithRetry(PPPK_API_BASE+"/file"+query,{},2,35000);
  if(!fileResponse.ok){const data=await fileResponse.json().catch(()=>({}));throw new Error(data.error==="pppk_schedule_date_not_published"?"На эту дату ПППК ещё не опубликовал расписание для выбранного корпуса.":data.error||("HTTP "+fileResponse.status));}
  return {meta,buffer:await fileResponse.arrayBuffer()};
 }
