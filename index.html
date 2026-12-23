@@ -3979,4 +3979,24 @@ body[data-simple-mode="1"]::after{
  body[data-mood-count]::before{animation:none!important}
 }
 </style>
-\n<style id="cabot-motion-performance-pass">\n/* Keep movement gentle while avoiding expensive per-card animations and large blur filters. */\nbody[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,.question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel){animation:none!important}\nbody::after{will-change:opacity}\nbody[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{will-change:background-position}\n.game-launch-card.game-active .game-launch-art{will-change:auto}\n.game-launch-card.game-active.game-glow-pulse .game-launch-art{filter:none!important}\n@media(prefers-reduced-motion:reduce){body[data-mood-count]::before{animation:none!important;will-change:auto!important}body::after{animation:none!important;will-change:auto!important}}\n</style>\n
+n<style id="cabot-motion-performance-pass">
+/* Lightweight mood movement: small soft circles slide slowly; no per-card repaint animation. */
+body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{
+ background-image:
+ radial-gradient(circle 58px at 18% 28%,color-mix(in srgb,var(--accent,#a88bff) 24%,transparent),transparent 72%),
+ radial-gradient(circle 72px at 76% 66%,color-mix(in srgb,var(--cyan,#83d8e8) 22%,transparent),transparent 72%),
+ radial-gradient(circle 48px at 55% 12%,color-mix(in srgb,var(--mood-deep,var(--accent,#a88bff)) 20%,transparent),transparent 72%),
+ var(--cabot-mood-clouds,none)!important;
+ background-size:100% 100%,100% 100%,100% 100%,230% 230%!important;
+ animation:cabotMoodDriftActive 26s ease-in-out infinite alternate!important;
+}
+@keyframes cabotMoodDriftActive{
+ 0%{background-position:0 0,0 0,0 0,0% 12%}
+ 50%{background-position:35% 45%,70% 20%,20% 75%,65% 58%}
+ 100%{background-position:100% 100%,15% 80%,85% 10%,0% 12%}
+}
+body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,.question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel){animation:none!important}
+body::after{will-change:opacity}
+body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{will-change:background-position}
+@media(prefers-reduced-motion:reduce){body[data-mood-count]::before,body::after{animation:none!important;will-change:auto!important}}
+</style>
