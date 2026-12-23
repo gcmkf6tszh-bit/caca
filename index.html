@@ -2028,21 +2028,24 @@ async function fetchTspkPdf(date){
 async function loadTspkGroups(force=false){
  const select=$("tspk-group");if(!select)return;
  if(tspkGroupsLoaded&&!force){renderTspkGroupOptions();return;}
- select.disabled=true;setTspkStatus("Получаем список групп из официального расписания ТСПК…");
  const date=tspkDateISO(),cacheKey="cabot-tspk-groups-v1";
+ let cachedGroups=null;try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(Array.isArray(saved)&&saved.length)cachedGroups=saved;}catch{}
+ if(cachedGroups){tspkGroups=cachedGroups;tspkGroupsLoaded=true;renderTspkGroupOptions();setTspkStatus("Сразу показан сохранённый список групп ТСПК. Проверяем обновления…");}
+ else setTspkStatus("Получаем список групп из официального расписания ТСПК…");
+ select.disabled=true;
  try{
-  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/groups?date="+encodeURIComponent(date),{},4);
+  const response=await fetchScheduleWithRetry(TSPK_API_BASE+"/groups?date="+encodeURIComponent(date),{},3,12000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   if(!data.latestDate)throw new Error("Не удалось определить дату официального PDF ТСПК.");
   const pdf=await fetchTspkPdf(data.latestDate),parsed=await tspkParsePdf(pdf,"");
+  if(!parsed.groups.length)throw new Error("В PDF не удалось распознать заголовки учебных групп.");
   tspkGroups=parsed.groups;tspkGroupsLoaded=true;
-  if(!tspkGroups.length)throw new Error("В PDF не удалось распознать заголовки учебных групп.");
   try{localStorage.setItem(cacheKey,JSON.stringify(tspkGroups));}catch{}
   renderTspkGroupOptions();
   setTspkStatus("Список загружен: "+tspkGroups.length+" групп. Источник — официальный PDF ТСПК.");
  }catch(error){
-  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"[]");if(Array.isArray(saved)&&saved.length){tspkGroups=saved;tspkGroupsLoaded=true;renderTspkGroupOptions();setTspkStatus("Загружен сохранённый список групп. Источник временно недоступен.");return;}}catch{}
+  if(cachedGroups){tspkGroups=cachedGroups;tspkGroupsLoaded=true;renderTspkGroupOptions();setTspkStatus("Источник ТСПК временно недоступен. Сохранённый список групп оставлен на экране.");return;}
   select.innerHTML='<option value="">Список групп недоступен</option>';
   setTspkStatus("Не удалось загрузить список групп: "+(error.message||"ошибка источника"));
  }finally{select.disabled=false;}
@@ -2397,7 +2400,10 @@ async function loadPppkGroups(force=false){
  const select=$("pppk-group");if(!select)return;
  const campus=$("pppk-campus")?.value||"bel",date=pppkDateISO(),cacheKey="cabot-pppk-groups-"+campus;
  if(pppkGroupsLoaded&&!force){renderPppkGroupOptions();return;}
- select.disabled=true;setPppkStatus("Получаем список групп из официального расписания ПППК…");
+ let cachedGroups=null;try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(Array.isArray(saved)&&saved.length)cachedGroups=saved;}catch{}
+ if(cachedGroups){pppkGroups=cachedGroups;pppkGroupsLoaded=true;renderPppkGroupOptions();setPppkStatus("Сразу показан сохранённый список групп ПППК. Проверяем обновления…");}
+ else setPppkStatus("Получаем список групп из официального расписания ПППК…");
+ select.disabled=true;
  try{
   const {meta,buffer}=await fetchPppkDocument(date,campus),parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type));
   if(!parsed.groups.length)throw new Error("В документе не удалось распознать группы.");
@@ -2405,7 +2411,7 @@ async function loadPppkGroups(force=false){
   try{localStorage.setItem(cacheKey,JSON.stringify(pppkGroups));}catch{}
   renderPppkGroupOptions();setPppkStatus("Список загружен: "+pppkGroups.length+" групп · "+(campus==="bel"?"Белинского, 50":"Хабаровская, 36")+".");
  }catch(error){
-  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"[]");if(Array.isArray(saved)&&saved.length){pppkGroups=saved;pppkGroupsLoaded=true;renderPppkGroupOptions();setPppkStatus("Загружен сохранённый список групп. Источник временно недоступен.");return;}}catch{}
+  if(cachedGroups){pppkGroups=cachedGroups;pppkGroupsLoaded=true;renderPppkGroupOptions();setPppkStatus("Источник ПППК временно недоступен. Сохранённый список групп оставлен на экране.");return;}
   select.innerHTML='<option value="">Список групп недоступен</option>';setPppkStatus("Не удалось загрузить группы: "+(error.message||"ошибка источника"));
  }finally{select.disabled=false;}
 }
