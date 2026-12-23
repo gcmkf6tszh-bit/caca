@@ -542,6 +542,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 
 
+<style id="cabot-layered-navigation">
+.nav-system{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:35;margin:0 0 24px;isolation:isolate}.nav-system .bottom-nav{position:relative;top:auto;margin:0;padding:7px;z-index:3}.nav-system .nav-inner{max-width:520px;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.nav-system .nav-btn{min-height:48px;padding:7px 4px 6px;font-size:10px;gap:3px;transition:color .22s ease,background .25s ease,box-shadow .3s ease,transform .25s ease}.nav-system .nav-btn .ico{font-size:19px}.nav-system .nav-btn.active{color:#fff;background:linear-gradient(135deg,rgba(168,139,255,.28),rgba(112,202,225,.13));box-shadow:inset 0 0 0 1px rgba(205,190,255,.3),0 0 19px rgba(150,124,255,.22),0 0 34px rgba(122,189,224,.1);text-shadow:0 0 12px rgba(194,174,255,.45)}
+.nav-layer-toggle{position:absolute;z-index:6;left:50%;top:48px;transform:translateX(-50%);width:62px;height:19px;padding:0;border:1px solid rgba(196,177,255,.38);border-top:0;border-radius:0 0 15px 15px;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(168,139,255,.19));box-shadow:0 5px 13px rgba(0,0,0,.16),inset 0 -1px 0 rgba(255,255,255,.13);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;transition:height .3s cubic-bezier(.2,.8,.2,1),filter .25s ease}.nav-tongue-mark{display:block;width:19px;height:3px;margin:3px auto 0;border-radius:9px;background:rgba(222,213,255,.75);box-shadow:0 0 8px rgba(168,139,255,.55);transition:width .25s ease,transform .3s ease}.nav-layer-toggle:hover .nav-tongue-mark,.nav-layer-toggle[aria-expanded=true] .nav-tongue-mark{width:27px}
+.nav-gum-bridge{position:absolute;z-index:2;left:50%;top:52px;width:42px;height:0;opacity:0;transform:translateX(-50%) scaleY(.04);transform-origin:top center;border-radius:45% 45% 55% 55%;background:linear-gradient(180deg,rgba(177,154,255,.55),rgba(121,188,220,.28));filter:blur(.2px);pointer-events:none;transition:height .42s cubic-bezier(.16,1.3,.3,1),opacity .16s ease,transform .42s cubic-bezier(.16,1.3,.3,1)}.nav-gum-bridge:before,.nav-gum-bridge:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:inherit;border-radius:50%;filter:blur(1px)}.nav-gum-bridge:before{top:0;width:54px;height:15px}.nav-gum-bridge:after{bottom:-5px;width:48px;height:15px}
+.nav-layer-two{position:relative;z-index:1;display:block;max-height:0;margin-top:0;overflow:hidden;opacity:0;transform:translateY(-13px) scaleY(.86);transform-origin:top center;pointer-events:none;transition:max-height .42s cubic-bezier(.2,.85,.25,1),margin-top .42s cubic-bezier(.2,.85,.25,1),opacity .2s ease,transform .42s cubic-bezier(.16,1.2,.3,1)}.nav-layer-two .nav-inner{max-width:560px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px;border:1px solid rgba(196,177,255,.22);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.105),rgba(124,112,185,.07));backdrop-filter:blur(25px) saturate(160%);-webkit-backdrop-filter:blur(25px) saturate(160%);box-shadow:0 12px 27px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12)}.nav-layer-two .nav-btn{min-height:46px}.nav-system.is-open .nav-layer-two{max-height:92px;margin-top:19px;opacity:1;transform:translateY(0) scaleY(1);pointer-events:auto;overflow:visible}.nav-system.is-open .nav-gum-bridge{height:28px;opacity:1;transform:translateX(-50%) scaleY(1.08)}.nav-system.is-open .nav-layer-toggle{height:22px;filter:brightness(1.2)}.nav-system.is-open .nav-layer-two .nav-btn{animation:cabot-nav-peel .48s both}.nav-system.is-open .nav-layer-two .nav-btn:nth-child(2){animation-delay:.035s}.nav-system.is-open .nav-layer-two .nav-btn:nth-child(3){animation-delay:.07s}.nav-system.is-open .nav-layer-two .nav-btn:nth-child(4){animation-delay:.105s}@keyframes cabot-nav-peel{0%{opacity:0;transform:translateY(-11px) scale(.92,.82)}55%{opacity:1;transform:translateY(3px) scale(1.025,1.03)}100%{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:420px){.nav-system .nav-btn{font-size:9px}.nav-layer-two .nav-inner{gap:2px;padding:5px}.nav-layer-two .nav-btn{font-size:9px}}@media(prefers-reduced-motion:reduce){.nav-layer-toggle,.nav-tongue-mark,.nav-gum-bridge,.nav-layer-two,.nav-system .nav-btn{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -704,15 +710,11 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div id="photo-admin-overlay" class="loved-admin-overlay" aria-hidden="true"><div class="loved-admin-panel"><h3 style="margin:0 0 8px">Фотографии на проверке</h3><div id="photo-pending-list"></div><button id="photo-admin-close" class="loved-admin-close" type="button">Закрыть</button></div></div>
 <div class="shell">
 <header class="top"><div class="brand"><div class="logo">c</div><div><div class="brand-name">cabot</div><div class="brand-sub">пространство канала</div></div></div><div class="demo">BETA</div></header>
-<nav class="bottom-nav"><div class="nav-inner">
-
-<button class="nav-btn" data-page="questions"><span class="nav-drawing anon-mask" aria-hidden="true"></span>Анон</button>
-<button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">★</span>Момент</button>
-<button class="nav-btn" data-page="schedule"><span class="ico" aria-hidden="true">▤</span>Твоё расписание</button>
-<button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
-
-</div>
-</nav>
+<div class="nav-system" id="nav-system"><nav class="bottom-nav" aria-label="Основная навигация"><div class="nav-inner">
+<button class="nav-btn" data-page="schedule"><span class="ico" aria-hidden="true">▤</span>Расписание</button><button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">✦</span>Момент</button><button class="nav-btn" data-page="profile"><span class="ico" aria-hidden="true">◉</span>Профиль</button>
+</div></nav><button class="nav-layer-toggle" id="nav-layer-toggle" type="button" aria-expanded="false" aria-controls="nav-layer-two" aria-label="Открыть дополнительные разделы"><span class="nav-tongue-mark"></span></button><span class="nav-gum-bridge" aria-hidden="true"></span><nav class="nav-layer-two" id="nav-layer-two" aria-label="Дополнительные разделы" aria-hidden="true"><div class="nav-inner nav-inner-secondary">
+<button class="nav-btn" data-page="settings"><span class="ico">⚙</span>Настройки</button><button class="nav-btn" data-page="feed"><span class="ico">▧</span>Лента</button><button class="nav-btn" data-page="questions"><span class="ico">◌</span>Анон</button><button class="nav-btn" data-page="games"><span class="ico">▶</span>Игры</button>
+</div></nav></div>
 <main>
 <section class="page" id="page-questions">
 <div class="question-tabs" role="tablist" aria-label="Разделы анона">
@@ -732,11 +734,8 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 </section>
 <section class="page active" id="page-activity">
-<div class="question-tabs moment-tabs" role="tablist" aria-label="Разделы моментов">
-<button type="button" class="question-tab active" data-moment-tab="moments" role="tab" aria-selected="true">Моменты</button>
-<button type="button" class="question-tab" data-moment-tab="feed" role="tab" aria-selected="false">Лента</button>
-</div>
-<div class="moment-tab-panel active" id="moment-tab-moments" role="tabpanel">
+
+
 
 
 
@@ -756,14 +755,8 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card moment-poll" id="poll-card"><div class="post-title" id="poll-title">Загружаем опрос…</div><p class="post-copy" id="poll-description"></p><p class="notice">Голоса не анонимны: владелец канала может увидеть, кто какой вариант выбрал.</p><div id="poll-options"></div><div class="notice" id="poll-count"></div><div id="poll-voters" style="margin-top:12px"></div></div><div class="card" id="poll-admin" style="display:none;margin-top:12px"><div class="post-title">Создать опрос</div><p class="notice">Новый опрос заменит предыдущий активный. Участники увидят, что голоса доступны владельцу.</p><div class="field"><label for="poll-new-title">Вопрос</label><input id="poll-new-title" maxlength="180" placeholder="Например: Что устроим на выходных?"></div><div class="field" style="margin-top:10px"><label for="poll-new-description">Пояснение (необязательно)</label><input id="poll-new-description" maxlength="300" placeholder="Короткое пояснение"></div><div class="field" style="margin-top:10px"><label for="poll-new-options">Варианты ответа — каждый с новой строки</label><textarea id="poll-new-options" maxlength="800" placeholder="Первый вариант&#10;Второй вариант" style="min-height:110px"></textarea></div><button class="primary-btn" id="poll-create" style="margin-top:12px">Опубликовать опрос</button></div>
 <div class="card" style="margin-top:12px"><div class="post-title">Идея для улучшения Cabot</div><div class="field"><label for="idea-text">Напишите идею подробно, чтобы команда поняла, что вы предлагаете</label><textarea id="idea-text" maxlength="400" placeholder="Опишите, что изменить и как это должно работать…"></textarea><button class="primary-btn" id="send-idea">Отправить идею ↗</button></div><div class="notice">Предложение будет отправлено команде Cabot.</div></div>
 
-</div>
-<div class="moment-tab-panel" id="moment-tab-feed" role="tabpanel" hidden>
-<div class="photo-feed-list" id="photo-feed-list"><div class="card empty">Загружаем фотографии…</div></div>
 
 
-
-
-</div>
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-schedule">
@@ -885,16 +878,38 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
 <div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
 <div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
-<div class="card game-launch-card" id="game-launch-card" style="margin-top:24px"><div class="game-launch-art"><canvas id="cabot-game-canvas" width="960" height="420" aria-label="Игра Cabot Run"></canvas><button class="primary-btn game-start game-start-overlay" id="cabot-game-start">▶ Играть</button><span id="cabot-game-score" hidden>0</span></div><div class="game-hint" id="cabot-game-hint">Нажми «Играть», затем тапай по экрану, чтобы прыгать. На компьютере — пробел или стрелка вверх.</div><div class="game-launch-copy"><div class="post-title">Мини-игра: Cabot Run</div><p class="post-copy">Прыгай через ящики и пропасти, набирай очки и побей свой рекорд.</p></div></div>
+
+
+<div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
+
+</section>
+<section class="page" id="page-games"><div class="section-head"><div><h2>Игры</h2><div class="hint">Играй, улучшай результат и смотри рейтинг</div></div></div><div class="card game-launch-card" id="game-launch-card" style="margin-top:24px"><div class="game-launch-art"><canvas id="cabot-game-canvas" width="960" height="420" aria-label="Игра Cabot Run"></canvas><button class="primary-btn game-start game-start-overlay" id="cabot-game-start">▶ Играть</button><span id="cabot-game-score" hidden>0</span></div><div class="game-hint" id="cabot-game-hint">Нажми «Играть», затем тапай по экрану, чтобы прыгать. На компьютере — пробел или стрелка вверх.</div><div class="game-launch-copy"><div class="post-title">Мини-игра: Cabot Run</div><p class="post-copy">Прыгай через ящики и пропасти, набирай очки и побей свой рекорд.</p></div></div>
 <div class="card game-leaderboard" id="cabot-game-leaderboard">
  <div class="post-title">🏆 Топ игроков</div>
  <div class="game-leaderboard-list" id="cabot-game-leaderboard-list"><div class="muted">Загружаем рейтинг…</div></div>
  <button type="button" id="cabot-game-reset" class="game-leaderboard-reset" style="display:none">Сбросить рейтинг</button>
 </div>
-<div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
-<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><div class="owner-control-row" style="display:block"><b>Скорость игры: <span id="owner-game-speed-value">1×</span></b><input id="owner-game-speed" type="range" min="1" max="7" step="0.1" value="1" style="width:100%;margin-top:10px;padding:0;accent-color:#66785b"><div class="muted" style="font-size:11px">Ускоряет или замедляет набор очков, игровой мир и движение персонажа.</div></div><div class="owner-control-row"><div><b>Доступ к сайту</b><div class="muted" style="font-size:11px;margin-top:4px">Закрывает Cabot для всех посетителей, кроме владельца.</div></div><button class="owner-switch" id="owner-maintenance-toggle" type="button" role="switch" aria-checked="false" aria-label="Закрыть сайт"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div>
+<div class="card" id="owner-cactus-pass-card" style="display:none;margin-top:12px"><div class="post-title">Личные игровые настройки</div><p class="post-copy">Эти кнопки доступны только владельцу канала и не влияют на игру участников.</p><div class="owner-control-row"><div><b>Проходить сквозь кактусы</b><div class="muted" style="font-size:11px">Столкновения с кактусами отключены</div></div><button class="owner-switch" id="owner-cactus-pass-toggle" type="button" role="switch" aria-checked="false" aria-label="Проходить сквозь кактусы"><span class="owner-switch-knob"></span></button></div><div class="owner-control-row" style="display:block"><b>Скорость игры: <span id="owner-game-speed-value">1×</span></b><input id="owner-game-speed" type="range" min="1" max="7" step="0.1" value="1" style="width:100%;margin-top:10px;padding:0;accent-color:#66785b"><div class="muted" style="font-size:11px">Ускоряет или замедляет набор очков, игровой мир и движение персонажа.</div></div><div class="owner-control-row"><div><b>Доступ к сайту</b><div class="muted" style="font-size:11px;margin-top:4px">Закрывает Cabot для всех посетителей, кроме владельца.</div></div><button class="owner-switch" id="owner-maintenance-toggle" type="button" role="switch" aria-checked="false" aria-label="Закрыть сайт"><span class="owner-switch-knob"></span></button></div><button class="owner-death-btn" id="owner-game-death" type="button">☠ Смерть</button></div></section>
+<section class="page" id="page-feed"><div class="section-head"><div><h2>Лента</h2><div class="hint">Фотографии и публикации участников</div></div></div>
+<div class="photo-feed-list" id="photo-feed-list"><div class="card empty">Загружаем фотографии…</div></div>
+
+
+
+
 </section>
-<section class="page" id="page-info">
+<section class="page" id="page-settings"><div class="section-head"><div><h2>Настройки</h2><div class="hint">Настрой Cabot под себя</div></div></div><div class="card" style="margin-top:10px">
+<div class="post-title">Размер шрифта</div>
+<p class="post-copy">Настрой размер текста приложения под себя или сбрось его к стандартному.</p>
+<div class="field" style="margin-top:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<label for="font-size-range">Размер текста</label>
+<strong id="font-size-value" style="font-size:12px;color:var(--cyan)">Стандарт · 100%</strong>
+</div>
+<input id="font-size-range" type="range" min="85" max="135" step="5" value="100" aria-label="Размер шрифта">
+<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
+</div>
+<button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
+</div><div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
 <div class="section-head"><div><h2>Информация</h2><div class="hint">Коротко о разделах Cabot</div></div></div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Расписание</div>
@@ -928,19 +943,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="post-title">В планах</div>
 <p class="post-copy">Добавить несколько учебных учреждений и общий список для выбора. Будем подключать их по одному и тщательно проверять каждое, прежде чем переходить к следующему.</p>
 </div>
-<div class="card" style="margin-top:10px">
-<div class="post-title">Размер шрифта</div>
-<p class="post-copy">Настрой размер текста приложения под себя или сбрось его к стандартному.</p>
-<div class="field" style="margin-top:12px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-<label for="font-size-range">Размер текста</label>
-<strong id="font-size-value" style="font-size:12px;color:var(--cyan)">Стандарт · 100%</strong>
-</div>
-<input id="font-size-range" type="range" min="85" max="135" step="5" value="100" aria-label="Размер шрифта">
-<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
-</div>
-<button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
-</div>
+
 <div class="notice">cabot · пространство нашего канала</div>
 </section>
 </main>
@@ -1172,7 +1175,6 @@ function switchPage(name){
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"||name==="pppk"?"schedule":name)));
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
- if(name==="activity")switchMomentTab("moments");
  if(name==="schedule")loadScheduleGroups(true);
  if(name==="pppk")loadPppkGroups(true);
  window.scrollTo({top:0,behavior:"smooth"})
@@ -1188,11 +1190,14 @@ function openScheduleLaunchMenu(){
  closeScheduleLaunchMenu();
  if(willOpen){scheduleLaunchMenu.classList.add("open");scheduleLaunchMenu.setAttribute("aria-hidden","false");}
 }
+const navSystem=$("nav-system"),navLayerToggle=$("nav-layer-toggle"),navLayerTwo=$("nav-layer-two");
+function setNavLayer(open){navSystem?.classList.toggle("is-open",open);navLayerToggle?.setAttribute("aria-expanded",String(open));navLayerToggle?.setAttribute("aria-label",open?"Закрыть дополнительные разделы":"Открыть дополнительные разделы");navLayerTwo?.setAttribute("aria-hidden",String(!open));}
+navLayerToggle?.addEventListener("click",()=>setNavLayer(!navSystem?.classList.contains("is-open")));
 document.querySelectorAll("button[data-page]").forEach(button=>{
  button.addEventListener("click",()=>{
   const page=button.dataset.page;
   closeScheduleLaunchMenu();
-  if(page)switchPage(page);
+  if(page){switchPage(page);setNavLayer(false);}
  });
 });
 document.querySelectorAll("[data-schedule-choice]").forEach(button=>button.addEventListener("click",()=>{
@@ -1205,7 +1210,8 @@ document.querySelectorAll("[data-schedule-choice]").forEach(button=>button.addEv
 document.addEventListener("click",event=>{
  if(scheduleLaunchMenu?.classList.contains("open")&&!event.target.closest("#schedule-launch-menu")&&!event.target.closest('.nav-btn[data-page="schedule"]'))closeScheduleLaunchMenu();
 });
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeScheduleLaunchMenu();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeScheduleLaunchMenu();setNavLayer(false);}});
+document.addEventListener("click",event=>{if(navSystem?.classList.contains("is-open")&&!event.target.closest("#nav-system"))setNavLayer(false);});
 document.querySelectorAll("[data-open-info]").forEach(button=>{
  button.addEventListener("click",()=>switchPage("info"));
 });
