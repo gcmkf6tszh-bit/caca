@@ -1854,7 +1854,7 @@ function renderScheduleDayContent(){
 }
 if(!window.bptScheduleLiveClock){window.bptScheduleLiveClock=setInterval(()=>{if($("schedule-results")?.style.display!=="none"&&activeScheduleTab==="schedule")renderScheduleDayContent();},1000);}
 
-const BPT_API_BASE = /\\.workers\\.dev$/i.test(window.location.hostname) ? window.location.origin : "https://cabot-ip.gcmkf6tszh.workers.dev";
+const BPT_API_BASE = /\.workers\.dev$/i.test(window.location.hostname) ? window.location.origin : "https://cabot-ip.gcmkf6tszh.workers.dev";
 async function fetchScheduleWithRetry(url,options={},maxAttempts=5){
  let lastError=null;
  for(let attempt=0;attempt<maxAttempts;attempt++){
