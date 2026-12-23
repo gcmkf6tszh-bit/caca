@@ -587,7 +587,7 @@ function tspkRouteForDate(dateValue) {
 async function discoverTspkDocumentUrl(route, requestedDate = "") {
   let response;
   try {
-    response = await fetchScheduleSource(route, { headers: { "accept": "text/html,application/xhtml+xml" } }, 3, 16000);
+    response = await fetchScheduleSource(route, { headers: { "accept": "text/html,application/xhtml+xml" } }, 2, 8000);
   } catch { throw new Error("schedule_site_unavailable"); }
   if (!response.ok) throw new Error("schedule_site_unavailable");
   const html = await response.text();
@@ -641,7 +641,7 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   try {
     response = await fetchScheduleSource(parsedUrl.toString(), {
       headers: { "accept": "application/pdf,application/octet-stream" }
-    }, 2, 12000);
+    }, 2, 8000);
   } catch {
     throw new Error("schedule_site_unavailable");
   }
@@ -649,7 +649,7 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   const bytes = await readResponseBytes(response, 5 * 1024 * 1024);
   const pdfText = await extractPdfText(bytes);
   if (!pdfText.trim()) throw new Error("pdf_text_unavailable");
-  return { documentUrl: document.url, documentLabel: document.label, pdfText };
+  return { documentUrl: document.url, documentLabel: document.label, pdfText, pdfBytes: bytes };
 }
 function parseTspkGroups(pdfText) {
   const matches = String(pdfText || "").match(/(?:\d{2,6}-[А-ЯЁA-Z]{1,5}|[А-ЯЁA-Z]{1,5}-\d{2,3})/giu) || [];
@@ -926,10 +926,8 @@ async function handleApi(request, env) {
       const inspected = await inspectTspkForDate(requestedDate, false);
       const documentUrl = new URL(inspected.documentUrl || "");
       if (documentUrl.protocol !== "https:" || documentUrl.hostname.replace(/^www\./i,"").toLowerCase() !== "tspk-mo.ru") return json({ error: "invalid_tspk_document_url" }, 422);
-      const response = await fetch(documentUrl.toString(), { headers: { "accept": "application/pdf,*/*" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
-      if (!response.ok) return json({ error: "tspk_document_unavailable" }, 502);
-      const bytes = await readResponseBytes(response, 5 * 1024 * 1024);
-      if (bytes.length < 5 || String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "tspk_document_invalid" }, 422);
+      const bytes = inspected.pdfBytes;
+      if (!(bytes instanceof Uint8Array) || bytes.length < 5 || String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "tspk_document_invalid" }, 422);
       return new Response(bytes, { headers: { "content-type": "application/pdf", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, cache-control", "vary": "Origin" } });
     } catch (error) {
       const code = String(error?.message || "tspk_schedule_unavailable");
