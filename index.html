@@ -1768,13 +1768,9 @@ function renderAllTeachers(){
 }
 async function loadAllTeachers(){
  const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
- const dateControl=picker;
- if(button)button.disabled=true;
- if(dateControl)dateControl.disabled=true;
- if(status)status.textContent="Загружаем расписания обоих отделений БПТ…";
- if(host)host.innerHTML="";
+ if(button)button.disabled=true;if(picker)picker.disabled=true;if(host)host.innerHTML="";
+ const date=picker?.value||todayScheduleISO(),cacheKey="cabot-bpt-teachers-v1:"+date;
  try{
-  const date=picker?.value||todayScheduleISO();
   const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},4);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
@@ -1782,10 +1778,16 @@ async function loadAllTeachers(){
   const successful=allTeacherScheduleSections.filter(section=>section.ok);
   allTeachersForSearch=extractTeachersFromTables(successful,date);
   const failed=allTeacherScheduleSections.filter(section=>!section.ok);
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),date,teachers:allTeachersForSearch}));}catch{}
   if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+".";
   renderAllTeachers();
- }catch(error){if(status)status.textContent="Не удалось загрузить общий список преподавателей: "+(error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error.message||"ошибка загрузки"))+" Попробуй ещё раз через несколько секунд.";
- }finally{if(button)button.disabled=false;if(dateControl)dateControl.disabled=false;}
+ }catch(error){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
+  if(saved&&saved.date===date&&Array.isArray(saved.teachers)&&saved.teachers.length){
+   allTeachersForSearch=saved.teachers;renderAllTeachers();
+   if(status)status.textContent="Сервер или сайт БПТ временно недоступен. Показан сохранённый список преподавателей на "+formatScheduleDate(date)+" от "+new Date(saved.savedAt||Date.now()).toLocaleString("ru-RU")+".";
+  }else if(status)status.textContent="Не удалось загрузить общий список преподавателей: "+(error?.message==="Load failed"?"Временная ошибка связи с сервером расписания.":(error.message||"ошибка загрузки"))+" Для этой даты ещё нет сохранённой копии. Попробуй ещё раз через несколько секунд.";
+ }finally{if(button)button.disabled=false;if(picker)picker.disabled=false;}
 }
 $("teachers-search")?.addEventListener("input",renderAllTeachers);
 setInterval(()=>{if(activeScheduleTab==="teachers")renderAllTeachers();},30000);
@@ -2178,17 +2180,29 @@ async function loadTspkSchedule(){
  buttons.forEach(x=>x.disabled=true);controls.forEach(x=>x.disabled=true);
  $("tspk-results").style.display="none";setTspkStatus("Загружаем PDF и разбираем расписание группы "+group+"…");
  try{
-  const pdf=await fetchTspkPdf(date);
-  const parsed=await tspkParsePdf(pdf,group);
-  const unrecognized=parsed.lessons.filter(item=>item.subject==="Предмет не распознан");
-  if(!parsed.lessons.length)throw new Error("В PDF на "+formatScheduleDate(date)+" не найдена колонка группы "+group+". Проверь дату и выбери группу из списка, загруженного для этой даты.");
-  if(unrecognized.length)throw new Error("В PDF не удалось распознать предметы для "+unrecognized.length+" занятий. Неполное расписание скрыто, чтобы не показать неверные данные.");
+  const cacheKey="cabot-tspk-schedule-v1:"+date+":"+tspkNormalize(group);
+  let parsed=null,fromCache=false,pdf=null;
+  try{pdf=await fetchTspkPdf(date);}
+  catch(networkError){
+   let saved=null;try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
+   if(saved&&saved.date===date&&tspkGroupMatches(saved.group,group)&&Array.isArray(saved.lessons)&&saved.lessons.length){
+    parsed={lessons:saved.lessons};fromCache=true;
+   }else throw networkError;
+  }
+  if(!fromCache){
+   parsed=await tspkParsePdf(pdf,group);
+   const unrecognized=parsed.lessons.filter(item=>item.subject==="Предмет не распознан");
+   if(!parsed.lessons.length)throw new Error("В PDF на "+formatScheduleDate(date)+" не найдена колонка группы "+group+". Проверь дату и выбери группу из списка, загруженного для этой даты.");
+   if(unrecognized.length)throw new Error("В PDF не удалось распознать предметы для "+unrecognized.length+" занятий. Неполное расписание скрыто, чтобы не показать неверные данные.");
+   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),date,group,lessons:parsed.lessons}));}catch{}
+  }
   tspkScheduleItems=parsed.lessons;
   try{localStorage.setItem("cabot-tspk-selected-group",group);}catch{}
   $("tspk-result-title").textContent="ТСПК · "+group;
-  $("tspk-source-date").textContent="Источник: официальный PDF ТСПК · "+formatScheduleDate(date)+".";
+  $("tspk-source-date").textContent=(fromCache?"Сохранённая копия ранее загруженного PDF ТСПК · ":"Источник: официальный PDF ТСПК · ")+formatScheduleDate(date)+".";
   $("tspk-schedule-content").innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(date))+'</div><div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+(item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:650">('+escapeHtml(item.time)+')</span>':'')+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
-  $("tspk-results").style.display="block";setTspkStatus("Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
+  $("tspk-results").style.display="block";
+  setTspkStatus(fromCache?"Сервер или источник временно недоступен. Показана сохранённая копия расписания этой же группы и даты от "+new Date(JSON.parse(localStorage.getItem(cacheKey)||"{}").savedAt||Date.now()).toLocaleString("ru-RU")+". Это не новая проверка сайта.":"Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
  }catch(error){setTspkStatus("Не удалось показать подтверждённое расписание: "+(error.message||"ошибка обработки"));}
  finally{tspkBusy=false;buttons.forEach(x=>x.disabled=false);controls.forEach(x=>x.disabled=false);}
 }
@@ -2196,12 +2210,23 @@ async function loadTspkTeachers(){
  const button=$("tspk-teachers-load"),picker=$("tspk-teachers-date"),status=$("tspk-teachers-status"),host=$("tspk-teachers-content");
  if(button)button.disabled=true;if(picker)picker.disabled=true;if(host)host.innerHTML="";
  if(status)status.textContent="Загружаем список преподавателей из PDF…";
+ const date=picker?.value||todayScheduleISO(),cacheKey="cabot-tspk-teachers-v1:"+date;
  try{
-  const date=picker?.value||todayScheduleISO();
-  const pdf=await fetchTspkPdf(date),parsed=await tspkParsePdf(pdf,"");
-  tspkTeachers=parsed.teachers;
+  let pdf=null,fromCache=false,saved=null;
+  try{pdf=await fetchTspkPdf(date);}
+  catch(networkError){
+   try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
+   if(saved&&saved.date===date&&Array.isArray(saved.teachers)&&saved.teachers.length){tspkTeachers=saved.teachers;fromCache=true;}
+   else throw networkError;
+  }
+  if(!fromCache){
+   const parsed=await tspkParsePdf(pdf,"");
+   if(!Array.isArray(parsed.teachers)||!parsed.teachers.length)throw new Error("В PDF не удалось распознать преподавателей.");
+   tspkTeachers=parsed.teachers;
+   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),date,teachers:tspkTeachers}));}catch{}
+  }
   renderTspkTeachers();
-  if(status)status.textContent="Из официального расписания на "+formatScheduleDate(date)+" распознано преподавателей: "+tspkTeachers.length+".";
+  if(status)status.textContent=fromCache?"Источник временно недоступен. Показан сохранённый список преподавателей на "+formatScheduleDate(date)+".":"Из официального расписания на "+formatScheduleDate(date)+" распознано преподавателей: "+tspkTeachers.length+".";
  }catch(error){if(status)status.textContent="Не удалось загрузить преподавателей: "+(error.message||"ошибка источника");}
  finally{if(button)button.disabled=false;if(picker)picker.disabled=false;}
 }
@@ -2374,13 +2399,26 @@ async function loadPppkSchedule(){
  pppkBusy=true;const buttons=[$("pppk-load"),$("pppk-refresh")].filter(Boolean),controls=[$("pppk-campus"),$("pppk-group"),$("pppk-date-picker")].filter(Boolean);
  buttons.forEach(button=>button.disabled=true);controls.forEach(control=>control.disabled=true);$("pppk-results").style.display="none";setPppkStatus("Загружаем расписание группы "+group+"…");
  try{
-  const {meta,buffer}=await fetchPppkDocument(date,campus),parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type),group);
-  if(!parsed.lessons.length)throw new Error("В опубликованном документе не удалось распознать занятия выбранной группы.");
+  const cacheKey="cabot-pppk-schedule-v1:"+campus+":"+date+":"+pppkNormalize(group);
+  let parsed=null,fromCache=false,documentData=null;
+  try{documentData=await fetchPppkDocument(date,campus);}
+  catch(networkError){
+   let saved=null;try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
+   if(saved&&saved.date===date&&saved.campus===campus&&pppkGroupMatches(saved.group,group)&&Array.isArray(saved.lessons)&&saved.lessons.length){parsed={lessons:saved.lessons};fromCache=true;}
+   else throw networkError;
+  }
+  if(!fromCache){
+   const {meta,buffer}=documentData;
+   parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type),group);
+   if(!parsed.lessons.length)throw new Error("В опубликованном документе не удалось распознать занятия выбранной группы.");
+   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),date,campus,group,lessons:parsed.lessons}));}catch{}
+  }
   try{localStorage.setItem("cabot-pppk-selected-"+campus,group);}catch{}
   $("pppk-result-title").textContent="ПППК · "+group;
-  $("pppk-source-date").textContent="Источник: официальный документ ПППК · "+formatScheduleDate(date)+" · "+(campus==="bel"?"Белинского, 50":"Хабаровская, 36")+".";
+  $("pppk-source-date").textContent=(fromCache?"Сохранённая копия ранее загруженного документа ПППК · ":"Источник: официальный документ ПППК · ")+formatScheduleDate(date)+" · "+(campus==="bel"?"Белинского, 50":"Хабаровская, 36")+".";
   $("pppk-schedule-content").innerHTML='<div style="display:grid;gap:8px">'+parsed.lessons.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+item.pair+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+(item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:650">('+escapeHtml(item.time)+')</span>':'')+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">'+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
-  $("pppk-results").style.display="block";setPppkStatus("Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
+  $("pppk-results").style.display="block";
+  setPppkStatus(fromCache?"Источник временно недоступен. Показана сохранённая копия расписания этой же группы и даты от "+new Date(JSON.parse(localStorage.getItem(cacheKey)||"{}").savedAt||Date.now()).toLocaleString("ru-RU")+". Это не новая проверка сайта.":"Расписание получено. Распознано занятий: "+parsed.lessons.length+".");
  }catch(error){setPppkStatus("Не удалось показать подтверждённое расписание: "+(error.message||"ошибка обработки"));}
  finally{pppkBusy=false;buttons.forEach(button=>button.disabled=false);controls.forEach(control=>control.disabled=false);}
 }
@@ -2388,10 +2426,23 @@ async function loadPppkTeachers(){
  const button=$("pppk-teachers-load"),picker=$("pppk-teachers-date"),campus=$("pppk-teachers-campus")?.value||"bel",status=$("pppk-teachers-status"),host=$("pppk-teachers-content");
  if(button)button.disabled=true;if(picker)picker.disabled=true;if(host)host.innerHTML="";
  if(status)status.textContent="Загружаем список преподавателей из официального документа…";
+ const date=picker?.value||todayScheduleISO(),cacheKey="cabot-pppk-teachers-v1:"+campus+":"+date;
  try{
-  const date=picker?.value||todayScheduleISO(),{meta,buffer}=await fetchPppkDocument(date,campus),parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type));
-  pppkTeachers=parsed.teachers;renderPppkTeachers();
-  if(status)status.textContent="На "+formatScheduleDate(date)+" распознано преподавателей: "+pppkTeachers.length+".";
+  let documentData=null,fromCache=false,saved=null;
+  try{documentData=await fetchPppkDocument(date,campus);}
+  catch(networkError){
+   try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
+   if(saved&&saved.date===date&&saved.campus===campus&&Array.isArray(saved.teachers)&&saved.teachers.length){pppkTeachers=saved.teachers;fromCache=true;}
+   else throw networkError;
+  }
+  if(!fromCache){
+   const {meta,buffer}=documentData,parsed=parsePppkLines(await pppkDocumentLines(buffer,meta.type));
+   if(!Array.isArray(parsed.teachers)||!parsed.teachers.length)throw new Error("В документе не удалось распознать преподавателей.");
+   pppkTeachers=parsed.teachers;
+   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),date,campus,teachers:pppkTeachers}));}catch{}
+  }
+  renderPppkTeachers();
+  if(status)status.textContent=fromCache?"Источник временно недоступен. Показан сохранённый список преподавателей на "+formatScheduleDate(date)+".":"На "+formatScheduleDate(date)+" распознано преподавателей: "+pppkTeachers.length+".";
  }catch(error){if(status)status.textContent="Не удалось загрузить преподавателей: "+(error.message||"ошибка источника");}
  finally{if(button)button.disabled=false;if(picker)picker.disabled=false;}
 }
