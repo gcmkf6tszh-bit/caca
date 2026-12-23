@@ -1554,11 +1554,11 @@ async function loadScheduleGroups(force=false){
  if(select)select.disabled=true;if(sectionSelect)sectionSelect.disabled=true;
  const datePicker=$("schedule-date-picker");if(datePicker&&!datePicker.value)datePicker.value=todayScheduleISO();
  const cacheKey="cabot-bpt-groups-cache-v2";
- const validSections=value=>Array.isArray(value)&&value.length>0&&value.every(section=>section&&typeof section.id==="string"&&typeof section.label==="string"&&Array.isArray(section.groups)&&section.groups.length>0);
+ const validSections=value=>Array.isArray(value)&&value.length>0&&value.every(section=>section&&typeof section.id==="string"&&typeof section.label==="string"&&Array.isArray(section.groups))&&value.some(section=>section.groups.length>0);
  const applySections=(sections,savedSection)=>{
   scheduleSections=sections;scheduleGroupsLoaded=true;
   if(sectionSelect){
-   sectionSelect.innerHTML=scheduleSections.map(section=>'<option value="'+escapeHtml(section.id)+'">'+escapeHtml(section.label)+'</option>').join("");
+   sectionSelect.innerHTML=scheduleSections.map(section=>'<option value="'+escapeHtml(section.id)+'"'+(section.groups.length?'':' disabled')+'>'+escapeHtml(section.label)+(section.groups.length?'':' — список временно недоступен')+'</option>').join("");
    sectionSelect.value=scheduleSections.some(x=>x.id===savedSection)?savedSection:(scheduleSections.some(x=>x.id==="pkris")?"pkris":scheduleSections[0].id);
   }
   renderScheduleGroupOptions();
@@ -1572,9 +1572,11 @@ async function loadScheduleGroups(force=false){
   const freshSections=data.sections;
   applySections(freshSections,savedSection);
   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),sections:freshSections}));}catch{}
-  const totals=scheduleSections.map(section=>section.label+": "+section.groups.length+" групп").join(" · ");
+  const totals=scheduleSections.filter(section=>section.groups.length).map(section=>section.label+": "+section.groups.length+" групп").join(" · ");
+  const unavailable=scheduleSections.filter(section=>!section.groups.length);
   const cachedNotice=scheduleSections.some(section=>section.stale)?" Часть списка взята из резервной копии на сервере.":"";
-  setScheduleStatus("Списки загружены: "+totals+"."+cachedNotice);
+  const unavailableNotice=unavailable.length?" Не удалось обновить: "+unavailable.map(section=>section.label).join(", ")+". Остальные группы доступны; для этого отделения попробуй обновить список позже.":"";
+  setScheduleStatus("Списки загружены: "+totals+"."+cachedNotice+unavailableNotice);
  }catch(error){
   let cached=null;
   try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))cached=parsed.sections;}catch{}
@@ -1595,7 +1597,7 @@ function renderScheduleGroupOptions(){
  scheduleGroups=section&&Array.isArray(section.groups)?section.groups:[];
  let saved="";try{saved=localStorage.getItem("cabot-bpt-selected-group-"+sectionId)||localStorage.getItem("cabot-bpt-selected-group")||"";}catch{}
  const current=select.value||saved;
- select.innerHTML='<option value="">Выбери группу</option>'+scheduleGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
+ select.innerHTML=(scheduleGroups.length?'<option value="">Выбери группу</option>':'<option value="">Список групп этого отделения временно недоступен</option>')+scheduleGroups.map(group=>'<option value="'+escapeHtml(group)+'">'+escapeHtml(group)+'</option>').join("");
  if(scheduleGroups.includes(current))select.value=current;
 }
 function renderScheduleResult(data){
