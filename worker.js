@@ -356,7 +356,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     for (let hop = 0; hop < 4; hop++) {
       const freshUrl = new URL(parsed.toString());
       freshUrl.searchParams.set("_cabot_refresh", String(Date.now()));
-      response = await fetchScheduleSource(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml,application/pdf,application/octet-stream,*/*", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual" }, 3, 16000);
+      response = await fetchScheduleSource(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml,application/pdf,application/octet-stream,*/*", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual" }, 2, 9000);
       if (response.status < 300 || response.status >= 400) break;
       const location = response.headers.get("location");
       if (!location || hop === 3) throw new Error("schedule_redirect_not_supported");
@@ -641,7 +641,7 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   try {
     response = await fetchScheduleSource(parsedUrl.toString(), {
       headers: { "accept": "application/pdf,application/octet-stream" }
-    }, 3, 22000);
+    }, 2, 12000);
   } catch {
     throw new Error("schedule_site_unavailable");
   }
@@ -872,7 +872,7 @@ async function handleApi(request, env) {
       const document = await inspectPppkForDate(requestedDate, campus);
       const target = new URL(document.url);
       if (target.protocol !== "https:" || target.hostname.replace(/^www\./i,"").toLowerCase() !== "perm-ppk.ru") return json({ error: "invalid_pppk_document_url" }, 422);
-      const response = await fetchScheduleSource(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*", "referer": PPPK_SCHEDULE_PAGE } }, 3, 22000);
+      const response = await fetchScheduleSource(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*", "referer": PPPK_SCHEDULE_PAGE } }, 2, 12000);
       if (!response.ok) return response.status === 404 || response.status === 410 ? json({ error: "pppk_schedule_date_not_published" }, 404) : json({ error: "pppk_document_unavailable" }, 502);
       const bytes = await readResponseBytes(response, 8 * 1024 * 1024);
       if (document.type === "pdf" && String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "pppk_document_invalid" }, 422);
