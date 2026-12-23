@@ -4011,3 +4011,21 @@ body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mo
  box-shadow:inset 0 0 10px color-mix(in srgb,var(--accent,#a88bff) 22%,transparent),0 0 11px color-mix(in srgb,var(--accent,#a88bff) 65%,transparent),0 0 24px color-mix(in srgb,var(--cyan,#83d8e8) 35%,transparent);
 }
 </style>
+
+<style id="cabot-game-external-glow">
+/* Preserve the original in-game frame; add a separate theme-colored glow outside the game card. */
+.game-launch-card.game-active{
+ position:relative;
+ box-shadow:0 0 7px color-mix(in srgb,var(--accent,#a88bff) 24%,transparent),
+            0 0 13px color-mix(in srgb,var(--accent,#a88bff) 12%,transparent)!important;
+ transition:box-shadow .45s ease;
+}
+.game-launch-card.game-active.game-glow-pulse{
+ box-shadow:0 0 11px color-mix(in srgb,var(--accent,#a88bff) 48%,transparent),
+            0 0 22px color-mix(in srgb,var(--accent,#a88bff) 30%,transparent),
+            0 0 34px color-mix(in srgb,var(--cyan,#83d8e8) 18%,transparent)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .game-launch-card.game-active{transition:none!important}
+}
+</style>
