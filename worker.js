@@ -1164,7 +1164,8 @@ async function handleApi(request, env) {
       COALESCE(NULLIF(p.display_name,''), NULLIF(p.username,''), NULLIF(trim(p.first_name || ' ' || p.last_name),''), 'Игрок') AS name
       FROM game_records gr JOIN profiles p ON p.telegram_id=gr.telegram_id
       ORDER BY gr.best_score DESC, gr.updated_at ASC LIMIT 3`).all();
-    return json({ leaderboard: rows.results || [] });
+    const personal = await env.DB.prepare("SELECT best_score FROM game_records WHERE telegram_id=?").bind(uid).first();
+    return json({ leaderboard: rows.results || [], personal_best: personal?.best_score ?? 0 });
   }
   if (path === "/api/game/leaderboard" && request.method === "POST") {
     let body;
