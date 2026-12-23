@@ -2840,18 +2840,20 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.drawImage(art,x,cloud.y,width,height);
   });
  }
+ let gameExtensionMetrics=null;
+ function measureGameExtension(){
+  const art=canvas.parentElement,artRect=art.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect();
+  const scale=canvasRect.width/960,active=launch.classList.contains("game-active")&&scale>0&&art.clientWidth>0&&art.clientHeight>0;
+  gameExtensionMetrics=active?{active:true,scale,canvasTop:(canvasRect.top-artRect.top)/scale,canvasHeight:canvasRect.height/scale,pixelWidth:Math.max(1,Math.round(art.clientWidth)),pixelHeight:Math.max(1,Math.round(art.clientHeight))}:{active:false};
+  const display=active?"block":"none";if(cloudExtension.style.display!==display)cloudExtension.style.display=display;
+  return gameExtensionMetrics;
+ }
+ const gameExtensionResizeObserver=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>measureGameExtension()):null;
+ gameExtensionResizeObserver?.observe(canvas.parentElement);gameExtensionResizeObserver?.observe(canvas);
  function updateCloudExtension(){
-  const art=canvas.parentElement;
-  const artRect=art.getBoundingClientRect();
-  const canvasRect=canvas.getBoundingClientRect();
-  const scale=canvasRect.width/960;
-  const canvasTop=(canvasRect.top-artRect.top)/scale;
-  const canvasHeight=canvasRect.height/scale;
-  const artWidth=art.clientWidth,artHeight=art.clientHeight;
-  const active=launch.classList.contains("game-active")&&scale>0&&artWidth>0&&artHeight>0;
-  cloudExtension.style.display=active?"block":"none";
-  if(!active)return;
-  const pixelWidth=Math.max(1,Math.round(artWidth)),pixelHeight=Math.max(1,Math.round(artHeight));
+  // Geometry is measured only on start/resize, never inside the 60fps game loop.
+  const metrics=gameExtensionMetrics;if(!metrics?.active)return;
+  const {scale,canvasTop,canvasHeight,pixelWidth,pixelHeight}=metrics;
   if(cloudExtension.width!==pixelWidth)cloudExtension.width=pixelWidth;
   if(cloudExtension.height!==pixelHeight)cloudExtension.height=pixelHeight;
   const g=cloudExtensionCtx;
@@ -2913,12 +2915,12 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(!art||!art.naturalWidth)return;
     const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
     const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
+    if(x>=logicalWidth&&x-decorLoopWidth>=logicalWidth)return;
     const y=canvasTop+ground+20-h+430;
-    const silhouette=getBlackCaveDecor(art);
-    if(!silhouette)return;
-    g.drawImage(silhouette,x,y,w,h);
-    g.drawImage(silhouette,x-decorLoopWidth,y,w,h);
-    g.drawImage(silhouette,x+decorLoopWidth,y,w,h);
+    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
+    const paint=px=>{if(px+w>0&&px<logicalWidth)g.drawImage(silhouette,px,y,w,h)};
+    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
    });
    g.restore();
   }
@@ -3043,12 +3045,12 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(!art||!art.naturalWidth)return;
    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+   if(x+w<=0&&x+decorLoopWidth+w<=0)return;
+   if(x>=960&&x-decorLoopWidth>=960)return;
    const caveGroundY=ground+20;const y=caveGroundY-h+430;
-   const silhouette=getBlackCaveDecor(art);
-   if(!silhouette)return;
-   caveDecorLayerCtx.drawImage(silhouette,x,y,w,h);
-   caveDecorLayerCtx.drawImage(silhouette,x-decorLoopWidth,y,w,h);
-   caveDecorLayerCtx.drawImage(silhouette,x+decorLoopWidth,y,w,h);
+   const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
+   const paint=px=>{if(px+w>0&&px<960)caveDecorLayerCtx.drawImage(silhouette,px,y,w,h)};
+   paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
   });
   // Small soft-edged clear area around the character, only 72 px radius.
   const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=72;
@@ -3245,6 +3247,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Start immediately; image assets load in the background and draw() refreshes when ready.
   start.disabled=false;
   launch.classList.add("game-active");
+  measureGameExtension();
   cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы и опасности в шахте.";
@@ -3260,6 +3263,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function resumeGame(){
   if(!paused)return;
   launch.classList.add("game-active");
+  measureGameExtension();
   paused=false;running=true;start.style.display="none";
   hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
   last=performance.now();raf=requestAnimationFrame(frame);
@@ -4086,6 +4090,43 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .she
 body::after{will-change:opacity}
 body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{will-change:background-position}
 @media(prefers-reduced-motion:reduce){body[data-mood-count]::before,body::after{animation:none!important;will-change:auto!important}}
+</style>
+
+<style id="cabot-performance-and-game-glow-fix">
+/* Keep the mood color wash, but stop continuously repainting large blurred layers. */
+body::before,body::after{animation:none!important;will-change:auto!important}
+body::before{filter:blur(4px) saturate(145%)!important}
+body::after{filter:none!important;mix-blend-mode:normal!important;opacity:.34!important;transform:none!important}
+body[data-theme="light"]::after{opacity:.24!important}
+@media(max-width:600px){body::before{filter:blur(3px) saturate(135%)!important}}
+/* A distinct outer glow that follows the active mood color in every palette. */
+.game-launch-card.game-active{
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 58%,transparent),
+            0 0 12px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 42%,transparent),
+            0 0 25px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 25%,transparent)!important;
+}
+.game-launch-card.game-active.game-glow-pulse{
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 78%,white 8%),
+            0 0 16px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 66%,transparent),
+            0 0 34px color-mix(in srgb,var(--cyan,var(--accent,#83d8e8)) 42%,transparent)!important;
+}
+.game-launch-card.game-active .game-launch-art:before{
+ content:""!important;display:block!important;position:absolute!important;z-index:5!important;
+ inset:5px!important;border:2px solid color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 76%,white 8%)!important;
+ border-radius:17px!important;pointer-events:none!important;opacity:.72;
+ box-shadow:inset 0 0 7px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 24%,transparent),
+            0 0 9px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 48%,transparent);
+ animation:none!important;
+}
+.game-launch-card.game-active.game-glow-pulse .game-launch-art:before{
+ inset:2px!important;opacity:1;border-width:3px!important;
+ box-shadow:inset 0 0 12px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 36%,transparent),
+            0 0 14px color-mix(in srgb,var(--mood-deep,var(--accent,#83d8e8)) 75%,transparent),
+            0 0 26px color-mix(in srgb,var(--cyan,var(--accent,#83d8e8)) 48%,transparent);
+}
+@media(prefers-reduced-motion:reduce){
+ .game-launch-card.game-active,.game-launch-card.game-active .game-launch-art:before{transition:none!important;animation:none!important}
+}
 </style>
 
 <style id="cabot-game-glow-theme-tint">
