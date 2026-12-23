@@ -309,6 +309,29 @@ async function readResponseBytes(response, maxBytes) {
   return result;
 }
 
+async function fetchScheduleSource(url, options = {}, attempts = 3, timeoutMs = 18000) {
+  const retryable = new Set([408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const response = await fetch(url, { ...options, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+      if (retryable.has(response.status) && attempt < attempts - 1) {
+        try { await response.body?.cancel(); } catch {}
+        const retryAfter = Number(response.headers.get("retry-after"));
+        await new Promise(resolve => setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(8000, retryAfter * 1000) : Math.min(5000, 650 * 2 ** attempt)));
+        continue;
+      }
+      const bytes = await readResponseBytes(response, 8 * 1024 * 1024);
+      return new Response(bytes, { status: response.status, statusText: response.statusText, headers: response.headers });
+    } catch (error) {
+      lastError = error;
+      if (error?.message === "schedule_page_too_large") throw error;
+      if (attempt < attempts - 1) await new Promise(resolve => setTimeout(resolve, Math.min(5000, 650 * 2 ** attempt)));
+    }
+  }
+  throw lastError || new Error("schedule_site_unavailable");
+}
+
 async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set(), requestedDate = "") {
   let parsed;
   try { parsed = new URL(rawUrl); } catch { throw new Error("invalid_schedule_url"); }
@@ -333,7 +356,7 @@ async function inspectSchedulePage(rawUrl, group, depth = 0, visited = new Set()
     for (let hop = 0; hop < 4; hop++) {
       const freshUrl = new URL(parsed.toString());
       freshUrl.searchParams.set("_cabot_refresh", String(Date.now()));
-      response = await fetch(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml,application/pdf,application/octet-stream,*/*", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15000) });
+      response = await fetchScheduleSource(freshUrl.toString(), { headers: { "accept": "text/html,application/xhtml+xml,application/pdf,application/octet-stream,*/*", "cache-control": "no-cache", "pragma": "no-cache" }, redirect: "manual" }, 3, 16000);
       if (response.status < 300 || response.status >= 400) break;
       const location = response.headers.get("location");
       if (!location || hop === 3) throw new Error("schedule_redirect_not_supported");
@@ -564,7 +587,7 @@ function tspkRouteForDate(dateValue) {
 async function discoverTspkDocumentUrl(route, requestedDate = "") {
   let response;
   try {
-    response = await fetch(route, { headers: { "accept": "text/html,application/xhtml+xml" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
+    response = await fetchScheduleSource(route, { headers: { "accept": "text/html,application/xhtml+xml" } }, 3, 16000);
   } catch { throw new Error("schedule_site_unavailable"); }
   if (!response.ok) throw new Error("schedule_site_unavailable");
   const html = await response.text();
@@ -616,11 +639,9 @@ async function inspectTspkForDate(dateValue, allowLatest = false) {
   }
   let response;
   try {
-    response = await fetch(parsedUrl.toString(), {
-      headers: { "accept": "application/pdf,application/octet-stream" },
-      cache: "no-store",
-      signal: AbortSignal.timeout(20000)
-    });
+    response = await fetchScheduleSource(parsedUrl.toString(), {
+      headers: { "accept": "application/pdf,application/octet-stream" }
+    }, 3, 22000);
   } catch {
     throw new Error("schedule_site_unavailable");
   }
@@ -851,7 +872,7 @@ async function handleApi(request, env) {
       const document = await inspectPppkForDate(requestedDate, campus);
       const target = new URL(document.url);
       if (target.protocol !== "https:" || target.hostname.replace(/^www\./i,"").toLowerCase() !== "perm-ppk.ru") return json({ error: "invalid_pppk_document_url" }, 422);
-      const response = await fetch(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*", "referer": PPPK_SCHEDULE_PAGE }, cache: "no-store", signal: AbortSignal.timeout(20000) });
+      const response = await fetchScheduleSource(target.toString(), { headers: { "accept": "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*", "referer": PPPK_SCHEDULE_PAGE } }, 3, 22000);
       if (!response.ok) return response.status === 404 || response.status === 410 ? json({ error: "pppk_schedule_date_not_published" }, 404) : json({ error: "pppk_document_unavailable" }, 502);
       const bytes = await readResponseBytes(response, 8 * 1024 * 1024);
       if (document.type === "pdf" && String.fromCharCode(...bytes.slice(0,5)) !== "%PDF-") return json({ error: "pppk_document_invalid" }, 422);
