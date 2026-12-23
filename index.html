@@ -2694,6 +2694,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const cloudExtension=document.createElement("canvas");
  cloudExtension.className="game-cloud-extension";
  cloudExtension.setAttribute("aria-hidden","true");
+ cloudExtension.style.display="none";
  canvas.parentElement.insertBefore(cloudExtension,canvas);
  const cloudExtensionCtx=cloudExtension.getContext("2d");
  const leaderboardList=document.getElementById("cabot-game-leaderboard-list");
@@ -2852,7 +2853,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  gameExtensionResizeObserver?.observe(canvas.parentElement);gameExtensionResizeObserver?.observe(canvas);
  function updateCloudExtension(){
   // Geometry is measured only on start/resize, never inside the 60fps game loop.
-  const metrics=gameExtensionMetrics;if(!metrics?.active)return;
+  if(!launch.classList.contains("game-active")){if(cloudExtension.style.display!=="none")cloudExtension.style.display="none";return}
+  const metrics=gameExtensionMetrics;if(!metrics?.active){measureGameExtension();return}
   const {scale,canvasTop,canvasHeight,pixelWidth,pixelHeight}=metrics;
   if(cloudExtension.width!==pixelWidth)cloudExtension.width=pixelWidth;
   if(cloudExtension.height!==pixelHeight)cloudExtension.height=pixelHeight;
@@ -3156,8 +3158,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   saveCabotScore(score);
   start.textContent="↻ Ещё раз";start.style.display="block";draw();
  });
- let gameGlowTimer=0;
- function pulseGameGlow(){launch.classList.remove("game-glow-pulse");void launch.offsetWidth;launch.classList.add("game-glow-pulse");clearTimeout(gameGlowTimer);gameGlowTimer=setTimeout(()=>launch.classList.remove("game-glow-pulse"),720)}
+ let gameGlowTimer=0,gameGlowFrame=0;
+ function pulseGameGlow(){launch.classList.remove("game-glow-pulse");cancelAnimationFrame(gameGlowFrame);gameGlowFrame=requestAnimationFrame(()=>launch.classList.add("game-glow-pulse"));clearTimeout(gameGlowTimer);gameGlowTimer=setTimeout(()=>launch.classList.remove("game-glow-pulse"),720)}
  function jump(){if(paused)return;if(!running){startGame();return}pulseGameGlow();if(!player.jump){player.vy=-14.8;player.jump=true}}
  function frame(t){
   if(!running)return;
