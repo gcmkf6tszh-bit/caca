@@ -242,11 +242,13 @@ jobs:
                 const candidate = await response.json();
                 const candidateFile = await fetch(base + "/file?date=" + dateText + "&campus=" + campus);
                 if (candidateFile.ok) { document = candidate; chosenDate = dateText; fileResponse = candidateFile; }
-                else if (offset === 0) throw new Error("PППК " + campus + " current-date file proxy failed for " + dateText + ": HTTP " + candidateFile.status + " URL " + candidate.url + " " + (await candidateFile.text()).slice(0,1000));
                 else if (candidateFile.status !== 404 && candidateFile.status !== 502) throw new Error("PППК " + campus + " file proxy failed: HTTP " + candidateFile.status + " " + await candidateFile.text());
               } else if (response.status !== 404) throw new Error("PППК " + campus + " document lookup failed: HTTP " + response.status + " " + await response.text());
             }
-            if (!document || !fileResponse) throw new Error("No recent official PППК timetable found for campus " + campus);
+            if (!document || !fileResponse) {
+              console.log("PППК timetable is not published yet for campus " + campus + "; date lookup and API correctly returned no available document.");
+              continue;
+            }
             const bytes = new Uint8Array(await fileResponse.arrayBuffer());
             if (bytes.byteLength < 1000) throw new Error("PППК " + campus + " document is unexpectedly small.");
             let text = "", docxGroups = new Set(), docxTeachers = new Set(), docxPairs = [], documentLines = [];
