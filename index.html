@@ -1746,9 +1746,9 @@ function renderAllTeachers(){
  const host=$("schedule-teachers-content"),query=String($("teachers-search")?.value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
  if(!host)return;
  const filtered=allTeachersForSearch.filter(item=>(item.name+" "+item.lessons.map(x=>x.subject+" "+x.group).join(" ")).toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query));
- const today=todayScheduleISO(),now=new Date(),nowMinutes=now.getHours()*60+now.getMinutes();
+ const today=todayScheduleISO(),selectedDate=$("teachers-date-picker")?.value||today,now=new Date(),nowMinutes=now.getHours()*60+now.getMinutes();
  host.innerHTML=filtered.length?'<div class="teacher-cards">'+filtered.map(item=>{
-  const active=item.lessons.filter(x=>x.start!=null&&x.end!=null&&x.start<=nowMinutes&&nowMinutes<x.end);
+  const active=item.lessons.filter(x=>selectedDate===today&&x.start!=null&&x.end!=null&&x.start<=nowMinutes&&nowMinutes<x.end);
   const rooms=[...new Set(active.map(x=>x.room).filter(Boolean))];
   const lessonLines=item.lessons.map(x=>'<div class="teacher-lesson-row"><span class="teacher-lesson-pair">ПАРА '+x.pair+'</span><span class="teacher-lesson-main">'+escapeHtml(x.subject||"Занятие")+' · '+escapeHtml(x.group||"группа")+'</span><span class="teacher-lesson-time">'+(x.start!=null?String(Math.floor(x.start/60)).padStart(2,"0")+":"+String(x.start%60).padStart(2,"0")+'–'+String(Math.floor(x.end/60)).padStart(2,"0")+":"+String(x.end%60).padStart(2,"0"):"время не указано")+'</span>'+(x.room?'<span class="teacher-lesson-room">⌖ '+escapeHtml(x.room)+'</span>':'')+'</div>').join("");
   return '<article class="teacher-card '+(active.length?'is-teaching':'')+'"><div class="teacher-card-top"><div class="teacher-avatar">✦</div><div class="teacher-card-name-wrap"><div class="teacher-card-name">'+escapeHtml(item.name)+'</div><div class="teacher-card-sub">'+escapeHtml(item.sections.join(" · "))+'</div></div><span class="teacher-count">'+item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+'</span></div><div class="teacher-summary">'+(item.count?'Начало работы: <b>'+ (item.startTime||('пара '+item.start))+'</b><span> · </span>Конец: <b>'+(item.endTime||('пара '+item.end))+'</b>':'На выбранную дату пар нет')+'</div>'+(active.length?'<div class="teacher-live"><span class="teacher-live-dot"></span>СЕЙЧАС ВЕДЁТ ПАРУ'+(rooms.length?' · КАБИНЕТ '+rooms.map(escapeHtml).join(", "):' · КАБИНЕТ НЕ УКАЗАН')+'</div>':'')+'<div class="teacher-lessons">'+lessonLines+'</div></article>';
@@ -1776,6 +1776,7 @@ async function loadAllTeachers(){
  }finally{if(button)button.disabled=false;if(dateControl)dateControl.disabled=false;}
 }
 $("teachers-search")?.addEventListener("input",renderAllTeachers);
+setInterval(()=>{if(activeScheduleTab==="teachers")renderAllTeachers();},30000);
 function renderScheduleTeachers(){
  const host=$("schedule-teachers-content"),caption=$("schedule-teachers-caption");
  if(!host||!caption)return;
