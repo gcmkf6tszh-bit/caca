@@ -3562,5 +3562,28 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) #pag
   backdrop-filter:none!important;
 }
 </style>
+
+<style id="cabot-rounded-everything">
+/* Site-wide softer geometry: round formerly square UI corners without touching SVG artwork. */
+*:not(svg):not(path):not(circle):not(ellipse):not(line):not(polyline):not(polygon):not(g):not( text) {
+  border-radius:10px;
+}
+:where(.card,.hero,.modal,.dialog,.auth-gate,.auth-preview,.profile-panel,
+       .profile-popover-card,.theme-switch-card,.photo-post,.photo-compose-card,
+       .game-launch-card,.question-tab-panel,.question-tabs,.top,.bottom-nav) {
+  border-radius:18px;
+}
+:where(button,.soft-btn,input,textarea,select,.poll-option,.mood-choice,
+       .question-tab,.nav-btn,.chip,.schedule-launch-option) {
+  border-radius:13px;
+}
+:where(.avatar,.profile-avatar,.member-avatar,.logo,.auth-symbol) {
+  border-radius:50%;
+}
+:where(img,video,canvas) {
+  border-radius:10px;
+}
+</style>
+
 </body>
 </html>
