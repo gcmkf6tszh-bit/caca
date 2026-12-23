@@ -1576,8 +1576,11 @@ async function loadScheduleGroups(force=false){
   renderScheduleGroupOptions();
  };
  let savedSection="pkris";try{savedSection=localStorage.getItem("cabot-bpt-selected-section")||savedSection;}catch{}
+ let localCached=null;
+ try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))localCached=parsed;}catch{}
+ if(localCached){applySections(localCached.sections,savedSection);const age=localCached.savedAt?" от "+new Date(localCached.savedAt).toLocaleString("ru-RU"):"";setScheduleStatus("Сразу показан сохранённый список групп"+age+". Проверяем, появились ли обновления…");}
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},5);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},2,9000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   if(!validSections(data.sections))throw new Error("Сервер вернул неполный список групп.");
@@ -1590,8 +1593,8 @@ async function loadScheduleGroups(force=false){
   const unavailableNotice=unavailable.length?" Не удалось обновить: "+unavailable.map(section=>section.label).join(", ")+". Остальные группы доступны; для этого отделения попробуй обновить список позже.":"";
   setScheduleStatus("Списки загружены: "+totals+"."+cachedNotice+unavailableNotice);
  }catch(error){
-  let cached=null;
-  try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))cached=parsed.sections;}catch{}
+  let cached=localCached?.sections||null;
+  if(!cached)try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))cached=parsed.sections;}catch{}
   if(cached){
    applySections(cached,savedSection);
    const ageText="Сохранённый список групп загружен из памяти устройства.";
@@ -1770,8 +1773,11 @@ async function loadAllTeachers(){
  const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
  if(button)button.disabled=true;if(picker)picker.disabled=true;if(host)host.innerHTML="";
  const date=picker?.value||todayScheduleISO(),cacheKey="cabot-bpt-teachers-v1:"+date;
+ let cachedAtStart=null;
+ try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.date===date&&Array.isArray(saved.teachers)&&saved.teachers.length)cachedAtStart=saved;}catch{}
+ if(cachedAtStart){allTeachersForSearch=cachedAtStart.teachers;renderAllTeachers();if(status)status.textContent="Сразу показан сохранённый список преподавателей от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем обновления…";}
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},4);
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},2,9000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   allTeacherScheduleSections=Array.isArray(data.sections)?data.sections:[];
@@ -1782,7 +1788,7 @@ async function loadAllTeachers(){
   if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+".";
   renderAllTeachers();
  }catch(error){
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
+  let saved=cachedAtStart; if(!saved)try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
   if(saved&&saved.date===date&&Array.isArray(saved.teachers)&&saved.teachers.length){
    allTeachersForSearch=saved.teachers;renderAllTeachers();
    if(status)status.textContent="Сервер или сайт БПТ временно недоступен. Показан сохранённый список преподавателей на "+formatScheduleDate(date)+" от "+new Date(saved.savedAt||Date.now()).toLocaleString("ru-RU")+".";
@@ -1869,11 +1875,11 @@ function renderScheduleDayContent(){
 if(!window.bptScheduleLiveClock){window.bptScheduleLiveClock=setInterval(()=>{if($("schedule-results")?.style.display!=="none"&&activeScheduleTab==="schedule")renderScheduleDayContent();},1000);}
 
 const BPT_API_BASE = /\.workers\.dev$/i.test(window.location.hostname) ? window.location.origin : "https://cabot-ip.gcmkf6tszh.workers.dev";
-async function fetchScheduleWithRetry(url,options={},maxAttempts=5){
+async function fetchScheduleWithRetry(url,options={},maxAttempts=5,timeoutMs=25000){
  let lastError=null;
  for(let attempt=0;attempt<maxAttempts;attempt++){
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),25000);
+  const timeout=setTimeout(()=>controller.abort(),timeoutMs);
   try{
    const response=await fetch(url,{...options,signal:controller.signal,cache:"no-store"});
    clearTimeout(timeout);
@@ -1905,9 +1911,13 @@ async function requestSchedule(){
  const controls=[$("schedule-section"),$("schedule-group"),$("schedule-date-picker")].filter(Boolean);
  buttons.forEach(button=>button.disabled=true);
  controls.forEach(control=>control.disabled=true);
- setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
+ const cacheKey="cabot-bpt-schedule-cache-v1:"+sectionId+":"+normalizeScheduleGroup(group)+":"+date;
+ let cachedAtStart=null;
+ try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.data&&saved.data.ok===true&&normalizeScheduleGroup(saved.data.group)===normalizeScheduleGroup(group)&&saved.data.url===source.url&&Array.isArray(saved.data.tableRows)&&saved.data.tableRows.length)cachedAtStart=saved;}catch{}
+ if(cachedAtStart){const cachedData={...cachedAtStart.data,requestedDate:date,cacheFallback:true};renderScheduleResult(cachedData);$("schedule-results").style.display="";setScheduleStatus("Сразу показана сохранённая копия расписания от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем актуальную версию…");}
+ else setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},5);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},2,10000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
@@ -1931,9 +1941,8 @@ async function requestSchedule(){
   }else if(latest&&latest.key<date)setScheduleStatus("ВНИМАНИЕ: последняя найденная дата расписания "+section.label+" — "+formatScheduleDate(latest.key)+". Публикации на "+formatScheduleDate(date)+" пока нет.");
   else setScheduleStatus("Расписание "+section.label+" получено с официального сайта БПТ. Дата проверена по опубликованной таблице.");
  }catch(error){
-  const cacheKey="cabot-bpt-schedule-cache-v1:"+sectionId+":"+normalizeScheduleGroup(group)+":"+date;
-  let cached=null;
-  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.data&&saved.data.ok===true&&saved.data.group===group&&saved.data.url===source.url&&saved.data.tableRows?.length)cached=saved;}catch{}
+  let cached=cachedAtStart;
+  if(!cached)try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.data&&saved.data.ok===true&&normalizeScheduleGroup(saved.data.group)===normalizeScheduleGroup(group)&&saved.data.url===source.url&&saved.data.tableRows?.length)cached=saved;}catch{}
   if(cached){
    cached.data.requestedDate=date;
    cached.data.cacheFallback=true;
