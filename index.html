@@ -1278,9 +1278,10 @@ function applyProfileAvatarStyle(){
  const c=/^#[0-9a-f]{6}$/i.test(cfg.color)?cfg.color:"#dce3d3",a=Math.max(5,Math.min(45,Number(cfg.strength)||18));
  const alpha=a/100;
  const patterns={none:"none",dots:`radial-gradient(circle,rgba(255,255,255,${alpha}) 1.4px,transparent 1.7px)`,diagonal:`repeating-linear-gradient(135deg,rgba(255,255,255,${alpha}) 0 2px,transparent 2px 10px)`,grid:`linear-gradient(rgba(255,255,255,${alpha}) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,${alpha}) 1px,transparent 1px)`,waves:`repeating-radial-gradient(ellipse at 0 100%,transparent 0 7px,rgba(255,255,255,${alpha}) 8px 9px,transparent 10px 17px)`,stars:`radial-gradient(circle at 20% 25%,rgba(255,255,255,${alpha}) 0 2px,transparent 2.5px),radial-gradient(circle at 72% 68%,rgba(255,255,255,${alpha}) 0 2px,transparent 2.5px),radial-gradient(circle at 65% 18%,rgba(255,255,255,${alpha}) 0 1.5px,transparent 2px)`};
- card.style.backgroundColor=`color-mix(in srgb,var(--panel) ${100-a/2}%,${c} ${a/2}%)`;
- card.style.backgroundImage=patterns[cfg.pattern]||"none";
- card.style.borderColor=`color-mix(in srgb,var(--line),${c} 42%)`;
+ const mixedColor=`color-mix(in srgb,var(--panel) ${100-a/2}%,${c} ${a/2}%)`;
+ card.style.setProperty("background-color",mixedColor,"important");
+ card.style.setProperty("background-image",patterns[cfg.pattern]||"none","important");
+ card.style.setProperty("border-color",`color-mix(in srgb,var(--line),${c} 42%)`,"important");
  if(cfg.pattern==="grid")card.style.backgroundSize="12px 12px";else card.style.removeProperty("background-size");
  if(color)color.value=c;if(pattern)pattern.value=cfg.pattern||"none";if(strength)strength.value=String(a);if(editor)editor.style.opacity="1";
 }
