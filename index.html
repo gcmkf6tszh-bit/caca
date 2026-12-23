@@ -1945,9 +1945,10 @@ async function requestSchedule(){
    localStorage.setItem("cabot-bpt-selected-group-"+sectionId,group);
    localStorage.setItem("cabot-bpt-selected-group",group);
    localStorage.setItem("cabot-bpt-selected-section",sectionId);
-   if(!data.cacheFallback){
-    localStorage.setItem("cabot-bpt-schedule-cache-v1:"+sectionId+":"+normalizeScheduleGroup(group)+":"+date,JSON.stringify({savedAt:Date.now(),data}));
-   }
+   localStorage.setItem("cabot-bpt-schedule-cache-v1:"+sectionId+":"+normalizeScheduleGroup(group)+":"+date,JSON.stringify({
+    savedAt:data.cacheSavedAt?(Date.parse(data.cacheSavedAt)||Date.now()):Date.now(),
+    data:{...data,cacheFallback:!!data.cacheFallback}
+   }));
   }catch{}
   renderScheduleResult(data);
   const latest=scheduleDays.filter(day=>day.key).slice(-1)[0];
