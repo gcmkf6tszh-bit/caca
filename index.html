@@ -1730,28 +1730,52 @@ function renderScheduleTeachers(){
  host.innerHTML=entries.length?'<div style="display:grid;gap:8px;margin-top:12px">'+entries.map(item=>`<article style="border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--panel)"><div style="font-size:14px;font-weight:750">${escapeHtml(item.name)}</div><div style="font-size:12px;color:var(--muted);margin-top:5px">${item.pairs.size} пар · начало — ${item.start} пара${item.startTime?" ("+escapeHtml(item.startTime)+")":""} · конец — ${item.end} пара${item.endTime?" ("+escapeHtml(item.endTime)+")":""}</div></article>`).join("")+'</div>':'<div class="empty">Не удалось распознать преподавателей этой группы.</div>';
 }
 function renderScheduleDayContent(){
- const target=$("schedule-result-content");
- const day=scheduleDays.find(item=>item.key===selectedScheduleDay);
+ const target=$("schedule-result-content"),day=scheduleDays.find(item=>item.key===selectedScheduleDay);
  if(!day){
   const latest=scheduleDays.filter(item=>item.key).slice(-1)[0];
   if(!scheduleDays.length){
-   const diagnostic=scheduleParseDiagnostic==="group_header_missing"
-    ?"Не удалось распознать отдельный заголовок выбранной группы в таблице БПТ."
-    :scheduleParseDiagnostic==="date_rows_missing"
-    ?"Столбец группы найден, но даты строк не удалось распознать."
-    :scheduleParseDiagnostic==="pair_rows_missing"
-    ?"Столбец группы найден, но номера пар не удалось распознать."
-    :"Столбец группы найден, но предметы в строках не удалось прочитать.";
+   const diagnostic=scheduleParseDiagnostic==="group_header_missing"?"Не удалось распознать отдельный заголовок выбранной группы в таблице БПТ.":scheduleParseDiagnostic==="date_rows_missing"?"Столбец группы найден, но даты строк не удалось распознать.":scheduleParseDiagnostic==="pair_rows_missing"?"Столбец группы найден, но номера пар не удалось распознать.":"Столбец группы найден, но предметы в строках не удалось прочитать.";
    target.innerHTML='<div class="empty">'+diagnostic+' Это не подтверждение, что занятий нет. Сверь расписание с официальной таблицей БПТ.</div>';
-  }else{
-   target.innerHTML='<div class="empty">В опубликованных таблицах БПТ нет занятий для выбранной даты.'+(latest?' Последняя дата с найденными занятиями: '+escapeHtml(formatScheduleDate(latest.key))+'.':'')+' Проверь дату и обнови данные с сайта.</div>';
-  }
-  
+  }else target.innerHTML='<div class="empty">В опубликованных таблицах БПТ нет занятий для выбранной даты.'+(latest?' Последняя дата с найденными занятиями: '+escapeHtml(formatScheduleDate(latest.key))+'.':'')+' Проверь дату и обнови данные с сайта.</div>';
   return;
  }
- target.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div style="display:grid;gap:8px">'+day.items.map(item=>'<article style="border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 28px;height:28px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:12px">'+escapeHtml(item.pair)+'</span><div style="min-width:0;flex:1"><div style="font-size:14px;line-height:1.4;font-weight:700">'+escapeHtml(item.subject)+(item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:650">('+escapeHtml(item.time)+')</span>':'')+'</div>'+(item.teacher?'<div style="font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px">'+escapeHtml(item.teacher)+'</div>':'')+(item.room?'<div style="display:inline-block;font-size:11px;margin-top:7px;padding:3px 8px;border-radius:7px;background:var(--panel2)">Ауд. '+escapeHtml(item.room)+'</div>':'')+'</div></div></article>').join("")+'</div>';
- 
+ if(!$("bpt-live-pair-style")){
+  const style=document.createElement("style");style.id="bpt-live-pair-style";
+  style.textContent=`
+   #schedule-result-content .bpt-pair-list{display:flex;flex-direction:column;align-items:center;gap:9px;padding:5px 3px 12px}
+   #schedule-result-content .bpt-pair-card{box-sizing:border-box;width:min(100%,560px);position:relative;text-align:center;border:1px solid color-mix(in srgb,var(--line) 78%,var(--cyan));border-radius:16px;padding:14px 16px;background:var(--panel);transform:scale(var(--pair-scale,1));opacity:var(--pair-opacity,1);transform-origin:center;transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .65s ease,box-shadow .65s ease,border-color .65s ease;z-index:1}
+   #schedule-result-content .bpt-pair-card .bpt-pair-number{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 7px;border-radius:9px;background:var(--panel2);font-size:12px;font-weight:850;margin-bottom:7px}
+   #schedule-result-content .bpt-pair-card .bpt-pair-subject{font-size:14px;line-height:1.4;font-weight:750}
+   #schedule-result-content .bpt-pair-card .bpt-pair-meta{font-size:11px;line-height:1.4;color:var(--muted);margin-top:5px}
+   #schedule-result-content .bpt-pair-card.is-current{border-color:var(--cyan);box-shadow:0 0 0 1px color-mix(in srgb,var(--cyan) 65%,transparent),0 0 17px color-mix(in srgb,var(--cyan) 42%,transparent),0 0 34px color-mix(in srgb,var(--cyan) 22%,transparent);z-index:3}
+   #schedule-result-content .bpt-pair-card.is-next{border-color:color-mix(in srgb,var(--cyan) 38%,var(--line));z-index:2}
+   #schedule-result-content .bpt-lunch-break{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,560px);padding:3px 0;color:var(--text);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+   #schedule-result-content .bpt-lunch-break .bpt-lunch-emoji{font-size:29px;line-height:1}
+   @media(prefers-reduced-motion:reduce){#schedule-result-content .bpt-pair-card{transition:none}}
+  `;document.head.appendChild(style);
+ }
+ const now=new Date(),todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0"),isToday=day.key===todayKey,nowMinutes=now.getHours()*60+now.getMinutes();
+ const parseRange=value=>{const m=String(value||"").match(new RegExp("(\\\\d{1,2}):(\\\\d{2})[–-](\\\\d{1,2}):(\\\\d{2})"));return m?{start:Number(m[1])*60+Number(m[2]),end:Number(m[3])*60+Number(m[4])}:null;};
+ const items=day.items.slice().sort((a,b)=>Number(a.pair)-Number(b.pair)).map(item=>({...item,_range:parseRange(item.time)})),timed=items.filter(item=>item._range);
+ const currentIndex=isToday?items.findIndex(item=>item._range&&nowMinutes>=item._range.start&&nowMinutes<item._range.end):-1,firstUpcoming=isToday?items.findIndex(item=>item._range&&item._range.start>nowMinutes):-1;
+ const beforeStart=isToday&&timed.length>0&&nowMinutes<timed[0]._range.start;
+ const lunchGap=isToday&&nowMinutes>=740&&nowMinutes<780&&timed.some(item=>item._range&&item._range.end<=nowMinutes)&&timed.some(item=>item._range&&item._range.start>nowMinutes);
+ const cards=items.map((item,index)=>{
+  let scale=1,opacity=1,state="";
+  if(beforeStart){scale=index===0?1.08:index===1?1:index===2?.92:.92;opacity=index===0?.8:index===1?.6:.4;}
+  else if(currentIndex>=0){if(index===currentIndex){scale=1.17;opacity=1;state=" is-current";}else if(index<currentIndex){scale=.91;opacity=.42;}else if(index===currentIndex+1){scale=1.035;opacity=.82;state=" is-next";}else{scale=.94;opacity=.4;}}
+  else if(isToday&&firstUpcoming>=0){if(index<firstUpcoming){scale=.92;opacity=.42;}else if(index===firstUpcoming){scale=1.08;opacity=.8;state=" is-next";}else if(index===firstUpcoming+1){scale=1;opacity=.6;}else{scale=.92;opacity=.4;}}
+  else if(isToday&&timed.length&&nowMinutes>=timed[timed.length-1]._range.end){scale=.92;opacity=.42;}
+  else{scale=index===0?1.08:index===1?1:index===2?.92:.92;opacity=index===0?.8:index===1?.6:.4;}
+  const time=item.time?' <span style="font-size:11px;color:var(--cyan);font-weight:700">('+escapeHtml(item.time)+')</span>':"",teacher=item.teacher?'<div class="bpt-pair-meta">'+escapeHtml(item.teacher)+'</div>':"",room=item.room?'<div class="bpt-pair-meta">Ауд. '+escapeHtml(item.room)+'</div>':"";
+  const card='<article class="bpt-pair-card'+state+'" style="--pair-scale:'+scale+';--pair-opacity:'+opacity+'"><div class="bpt-pair-number">'+escapeHtml(item.pair)+' пара</div><div class="bpt-pair-subject">'+escapeHtml(item.subject)+time+'</div>'+teacher+room+'</article>';
+  if(lunchGap&&index<items.length-1&&item._range&&item._range.end<=nowMinutes&&items[index+1]._range&&items[index+1]._range.start>nowMinutes)return card+'<div class="bpt-lunch-break"><span>ОБЕД</span><span class="bpt-lunch-emoji" aria-label="Обед">🍔</span></div>';
+  return card;
+ });
+ target.innerHTML='<div style="font-size:13px;font-weight:800;text-align:center;margin-bottom:12px">'+escapeHtml(formatScheduleDate(day.key))+'</div><div class="bpt-pair-list">'+cards.join("")+'</div>';
 }
+if(!window.bptScheduleLiveClock){window.bptScheduleLiveClock=setInterval(()=>{if($("schedule-results")?.style.display!=="none"&&activeScheduleTab==="schedule")renderScheduleDayContent();},30000);}
+
 async function fetchScheduleWithRetry(url,options={},maxAttempts=3){
  let lastError=null;
  for(let attempt=0;attempt<maxAttempts;attempt++){
