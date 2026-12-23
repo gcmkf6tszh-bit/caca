@@ -1016,7 +1016,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
 <div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
 <div class="card profile-head"><div class="profile-avatar" id="profile-avatar">?</div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
-<div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div>
+<div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div><div class="stat-grid profile-achievements"><div class="stat"><strong id="profile-best-score">—</strong><span>Максимум очков в Cabot Run</span></div><div class="stat"><strong id="profile-best-likes">0</strong><span>Максимум лайков на сообщении или фото</span></div></div>
 
 
 <div class="card"><div class="list-row"><div><div class="post-title" style="font-size:13px">Демо-режим</div><div class="muted" style="font-size:11px">Данные хранятся локально</div></div><span class="chip">ВКЛЮЧЁН</span></div><button class="soft-btn" id="clear-demo">Сбросить демо-данные</button></div>
@@ -1110,6 +1110,7 @@ const demoPosts=[
 ];
 let serverQuestions=[];
 let serverPhotos=[];
+let serverLeaderboard=[];
 const poll=[{text:"Больше забавных фото",votes:12},{text:"Истории из обычных дней",votes:8},{text:"Больше общения",votes:17}];
 const read=()=>{try{return JSON.parse(localStorage.getItem("cabot-demo-v1")||'{"questions":[],"ideas":[],"answers":{},"votes":{},"interested":false,"mood":""}')}catch(e){return {questions:[],ideas:[],answers:{},votes:{},interested:false,mood:""}}};
 let state=read();
@@ -1130,13 +1131,13 @@ function renderQuestions(){
       (admin?'<div class="swipe-hint">Или смахни сообщение влево, чтобы открыть действия.</div>':'')+'</article></div>';
   }).join("")||'<div class="card empty">Пока вопросов нет. Можно начать первым.</div>';
 }
-async function loadQuestions(){const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("questions_http_"+response.status);const data=await response.json();serverQuestions=Array.isArray(data.questions)?data.questions:[];renderQuestions()}
+async function loadQuestions(){const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/questions",{headers:{"x-telegram-init-data":telegramInitData}});if(!response.ok)throw new Error("questions_http_"+response.status);const data=await response.json();serverQuestions=Array.isArray(data.questions)?data.questions:[];renderQuestions();renderProfile()}
 
 let lovedPosts=[];
 async function loadLovedPosts(){
  const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/loved/posts",{headers:{"x-telegram-init-data":telegramInitData}});
  if(!response.ok)throw new Error("loved_posts_http_"+response.status);
- const data=await response.json();lovedPosts=Array.isArray(data.posts)?data.posts:[];renderLovedPosts();
+ const data=await response.json();lovedPosts=Array.isArray(data.posts)?data.posts:[];renderLovedPosts();renderProfile();
 }
 function renderLovedPosts(){
  const target=$("loved-post-list"),admin=!!authenticatedUser?.isOwner;
@@ -1246,7 +1247,7 @@ function initProfileTabs(){
   }catch(error){toast("Не удалось изменить подписку.");button.disabled=false;}
  });
 }
-function renderProfile(){const user=authenticatedUser;$("profile-name").textContent=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length}
+function renderProfile(){const user=authenticatedUser;const displayName=user?([user.first_name,user.last_name].filter(Boolean).join(" ")||"Участник"):"Гость";$("profile-name").textContent=displayName;$("profile-handle").textContent=user?.username?"@"+user.username:"Username не указан в Telegram";const avatar=$("profile-avatar");if(user?.photo_url){avatar.innerHTML='<img src="'+escapeHtml(user.photo_url)+'" alt="Фото профиля Telegram">';}else{avatar.textContent=(user?.first_name||"Г")[0].toUpperCase();} $("my-questions").textContent=state.questions.length;$("my-ideas").textContent=state.ideas.length;const ownIds=[user?.id,user?.telegram_id,user?.telegramId].filter(v=>v!=null).map(String);const ownPhotos=serverPhotos.filter(p=>ownIds.includes(String(p.author_telegram_id)));const ownMessages=serverQuestions.concat(lovedPosts).filter(p=>ownIds.includes(String(p.author_telegram_id??p.user_id??p.telegram_id)));const maxLikes=Math.max(0,...ownPhotos.concat(ownMessages).map(p=>Number(p.likes||p.like_count||p.likes_count||0)));$("profile-best-likes").textContent=maxLikes;const best=serverLeaderboard.find(row=>String(row.telegram_id??row.user_id??row.author_telegram_id)===String(user?.id))||serverLeaderboard.find(row=>String(row.name||"").trim().toLowerCase()===displayName.trim().toLowerCase());$("profile-best-score").textContent=best?Number(best.best_score||0):"—";}
 function renderPhotos(){
  const host=$("photo-feed-list");if(!host)return;
  host.innerHTML=serverPhotos.length?serverPhotos.map(p=>{
@@ -1257,7 +1258,7 @@ function renderPhotos(){
  }).join(""):'<div class="card empty">Пока нет фотографий. Стань первым участником, кто поделится снимком!</div>';
 }
 async function loadPhotos(){
- try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/photos",{headers:{"x-telegram-init-data":telegramInitData}});if(!r.ok)throw new Error("photos_http_"+r.status);const d=await r.json();serverPhotos=Array.isArray(d.photos)?d.photos:[];}
+ try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/photos",{headers:{"x-telegram-init-data":telegramInitData}});if(!r.ok)throw new Error("photos_http_"+r.status);const d=await r.json();serverPhotos=Array.isArray(d.photos)?d.photos:[];renderProfile();}
  catch(e){serverPhotos=[];console.warn("Cabot photo feed load failed",e);}
  renderPhotos();
 }
@@ -2630,7 +2631,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/game/leaderboard",{headers:{"x-telegram-init-data":telegramInitData}});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"leaderboard_http_"+response.status);
-   const rows=Array.isArray(data.leaderboard)?data.leaderboard:[];
+   const rows=Array.isArray(data.leaderboard)?data.leaderboard:[];serverLeaderboard=rows;renderProfile();
    leaderboardList.innerHTML=rows.length?rows.map((row,i)=>'<div class="game-leaderboard-row"><span class="game-leaderboard-place">'+["🥇","🥈","🥉"][i]+'</span><span class="game-leaderboard-name">'+escapeHtml(row.name||"Игрок")+'</span><span class="game-leaderboard-score">'+Number(row.best_score||0)+' очков</span></div>').join(''):'<div class="muted">Пока нет результатов. Стань первым!</div>';
   }catch(error){console.warn("Cabot Run leaderboard load failed",error);leaderboardList.textContent="Рейтинг временно недоступен."}
  };
