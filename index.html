@@ -1580,7 +1580,7 @@ async function loadScheduleGroups(force=false){
  try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"null");if(parsed&&validSections(parsed.sections))localCached=parsed;}catch{}
  if(localCached){applySections(localCached.sections,savedSection);const age=localCached.savedAt?" от "+new Date(localCached.savedAt).toLocaleString("ru-RU"):"";setScheduleStatus("Сразу показан сохранённый список групп"+age+". Проверяем, появились ли обновления…");}
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},2,9000);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/groups",{},4,14000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   if(!validSections(data.sections))throw new Error("Сервер вернул неполный список групп.");
@@ -1777,7 +1777,7 @@ async function loadAllTeachers(){
  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved&&saved.date===date&&Array.isArray(saved.teachers)&&saved.teachers.length)cachedAtStart=saved;}catch{}
  if(cachedAtStart){allTeachersForSearch=cachedAtStart.teachers;renderAllTeachers();if(status)status.textContent="Сразу показан сохранённый список преподавателей от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем обновления…";}
  try{
-  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},2,9000);
+  const response=await fetchScheduleWithRetry("https://cabot-ip.gcmkf6tszh.workers.dev/api/schedule/teachers?date="+encodeURIComponent(date),{method:"GET",mode:"cors"},4,14000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   allTeacherScheduleSections=Array.isArray(data.sections)?data.sections:[];
@@ -1879,25 +1879,37 @@ function renderScheduleDayContent(){
 if(!window.bptScheduleLiveClock){window.bptScheduleLiveClock=setInterval(()=>{if($("schedule-results")?.style.display!=="none"&&activeScheduleTab==="schedule")renderScheduleDayContent();},1000);}
 
 const BPT_API_BASE = /\.workers\.dev$/i.test(window.location.hostname) ? window.location.origin : "https://cabot-ip.gcmkf6tszh.workers.dev";
-async function fetchScheduleWithRetry(url,options={},maxAttempts=5,timeoutMs=25000){
+async function fetchScheduleWithRetry(url,options={},maxAttempts=4,timeoutMs=18000){
+ const retryable=new Set([408,425,429,500,502,503,504,520,521,522,523,524,525,526,530]);
  let lastError=null;
  for(let attempt=0;attempt<maxAttempts;attempt++){
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),timeoutMs);
   try{
    const response=await fetch(url,{...options,signal:controller.signal,cache:"no-store"});
+   if(retryable.has(response.status)&&attempt<maxAttempts-1){
+    const retryAfter=Number(response.headers.get("retry-after"));
+    try{await response.body?.cancel();}catch{}
+    clearTimeout(timeout);
+    lastError=new Error("HTTP "+response.status);
+    const wait=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(8000,retryAfter*1000):Math.min(6000,700*Math.pow(2,attempt));
+    await new Promise(resolve=>setTimeout(resolve,wait));
+    continue;
+   }
+   // A response is not considered successful until its body has arrived.
+   // This catches weak-network disconnects during PDF/JSON downloads too.
+   const bytes=await response.arrayBuffer();
    clearTimeout(timeout);
-   if(response.ok||![408,425,429,500,502,503,504].includes(response.status)||attempt===maxAttempts-1)return response;
-   lastError=new Error("HTTP "+response.status);
+   const noBody=[204,205,304].includes(response.status);
+   return new Response(noBody?null:bytes,{status:response.status,statusText:response.statusText,headers:response.headers});
   }catch(error){
    clearTimeout(timeout);
    lastError=error;
    if(attempt===maxAttempts-1){
-    if(error?.name==="AbortError")throw new Error("Сервер расписания не ответил за 25 секунд.");
-    throw new Error("Не удалось связаться с сервером расписания после нескольких попыток.");
+    if(error?.name==="AbortError")throw new Error("Соединение слишком медленное: сервер не ответил за "+Math.round(timeoutMs/1000)+" секунд.");
+    throw new Error("Не удалось связаться с сервером расписания после "+maxAttempts+" попыток.");
    }
+   await new Promise(resolve=>setTimeout(resolve,Math.min(6000,700*Math.pow(2,attempt))));
   }
-  await new Promise(resolve=>setTimeout(resolve,750*Math.pow(2,attempt)));
  }
  throw lastError||new Error("Не удалось связаться с сервером расписания.");
 }
@@ -1921,7 +1933,7 @@ async function requestSchedule(){
  if(cachedAtStart){const cachedData={...cachedAtStart.data,requestedDate:date,cacheFallback:true};renderScheduleResult(cachedData);$("schedule-results").style.display="";setScheduleStatus("Сразу показана сохранённая копия расписания от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем актуальную версию…");}
  else setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},2,10000);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},4,16000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
