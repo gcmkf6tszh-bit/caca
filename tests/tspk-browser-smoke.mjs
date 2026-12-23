@@ -12,13 +12,19 @@ try {
   const response = await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.ok(response?.ok(), "Cabot page failed to load: HTTP " + response?.status());
 
-  // Schedule was intentionally removed from the user-facing navigation.
-  // Keep this smoke test focused on confirming the mobile app shell loads
-  // without accidentally depending on the retired schedule entry point.
-  const scheduleNav = page.locator('.nav-btn[data-page="schedule"]');
-  assert.equal(await scheduleNav.count(), 0, "Schedule must stay absent from bottom navigation");
+  // The primary row contains Schedule, Moment and Profile; the side tongue
+  // must open the secondary row on a narrow mobile viewport.
+  const scheduleNav = page.locator('.bottom-nav .nav-btn[data-page="schedule"]');
+  assert.equal(await scheduleNav.count(), 1, "Schedule must be present in primary navigation");
+  const toggle = page.locator("#nav-layer-toggle");
+  const secondary = page.locator("#nav-layer-two");
+  assert.equal(await secondary.getAttribute("aria-hidden"), "true", "Secondary navigation must start closed");
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true", "Side tongue must open on tap");
+  assert.equal(await secondary.getAttribute("aria-hidden"), "false", "Secondary navigation must become accessible");
+  assert.equal(await secondary.locator('.nav-btn[data-page="settings"]').count(), 1, "Settings must exist in secondary navigation");
   assert.equal(pageErrors.length, 0, "Browser runtime errors: " + pageErrors.join("; "));
-  console.log("Cabot mobile shell smoke test passed: schedule navigation is absent");
+  console.log("Cabot mobile navigation smoke test passed: primary row and side-tongue secondary row work");
 } finally {
   await browser.close();
 }
