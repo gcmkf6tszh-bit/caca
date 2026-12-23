@@ -3912,3 +3912,29 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
  .game-launch-card.game-active .game-launch-art,.game-launch-card.game-active .game-launch-art:before{transition:none!important;animation:none!important}
 }
 </style>
+
+
+<style id="cabot-ambient-theme-light">
+/* A visible ambient light around the whole app, tinted by the active theme/mood. */
+body::after{
+ content:"";position:fixed;z-index:0;pointer-events:none;
+ inset:-12%;opacity:.62;
+ background:
+  radial-gradient(ellipse 42% 34% at 50% 2%,color-mix(in srgb,var(--mood-deep,var(--accent,#a88bff)) 58%,transparent),transparent 72%),
+  radial-gradient(ellipse 30% 42% at 0% 48%,color-mix(in srgb,var(--mood-deep,var(--accent,#a88bff)) 48%,transparent),transparent 76%),
+  radial-gradient(ellipse 30% 42% at 100% 58%,color-mix(in srgb,var(--mood-deep,var(--accent,#a88bff)) 44%,transparent),transparent 76%);
+ filter:blur(24px) saturate(155%);
+ mix-blend-mode:screen;
+ animation:cabotAmbientLight 5.8s ease-in-out infinite;
+ transform:translateZ(0);
+}
+body[data-theme="light"]::after{opacity:.48;mix-blend-mode:multiply;filter:blur(28px) saturate(145%)}
+@keyframes cabotAmbientLight{
+ 0%,100%{opacity:.42;transform:translate3d(0,0,0) scale(.99)}
+ 50%{opacity:.76;transform:translate3d(0,-.35%,0) scale(1.025)}
+}
+@media(max-width:600px){
+ body::after{inset:-8%;filter:blur(18px) saturate(145%)}
+}
+@media(prefers-reduced-motion:reduce){body::after{animation:none!important}}
+</style>
