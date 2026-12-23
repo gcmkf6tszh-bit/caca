@@ -1112,7 +1112,8 @@ const demoPosts=[
 ];
 let serverQuestions=[];
 let serverPhotos=[];
-let serverLeaderboard=[];\nlet serverPersonalBest=0;
+let serverLeaderboard=[];
+let serverPersonalBest=0;
 const poll=[{text:"Больше забавных фото",votes:12},{text:"Истории из обычных дней",votes:8},{text:"Больше общения",votes:17}];
 const read=()=>{try{return JSON.parse(localStorage.getItem("cabot-demo-v1")||'{"questions":[],"ideas":[],"answers":{},"votes":{},"interested":false,"mood":""}')}catch(e){return {questions:[],ideas:[],answers:{},votes:{},interested:false,mood:""}}};
 let state=read();
