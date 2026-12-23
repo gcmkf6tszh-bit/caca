@@ -943,15 +943,48 @@ async function handleApi(request, env) {
       { id: "pssz", label: "ПССЗ", url: "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" }
     ];
     const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("date") || "") ? url.searchParams.get("date") : "";
+    const cachedSections = new Map();
+    if (env.DB) {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_teacher_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        const cached = await env.DB.prepare("SELECT cache_key, payload, updated_at FROM schedule_teacher_cache WHERE cache_key IN (?, ?)").bind(
+          "pkris|" + requestedDate, "pssz|" + requestedDate
+        ).all();
+        for (const row of cached.results || []) {
+          try {
+            const payload = JSON.parse(row.payload);
+            if (payload && payload.ok === true && Array.isArray(payload.tableRows) && payload.tableRows.length) {
+              cachedSections.set(row.cache_key.split("|")[0], { ...payload, stale: true, cacheSavedAt: Number(row.updated_at) || 0 });
+            }
+          } catch {}
+        }
+      } catch (error) {
+        console.error("schedule_teacher_cache_read_failed", { error: String(error?.message || error).slice(0, 220) });
+      }
+    }
     const results = await Promise.all(sources.map(async source => {
       try {
         const inspected = await inspectSchedulePage(source.url, "", 0, new Set(), requestedDate);
-        return { id: source.id, label: source.label, tableRows: inspected.tableRows || [], rows: inspected.rows || [], pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null, ok: true };
+        const payload = { id: source.id, label: source.label, tableRows: inspected.tableRows || [], rows: inspected.rows || [], pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null, ok: true };
+        if (env.DB && payload.tableRows.length) {
+          try {
+            await env.DB.prepare("INSERT INTO schedule_teacher_cache (cache_key, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(cache_key) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at")
+              .bind(source.id + "|" + requestedDate, JSON.stringify(payload), Math.floor(Date.now() / 1000)).run();
+          } catch (cacheError) {
+            console.error("schedule_teacher_cache_write_failed", { section: source.id, error: String(cacheError?.message || cacheError).slice(0, 220) });
+          }
+        }
+        return payload;
       } catch (error) {
+        const cached = cachedSections.get(source.id);
+        if (cached) {
+          console.warn("schedule_teacher_cache_fallback", { section: source.id, upstreamError: String(error?.message || "schedule_site_unavailable").slice(0, 140) });
+          return { ...cached, id: source.id, label: source.label, ok: true, stale: true };
+        }
         return { id: source.id, label: source.label, ok: false, error: String(error?.message || "schedule_site_unavailable") };
       }
     }));
-    return json({ sections: results, checkedAt: new Date().toISOString() });
+    return json({ sections: results, checkedAt: new Date().toISOString(), cacheFallback: results.some(section => section.stale) });
   }
   if (path === "/api/schedule/groups" && request.method === "GET") {
     const sources = [
