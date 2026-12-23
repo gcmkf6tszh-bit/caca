@@ -1284,27 +1284,30 @@ function applyProfileAvatarStyle(){
  const level=Math.max(5,Math.min(80,Number(cfg.strength)||35)),alpha=level/100;
  const ink=`rgba(255,255,255,${Math.min(.88,alpha*1.65).toFixed(2)})`;
  const faint=`rgba(255,255,255,${Math.min(.52,alpha).toFixed(2)})`;
+ const svgTile=(body,w=64,h=64)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+ const stroke=`stroke="white" stroke-opacity="${Math.min(.95,alpha*1.9).toFixed(2)}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+ const solid=`fill="white" fill-opacity="${Math.min(.95,alpha*1.9).toFixed(2)}"`;
  const patterns={
   none:{image:"none",size:"auto"},
   dots:{image:`radial-gradient(circle,${ink} 1.8px,transparent 2.2px)`,size:"17px 17px"},
   diagonal:{image:`repeating-linear-gradient(135deg,${ink} 0 2px,transparent 2px 12px)`,size:"auto"},
   grid:{image:`linear-gradient(${ink} 1.5px,transparent 1.5px),linear-gradient(90deg,${ink} 1.5px,transparent 1.5px)`,size:"18px 18px"},
   waves:{image:`repeating-radial-gradient(ellipse at 0 100%,transparent 0 9px,${ink} 10px 11px,transparent 12px 21px)`,size:"100% 100%"},
-  stars:{image:`radial-gradient(circle at 50% 50%,${ink} 0 1.2px,transparent 1.8px),conic-gradient(from -90deg at 50% 50%,${ink} 0deg 7deg,transparent 7deg 38deg,${ink} 38deg 45deg,transparent 45deg 83deg,${ink} 83deg 90deg,transparent 90deg 128deg,${ink} 128deg 135deg,transparent 135deg 173deg,${ink} 173deg 180deg,transparent 180deg 218deg,${ink} 218deg 225deg,transparent 225deg 263deg,${ink} 263deg 270deg,transparent 270deg 308deg,${ink} 308deg 315deg,transparent 315deg 353deg,${ink} 353deg 360deg)`,size:"34px 34px"},
+  stars:{image:svgTile(`<path ${solid} d="M16 3 19.5 12.5 29 16 19.5 19.5 16 29 12.5 19.5 3 16 12.5 12.5Z"/><path ${solid} d="M48 33 50.2 39.8 57 42 50.2 44.2 48 51 45.8 44.2 39 42 45.8 39.8Z"/>`),size:"64px 64px"},
   rings:{image:`repeating-radial-gradient(circle,${faint} 0 1.5px,transparent 2px 12px)`,size:"34px 34px"},
   stripes:{image:`repeating-linear-gradient(45deg,${ink} 0 5px,transparent 5px 15px)`,size:"auto"},
   checkers:{image:`conic-gradient(${faint} 25%,transparent 0 50%,${faint} 0 75%,transparent 0)`,size:"24px 24px"},
-  honeycomb:{image:`repeating-linear-gradient(0deg,transparent 0 12px,${ink} 12px 13px,transparent 13px 25px),repeating-linear-gradient(60deg,transparent 0 12px,${ink} 12px 13px,transparent 13px 25px),repeating-linear-gradient(120deg,transparent 0 12px,${ink} 12px 13px,transparent 13px 25px)`,size:"28px 48px"},
-  snow:{image:`radial-gradient(circle at 50% 50%,${ink} 0 1.5px,transparent 2px),linear-gradient(30deg,transparent 47%,${ink} 48% 52%,transparent 53%),linear-gradient(90deg,transparent 47%,${ink} 48% 52%,transparent 53%),linear-gradient(150deg,transparent 47%,${ink} 48% 52%,transparent 53%),radial-gradient(circle at 18% 22%,${faint} 0 1px,transparent 1.7px),radial-gradient(circle at 82% 76%,${faint} 0 1px,transparent 1.7px)`,size:"58px 58px"},
+  honeycomb:{image:svgTile(`<path ${stroke} d="M16 2 28 9v14l-12 7-12-7V9Z M40 23l12 7v14l-12 7-12-7V30Z M16 37l12 7v14l-12 7-12-7V44Z"/>`),size:"56px 66px"},
+  snow:{image:svgTile(`<g ${stroke}><path d="M18 5v26M5 18h26M8.8 8.8l18.4 18.4M27.2 8.8 8.8 27.2"/><path d="m18 5-3 4m3-4 3 4m-16 9 4-3m-4 3 4 3m9 9-3-4m3 4 3-4m9-9-4-3m4 3-4 3"/><path d="M48 37v20M38 47h20M41 40l14 14m0-14L41 54"/><path d="m48 37-2 3m2-3 2 3m-10 7 3-2m-3 2 3 2m8 7-2-3m2 3 2-3m4-9-3-2m3 2-3 2"/></g>`,64,64),size:"64px 64px"},
   aurora:{image:`radial-gradient(ellipse at 15% 20%,rgba(130,255,205,${alpha}) 0,transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(130,190,255,${alpha}) 0,transparent 55%)`,size:"100% 100%"},
-  crosses:{image:`linear-gradient(90deg,transparent 0 43%,${ink} 43% 57%,transparent 57% 100%),linear-gradient(0deg,transparent 0 43%,${ink} 43% 57%,transparent 57% 100%)`,size:"28px 28px"},
-  petals:{image:`radial-gradient(ellipse 4px 10px at 50% 20%,${ink} 95%,transparent),radial-gradient(ellipse 4px 10px at 50% 80%,${ink} 95%,transparent),radial-gradient(ellipse 10px 4px at 20% 50%,${faint} 95%,transparent),radial-gradient(ellipse 10px 4px at 80% 50%,${faint} 95%,transparent)`,size:"42px 42px"},
-  marble:{image:`repeating-radial-gradient(ellipse at 20% 30%,transparent 0 7px,${faint} 8px 9px,transparent 10px 17px),repeating-linear-gradient(125deg,transparent 0 19px,${ink} 20px,transparent 22px 38px)`,size:"100% 100%"},
-  bubbles:{image:`radial-gradient(circle at 25% 30%,transparent 0 5px,${ink} 5.8px 6.8px,transparent 7.5px),radial-gradient(circle at 75% 70%,transparent 0 9px,${faint} 9.8px 10.8px,transparent 11.5px),radial-gradient(circle at 80% 18%,${ink} 0 1.5px,transparent 2px)`,size:"62px 62px"},
-  galaxy:{image:`radial-gradient(circle at 20% 25%,${ink} 0 1px,transparent 1.7px),radial-gradient(circle at 72% 68%,${ink} 0 1.4px,transparent 2px),radial-gradient(ellipse at 50% 50%,rgba(180,145,255,${alpha}) 0,transparent 65%),radial-gradient(circle at 85% 15%,${faint} 0 1px,transparent 1.8px)`,size:"74px 74px"},
-  mosaic:{image:`conic-gradient(from 45deg at 25% 25%,${faint} 0 25%,transparent 0 50%,${ink} 0 75%,transparent 0)`,size:"32px 32px"},
-  orbit:{image:`radial-gradient(ellipse at center,transparent 0 25%,${faint} 26% 27%,transparent 28% 48%,${ink} 49% 50%,transparent 51%),radial-gradient(circle at 15% 50%,${ink} 0 2px,transparent 3px)`,size:"68px 42px"},
-  sparkles:{image:`radial-gradient(circle at 50% 50%,${ink} 0 1.5px,transparent 2px),linear-gradient(0deg,transparent 43%,${ink} 48% 52%,transparent 57%),linear-gradient(90deg,transparent 43%,${ink} 48% 52%,transparent 57%),linear-gradient(45deg,transparent 47%,${faint} 49% 51%,transparent 53%),linear-gradient(135deg,transparent 47%,${faint} 49% 51%,transparent 53%)`,size:"38px 38px"}
+  crosses:{image:svgTile(`<g ${stroke}><path d="M16 6v20M6 16h20M48 38v20M38 48h20"/></g>`),size:"64px 64px"},
+  petals:{image:svgTile(`<g ${solid}><ellipse cx="32" cy="15" rx="7" ry="13"/><ellipse cx="49" cy="32" rx="13" ry="7"/><ellipse cx="32" cy="49" rx="7" ry="13"/><ellipse cx="15" cy="32" rx="13" ry="7"/><circle cx="32" cy="32" r="5" fill="#fff"/></g>`),size:"64px 64px"},
+  marble:{image:svgTile(`<g ${stroke} stroke-width="2.4"><path d="M-5 12C8 1 17 24 31 12S54 1 69 12M-5 31C8 20 17 43 31 31S54 20 69 31M-5 50C8 39 17 62 31 50S54 39 69 50"/><path d="M8-5C21 8 0 20 13 34S26 54 18 69"/></g>`),size:"64px 64px"},
+  bubbles:{image:svgTile(`<g ${stroke}><circle cx="17" cy="18" r="10"/><circle cx="48" cy="43" r="14"/><circle cx="48" cy="9" r="4"/><circle cx="9" cy="53" r="3"/></g><g fill="white" fill-opacity="${Math.min(.8,alpha*1.4).toFixed(2)}"><circle cx="13" cy="14" r="2.5"/><circle cx="42" cy="36" r="3"/></g>`),size:"64px 64px"},
+  galaxy:{image:svgTile(`<g ${stroke}><path d="M32 32c-2-15 20-18 25-4 7 20-18 31-35 21C1 37 10 8 33 5"/><path d="M32 32c-7-8 3-17 11-11 8 7 0 18-9 16"/></g><g ${solid}><circle cx="32" cy="32" r="2.5"/><circle cx="8" cy="12" r="1.8"/><circle cx="53" cy="9" r="1.5"/><circle cx="10" cy="52" r="1.5"/><circle cx="56" cy="54" r="2"/></g>`),size:"64px 64px"},
+  mosaic:{image:svgTile(`<g ${stroke}><path d="M0 0h32v32H0zM32 32h32v32H32z"/><path d="M32 0 0 32M64 32 32 64M16 0v16h16M48 32v16h16"/><path d="M0 16h16v16M32 48h16v16"/></g>`),size:"64px 64px"},
+  orbit:{image:svgTile(`<g ${stroke}><ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-28 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(52 32 32)"/></g><circle cx="32" cy="32" r="5" ${solid}/><circle cx="8" cy="18" r="3" ${solid}/><circle cx="53" cy="49" r="3" ${solid}/>`),size:"64px 64px"},
+  sparkles:{image:svgTile(`<g ${solid}><path d="M17 3 20.5 13.5 31 17 20.5 20.5 17 31 13.5 20.5 3 17 13.5 13.5Z"/><path d="M48 33 50.5 43.5 61 47 50.5 50.5 48 61 45.5 50.5 35 47 45.5 43.5Z"/><circle cx="48" cy="10" r="2"/><circle cx="10" cy="49" r="2"/></g>`),size:"64px 64px"}
  };
  const selected=patterns[cfg.pattern]||patterns.none;
  const tint=Math.round(18+level*.62);
