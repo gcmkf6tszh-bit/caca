@@ -1046,14 +1046,67 @@ async function handleApi(request, env) {
       "https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij"
     ]);
     if (!allowedScheduleUrls.has(sourceUrl.replace(/\/$/, ""))) return json({ error: "invalid_schedule_url" }, 400);
-    try {
-      const inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate);
-      return json({ ok: true, url: sourceUrl, group, rows: inspected.rows, tableRows: inspected.tableRows, links: inspected.links, excerpt: inspected.excerpt, pdfText: inspected.pdfText || null, documentUrl: inspected.documentUrl || null });
-    } catch (error) {
-      const code = String(error?.message || "schedule_site_unavailable");
-      const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, tspk_schedule_date_not_published:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
-      return json({ error: code }, statuses[code] || 422);
+    const sectionId = sourceUrl.includes("/prepodavatelskij-sostav/") ? "pssz" : "pkris";
+    const normalizedGroup = group.toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[.\\s\\-—–]+/g, "");
+    const cacheKey = sourceUrl.replace(/\\/$/, "") + "|" + normalizedGroup + "|" + (requestedDate || "latest");
+    let cachedSchedule = null;
+    if (env.DB) {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_result_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        const cachedRow = await env.DB.prepare("SELECT payload, updated_at FROM schedule_result_cache WHERE cache_key=?").bind(cacheKey).first();
+        if (cachedRow) {
+          const payload = JSON.parse(cachedRow.payload);
+          if (payload && payload.ok === true && payload.group === group && payload.url === sourceUrl &&
+              Array.isArray(payload.tableRows) && payload.tableRows.length) {
+            cachedSchedule = { payload, updatedAt: Number(cachedRow.updated_at) || 0 };
+          }
+        }
+      } catch (cacheError) {
+        console.error("schedule_result_cache_read_failed", { section: sectionId, error: String(cacheError?.message || cacheError).slice(0, 250) });
+      }
     }
+    let inspected = null, lastError = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate);
+        break;
+      } catch (error) {
+        lastError = error;
+        if (String(error?.message || "") !== "schedule_site_unavailable" || attempt === 1) break;
+        await new Promise(resolve => setTimeout(resolve, 450 * (attempt + 1)));
+      }
+    }
+    if (inspected) {
+      const payload = {
+        ok: true, url: sourceUrl, group, rows: inspected.rows || [], tableRows: inspected.tableRows || [],
+        links: inspected.links || [], excerpt: inspected.excerpt || "", pdfText: inspected.pdfText || null,
+        documentUrl: inspected.documentUrl || null
+      };
+      if (env.DB && payload.tableRows.length) {
+        try {
+          const serialized = JSON.stringify(payload);
+          if (serialized.length <= 900000) {
+            await env.DB.prepare("INSERT INTO schedule_result_cache (cache_key, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(cache_key) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at")
+              .bind(cacheKey, serialized, Math.floor(Date.now() / 1000)).run();
+          }
+        } catch (cacheError) {
+          console.error("schedule_result_cache_write_failed", { section: sectionId, error: String(cacheError?.message || cacheError).slice(0, 250) });
+        }
+      }
+      return json({ ...payload, cacheFallback: false, checkedAt: new Date().toISOString() });
+    }
+    const code = String(lastError?.message || "schedule_site_unavailable");
+    if (code === "schedule_site_unavailable" && cachedSchedule) {
+      const now = Math.floor(Date.now() / 1000);
+      return json({
+        ...cachedSchedule.payload, cacheFallback: true,
+        cacheSavedAt: cachedSchedule.updatedAt ? new Date(cachedSchedule.updatedAt * 1000).toISOString() : null,
+        cacheAgeSeconds: cachedSchedule.updatedAt ? Math.max(0, now - cachedSchedule.updatedAt) : null,
+        warning: "Источник БПТ временно недоступен; показана ранее проверенная копия расписания."
+      });
+    }
+    const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, tspk_schedule_date_not_published:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
+    return json({ error: code }, statuses[code] || 422);
   }
   const dbError = await requireDb(env);
   if (dbError) return dbError;
