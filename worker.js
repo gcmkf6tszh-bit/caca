@@ -1047,8 +1047,8 @@ async function handleApi(request, env) {
     ]);
     if (!allowedScheduleUrls.has(sourceUrl.replace(/\/$/, ""))) return json({ error: "invalid_schedule_url" }, 400);
     const sectionId = sourceUrl.includes("/prepodavatelskij-sostav/") ? "pssz" : "pkris";
-    const normalizedGroup = group.toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[.\\s\\-—–]+/g, "");
-    const cacheKey = sourceUrl.replace(/\\/$/, "") + "|" + normalizedGroup + "|" + (requestedDate || "latest");
+    const normalizedGroup = group.toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[.\s\-—–]+/g, "");
+    const cacheKey = sourceUrl.replace(/\/$/, "") + "|" + normalizedGroup + "|" + (requestedDate || "latest");
     let cachedSchedule = null;
     if (env.DB) {
       try {
