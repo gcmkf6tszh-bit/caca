@@ -708,6 +708,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 
 <button class="nav-btn" data-page="questions"><span class="nav-drawing anon-mask" aria-hidden="true"></span>Анон</button>
 <button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">★</span>Момент</button>
+<button class="nav-btn" data-page="schedule"><span class="ico" aria-hidden="true">▤</span>Твоё расписание</button>
 <button class="nav-btn" data-page="profile"><span class="ico">◉</span>Профиль</button>
 
 </div>
@@ -766,12 +767,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </section>
 <section class="page" id="page-schedule">
-<div class="section-head"><div><h2>Расписание</h2><div class="hint">Березниковский политехнический техникум · данные с официального сайта</div></div></div>
+<div class="section-head"><div><h2>Твоё расписание</h2><div class="hint">Занятия и персональный виджет для iPhone</div></div><button class="soft-btn" id="open-widget-builder" type="button">＋ Мой виджет</button></div>
 <div class="question-tabs" id="schedule-subtabs" role="tablist" aria-label="Раздел расписания" style="margin-top:12px">
  <button class="question-tab active" type="button" data-schedule-tab="schedule" role="tab" aria-selected="true">Расписание</button>
  <button class="question-tab" type="button" data-schedule-tab="teachers" role="tab" aria-selected="false">Преподы</button>
 </div>
-<div id="schedule-tab-schedule">
+<section class="card" id="widget-builder" hidden style="display:none;gap:13px;margin:12px 0"><div><div class="post-title">Виджет Cabot для Scriptable</div><div class="notice">Настрой виджет и получи готовый JavaScript-код для Scriptable на iPhone.</div></div><div class="field"><label for="widget-source-url">Ссылка на страницу расписания</label><input id="widget-source-url" type="url" placeholder="https://..."></div><div class="field"><label for="widget-group">Учебная группа</label><input id="widget-group" type="text" placeholder="Например, ИСП-24"></div><div class="field"><label for="widget-title">Название</label><input id="widget-title" value="Моё расписание" maxlength="32"></div><div class="field"><label for="widget-size">Размер</label><select id="widget-size"><option value="medium">Средний</option><option value="small">Маленький</option><option value="large">Большой</option></select></div><div class="field"><label for="widget-theme">Оформление</label><select id="widget-theme"><option value="system">Автоматически</option><option value="dark">Тёмное стекло</option><option value="light">Светлое стекло</option></select></div><div class="field"><label for="widget-accent">Цвет</label><select id="widget-accent"><option value="#a88bff">Лавандовый</option><option value="#83d8e8">Голубой</option><option value="#8bd6a4">Мятный</option><option value="#ffadbc">Розовый</option><option value="#f0c879">Золотой</option></select></div><button class="primary-btn" id="widget-generate" type="button">Создать мой скрипт</button><div class="notice" id="widget-status">Поддерживаются общедоступные HTML-страницы. PDF и сайты с авторизацией требуют отдельного адаптера.</div><div id="widget-output" hidden style="display:none;gap:9px"><div class="post-title">Скрипт готов</div><textarea id="widget-code" readonly style="min-height:180px;font-family:monospace;font-size:10px"></textarea><div class="actions"><button class="primary-btn" id="widget-share" type="button">Отправить скрипт</button><button class="soft-btn" id="widget-copy" type="button">Скопировать</button></div></div></section><div id="schedule-tab-schedule">
  <div class="card" id="schedule-form-card" style="display:grid;gap:12px;margin-top:12px">
   <div class="field"><label for="schedule-section">Отделение</label><select id="schedule-section" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="pkris">ПКРиС</option><option value="pssz">ПССЗ</option></select></div>
   <div class="field"><label for="schedule-group">Учебная группа</label><select id="schedule-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
@@ -1172,7 +1173,6 @@ function openScheduleLaunchMenu(){
 document.querySelectorAll("button[data-page]").forEach(button=>{
  button.addEventListener("click",()=>{
   const page=button.dataset.page;
-  if(page==="schedule"){openScheduleLaunchMenu();return;}
   closeScheduleLaunchMenu();
   if(page)switchPage(page);
  });
