@@ -601,6 +601,90 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
  .nav-layer-two,.nav-gum-bridge{transition:none!important;will-change:auto}
 }
 </style>
+
+<style id="cabot-anon-feed-clarity">
+/* Clearer visual hierarchy for the anonymous message feed. */
+#question-tab-anon{padding-top:4px}
+#question-tab-anon .anon-feed-heading{
+ display:flex;align-items:center;gap:12px;
+ margin:4px 2px 15px;padding:13px 14px;
+ border:1px solid color-mix(in srgb,var(--accent,#a88bff) 28%,var(--line));
+ border-radius:17px;
+ background:linear-gradient(115deg,color-mix(in srgb,var(--accent,#a88bff) 13%,var(--panel)),color-mix(in srgb,var(--cyan,#70cae1) 7%,var(--panel)));
+ box-shadow:0 7px 20px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.12);
+}
+#question-tab-anon .anon-feed-heading-icon{
+ flex:0 0 39px;width:39px;height:39px;display:grid;place-items:center;
+ border-radius:13px;font-size:23px;color:var(--accent,#a88bff);
+ background:color-mix(in srgb,var(--accent,#a88bff) 17%,transparent);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#a88bff) 28%,transparent),0 0 13px color-mix(in srgb,var(--accent,#a88bff) 20%,transparent);
+}
+#question-tab-anon .anon-feed-heading h2{margin:0;color:var(--text);font-size:14px;line-height:1.25;font-weight:800;letter-spacing:.01em}
+#question-tab-anon .anon-feed-heading p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.4}
+#question-tab-anon #question-list{gap:3px}
+#question-tab-anon #question-list .question-swipe-wrap{
+ margin:0 7px 15px!important;width:calc(100% - 14px)!important;
+ border-radius:19px;overflow:hidden;
+}
+#question-tab-anon #question-list .question-card{
+ position:relative;overflow:hidden;
+ padding:15px 15px 14px!important;
+ border:1px solid color-mix(in srgb,var(--accent,#a88bff) 24%,var(--line))!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--accent,#a88bff) 8%,var(--panel)),color-mix(in srgb,var(--cyan,#70cae1) 4%,var(--panel) 96%))!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.12);
+}
+#question-tab-anon #question-list .question-card:before{
+ content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;
+ border-radius:0 5px 5px 0;
+ background:linear-gradient(180deg,var(--accent,#a88bff),var(--cyan,#70cae1));
+ box-shadow:0 0 10px color-mix(in srgb,var(--accent,#a88bff) 55%,transparent);
+}
+#question-tab-anon #question-list .question-card .card-top{
+ display:flex;align-items:center;justify-content:space-between;gap:9px;
+ margin:0 0 13px;padding:0 0 10px;
+ border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+}
+#question-tab-anon #question-list .question-card .chip{
+ color:var(--accent,#a88bff)!important;
+ background:color-mix(in srgb,var(--accent,#a88bff) 15%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--accent,#a88bff) 24%,transparent);
+ letter-spacing:.065em;font-size:9px;padding:5px 8px;
+}
+#question-tab-anon #question-list .question-card .time{
+ color:var(--muted);font-size:10px;white-space:nowrap;
+}
+#question-tab-anon #question-list .question-card .post-copy{
+ color:var(--text);font-size:14px;line-height:1.65;
+ font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap;
+ padding:1px 1px 3px;
+}
+#question-tab-anon #question-list .question-card .reply-area{
+ margin-top:15px;padding-top:12px;
+ border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+}
+#question-tab-anon #question-list .question-card [data-reply-toggle]{
+ min-height:36px;padding:8px 12px;
+ color:var(--accent,#a88bff);
+ background:color-mix(in srgb,var(--accent,#a88bff) 12%,transparent);
+ border:1px solid color-mix(in srgb,var(--accent,#a88bff) 32%,transparent);
+ box-shadow:0 0 12px color-mix(in srgb,var(--accent,#a88bff) 10%,transparent);
+}
+#question-tab-anon #question-list .question-card .thread{
+ margin-top:14px;padding-top:12px;
+ border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+}
+#question-tab-anon #question-list .question-card .thread-reply{
+ background:color-mix(in srgb,var(--cyan,#70cae1) 7%,var(--panel));
+ border-color:color-mix(in srgb,var(--cyan,#70cae1) 20%,var(--line));
+}
+#question-tab-anon #question-list .question-card .thread-reply p{color:var(--text);line-height:1.55}
+@media(max-width:420px){
+ #question-tab-anon .anon-feed-heading{padding:11px 12px}
+ #question-tab-anon #question-list .question-card{padding:13px 13px 12px!important}
+ #question-tab-anon #question-list .question-card .post-copy{font-size:13px}
+}
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -776,6 +860,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </div>
 <div class="question-tab-panel active" id="question-tab-anon" role="tabpanel">
 
+<div class="anon-feed-heading"><div class="anon-feed-heading-icon" aria-hidden="true">◌</div><div><h2>Анонимные сообщения</h2><p>Мысли и вопросы участников — без указания имени</p></div></div>
 <div class="stack" id="question-list"></div>
 <div class="how-it-works-link" style="text-align:center;padding:24px 0 8px"><button type="button" data-page="info" style="border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:8px">Как это работает?</button></div>
 </div>
