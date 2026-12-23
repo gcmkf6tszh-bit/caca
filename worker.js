@@ -1021,10 +1021,18 @@ async function handleApi(request, env) {
         continue;
       }
       const code = String(error?.message || "bpt_groups_not_found");
-      const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
-      return json({ error: code, section: source.id }, statuses[code] || 422);
+      // A failure in one BPT department must not discard a valid list from
+      // the other department. Keep an explicit unavailable entry so the UI
+      // can disable only that department while the working one stays usable.
+      sections.push({ id: source.id, label: source.label, url: source.url, groups: [], latestDate: null, stale: false, unavailable: true, error: code });
     }
-    return json({ sections, checkedAt: new Date().toISOString(), cacheFallback: sections.some(section => section.stale) });
+    const usableSections = sections.filter(section => Array.isArray(section.groups) && section.groups.length > 0);
+    if (!usableSections.length) {
+      const firstError = sections.find(section => section.error)?.error || "bpt_groups_not_found";
+      const statuses = { schedule_site_unavailable:502, unsupported_page:422, schedule_page_too_large:413, schedule_search_limit:422 };
+      return json({ error: firstError, sections, checkedAt: new Date().toISOString() }, statuses[firstError] || 422);
+    }
+    return json({ sections, checkedAt: new Date().toISOString(), cacheFallback: sections.some(section => section.stale), partial: sections.some(section => section.unavailable) });
   }
   if (path === "/api/schedule/lookup" && request.method === "POST") {
     let body;
