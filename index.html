@@ -1635,6 +1635,34 @@ function renderScheduleResult(data){
    day.items.push({pair,subject,teacher,room,time});
   }
  }
+ // Fill missing timetable times from the BPT bell schedule for the selected group.
+ const sectionId=$("schedule-section")?.value||"pkris";
+ const isPSSZ=/^(?:РУПО|ЭО|МТО|МЭ|ИСП|ТРП|ХТС|ПРМ|АТП|ТЭО|ХТНВ)/i.test(group);
+ const bellCourse=dateKey=>{
+  const match=String(group).match(/(?:-|\s)(\d{2})(?:\.\d+)?$/);
+  if(!match||!dateKey)return 0;
+  const date=new Date(dateKey+"T12:00:00"),year=date.getFullYear(),month=date.getMonth();
+  const academicStart=month>=8?year:year-1;
+  return Math.max(1,Math.min(4,academicStart-(2000+Number(match[1]))+1));
+ };
+ const bellTime=(pair,dateKey)=>{
+  const date=dateKey?new Date(dateKey+"T12:00:00"):null;
+  const saturday=date&&date.getDay()===6;
+  if(saturday){
+   const start=9*60+(Number(pair)-1)*70,end=start+60;
+   return String(Math.floor(start/60)).padStart(2,"0")+":"+String(start%60).padStart(2,"0")+"–"+String(Math.floor(end/60)).padStart(2,"0")+":"+String(end%60).padStart(2,"0");
+  }
+  const course=bellCourse(dateKey);
+  const starts=[540,645,780,885,955,1025],ends=[635,740,875,945,1015,1085];
+  let start=starts[Number(pair)-1],end=ends[Number(pair)-1];
+  if(Number(pair)===2&&sectionId==="pkris"&&course===1){start=675;end=770;}
+  else if(Number(pair)===2&&isPSSZ){
+   start=645;end=course===1||course===4?775:740;
+  }
+  if(!start||!end)return "";
+  return String(Math.floor(start/60)).padStart(2,"0")+":"+String(start%60).padStart(2,"0")+"–"+String(Math.floor(end/60)).padStart(2,"0")+":"+String(end%60).padStart(2,"0");
+ };
+ for(const day of days)for(const item of day.items)if(!item.time)item.time=bellTime(item.pair,day.key);
  scheduleDays=days.filter(day=>day.items.length).sort((a,b)=>a.key.localeCompare(b.key));
  scheduleParseDiagnostic=!matchedHeaders?"group_header_missing":!datedRows?"date_rows_missing":!pairRows?"pair_rows_missing":!scheduleDays.length?"subject_cells_empty":"";
  const latest=scheduleDays.filter(day=>day.key).slice(-1)[0],sourceDate=$("schedule-source-date");
