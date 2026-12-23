@@ -1559,7 +1559,7 @@ async function loadScheduleGroups(force=false){
   scheduleSections=sections;scheduleGroupsLoaded=true;
   if(sectionSelect){
    sectionSelect.innerHTML=scheduleSections.map(section=>'<option value="'+escapeHtml(section.id)+'"'+(section.groups.length?'':' disabled')+'>'+escapeHtml(section.label)+(section.groups.length?'':' — список временно недоступен')+'</option>').join("");
-   sectionSelect.value=scheduleSections.some(x=>x.id===savedSection)?savedSection:(scheduleSections.some(x=>x.id==="pkris")?"pkris":scheduleSections[0].id);
+   sectionSelect.value=scheduleSections.some(x=>x.id===savedSection&&x.groups.length)?savedSection:(scheduleSections.some(x=>x.id==="pkris"&&x.groups.length)?"pkris":scheduleSections.find(x=>x.groups.length)?.id||scheduleSections[0].id);
   }
   renderScheduleGroupOptions();
  };
