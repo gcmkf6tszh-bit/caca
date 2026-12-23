@@ -3593,7 +3593,7 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) #pag
 </style>
 
 <style id="cabot-mood-card-color-glints">
-/* Multi-mood cards pick up a faint colored sheen from the selected mood palette. */
+/* Slow, gentle colored reflections drift across glass cards in multi-mood mode. */
 body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
   .top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,
   .profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,
@@ -3604,12 +3604,26 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .she
 ):not(.moment-question):not(.moment-hero){
   background-image:
     var(--cabot-mood-clouds,none),
-    linear-gradient(135deg,rgba(255,255,255,.13),transparent 42%,rgba(255,255,255,.035))!important;
+    linear-gradient(135deg,rgba(255,255,255,.16),transparent 42%,rgba(255,255,255,.045))!important;
+  background-size:190% 190%,100% 100%!important;
+  background-position:0% 40%,center!important;
   background-blend-mode:soft-light,normal!important;
+  animation:cabotCardMoodShimmer 24s ease-in-out infinite alternate;
 }
-@media(prefers-reduced-transparency:reduce){
+@keyframes cabotCardMoodShimmer{
+  0%{background-position:0% 35%,center}
+  35%{background-position:55% 65%,center}
+  70%{background-position:100% 35%,center}
+  100%{background-position:35% 100%,center}
+}
+@media(max-width:600px){
  body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row){
-  background-blend-mode:normal!important;
+  animation-duration:30s;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row){
+  animation:none!important;background-blend-mode:normal!important;
  }
 }
 </style>
