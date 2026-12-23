@@ -4000,3 +4000,14 @@ body::after{will-change:opacity}
 body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{will-change:background-position}
 @media(prefers-reduced-motion:reduce){body[data-mood-count]::before,body::after{animation:none!important;will-change:auto!important}}
 </style>
+
+<style id="cabot-game-glow-theme-tint">
+.game-launch-card.game-active .game-launch-art:before{
+ border-color:color-mix(in srgb,var(--accent,#a88bff) 62%,var(--cyan,#83d8e8))!important;
+ box-shadow:inset 0 0 5px color-mix(in srgb,var(--accent,#a88bff) 18%,transparent),0 0 6px color-mix(in srgb,var(--accent,#a88bff) 28%,transparent);
+}
+.game-launch-card.game-active.game-glow-pulse .game-launch-art:before{
+ border-color:color-mix(in srgb,var(--accent,#a88bff) 60%,white)!important;
+ box-shadow:inset 0 0 10px color-mix(in srgb,var(--accent,#a88bff) 22%,transparent),0 0 11px color-mix(in srgb,var(--accent,#a88bff) 65%,transparent),0 0 24px color-mix(in srgb,var(--cyan,#83d8e8) 35%,transparent);
+}
+</style>
