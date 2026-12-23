@@ -962,6 +962,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
   <div class="field"><label for="schedule-group">Учебная группа</label><select id="schedule-group" style="width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;font:inherit"><option value="">Загружаем список групп…</option></select></div>
   <div class="field"><label for="schedule-date-picker">Дата занятий</label><input id="schedule-date-picker" type="date"></div>
   <button class="primary-btn" id="schedule-connect" type="button">Показать расписание</button>
+  <button class="schedule-help-trigger" type="button" data-open-schedule-help aria-haspopup="dialog" aria-controls="cabot-schedule-help-modal">ошибка?</button>
   <div class="notice" id="schedule-status">Получаем полный список групп непосредственно с сайта БПТ…</div>
  </div>
  <div class="card" id="schedule-results" style="margin-top:12px;display:none">
@@ -977,9 +978,20 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
   <div class="notice">Общий список по опубликованным расписаниям ПКРиС и ПССЗ. Выбирать или регистрировать группу не нужно.</div>
   <div class="field"><label for="teachers-date-picker">Дата занятий</label><input id="teachers-date-picker" type="date"></div>
   <button class="primary-btn" id="teachers-load" type="button">Показать преподавателей</button>
+  <button class="schedule-help-trigger" type="button" data-open-schedule-help aria-haspopup="dialog" aria-controls="cabot-schedule-help-modal">ошибка?</button>
   <div class="notice" id="teachers-status">Загрузи расписания отделений, чтобы собрать список преподавателей.</div>
   <div class="field"><label for="teachers-search">Поиск преподавателя или предмета</label><input id="teachers-search" type="search" placeholder="Фамилия или название предмета" autocomplete="off"></div>
   <div id="schedule-teachers-content"></div>
+ </div>
+</div>
+<div class="schedule-help-backdrop" id="cabot-schedule-help-modal" role="dialog" aria-modal="true" aria-labelledby="cabot-schedule-help-title" hidden>
+ <div class="schedule-help-panel">
+  <div class="schedule-help-heading"><span aria-hidden="true">ⓘ</span><div><div class="post-title" id="cabot-schedule-help-title">Не загружается расписание?</div><div class="notice" style="margin-top:3px">Что можно проверить</div></div></div>
+  <div class="schedule-help-table">
+   <div class="schedule-help-row"><span class="schedule-help-icon" aria-hidden="true">🌐</span><div><b>Если ошибка связана с интернетом</b><p>Проверь подключение к интернету. Если используешь VPN — попробуй включить или выключить его, затем повтори загрузку через несколько секунд.</p></div></div>
+   <div class="schedule-help-row"><span class="schedule-help-icon" aria-hidden="true">📷</span><div><b>Если ошибка другая или повторяется</b><p>Сделай скриншот ошибки и пришли его в личные сообщения:</p><a class="schedule-help-contact" href="https://t.me/caca444k" target="_blank" rel="noopener noreferrer">@caca444k</a><p class="schedule-help-note">Нажми на username, чтобы открыть профиль.</p></div></div>
+  </div>
+  <button class="primary-btn schedule-help-close" type="button" data-close-schedule-help>Понятно</button>
  </div>
 </div>
 <div class="notice" style="text-align:center;margin-top:12px">Источники: <a href="https://berpt.ru/spo/spo-2/558-raspisanie-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПКРиС</a> · <a href="https://berpt.ru/spo/prepodavatelskij-sostav/raspisanie-uchebnykh-zanyatij" target="_blank" rel="noopener" style="color:inherit">ПССЗ</a>. Cabot не подменяет отсутствующие публикации вымышленными данными.</div>
@@ -4101,6 +4113,41 @@ $("cabot-widget-copy")?.addEventListener("click",async()=>{try{await navigator.c
 $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("cabot-widget-code").value],{type:"text/javascript"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="CabotSchedule.js";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);});
 })();
 </script>
+
+<script id="cabot-schedule-help-script">
+(function(){
+ const modal=document.getElementById("cabot-schedule-help-modal");
+ if(!modal||modal.dataset.bound==="1")return;
+ modal.dataset.bound="1";
+ let previousFocus=null;
+ function openHelp(){
+  previousFocus=document.activeElement;
+  modal.hidden=false;
+  document.body.style.overflow="hidden";
+  modal.querySelector("[data-close-schedule-help]")?.focus();
+ }
+ function closeHelp(){
+  modal.hidden=true;
+  document.body.style.overflow="";
+  previousFocus?.focus?.();
+ }
+ document.addEventListener("click",function(event){
+  if(event.target.closest("[data-open-schedule-help]")){openHelp();return;}
+  if(event.target.closest("[data-close-schedule-help]")||event.target===modal)closeHelp();
+ });
+ document.addEventListener("keydown",function(event){
+  if(modal.hidden)return;
+  if(event.key==="Escape"){closeHelp();return;}
+  if(event.key==="Tab"){
+   const focusable=[...modal.querySelectorAll('a[href],button:not([disabled])')];
+   if(!focusable.length)return;
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
+ });
+})();
+</script>
 </body>
 </html>
 <style id="cabot-comments-folders">
@@ -4299,4 +4346,16 @@ body[data-theme="light"]::after{opacity:.24!important}
 
 <style id="cabot-teachers-design">
 .teacher-cards{display:grid;gap:11px;margin-top:13px}.teacher-card{position:relative;overflow:hidden;padding:14px;border:1px solid color-mix(in srgb,var(--accent,#a88bff) 25%,var(--line));border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent,#a88bff) 10%,var(--panel)),color-mix(in srgb,var(--cyan,#83d8e8) 5%,var(--panel)));box-shadow:0 9px 24px #00000012,inset 0 1px 0 #ffffff12}.teacher-card:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,var(--accent,#a88bff),var(--cyan,#83d8e8))}.teacher-card.is-teaching{border-color:color-mix(in srgb,#22c55e 52%,var(--line));box-shadow:0 0 0 1px #22c55e22,0 10px 28px #22c55e12}.teacher-card-top{display:flex;align-items:center;gap:10px}.teacher-avatar{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--accent,#a88bff) 18%,var(--panel2));color:var(--accent,#a88bff);font-size:18px}.teacher-card-name-wrap{min-width:0;flex:1}.teacher-card-name{font-size:14px;font-weight:800;line-height:1.3}.teacher-card-sub{font-size:10px;color:var(--muted);margin-top:3px}.teacher-count{white-space:nowrap;padding:5px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent,#a88bff) 13%,transparent);font-size:10px;font-weight:800;color:var(--accent,#a88bff)}.teacher-summary{margin:11px 0 8px;padding:9px 10px;border-radius:11px;background:color-mix(in srgb,var(--panel2) 65%,transparent);font-size:11px;color:var(--muted)}.teacher-summary b{color:var(--text);font-variant-numeric:tabular-nums}.teacher-live{display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:8px 10px;border-radius:10px;background:#22c55e13;color:#22c55e;font-size:10px;font-weight:850;letter-spacing:.25px}.teacher-live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 9px #22c55e;flex:0 0 7px}.teacher-lessons{display:grid;gap:6px}.teacher-lesson-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 8px;align-items:center;padding:8px 9px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--panel) 70%,transparent)}.teacher-lesson-pair{font-size:9px;font-weight:850;color:var(--accent,#a88bff);white-space:nowrap}.teacher-lesson-main{min-width:0;font-size:10px;font-weight:650;overflow-wrap:anywhere}.teacher-lesson-time{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.teacher-lesson-room{grid-column:2/4;font-size:10px;color:var(--cyan,#83d8e8)}@media(max-width:390px){.teacher-lesson-row{grid-template-columns:auto minmax(0,1fr)}.teacher-lesson-time{grid-column:2}.teacher-lesson-room{grid-column:2}}
+</style>
+
+<style id="cabot-schedule-help-style">
+.schedule-help-trigger{justify-self:start;margin-top:-7px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--accent,#a88bff) 35%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--accent,#a88bff) 8%,transparent);color:var(--muted);font:inherit;font-size:10px;font-weight:650;line-height:1.35}
+.schedule-help-trigger:active{transform:scale(.97)}
+.schedule-help-backdrop[hidden]{display:none!important}
+.schedule-help-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:18px;background:rgba(3,6,14,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.schedule-help-panel{width:min(100%,390px);max-height:min(82vh,620px);overflow:auto;padding:18px;border:1px solid color-mix(in srgb,var(--accent,#a88bff) 30%,var(--line));border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 22px 65px #0007}
+.schedule-help-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:15px}.schedule-help-heading>span{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:color-mix(in srgb,var(--accent,#a88bff) 16%,transparent);color:var(--accent,#a88bff);font-size:21px}
+.schedule-help-table{display:grid;gap:9px}.schedule-help-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel2,var(--panel)) 76%,transparent)}
+.schedule-help-icon{font-size:20px;line-height:1.3}.schedule-help-row b{font-size:12px}.schedule-help-row p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.55}.schedule-help-contact{display:inline-block;margin-top:7px;color:var(--accent,#a88bff);font-size:14px;font-weight:850;text-decoration:underline;text-underline-offset:3px}.schedule-help-row .schedule-help-note{font-size:10px;margin-top:3px}.schedule-help-close{width:100%;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){.schedule-help-panel{animation:cabotScheduleHelpIn .18s ease-out}@keyframes cabotScheduleHelpIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}}
 </style>
