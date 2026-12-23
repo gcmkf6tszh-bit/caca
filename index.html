@@ -3686,7 +3686,7 @@ $("cabot-widget-generate")?.addEventListener("click",()=>{
  if(!u||!/^https?:$/.test(u.protocol)){$("cabot-widget-status").textContent="Введи корректную публичную ссылку http:// или https://.";return;}
  if(!group){$("cabot-widget-status").textContent="Укажи свою учебную группу.";return;}
  const c={url,group,size:$("cabot-widget-size").value,theme:$("cabot-widget-theme").value,accent:$("cabot-widget-accent").value,density:$("cabot-widget-density").value,details:$("cabot-widget-details").checked};
- $("cabot-widget-code").value=makeCode(c);$("cabot-widget-output").hidden=false;$("cabot-widget-status").textContent="Скрипт собран с выбранной группой и оформлением.";
+ $("cabot-widget-code").value=makeCabotScriptableWidget({url,group,title:"Моё расписание",size:c.size,theme:c.theme,accent:c.accent});$("cabot-widget-output").hidden=false;$("cabot-widget-status").textContent="Скрипт собран с выбранной группой и оформлением.";
 });
 $("cabot-widget-copy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("cabot-widget-code").value);$("cabot-widget-status").textContent="Скопировано!";}catch{$("cabot-widget-code").focus();$("cabot-widget-code").select();$("cabot-widget-status").textContent="Выдели текст и скопируй вручную.";}});
 $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("cabot-widget-code").value],{type:"text/javascript"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="CabotSchedule.js";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);});
