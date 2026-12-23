@@ -1048,7 +1048,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
 </div>
 <button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
-</div><div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
+</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
 <div class="section-head"><div><h2>Информация</h2><div class="hint">Коротко о разделах Cabot</div></div></div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Расписание</div>
@@ -1272,6 +1272,18 @@ function initPhotoFeed(){
  $("photo-profile-popover")?.addEventListener("click",e=>{if(e.target.id==="photo-profile-popover")e.currentTarget.classList.remove("open");});
 }
 function render(){renderPhotos();renderQuestions();renderIdeas();renderPoll();renderProfile();renderMood();renderTheme();initProfileTabs();}
+function initSimpleMode(){
+ const toggle=$("cabot-simple-mode");if(!toggle)return;
+ let enabled=false;try{enabled=localStorage.getItem("cabot-simple-mode")==="1"}catch{}
+ function apply(value,persist){
+  document.body.dataset.simpleMode=value?"1":"0";
+  toggle.checked=value;
+  if(persist){try{localStorage.setItem("cabot-simple-mode",value?"1":"0")}catch{}}
+ }
+ toggle.addEventListener("change",()=>{apply(toggle.checked,true);toast(toggle.checked?"Упрощённый режим включён":"Анимация фона включена");});
+ apply(enabled,false);
+}
+initSimpleMode();
 function initFontSizeControl(){
  const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
  if(!slider||!label||!reset)return;
@@ -3937,4 +3949,33 @@ body[data-theme="light"]::after{opacity:.48;mix-blend-mode:multiply;filter:blur(
  body::after{inset:-8%;filter:blur(18px) saturate(145%)}
 }
 @media(prefers-reduced-motion:reduce){body::after{animation:none!important}}
+</style>
+
+<style id="cabot-mood-motion-control">
+/* More noticeable, continuous movement for blended mood colors. */
+body[data-mood-count="2"]::before,
+body[data-mood-count="3"]::before,
+body[data-mood-count="4"]::before,
+body[data-mood-count="5"]::before,
+body[data-mood-count="6"]::before,
+body[data-mood-count="7"]::before,
+body[data-mood-count="8"]::before{
+ background-size:230% 230%!important;
+ animation:cabotMoodDriftActive 11s cubic-bezier(.45,0,.55,1) infinite alternate!important;
+}
+@keyframes cabotMoodDriftActive{
+ 0%{background-position:0% 12%;transform:translate3d(-5%,-3%,0) scale(1.02)}
+ 25%{background-position:85% 22%;transform:translate3d(4%,3%,0) scale(1.10)}
+ 50%{background-position:100% 88%;transform:translate3d(-3%,5%,0) scale(1.06)}
+ 75%{background-position:18% 100%;transform:translate3d(5%,-2%,0) scale(1.12)}
+ 100%{background-position:0% 12%;transform:translate3d(-5%,-3%,0) scale(1.02)}
+}
+/* Simple mode freezes both the mood cloud and ambient theme light. */
+body[data-simple-mode="1"]::before,
+body[data-simple-mode="1"]::after{
+ animation:none!important;transition:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-mood-count]::before{animation:none!important}
+}
 </style>
