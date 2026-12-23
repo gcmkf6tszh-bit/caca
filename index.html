@@ -1036,7 +1036,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <section class="page" id="page-profile" data-profile-tab="profile">
 <div class="question-tabs profile-subtabs" id="profile-subtabs"><button class="question-tab active" type="button" data-profile-tab-button="profile">Профиль</button><button class="question-tab" type="button" data-profile-tab-button="members">Участники</button></div>
 <div class="card" id="members-panel" hidden><div class="post-title">Участники</div><p class="notice">Все, кто хотя бы раз открывал сайт через Telegram.</p><div id="members-list"><div class="empty">Загружаем участников…</div></div></div>
-<div class="card profile-head"><div class="avatar-style-anchor"><div class="profile-avatar" id="profile-avatar">?</div><button type="button" class="avatar-style-trigger" id="avatar-style-trigger" aria-label="Изменить оформление аватарки" aria-expanded="false" aria-controls="avatar-style-editor" title="Оформить аватарку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><div class="avatar-style-editor" id="avatar-style-editor"><div class="avatar-style-title">Оформление аватарки</div><div class="avatar-style-controls"><label>Цвет<input type="color" id="profile-avatar-color" value="#dce3d3"></label><label>Узор<select id="profile-avatar-pattern"><option value="none">Без узора</option><option value="dots">Точки</option><option value="diagonal">Диагональ</option><option value="grid">Сетка</option><option value="waves">Волны</option><option value="stars">Звёзды</option></select></label><label class="avatar-style-strength">Интенсивность<input type="range" id="profile-avatar-strength" min="5" max="45" value="18"></label></div><button type="button" class="soft-btn" id="profile-avatar-reset">Сбросить</button></div></div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
+<div class="card profile-head"><div class="avatar-style-anchor"><div class="profile-avatar" id="profile-avatar">?</div><button type="button" class="avatar-style-trigger" id="avatar-style-trigger" aria-label="Изменить оформление аватарки" aria-expanded="false" aria-controls="avatar-style-editor" title="Оформить аватарку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><div class="avatar-style-editor" id="avatar-style-editor"><div class="avatar-style-title">Оформление аватарки</div><div class="avatar-style-controls"><label>Цвет<input type="color" id="profile-avatar-color" value="#dce3d3"></label><label>Узор<select id="profile-avatar-pattern"><option value="none">Без узора</option><option value="dots">Точки</option><option value="diagonal">Диагональ</option><option value="grid">Сетка</option><option value="waves">Волны</option><option value="stars">Звёзды</option><option value="rings">Кольца</option><option value="stripes">Полосы</option><option value="checkers">Шахматка</option><option value="honeycomb">Соты</option><option value="confetti">Конфетти</option><option value="aurora">Северное сияние</option><option value="crosses">Крестики</option></select></label><label class="avatar-style-strength">Интенсивность<input type="range" id="profile-avatar-strength" min="5" max="80" value="35"></label></div><button type="button" class="soft-btn" id="profile-avatar-reset">Сбросить</button></div></div><div class="post-title" id="profile-name">Гость</div><div class="muted" style="font-size:11px" id="profile-handle">Демо-профиль</div></div>
 <div class="stat-grid"><div class="stat"><strong id="my-questions">0</strong><span>Вопросов отправлено</span></div><div class="stat"><strong id="my-ideas">0</strong><span>Идей предложено</span></div></div><div class="stat-grid profile-achievements"><div class="stat"><strong id="profile-best-score">—</strong><span>Максимум очков в Cabot Run</span></div><div class="stat"><strong id="profile-best-likes">0</strong><span>Максимум лайков на сообщении или фото</span></div></div>
 
 
@@ -1274,16 +1274,35 @@ function applyProfileAvatarStyle(){
  const card=document.querySelector(".profile-head"),editor=$("avatar-style-editor");if(!card)return;
  const key=profileAvatarStyleKey();let cfg=null;try{cfg=JSON.parse(localStorage.getItem(key)||"null")}catch{}
  const color=$("profile-avatar-color"),pattern=$("profile-avatar-pattern"),strength=$("profile-avatar-strength");
- if(!cfg){card.style.removeProperty("background-color");card.style.removeProperty("background-image");card.style.removeProperty("border-color");if(color)color.value="#dce3d3";if(pattern)pattern.value="none";if(strength)strength.value="18";if(editor)editor.style.opacity="1";return}
- const c=/^#[0-9a-f]{6}$/i.test(cfg.color)?cfg.color:"#dce3d3",a=Math.max(5,Math.min(45,Number(cfg.strength)||18));
- const alpha=a/100;
- const patterns={none:"none",dots:`radial-gradient(circle,rgba(255,255,255,${alpha}) 1.4px,transparent 1.7px)`,diagonal:`repeating-linear-gradient(135deg,rgba(255,255,255,${alpha}) 0 2px,transparent 2px 10px)`,grid:`linear-gradient(rgba(255,255,255,${alpha}) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,${alpha}) 1px,transparent 1px)`,waves:`repeating-radial-gradient(ellipse at 0 100%,transparent 0 7px,rgba(255,255,255,${alpha}) 8px 9px,transparent 10px 17px)`,stars:`radial-gradient(circle at 20% 25%,rgba(255,255,255,${alpha}) 0 2px,transparent 2.5px),radial-gradient(circle at 72% 68%,rgba(255,255,255,${alpha}) 0 2px,transparent 2.5px),radial-gradient(circle at 65% 18%,rgba(255,255,255,${alpha}) 0 1.5px,transparent 2px)`};
- const mixedColor=`color-mix(in srgb,var(--panel) ${100-a/2}%,${c} ${a/2}%)`;
- card.style.setProperty("background-color",mixedColor,"important");
- card.style.setProperty("background-image",patterns[cfg.pattern]||"none","important");
- card.style.setProperty("border-color",`color-mix(in srgb,var(--line),${c} 42%)`,"important");
- if(cfg.pattern==="grid")card.style.backgroundSize="12px 12px";else card.style.removeProperty("background-size");
- if(color)color.value=c;if(pattern)pattern.value=cfg.pattern||"none";if(strength)strength.value=String(a);if(editor)editor.style.opacity="1";
+ if(!cfg){card.style.removeProperty("background");card.style.removeProperty("background-color");card.style.removeProperty("background-image");card.style.removeProperty("border-color");card.style.removeProperty("background-size");if(color)color.value="#dce3d3";if(pattern)pattern.value="none";if(strength)strength.value="35";return}
+ const c=/^#[0-9a-f]{6}$/i.test(cfg.color)?cfg.color:"#dce3d3";
+ const level=Math.max(5,Math.min(80,Number(cfg.strength)||35)),alpha=level/100;
+ const ink=`rgba(255,255,255,${Math.min(.88,alpha*1.65).toFixed(2)})`;
+ const faint=`rgba(255,255,255,${Math.min(.52,alpha).toFixed(2)})`;
+ const patterns={
+  none:{image:"none",size:"auto"},
+  dots:{image:`radial-gradient(circle,${ink} 1.8px,transparent 2.2px)`,size:"17px 17px"},
+  diagonal:{image:`repeating-linear-gradient(135deg,${ink} 0 2px,transparent 2px 12px)`,size:"auto"},
+  grid:{image:`linear-gradient(${ink} 1.5px,transparent 1.5px),linear-gradient(90deg,${ink} 1.5px,transparent 1.5px)`,size:"18px 18px"},
+  waves:{image:`repeating-radial-gradient(ellipse at 0 100%,transparent 0 9px,${ink} 10px 11px,transparent 12px 21px)`,size:"100% 100%"},
+  stars:{image:`radial-gradient(circle at 20% 25%,${ink} 0 1px,transparent 1.5px),radial-gradient(circle at 70% 70%,${ink} 0 1px,transparent 1.5px),conic-gradient(from 0deg at 50% 50%,transparent 0 10%,${ink} 10% 14%,transparent 14% 35%,${ink} 35% 39%,transparent 39% 60%,${ink} 60% 64%,transparent 64% 85%,${ink} 85% 89%,transparent 89%)`,size:"42px 42px"},
+  rings:{image:`repeating-radial-gradient(circle,${faint} 0 1.5px,transparent 2px 12px)`,size:"34px 34px"},
+  stripes:{image:`repeating-linear-gradient(45deg,${ink} 0 5px,transparent 5px 15px)`,size:"auto"},
+  checkers:{image:`conic-gradient(${faint} 25%,transparent 0 50%,${faint} 0 75%,transparent 0)`,size:"24px 24px"},
+  honeycomb:{image:`repeating-linear-gradient(0deg,transparent 0 12px,${ink} 12px 13px,transparent 13px 25px),repeating-linear-gradient(60deg,transparent 0 12px,${ink} 12px 13px,transparent 13px 25px),repeating-linear-gradient(120deg,transparent 0 12px,${ink} 12px 13px,transparent 13px 25px)`,size:"28px 48px"},
+  confetti:{image:`radial-gradient(ellipse 3px 6px at 15% 25%,${ink} 98%,transparent),radial-gradient(ellipse 3px 6px at 65% 70%,${ink} 98%,transparent),radial-gradient(ellipse 3px 6px at 85% 18%,${faint} 98%,transparent),radial-gradient(ellipse 3px 6px at 35% 85%,${faint} 98%,transparent)`,size:"54px 54px"},
+  aurora:{image:`radial-gradient(ellipse at 15% 20%,rgba(130,255,205,${alpha}) 0,transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(130,190,255,${alpha}) 0,transparent 55%)`,size:"100% 100%"},
+  crosses:{image:`linear-gradient(90deg,transparent 42%,${ink} 42% 58%,transparent 58%),linear-gradient(transparent 42%,${ink} 42% 58%,transparent 58%)`,size:"22px 22px"}
+ };
+ const selected=patterns[cfg.pattern]||patterns.none;
+ const tint=Math.round(18+level*.62);
+ card.style.setProperty("background-color",`color-mix(in srgb, ${c} ${tint}%, var(--panel))`,"important");
+ card.style.setProperty("background-image",selected.image,"important");
+ card.style.setProperty("background-size",selected.size,"important");
+ card.style.setProperty("background-repeat",cfg.pattern==="aurora"||cfg.pattern==="waves"?"no-repeat":"repeat","important");
+ card.style.setProperty("border-color",c,"important");
+ card.style.setProperty("border-width","1px","important");
+ if(color)color.value=c;if(pattern)pattern.value=cfg.pattern||"none";if(strength)strength.value=String(level);
 }
 function saveProfileAvatarStyle(){
  const key=profileAvatarStyleKey(),color=$("profile-avatar-color"),pattern=$("profile-avatar-pattern"),strength=$("profile-avatar-strength");
