@@ -3068,7 +3068,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   start.textContent="↻ Ещё раз";start.style.display="block";draw();
  });
  let gameGlowTimer=0;
- function pulseGameGlow(){launch.classList.remove("game-glow-pulse");void launch.offsetWidth;launch.classList.add("game-glow-pulse");clearTimeout(gameGlowTimer);gameGlowTimer=setTimeout(()=>launch.classList.remove("game-glow-pulse"),430)}
+ function pulseGameGlow(){launch.classList.remove("game-glow-pulse");void launch.offsetWidth;launch.classList.add("game-glow-pulse");clearTimeout(gameGlowTimer);gameGlowTimer=setTimeout(()=>launch.classList.remove("game-glow-pulse"),720)}
  function jump(){if(paused)return;if(!running){startGame();return}pulseGameGlow();if(!player.jump){player.vy=-14.8;player.jump=true}}
  function frame(t){
   if(!running)return;
@@ -3820,7 +3820,7 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .she
   background-size:190% 190%,100% 100%!important;
   background-position:0% 40%,center!important;
   background-blend-mode:soft-light,normal!important;
-  animation:cabotCardMoodShimmer 24s ease-in-out infinite alternate;
+  animation:none!important;
 }
 @keyframes cabotCardMoodShimmer{
   0%{background-position:0% 35%,center}
@@ -3898,22 +3898,22 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 /* Soft ambient light stays around the active playfield; a jump tap briefly boosts it. */
 .game-launch-card.game-active .game-launch-art{
  transition:filter .22s ease;
- filter:drop-shadow(0 0 5px rgba(90,190,255,.22)) drop-shadow(0 0 11px rgba(110,150,255,.10));
+ filter:none;
 }
 .game-launch-card.game-active .game-launch-art:before{
  content:""!important;display:block!important;position:absolute!important;z-index:5!important;
  inset:5px!important;border:1.5px solid rgba(115,205,255,.48)!important;border-radius:17px!important;
  pointer-events:none!important;opacity:.62;
- box-shadow:inset 0 0 8px rgba(105,190,255,.12),0 0 9px rgba(90,190,255,.22),0 0 18px rgba(120,130,255,.10);
+ box-shadow:inset 0 0 5px rgba(105,190,255,.08),0 0 5px rgba(90,190,255,.18);
  animation:cabotGameIdleGlow 3.8s ease-in-out infinite;
  transition:inset .2s ease,border-width .2s ease,opacity .2s ease,box-shadow .2s ease;
 }
 .game-launch-card.game-active.game-glow-pulse .game-launch-art{
- filter:drop-shadow(0 0 12px rgba(95,205,255,.78)) drop-shadow(0 0 25px rgba(130,125,255,.42));
+ filter:none;
 }
 .game-launch-card.game-active.game-glow-pulse .game-launch-art:before{
  inset:1px!important;border-width:3px!important;opacity:1;
- box-shadow:inset 0 0 20px rgba(105,200,255,.28),0 0 15px rgba(90,205,255,.85),0 0 32px rgba(125,130,255,.58),0 0 48px rgba(80,175,255,.28);
+ box-shadow:inset 0 0 10px rgba(105,200,255,.18),0 0 10px rgba(90,205,255,.62),0 0 22px rgba(125,130,255,.30);
  animation:none;
 }
 @keyframes cabotGameIdleGlow{
@@ -3946,7 +3946,7 @@ body[data-theme="light"]::after{opacity:.48;mix-blend-mode:multiply;filter:blur(
  50%{opacity:.76;transform:translate3d(0,-.35%,0) scale(1.025)}
 }
 @media(max-width:600px){
- body::after{inset:-8%;filter:blur(18px) saturate(145%)}
+ body::after{inset:-8%;filter:none}
 }
 @media(prefers-reduced-motion:reduce){body::after{animation:none!important}}
 </style>
@@ -3961,7 +3961,7 @@ body[data-mood-count="6"]::before,
 body[data-mood-count="7"]::before,
 body[data-mood-count="8"]::before{
  background-size:230% 230%!important;
- animation:cabotMoodDriftActive 11s cubic-bezier(.45,0,.55,1) infinite alternate!important;
+ animation:cabotMoodDriftActive 26s ease-in-out infinite alternate!important;
 }
 @keyframes cabotMoodDriftActive{
  0%{background-position:0% 12%;transform:translate3d(-5%,-3%,0) scale(1.02)}
@@ -3979,3 +3979,4 @@ body[data-simple-mode="1"]::after{
  body[data-mood-count]::before{animation:none!important}
 }
 </style>
+\n<style id="cabot-motion-performance-pass">\n/* Keep movement gentle while avoiding expensive per-card animations and large blur filters. */\nbody[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,.question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel){animation:none!important}\nbody::after{will-change:opacity}\nbody[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{will-change:background-position}\n.game-launch-card.game-active .game-launch-art{will-change:auto}\n.game-launch-card.game-active.game-glow-pulse .game-launch-art{filter:none!important}\n@media(prefers-reduced-motion:reduce){body[data-mood-count]::before{animation:none!important;will-change:auto!important}body::after{animation:none!important;will-change:auto!important}}\n</style>\n
