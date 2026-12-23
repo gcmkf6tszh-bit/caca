@@ -1755,7 +1755,7 @@ function renderScheduleDayContent(){
   `;document.head.appendChild(style);
  }
  const now=new Date(),todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0"),isToday=day.key===todayKey,nowMinutes=now.getHours()*60+now.getMinutes();
- const parseRange=value=>{const m=String(value||"").match(new RegExp("(\\\\d{1,2}):(\\\\d{2})[–-](\\\\d{1,2}):(\\\\d{2})"));return m?{start:Number(m[1])*60+Number(m[2]),end:Number(m[3])*60+Number(m[4])}:null;};
+ const parseRange=value=>{const m=String(value||"").match(new RegExp("(\\d{1,2}):(\\d{2})[–-](\\d{1,2}):(\\d{2})"));return m?{start:Number(m[1])*60+Number(m[2]),end:Number(m[3])*60+Number(m[4])}:null;};
  const items=day.items.slice().sort((a,b)=>Number(a.pair)-Number(b.pair)).map(item=>({...item,_range:parseRange(item.time)})),timed=items.filter(item=>item._range);
  const currentIndex=isToday?items.findIndex(item=>item._range&&nowMinutes>=item._range.start&&nowMinutes<item._range.end):-1,firstUpcoming=isToday?items.findIndex(item=>item._range&&item._range.start>nowMinutes):-1;
  const beforeStart=isToday&&timed.length>0&&nowMinutes<timed[0]._range.start;
