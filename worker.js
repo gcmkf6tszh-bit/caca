@@ -1023,6 +1023,29 @@ async function handleApi(request, env) {
       const { source, inspected, error } = result;
       let parsedSection = null;
       if (!error) {
+        // Keep a full verified source-page snapshot so a later request for a
+        // different group/date can still work when the institution site is down.
+        if (env.DB && Array.isArray(inspected.tableRows) && inspected.tableRows.length) {
+          try {
+            const pagePayload = {
+              url: source.url,
+              rows: inspected.rows || [],
+              tableRows: inspected.tableRows || [],
+              links: inspected.links || [],
+              excerpt: inspected.excerpt || "",
+              pdfText: inspected.pdfText || null,
+              documentUrl: inspected.documentUrl || null
+            };
+            const serialized = JSON.stringify(pagePayload);
+            if (serialized.length <= 900000) {
+              await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_source_page_cache (source_url TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+              await env.DB.prepare("INSERT INTO schedule_source_page_cache (source_url, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(source_url) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at")
+                .bind(source.url, serialized, Math.floor(Date.now() / 1000)).run();
+            }
+          } catch (cacheError) {
+            console.error("schedule_source_page_cache_write_failed", { section: source.id, error: String(cacheError?.message || cacheError).slice(0, 220) });
+          }
+        }
         const groups = new Map(), dates = [];
         for (const row of (inspected.tableRows || [])) {
           const cells = Array.isArray(row) ? row.map(value => String(value || "").trim()) : [];
@@ -1103,8 +1126,20 @@ async function handleApi(request, env) {
     const sectionId = sourceUrl.includes("/prepodavatelskij-sostav/") ? "pssz" : "pkris";
     const normalizedGroup = group.toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[.\s\-—–]+/g, "");
     const cacheKey = sourceUrl.replace(/\/$/, "") + "|" + normalizedGroup + "|" + (requestedDate || "latest");
-    let cachedSchedule = null;
+    let cachedSchedule = null, cachedSourcePage = null;
     if (env.DB) {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_source_page_cache (source_url TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        const sourceRow = await env.DB.prepare("SELECT payload, updated_at FROM schedule_source_page_cache WHERE source_url=?").bind(sourceUrl).first();
+        if (sourceRow) {
+          const payload = JSON.parse(sourceRow.payload);
+          if (payload && payload.url === sourceUrl && Array.isArray(payload.tableRows) && payload.tableRows.length) {
+            cachedSourcePage = { payload, updatedAt: Number(sourceRow.updated_at) || 0 };
+          }
+        }
+      } catch (cacheError) {
+        console.error("schedule_source_page_cache_read_failed", { section: sectionId, error: String(cacheError?.message || cacheError).slice(0, 220) });
+      }
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_result_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
         const cachedRow = await env.DB.prepare("SELECT payload, updated_at FROM schedule_result_cache WHERE cache_key=?").bind(cacheKey).first();
@@ -1158,6 +1193,29 @@ async function handleApi(request, env) {
         cacheAgeSeconds: cachedSchedule.updatedAt ? Math.max(0, now - cachedSchedule.updatedAt) : null,
         warning: "Источник БПТ временно недоступен; показана ранее проверенная копия расписания."
       });
+    }
+    if (code === "schedule_site_unavailable" && cachedSourcePage) {
+      const normalizedCell = value => String(value || "").toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch)).replace(/[.\s\-—–]+/g, "");
+      const wanted = normalizedCell(group);
+      const hasGroup = cachedSourcePage.payload.tableRows.some(row => Array.isArray(row) && row.some(cell =>
+        String(cell || "").split(/[\/|,;\s]+/).some(token => normalizedCell(token) === wanted)
+      ));
+      if (hasGroup) {
+        const now = Math.floor(Date.now() / 1000);
+        return json({
+          ok: true, url: sourceUrl, group,
+          rows: cachedSourcePage.payload.rows || [],
+          tableRows: cachedSourcePage.payload.tableRows,
+          links: cachedSourcePage.payload.links || [],
+          excerpt: cachedSourcePage.payload.excerpt || "",
+          pdfText: cachedSourcePage.payload.pdfText || null,
+          documentUrl: cachedSourcePage.payload.documentUrl || null,
+          cacheFallback: true,
+          cacheSavedAt: cachedSourcePage.updatedAt ? new Date(cachedSourcePage.updatedAt * 1000).toISOString() : null,
+          cacheAgeSeconds: cachedSourcePage.updatedAt ? Math.max(0, now - cachedSourcePage.updatedAt) : null,
+          warning: "Сайт БПТ временно недоступен; показана последняя сохранённая копия официальной таблицы."
+        });
+      }
     }
     const statuses = { invalid_schedule_url:400, unsafe_schedule_url:400, schedule_redirect_not_supported:422, unsupported_page:422, pdf_text_unavailable:422, spreadsheet_unreadable:422, schedule_search_limit:422, group_not_found:404, tspk_schedule_date_not_published:404, schedule_page_too_large:413, schedule_site_unavailable:502 };
     return json({ error: code }, statuses[code] || 422);
