@@ -1164,10 +1164,10 @@ async function handleApi(request, env) {
       });
     }
     if (body.forceRefresh !== true && cachedSourcePage) {
-      const normalizedCell = value => String(value || "").toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch)).replace(/[.\\s\\-—–]+/g, "");
+      const normalizedCell = value => String(value || "").toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch)).replace(/[.\s\-—–]+/g, "");
       const wanted = normalizedCell(group);
       const hasGroup = cachedSourcePage.payload.tableRows.some(row => Array.isArray(row) && row.some(cell =>
-        String(cell || "").split(/[\\/|,;\\s]+/).some(token => normalizedCell(token) === wanted)
+        String(cell || "").split(/[|,;\s\/]+/).some(token => normalizedCell(token) === wanted)
       ));
       if (hasGroup) {
         const now = Math.floor(Date.now() / 1000);
