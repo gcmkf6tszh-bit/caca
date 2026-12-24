@@ -1141,6 +1141,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="post-title" id="photo-profile-name">Участник</div>
 <div class="muted" id="photo-profile-handle" style="font-size:11px"></div>
 <div class="notice" id="photo-profile-count"></div>
+<div class="member-site-preview" id="member-site-preview"><div class="member-site-preview-label">Оформление сайта автора</div><div id="member-site-preview-theme">Тема сайта</div><div id="member-site-preview-moods"></div></div>
 <button type="button" class="soft-btn profile-popover-close" id="photo-profile-close">Закрыть</button>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -1272,7 +1273,7 @@ async function loadMembers(){
     const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasFlagCross?' <span class="member-flag-cross" title="Флаг США" aria-label="Крестик с флагом США"></span>':(hasRainbowHeart?' <span class="member-heart member-heart-shimmer" title="Сияющее сердце" aria-label="Сияющее сердце">♥</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':'')));
    const memberExtra=(hasAdidas?' <span class="member-adidas" title="Adidas" aria-label="Adidas"><svg viewBox="0 0 32 24" role="img" aria-hidden="true"><path fill="#111" d="M2 19 8 15 13 22H5zM10 12 17 7 27 22H18zM18 3 25 0 32 22H27z"/></svg></span>':'')+(hasComet?' <span class="member-comet" title="Сияющая комета" aria-label="Сияющая комета"></span>':'');
    const patriotBadge=hasPatriot?' <span class="member-patriot">патриот</span>':'';
-   return '<div class="member-row"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
+   return '<div class="member-row"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'</div></button><span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
 }
@@ -1285,7 +1286,7 @@ function initProfileTabs(){
   if(tab==="members")loadMembers();
  }));
  $("members-list")?.addEventListener("click",async e=>{
-  const button=e.target.closest("[data-member-follow]");if(!button)return;
+  const profileButton=e.target.closest("[data-member-profile]");if(profileButton){openPhotoProfile(profileButton.dataset.memberProfile);return;}const button=e.target.closest("[data-member-follow]");if(!button)return;
   button.disabled=true;
   try{
    const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/profiles/"+encodeURIComponent(button.dataset.memberFollow)+"/follow",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});
@@ -1341,12 +1342,19 @@ function applyProfileAvatarStyle(){
  card.style.setProperty("border-width","1px","important");
  if(color)color.value=c;if(pattern)pattern.value=cfg.pattern||"none";if(strength)strength.value=String(level);
 }
+async function syncProfileAppearance(){
+ if(!telegramInitData||!authenticatedUser)return;
+ let avatar={color:"#dce3d3",pattern:"none",strength:35},theme="light";
+ try{avatar=JSON.parse(localStorage.getItem(profileAvatarStyleKey())||"null")||avatar;theme=localStorage.getItem("cabot-theme")==="dark"?"dark":"light"}catch{}
+ const moods=Array.isArray(state.moods)?state.moods:(state.mood?[state.mood]:[]);
+ try{await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/profile/appearance",{method:"POST",headers:{"content-type":"application/json","x-telegram-init-data":telegramInitData},body:JSON.stringify({avatar,theme,moods})});}catch(e){console.warn("Profile appearance sync failed",e);}
+}
 function saveProfileAvatarStyle(){
  const key=profileAvatarStyleKey(),color=$("profile-avatar-color"),pattern=$("profile-avatar-pattern"),strength=$("profile-avatar-strength");
  if(!color||!pattern||!strength)return;
  const cfg={color:color.value,pattern:pattern.value,strength:Number(strength.value)};
  try{localStorage.setItem(key,JSON.stringify(cfg))}catch{toast("Не удалось сохранить оформление");return}
- applyProfileAvatarStyle();
+ applyProfileAvatarStyle();syncProfileAppearance();
 }
 const avatarStyleTrigger=$("avatar-style-trigger"),avatarStyleEditor=$("avatar-style-editor");
 avatarStyleTrigger?.addEventListener("click",()=>{const open=!avatarStyleEditor.classList.contains("open");avatarStyleEditor.classList.toggle("open",open);avatarStyleTrigger.setAttribute("aria-expanded",String(open));});
@@ -1368,9 +1376,18 @@ async function loadPhotos(){
  catch(e){serverPhotos=[];console.warn("Cabot photo feed load failed",e);}
  renderPhotos();
 }
+function applyMemberProfileAppearance(appearance){
+ const preview=$("member-site-preview"),theme=$("member-site-preview-theme"),moods=$("member-site-preview-moods"),card=$("photo-profile-popover")?.querySelector(".profile-popover-card");
+ const cfg=appearance&&typeof appearance==="object"?appearance:{},avatar=cfg.avatar||{},dark=cfg.theme==="dark";
+ if(preview){preview.dataset.theme=dark?"dark":"light";preview.style.background=dark?"#090b14":"#f3f0e8";preview.style.color=dark?"#f4f6ff":"#20232b";}
+ if(theme)theme.textContent=dark?"🌑 Тёмная тема":"☀️ Светлая тема";
+ const moodNames={sunny:"Солнечное",normal:"Обычное",tired:"Уставшее",bad:"Плохое",calm:"Спокойное",inspired:"Вдохновлённое",energetic:"Энергичное",dreamy:"Мечтательное"};
+ if(moods){const selected=Array.isArray(cfg.moods)?cfg.moods:[];moods.textContent=selected.length?"Настроения: "+selected.map(x=>moodNames[x]||x).join(", "):"Настроение сайта не выбрано";moods.style.background=selected.length?"radial-gradient(circle at 20% 30%,#a88bff55,transparent 55%),radial-gradient(circle at 80% 70%,#83d8e855,transparent 50%)":"transparent";}
+ if(card){const color=/^#[0-9a-f]{6}$/i.test(avatar.color||"")?avatar.color:"#dce3d3";card.style.borderColor=color;card.style.backgroundColor=dark?"#121625":"#fff";card.style.backgroundImage="none";const strength=Math.max(5,Math.min(80,Number(avatar.strength)||35)),alpha=strength/100,ink="rgba(255,255,255,"+Math.min(.88,alpha*1.65).toFixed(2)+")";const patterns={dots:"radial-gradient(circle,"+ink+" 1.8px,transparent 2.2px)",diagonal:"repeating-linear-gradient(135deg,"+ink+" 0 2px,transparent 2px 12px)",grid:"linear-gradient("+ink+" 1.5px,transparent 1.5px),linear-gradient(90deg,"+ink+" 1.5px,transparent 1.5px)",stripes:"repeating-linear-gradient(45deg,"+ink+" 0 5px,transparent 5px 15px)",rings:"repeating-radial-gradient(circle,"+ink+" 0 1.5px,transparent 2px 12px)"};card.style.backgroundImage=patterns[avatar.pattern]||"none";card.style.backgroundSize=avatar.pattern==="dots"?"17px 17px":avatar.pattern==="grid"?"18px 18px":avatar.pattern==="rings"?"34px 34px":"auto";card.style.backgroundRepeat="repeat";card.style.borderWidth="2px";}
+}
 async function openPhotoProfile(id){
  const modal=$("photo-profile-popover");modal.classList.add("open");$("photo-profile-name").textContent="Загружаем профиль…";$("photo-profile-handle").textContent="";$("photo-profile-count").textContent="";
- try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/profiles/"+encodeURIComponent(id),{headers:{"x-telegram-init-data":telegramInitData}});if(!r.ok)throw new Error("profile_http_"+r.status);const d=await r.json();const p=d.profile||{};const name=p.display_name||[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";$("photo-profile-name").textContent=name;$("photo-profile-handle").textContent=p.username?"@"+p.username:"Профиль Telegram";$("photo-profile-count").textContent="Фотографий в ленте: "+Number(p.photo_count||0);const avatar=$("photo-profile-avatar");if(p.photo_url){avatar.src=p.photo_url;avatar.style.display="block";}else{avatar.removeAttribute("src");avatar.style.display="none";}}
+ try{const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/profiles/"+encodeURIComponent(id),{headers:{"x-telegram-init-data":telegramInitData}});if(!r.ok)throw new Error("profile_http_"+r.status);const d=await r.json();const p=d.profile||{};const name=p.display_name||[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";applyMemberProfileAppearance(p.appearance);$("photo-profile-name").textContent=name;$("photo-profile-handle").textContent=p.username?"@"+p.username:"Профиль Telegram";$("photo-profile-count").textContent="Фотографий в ленте: "+Number(p.photo_count||0);const avatar=$("photo-profile-avatar");if(p.photo_url){avatar.src=p.photo_url;avatar.style.display="block";}else{avatar.removeAttribute("src");avatar.style.display="none";}}
  catch(e){$("photo-profile-name").textContent="Не удалось открыть профиль";$("photo-profile-handle").textContent="Попробуй ещё раз позже";}
 }
 function initPhotoFeed(){
@@ -2528,7 +2545,7 @@ function renderMood(){
  });
 }
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
-document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
+document.getElementById("theme-switch")?.addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(!b)return;const theme=b.dataset.themeChoice==="dark"?"dark":"light";try{localStorage.setItem("cabot-theme",theme)}catch{}renderTheme();syncProfileAppearance();toast(theme==="dark"?"Включена тёмная тема":"Включена светлая тема");});
 $("mood-grid").addEventListener("click",e=>{
  const button=e.target.closest("[data-mood]");if(!button)return;
  const moods=Array.isArray(state.moods)?[...state.moods]:(state.mood?[state.mood]:[]);
@@ -2536,7 +2553,7 @@ $("mood-grid").addEventListener("click",e=>{
  if(index>=0)moods.splice(index,1);else moods.push(button.dataset.mood);
  state.moods=moods;
  state.mood=moods[0]||"";
- save();renderMood();
+ save();renderMood();syncProfileAppearance();
  toast(moods.length>1?"Настроения сочетаются":"Настроение обновлено");
 });
 $("go-to-questions").addEventListener("click",()=>switchPage("questions"));
