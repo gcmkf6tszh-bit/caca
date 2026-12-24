@@ -1152,8 +1152,42 @@ async function handleApi(request, env) {
         console.error("schedule_result_cache_read_failed", { section: sectionId, error: String(cacheError?.message || cacheError).slice(0, 250) });
       }
     }
+    // Serve a verified D1 snapshot immediately on normal selection. The
+    // explicit refresh button bypasses this path and checks the official source.
+    if (body.forceRefresh !== true && cachedSchedule) {
+      const now = Math.floor(Date.now() / 1000);
+      return json({
+        ...cachedSchedule.payload, cacheFallback: true,
+        cacheSavedAt: cachedSchedule.updatedAt ? new Date(cachedSchedule.updatedAt * 1000).toISOString() : null,
+        cacheAgeSeconds: cachedSchedule.updatedAt ? Math.max(0, now - cachedSchedule.updatedAt) : null,
+        warning: "Мгновенно показана последняя проверенная копия. Нажми «Обновить», чтобы проверить официальный источник."
+      });
+    }
+    if (body.forceRefresh !== true && cachedSourcePage) {
+      const normalizedCell = value => String(value || "").toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch)).replace(/[.\\s\\-—–]+/g, "");
+      const wanted = normalizedCell(group);
+      const hasGroup = cachedSourcePage.payload.tableRows.some(row => Array.isArray(row) && row.some(cell =>
+        String(cell || "").split(/[\\/|,;\\s]+/).some(token => normalizedCell(token) === wanted)
+      ));
+      if (hasGroup) {
+        const now = Math.floor(Date.now() / 1000);
+        return json({
+          ok: true, url: sourceUrl, group,
+          rows: cachedSourcePage.payload.rows || [],
+          tableRows: cachedSourcePage.payload.tableRows,
+          links: cachedSourcePage.payload.links || [],
+          excerpt: cachedSourcePage.payload.excerpt || "",
+          pdfText: cachedSourcePage.payload.pdfText || null,
+          documentUrl: cachedSourcePage.payload.documentUrl || null,
+          cacheFallback: true,
+          cacheSavedAt: cachedSourcePage.updatedAt ? new Date(cachedSourcePage.updatedAt * 1000).toISOString() : null,
+          cacheAgeSeconds: cachedSourcePage.updatedAt ? Math.max(0, now - cachedSourcePage.updatedAt) : null,
+          warning: "Мгновенно показана последняя сохранённая официальная таблица. Нажми «Обновить», чтобы проверить источник."
+        });
+      }
+    }
     let inspected = null, lastError = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 1; attempt++) {
       try {
         inspected = await inspectSchedulePage(sourceUrl, group, 0, new Set(), requestedDate);
         break;
