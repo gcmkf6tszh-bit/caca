@@ -3136,7 +3136,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    
   // Continue cave decorations through the lower extension, without changing game physics.
   if(caveMode&&caveDecorArt.length){
-   const decorCount=caveDecorArt.length,decorSpacing=1040,decorLoopWidth=decorCount*decorSpacing;
+   const decorCount=caveDecorArt.length,decorSpacing=760,decorLoopWidth=decorCount*decorSpacing;
    const canvasBottom=canvasTop+canvasHeight;
    // Draw the same moving silhouettes in the square-area extension, but only
    // outside the playable canvas. This lets a sprite remain visible while it
@@ -3147,7 +3147,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    g.clip();
    caveDecorArt.forEach((art,n)=>{
     if(!art||!art.naturalWidth)return;
-    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+    const x=((n*decorSpacing-caveDecorScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
     const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
     if(x+w<=0&&x+decorLoopWidth+w<=0)return;
     if(x>=logicalWidth&&x-decorLoopWidth>=logicalWidth)return;
@@ -3273,11 +3273,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   // never the player, hazards, floor, or cave background.
   caveDecorLayerCtx.clearRect(0,0,960,420);
   const decorCount=caveDecorArt.length;
-  const decorSpacing=1040;
+  const decorSpacing=760;
   const decorLoopWidth=decorCount*decorSpacing;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
-   const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+   const x=((n*decorSpacing-caveDecorScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
@@ -3287,11 +3287,11 @@ document.addEventListener("DOMContentLoaded",()=>{
    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
   });
   // Small soft-edged clear area around the character, only 72 px radius.
-  const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=72;
+  const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=48;
   const fade=caveDecorLayerCtx.createRadialGradient(cx,cy,8,cx,cy,radius);
   // A subtle visibility pocket: soften, but do not erase, nearby decor.
-  fade.addColorStop(0, "rgba(0,0,0,.62)");
-  fade.addColorStop(.72, "rgba(0,0,0,.38)");
+  fade.addColorStop(0, "rgba(0,0,0,.38)");
+  fade.addColorStop(.72, "rgba(0,0,0,.22)");
   fade.addColorStop(1, "rgba(0,0,0,0)");
   caveDecorLayerCtx.save();
   caveDecorLayerCtx.globalCompositeOperation="destination-out";
