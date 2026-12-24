@@ -3194,7 +3194,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const tileWidth=groundArt.naturalWidth*scale;
    const destY=ground-(groundArt.naturalHeight*(240/720)-sourceY)*scale+46;
    const destHeight=sourceHeight*scale;
-   const offset=(groundScroll*1.08)%tileWidth;
+   const offset=groundScroll%tileWidth;
    ctx.fillStyle="#713d26";ctx.fillRect(0,ground,960,420-ground);
    ctx.save();
    ctx.beginPath();ctx.rect(0,0,960,420);ctx.clip();
