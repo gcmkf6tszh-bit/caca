@@ -3136,7 +3136,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    
   // Continue cave decorations through the lower extension, without changing game physics.
   if(caveMode&&caveDecorArt.length){
-   const decorCount=caveDecorArt.length,decorSpacing=520,decorLoopWidth=decorCount*decorSpacing;
+   const decorCount=caveDecorArt.length,decorSpacing=300,decorLoopWidth=decorCount*decorSpacing;
    const canvasBottom=canvasTop+canvasHeight;
    // Draw the same moving silhouettes in the square-area extension, but only
    // outside the playable canvas. This lets a sprite remain visible while it
@@ -3273,7 +3273,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // never the player, hazards, floor, or cave background.
   caveDecorLayerCtx.clearRect(0,0,960,420);
   const decorCount=caveDecorArt.length;
-  const decorSpacing=520;
+  const decorSpacing=300;
   const decorLoopWidth=decorCount*decorSpacing;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
@@ -3404,9 +3404,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   const activeGround=ground+(caveMode?20:0);
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;if(caveMode)caveFloorScroll+=speed*.22*gameDt;else caveFloorScroll=groundScroll;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
+  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;caveFloorScroll=groundScroll;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
   if(caveMode){
-   caveBackgroundScroll+=speed*.22*gameDt;caveDecorScroll+=speed*.22*gameDt;
+   caveBackgroundScroll+=speed*gameDt;caveDecorScroll+=speed*gameDt;
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
