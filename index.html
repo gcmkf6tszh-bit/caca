@@ -4298,6 +4298,42 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
  });
 })();
 </script>
+<!-- CABOT SITE INTRO: ORIGINAL GAME CHARACTER -->
+<style id="cabot-site-intro-style">
+#cabot-site-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#35101f 0%,#160811 48%,#070509 100%);color:#fff;opacity:1;transition:opacity .42s ease}
+#cabot-site-intro[hidden]{display:none}
+#cabot-site-intro.is-leaving{opacity:0;pointer-events:none}
+#cabot-site-intro .csi-scene{position:relative;width:min(760px,94vw);height:min(330px,68vh);min-height:220px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+#cabot-site-intro .csi-floor{position:absolute;left:5%;right:5%;bottom:23px;height:3px;background:#ed315c;box-shadow:0 0 15px #e92c59,0 8px 0 #5c1834;opacity:.8}
+#cabot-site-intro .csi-sign{position:absolute;left:8%;top:50%;z-index:2;width:clamp(190px,42vw,360px);padding:19px 14px 22px;border:5px solid #ec4268;outline:3px solid #250b19;background:linear-gradient(145deg,#60172f,#260b1c);box-shadow:8px 9px 0 #09050a,0 0 24px #df285344;text-align:center;transform:translate(-90vw,-50%) rotate(-7deg);animation:csi-sign-arrive 1.15s cubic-bezier(.16,.78,.2,1) .18s forwards,csi-sign-settle .42s ease-in-out 1.35s 2}
+#cabot-site-intro .csi-sign:before,#cabot-site-intro .csi-sign:after{content:"";position:absolute;width:9px;height:9px;background:#f6a0b1;top:7px;box-shadow:0 0 0 2px #260b1c}
+#cabot-site-intro .csi-sign:before{left:7px}#cabot-site-intro .csi-sign:after{right:7px}
+#cabot-site-intro .csi-word{font:900 clamp(32px,8vw,66px)/1 ui-monospace,monospace;letter-spacing:.08em;color:#fff0ed;text-shadow:4px 4px 0 #9c2148,7px 7px 0 #170711;image-rendering:pixelated}
+#cabot-site-intro .csi-rope{position:absolute;z-index:3;left:43%;top:55%;width:18%;height:4px;background:#d59a70;transform:rotate(-8deg) scaleX(0);transform-origin:left center;animation:csi-rope 1.1s ease .45s forwards}
+#cabot-site-intro .csi-player{position:absolute;z-index:4;right:9%;bottom:45px;width:clamp(100px,18vw,142px);aspect-ratio:242/253;background-image:url("https://github.com/user-attachments/assets/84cff404-2748-4a5b-b490-ada10543e172");background-size:400% 400%;background-position:0 66.6667%;background-repeat:no-repeat;image-rendering:pixelated;transform:translateX(65vw) rotate(8deg);animation:csi-player-enter 1.05s cubic-bezier(.18,.78,.22,1) .12s forwards,csi-player-pull .34s steps(2,end) 1.2s 5}
+#cabot-site-intro .csi-dust{position:absolute;z-index:1;right:23%;bottom:43px;width:9px;height:9px;background:#f08ca4;box-shadow:-20px 10px 0 #a52b50,-42px 2px 0 #f08ca4,-60px 13px 0 #6e1d3c;opacity:0;animation:csi-dust .65s steps(3,end) .8s 4}
+#cabot-site-intro .csi-caption{position:absolute;left:0;right:0;bottom:-4px;text-align:center;color:#eaa7b8;font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:csi-caption .4s ease 1.7s forwards}
+#cabot-site-intro .csi-skip{position:absolute;right:14px;top:14px;padding:8px 11px;border:1px solid #ffffff35;border-radius:9px;background:#ffffff0d;color:#fff;font:600 12px system-ui;cursor:pointer}
+@keyframes csi-sign-arrive{to{transform:translate(0,-50%) rotate(-3deg)}}@keyframes csi-sign-settle{0%,100%{rotate:0deg}50%{rotate:2deg}}
+@keyframes csi-rope{to{transform:rotate(-8deg) scaleX(1)}}
+@keyframes csi-player-enter{to{transform:translateX(0) rotate(0)}}
+@keyframes csi-player-pull{0%,100%{background-position:0 66.6667%;translate:0 0}50%{background-position:100% 66.6667%;translate:-2px -3px}}
+@keyframes csi-dust{0%{opacity:0;translate:0 0}45%{opacity:.9}100%{opacity:0;translate:-24px -13px}}
+@keyframes csi-caption{to{opacity:1}}
+@media(max-width:520px){#cabot-site-intro .csi-sign{left:3%;width:54%;padding:14px 8px 16px}#cabot-site-intro .csi-player{right:4%;width:30vw}#cabot-site-intro .csi-rope{left:48%;width:13%}}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro *{animation:none!important}#cabot-site-intro .csi-sign{transform:translate(0,-50%) rotate(-3deg)}#cabot-site-intro .csi-player{transform:none;background-position:0 66.6667%}#cabot-site-intro .csi-rope{transform:rotate(-8deg) scaleX(1)}#cabot-site-intro .csi-caption{opacity:1}}
+</style>
+<div id="cabot-site-intro" hidden aria-label="Cabot" role="status">
+ <button class="csi-skip" type="button" aria-label="Пропустить заставку">Пропустить</button>
+ <div class="csi-scene" aria-hidden="true">
+  <div class="csi-floor"></div><div class="csi-sign"><div class="csi-word">CABOT</div></div>
+  <div class="csi-rope"></div><div class="csi-player"></div><div class="csi-dust"></div>
+  <div class="csi-caption">Добро пожаловать</div>
+ </div>
+</div>
+<script id="cabot-site-intro-script">
+(()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;let seen=false;try{seen=sessionStorage.getItem("cabot-site-intro-seen")==="1";if(!seen)sessionStorage.setItem("cabot-site-intro-seen","1")}catch(e){}if(seen)return;intro.hidden=false;let closed=false;const close=()=>{if(closed)return;closed=true;intro.classList.add("is-leaving");setTimeout(()=>{intro.hidden=true;intro.remove()},460)};intro.querySelector(".csi-skip")?.addEventListener("click",close);const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;setTimeout(close,reduced?900:2850)})();
+</script>
 </body>
 </html>
 <style id="cabot-comments-folders">
