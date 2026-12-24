@@ -1477,12 +1477,28 @@ async function handleApi(request, env) {
     await env.DB.prepare("UPDATE profiles SET display_name=?, updated_at=? WHERE telegram_id=?").bind(displayName || null, Math.floor(Date.now()/1000), uid).run();
     return json({ ok: true, displayName: displayName || null });
   }
+  if (path === "/api/profile/appearance" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const avatar = body && typeof body.avatar === "object" ? body.avatar : {};
+    const color = /^#[0-9a-f]{6}$/i.test(String(avatar.color || "")) ? String(avatar.color) : "#dce3d3";
+    const pattern = ["none","dots","diagonal","grid","waves","stars","rings","stripes","checkers","honeycomb","snow","aurora","crosses","petals","marble","bubbles","galaxy","mosaic","orbit","sparkles"].includes(avatar.pattern) ? avatar.pattern : "none";
+    const strength = Math.max(5, Math.min(80, Number(avatar.strength) || 35));
+    const theme = body.theme === "dark" ? "dark" : "light";
+    const moods = Array.isArray(body.moods) ? body.moods.filter(x => ["sunny","normal","tired","bad","calm","inspired","energetic","dreamy"].includes(x)).slice(0,8) : [];
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_appearance (telegram_id TEXT PRIMARY KEY, appearance_json TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+    const appearance = JSON.stringify({ avatar: { color, pattern, strength }, theme, moods });
+    await env.DB.prepare("INSERT INTO profile_appearance (telegram_id, appearance_json, updated_at) VALUES (?,?,?) ON CONFLICT(telegram_id) DO UPDATE SET appearance_json=excluded.appearance_json, updated_at=excluded.updated_at").bind(uid, appearance, Math.floor(Date.now()/1000)).run();
+    return json({ ok: true });
+  }
   const publicProfileMatch = path.match(/^\/api\/profiles\/(\d+)$/);
   if (publicProfileMatch && request.method === "GET") {
     const profile = await env.DB.prepare(`SELECT telegram_id, username, first_name, last_name, display_name, photo_url FROM profiles WHERE telegram_id=?`).bind(publicProfileMatch[1]).first();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_appearance (telegram_id TEXT PRIMARY KEY, appearance_json TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+    const appearanceRow = await env.DB.prepare("SELECT appearance_json FROM profile_appearance WHERE telegram_id=?").bind(publicProfileMatch[1]).first();
+    let appearance = null; try { appearance = appearanceRow?.appearance_json ? JSON.parse(appearanceRow.appearance_json) : null; } catch {}
     if (!profile) return json({ error: "profile_not_found" }, 404);
     const photoCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM photos WHERE author_telegram_id=? AND status='published'").bind(publicProfileMatch[1]).first();
-    return json({ profile: { ...profile, photo_count: Number(photoCount?.count || 0) } });
+    return json({ profile: { ...profile, appearance, photo_count: Number(photoCount?.count || 0) } });
   }
   if (path === "/api/photos" && request.method === "GET") {
     const rows = await env.DB.prepare(`SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
