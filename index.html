@@ -3041,7 +3041,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
  let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[],caveHazardArt=[],caveDecorArt=[];
- let caveDecorScroll=0;
+
  Promise.all(urls.caveDecorations.map(url=>load(url))).then(images=>{caveDecorArt=images;const missing=urls.caveDecorations.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave decor load failed:",missing);else console.info("Cabot Run cave decor loaded:",images.length);draw();});
  // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
  load(urls.ground,true).then(g=>{groundArt=g;draw();});
@@ -3147,7 +3147,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    g.clip();
    caveDecorArt.forEach((art,n)=>{
     if(!art||!art.naturalWidth)return;
-    const x=((n*decorSpacing-caveDecorScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+    const x=((n*decorSpacing-groundScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
     const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
     if(x+w<=0&&x+decorLoopWidth+w<=0)return;
     if(x>=logicalWidth&&x-decorLoopWidth>=logicalWidth)return;
@@ -3277,7 +3277,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const decorLoopWidth=decorCount*decorSpacing;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
-   const x=((n*decorSpacing-caveDecorScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+   const x=((n*decorSpacing-groundScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
@@ -3401,9 +3401,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   const activeGround=ground+(caveMode?20:0);
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
+  objects.forEach(o=>o.x-=speed*gameDt);cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
   if(caveMode){
-   caveBackgroundScroll+=speed*.22*gameDt;caveDecorScroll+=speed*gameDt;
+   caveBackgroundScroll+=speed*.22*gameDt;groundScroll+=speed*gameDt;
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
