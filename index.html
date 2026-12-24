@@ -3401,9 +3401,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   const activeGround=ground+(caveMode?20:0);
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*gameDt);cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
+  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
   if(caveMode){
-   caveBackgroundScroll+=speed*.22*gameDt;groundScroll+=speed*gameDt;
+   caveBackgroundScroll+=speed*.22*gameDt;
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
