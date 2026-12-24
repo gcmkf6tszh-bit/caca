@@ -3053,7 +3053,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
  Promise.all(urls.caveHazards.map(url=>load(url))).then(images=>{caveHazardArt=images;const missing=urls.caveHazards.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave sprite load failed:",missing);else console.info("Cabot Run cave sprites loaded:",images.length,"/",images.length);draw();});
- let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
+ let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,caveFloorScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
@@ -3114,16 +3114,20 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(bottomHeight>0){
    // Continue the scene's floor texture below the game canvas.
    g.save();g.beginPath();g.rect(0,canvasBottom-(caveMode?52:3),logicalWidth,bottomHeight+(caveMode?52:3));g.clip();
-   const lowerArt=caveMode?caveFloorArt:caveWallArt;
+   const lowerArt=caveMode?caveFloorArt:groundArt;
    if(lowerArt&&lowerArt.naturalWidth){
-    const tileW=960,sourceTop=0,sourceHeight=lowerArt.naturalHeight,tileH=tileW*sourceHeight/lowerArt.naturalWidth;
-    const offset=groundScroll%tileW;
+    const tileW=caveMode?960:lowerArt.naturalWidth*.36;
+    const sourceTop=caveMode?0:lowerArt.naturalHeight*(80/720);
+    const sourceHeight=caveMode?lowerArt.naturalHeight:lowerArt.naturalHeight*(560/720);
+    const sourceWidth=lowerArt.naturalWidth;
+    const tileH=tileW*sourceHeight/sourceWidth;
+    const offset=(caveMode?caveFloorScroll:groundScroll)%tileW;
     const caveGroundY=ground+20;
-    // Continue the exact same tile grid used by drawGround() inside the game canvas, so the floor has no visual seam.
+    // Match the horizontal tile width and scroll phase of the main game terrain.
     const patternTop=caveMode?canvasTop+caveGroundY:canvasBottom-84;
     for(let x=-offset;x<logicalWidth;x+=tileW){
      for(let y=patternTop;y<logicalHeight;y+=tileH){
-      g.drawImage(lowerArt,0,0,lowerArt.naturalWidth,sourceHeight,x,y,tileW,tileH);
+      g.drawImage(lowerArt,0,sourceTop,sourceWidth,sourceHeight,x,y,tileW,tileH);
      }
     }
    }else{
@@ -3134,30 +3138,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    // Clear the overlay over the playable canvas first, then redraw only the
    // edge-crossing silhouettes on top so their contours remain continuous.
    
-  // Continue cave decorations through the lower extension, without changing game physics.
-  if(caveMode&&caveDecorArt.length){
-   const decorCount=caveDecorArt.length,decorSpacing=1040,decorLoopWidth=decorCount*decorSpacing;
-   const canvasBottom=canvasTop+canvasHeight;
-   // Draw the same moving silhouettes in the square-area extension, but only
-   // outside the playable canvas. This lets a sprite remain visible while it
-   // crosses the canvas edge instead of being clipped abruptly.
-   g.save();g.beginPath();
-   if(canvasTop>0)g.rect(0,0,logicalWidth,canvasTop+4);
-   if(logicalHeight>canvasBottom)g.rect(0,canvasBottom-4,logicalWidth,logicalHeight-canvasBottom+4);
-   g.clip();
-   caveDecorArt.forEach((art,n)=>{
-    if(!art||!art.naturalWidth)return;
-    const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
-    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
-    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
-    if(x>=logicalWidth&&x-decorLoopWidth>=logicalWidth)return;
-    const y=canvasTop+ground+20-h+430;
-    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
-    const paint=px=>{if(px+w>0&&px<logicalWidth)g.drawImage(silhouette,px,y,w,h)};
-    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
-   });
-   g.restore();
-  }
+  // Keep cave silhouettes on the game canvas only; drawing them again on
+  // the extension canvas caused a visible horizontal split at the canvas edge.
   // The extension canvas sits above the game canvas so edge-crossing
   // silhouettes join cleanly. Keep its entire playfield transparent:
   // the original game canvas remains responsible for all playable pixels.
@@ -3174,7 +3156,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
   if(caveMode&&caveFloorArt){
-   const caveGroundY=ground+20,caveSourceHeight=caveFloorArt.naturalHeight,caveTileWidth=960,caveTileHeight=caveTileWidth*caveSourceHeight/caveFloorArt.naturalWidth,caveOffset=groundScroll%caveTileWidth;
+   const caveGroundY=ground+20,caveSourceHeight=caveFloorArt.naturalHeight,caveTileWidth=960,caveTileHeight=caveTileWidth*caveSourceHeight/caveFloorArt.naturalWidth,caveOffset=caveFloorScroll%caveTileWidth;
    ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY,960,420-caveGroundY);
    ctx.save();ctx.beginPath();ctx.rect(0,caveGroundY,960,420-caveGroundY);ctx.clip();
    for(let x=-caveOffset;x<960;x+=caveTileWidth){
@@ -3182,7 +3164,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    ctx.restore();
   }else if(caveMode&&caveWallArt){
-   const caveGroundY=ground+20,caveTileWidth=960,caveOffset=groundScroll%caveTileWidth;
+   const caveGroundY=ground+20,caveTileWidth=960,caveOffset=caveFloorScroll%caveTileWidth;
    ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY,960,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);
    ctx.drawImage(caveWallArt,0,0,caveWallArt.naturalWidth,caveWallArt.naturalHeight,caveTileWidth-caveOffset,caveGroundY,caveTileWidth,420-caveGroundY);  }else if(groundArt){
@@ -3277,7 +3259,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const decorLoopWidth=decorCount*decorSpacing;
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
-   const x=((n*decorSpacing-caveDecorScroll*1.35)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+   const x=((n*decorSpacing-caveDecorScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
@@ -3287,11 +3269,11 @@ document.addEventListener("DOMContentLoaded",()=>{
    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
   });
   // Small soft-edged clear area around the character, only 72 px radius.
-  const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=72;
+  const cx=player.x+player.w/2,cy=player.y+player.h/2,radius=48;
   const fade=caveDecorLayerCtx.createRadialGradient(cx,cy,8,cx,cy,radius);
   // A subtle visibility pocket: soften, but do not erase, nearby decor.
-  fade.addColorStop(0, "rgba(0,0,0,.62)");
-  fade.addColorStop(.72, "rgba(0,0,0,.38)");
+  fade.addColorStop(0, "rgba(0,0,0,.38)");
+  fade.addColorStop(.72, "rgba(0,0,0,.22)");
   fade.addColorStop(1, "rgba(0,0,0,0)");
   caveDecorLayerCtx.save();
   caveDecorLayerCtx.globalCompositeOperation="destination-out";
@@ -3327,6 +3309,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   updateCloudExtension();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   if(caveMode&&caveSceneArt){
+   // Paint an opaque cave base first: transparent edges in the scene texture
+   // must not reveal the canvas's default sky-blue background as a thin rim.
+   ctx.fillStyle="#292d38";ctx.fillRect(0,0,960,420);
    const bgOffset=caveBackgroundScroll%960;
    ctx.drawImage(caveSceneArt,-bgOffset,0,960,420);
    ctx.drawImage(caveSceneArt,960-bgOffset,0,960,420);
@@ -3401,9 +3386,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   const activeGround=ground+(caveMode?20:0);
   if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
+  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;caveFloorScroll=groundScroll;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
   if(caveMode){
-   caveBackgroundScroll+=speed*.22*gameDt;caveDecorScroll+=speed*gameDt;
+   caveBackgroundScroll+=speed*gameDt;caveDecorScroll+=speed*gameDt;
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
