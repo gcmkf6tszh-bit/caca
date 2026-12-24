@@ -1980,7 +1980,7 @@ async function fetchScheduleWithRetry(url,options={},maxAttempts=4,timeoutMs=180
  }
  throw lastError||new Error("Не удалось связаться с сервером расписания.");
 }
-async function requestSchedule(){
+async function requestSchedule(forceRefresh=false){
  if(scheduleBusy)return;
  const group=$("schedule-group").value.trim();
  if(!group){setScheduleStatus("Сначала выбери группу из списка БПТ.");$("schedule-group").focus();return;}
@@ -2000,7 +2000,7 @@ async function requestSchedule(){
  if(cachedAtStart){const cachedData={...cachedAtStart.data,requestedDate:date,cacheFallback:true};renderScheduleResult(cachedData);$("schedule-results").style.display="";setScheduleStatus("Сразу показана сохранённая копия расписания от "+new Date(cachedAtStart.savedAt||Date.now()).toLocaleString("ru-RU")+". Проверяем актуальную версию…");}
  else setScheduleStatus("Запрашиваем расписание "+section.label+" для группы "+group+" с официального сайта БПТ…");
  try{
-  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date})},2,45000);
+  const response=await fetchScheduleWithRetry(BPT_API_BASE+"/api/schedule/lookup",{method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},body:JSON.stringify({url:source.url,group,date,forceRefresh})},1,26000);
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={group_not_found:"Эта группа не найдена в опубликованных таблицах выбранного отделения БПТ.",schedule_site_unavailable:"Официальный сайт БПТ сейчас недоступен.",unsupported_page:"Формат официального расписания не поддерживается.",schedule_page_too_large:"Страница расписания слишком большая для обработки."};
@@ -2040,10 +2040,10 @@ async function requestSchedule(){
   }
  }finally{scheduleBusy=false;buttons.forEach(button=>button.disabled=false);controls.forEach(control=>control.disabled=false);}
 }
-$("schedule-connect")?.addEventListener("click",requestSchedule);
+$("schedule-connect")?.addEventListener("click",()=>requestSchedule(false));
 $("teachers-load")?.addEventListener("click",loadAllTeachers);
 if($("teachers-date-picker"))$("teachers-date-picker").value=todayScheduleISO();
-$("schedule-refresh")?.addEventListener("click",requestSchedule);
+$("schedule-refresh")?.addEventListener("click",()=>requestSchedule(true));
 $("schedule-section")?.addEventListener("change",()=>{
  try{localStorage.setItem("cabot-bpt-selected-section",$("schedule-section").value);}catch{}
  $("schedule-group").value="";
