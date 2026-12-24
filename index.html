@@ -3327,6 +3327,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   updateCloudExtension();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   if(caveMode&&caveSceneArt){
+   // Paint an opaque cave base first: transparent edges in the scene texture
+   // must not reveal the canvas's default sky-blue background as a thin rim.
+   ctx.fillStyle="#292d38";ctx.fillRect(0,0,960,420);
    const bgOffset=caveBackgroundScroll%960;
    ctx.drawImage(caveSceneArt,-bgOffset,0,960,420);
    ctx.drawImage(caveSceneArt,960-bgOffset,0,960,420);
