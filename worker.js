@@ -1497,8 +1497,28 @@ async function handleApi(request, env) {
     const appearanceRow = await env.DB.prepare("SELECT appearance_json FROM profile_appearance WHERE telegram_id=?").bind(publicProfileMatch[1]).first();
     let appearance = null; try { appearance = appearanceRow?.appearance_json ? JSON.parse(appearanceRow.appearance_json) : null; } catch {}
     if (!profile) return json({ error: "profile_not_found" }, 404);
-    const photoCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM photos WHERE author_telegram_id=? AND status='published'").bind(publicProfileMatch[1]).first();
-    return json({ profile: { ...profile, appearance, photo_count: Number(photoCount?.count || 0) } });
+    const targetId = publicProfileMatch[1];
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_follows (follower_telegram_id TEXT NOT NULL, followed_telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (follower_telegram_id, followed_telegram_id))").run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
+      telegram_id TEXT PRIMARY KEY,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
+    )`).run();
+    await ensurePhotoTables(env.DB);
+    const [photoCount, bestScore, maxPostLikes, followersCount] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(*) AS count FROM photos WHERE author_telegram_id=? AND status='published'").bind(targetId).first(),
+      env.DB.prepare("SELECT best_score FROM game_records WHERE telegram_id=?").bind(targetId).first(),
+      env.DB.prepare("SELECT COALESCE(MAX(like_count),0) AS count FROM (SELECT COUNT(*) AS like_count FROM photo_likes l JOIN photos ph ON ph.id=l.photo_id WHERE ph.author_telegram_id=? AND ph.status='published' GROUP BY ph.id)").bind(targetId).first(),
+      env.DB.prepare("SELECT COUNT(*) AS count FROM profile_follows WHERE followed_telegram_id=?").bind(targetId).first()
+    ]);
+    const stats = {
+      best_score: Number(bestScore?.best_score || 0),
+      max_post_likes: Number(maxPostLikes?.count || 0),
+      photo_count: Number(photoCount?.count || 0),
+      followers_count: Number(followersCount?.count || 0)
+    };
+    return json({ profile: { ...profile, appearance, photo_count: stats.photo_count, stats } });
   }
   if (path === "/api/photos" && request.method === "GET") {
     const rows = await env.DB.prepare(`SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
