@@ -945,14 +945,17 @@ async function handleApi(request, env) {
     if (env.DB) {
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS schedule_teacher_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
-        const cached = await env.DB.prepare("SELECT cache_key, payload, updated_at FROM schedule_teacher_cache WHERE cache_key IN (?, ?)").bind(
-          "pkris|" + requestedDate, "pssz|" + requestedDate
-        ).all();
-        for (const row of cached.results || []) {
+        // Keep a last-known-good timetable per source, not only per exact day.
+        // The published page usually contains several dates; cached rows can still
+        // supply the teacher directory when today's upstream page is temporarily down.
+        for (const source of sources) {
+          const cached = await env.DB.prepare("SELECT cache_key, payload, updated_at FROM schedule_teacher_cache WHERE cache_key LIKE ? ORDER BY updated_at DESC LIMIT 1")
+            .bind(source.id + "|%").first();
+          if (!cached) continue;
           try {
-            const payload = JSON.parse(row.payload);
+            const payload = JSON.parse(cached.payload);
             if (payload && payload.ok === true && Array.isArray(payload.tableRows) && payload.tableRows.length) {
-              cachedSections.set(row.cache_key.split("|")[0], { ...payload, stale: true, cacheSavedAt: Number(row.updated_at) || 0 });
+              cachedSections.set(source.id, { ...payload, stale: true, cacheSavedAt: Number(cached.updated_at) || 0, cachedForDate: String(cached.cache_key).slice(source.id.length + 1) });
             }
           } catch {}
         }
