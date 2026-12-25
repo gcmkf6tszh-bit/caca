@@ -208,7 +208,7 @@ test("BPT Telegram timetable POST avoids cross-origin preflight", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const worker = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
   assert.match(html, /content-type":"text\/plain;charset=UTF-8"/);
-  assert.match(html, /body:JSON\.stringify\(\{url:source\.url,group,date\}\)/);
+  assert.match(html, /body:JSON\.stringify\(\{url:source\.url,group,date(?:,forceRefresh)?\}\)/);
   assert.match(worker, /path === "\/api\/schedule\/lookup"/);
   assert.match(html, /<option value="khab" selected>Хабаровская, 36<\/option>/);
 });
