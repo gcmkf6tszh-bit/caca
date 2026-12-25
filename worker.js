@@ -1220,7 +1220,12 @@ async function handleApi(request, env) {
       return json({ ...payload, cacheFallback: false, checkedAt: new Date().toISOString() });
     }
     const code = String(lastError?.message || "schedule_site_unavailable");
-    if (code === "schedule_site_unavailable" && cachedSchedule) {
+    // Treat transient upstream/network failures uniformly. A forced refresh must
+    // still return the last verified timetable when the publisher is offline.
+    const upstreamUnavailable = code === "schedule_site_unavailable" ||
+      /^(?:fetch failed|network error|network request failed|timeout|timed out|operation was aborted)$/i.test(code) ||
+      /^(?:upstream_http_|schedule_source_http_|telegram_http_)?5\d\d$/i.test(code);
+    if (upstreamUnavailable && cachedSchedule) {
       const now = Math.floor(Date.now() / 1000);
       return json({
         ...cachedSchedule.payload, cacheFallback: true,
@@ -1229,7 +1234,7 @@ async function handleApi(request, env) {
         warning: "Источник БПТ временно недоступен; показана ранее проверенная копия расписания."
       });
     }
-    if (code === "schedule_site_unavailable" && cachedSourcePage) {
+    if (upstreamUnavailable && cachedSourcePage) {
       const normalizedCell = value => String(value || "").toLocaleUpperCase("ru").replace(/ё/g, "е").replace(/[ABCEHIKMOPTXY]/g, ch => ({A:"А",B:"В",C:"С",E:"Е",H:"Н",I:"И",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х",Y:"У"}[ch] || ch)).replace(/[.\s\-—–]+/g, "");
       const wanted = normalizedCell(group);
       const hasGroup = cachedSourcePage.payload.tableRows.some(row => Array.isArray(row) && row.some(cell =>
