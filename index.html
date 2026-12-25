@@ -4311,6 +4311,11 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 #cabot-site-intro .csi-hint{position:absolute;bottom:max(25px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(220,225,238,.5);font:500 10px/1.4 system-ui,sans-serif;letter-spacing:.13em}
 
 
+
+#cabot-site-intro .csi-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#cabot-site-intro .csi-flake{position:absolute;top:-8%;left:var(--x);color:#eaf4ff;font:400 var(--size)/1 system-ui,sans-serif;opacity:.28;text-shadow:0 0 5px rgba(220,238,255,.35);animation:csiSnowFall var(--duration) linear var(--delay) infinite;will-change:transform}
+@keyframes csiSnowFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}50%{transform:translate3d(18px,50vh,0) rotate(150deg)}100%{transform:translate3d(-12px,110vh,0) rotate(310deg)}}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-flake{animation:none!important;display:none}}
 #cabot-site-intro .csi-garland{position:absolute;top:calc(50% - 166px);left:50%;width:min(82vw,560px);height:auto;transform:translateX(-50%);overflow:visible;pointer-events:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.38))}
 #cabot-site-intro .csi-wire{fill:none;stroke:#d9e3f5;stroke-opacity:.95;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(170,205,255,.85))}
 #cabot-site-intro .csi-socket{fill:#b8c2d1;stroke:#eaf1ff;stroke-width:.7}
@@ -4332,6 +4337,20 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 </style>
 <div id="cabot-site-intro" hidden aria-label="Cabot — нажмите в любом месте, чтобы пропустить" role="button" tabindex="0">
  <div class="csi-scene" aria-hidden="true">
+  <div class="csi-snow" aria-hidden="true">
+   <span class="csi-flake" style="--x:4%;--size:10px;--duration:24s;--delay:-8s">❄</span>
+   <span class="csi-flake" style="--x:11%;--size:8px;--duration:29s;--delay:-19s">✦</span>
+   <span class="csi-flake" style="--x:18%;--size:11px;--duration:26s;--delay:-4s">❄</span>
+   <span class="csi-flake" style="--x:27%;--size:8px;--duration:31s;--delay:-22s">❅</span>
+   <span class="csi-flake" style="--x:36%;--size:9px;--duration:27s;--delay:-13s">❄</span>
+   <span class="csi-flake" style="--x:45%;--size:7px;--duration:32s;--delay:-2s">✦</span>
+   <span class="csi-flake" style="--x:54%;--size:10px;--duration:25s;--delay:-17s">❅</span>
+   <span class="csi-flake" style="--x:63%;--size:8px;--duration:30s;--delay:-9s">❄</span>
+   <span class="csi-flake" style="--x:72%;--size:11px;--duration:28s;--delay:-24s">❅</span>
+   <span class="csi-flake" style="--x:81%;--size:8px;--duration:33s;--delay:-14s">❄</span>
+   <span class="csi-flake" style="--x:90%;--size:10px;--duration:26s;--delay:-6s">✦</span>
+   <span class="csi-flake" style="--x:97%;--size:8px;--duration:31s;--delay:-20s">❄</span>
+  </div>
   <svg class="csi-garland" viewBox="0 0 500 90" role="presentation">
    <path class="csi-wire" d="M12 12 Q250 112 488 12"/>
    <g><path class="csi-wire" d="M48 22v10"/><circle class="csi-bulb" cx="48" cy="38" r="6"/></g>
