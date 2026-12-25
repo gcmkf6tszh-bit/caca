@@ -1856,7 +1856,7 @@ async function loadAllTeachers(){
   }else if(cachedAtStart){
    allTeachersForSearch=cachedAtStart.teachers;
   }
-  if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+(allTeachersForSearch.length?"":" Нет распознанных данных; предыдущая сохранённая копия не перезаписана.")+".";
+  if(status)status.textContent="Данные на "+formatScheduleDate(date)+". Источники загружены: "+successful.map(section=>section.label).join(", ")+(failed.length?". Не удалось загрузить: "+failed.map(section=>section.label).join(", ")+".":"")+(successful.some(section=>section.stale)? " Показана последняя сохранённая версия источника; занятия на выбранную дату могут отличаться или ещё не быть опубликованы.":"")+(allTeachersForSearch.length?"":" Нет распознанных данных; предыдущая сохранённая копия не перезаписана.")+".";
   renderAllTeachers();
  }catch(error){
   let saved=cachedAtStart; if(!saved)try{saved=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch{}
