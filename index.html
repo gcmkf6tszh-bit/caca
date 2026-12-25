@@ -4300,29 +4300,33 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 </script>
 <!-- CABOT SITE INTRO: ORIGINAL GAME CHARACTER -->
 <style id="cabot-site-intro-style">
-#cabot-site-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;cursor:pointer;user-select:none;touch-action:manipulation;background:#030408;color:#fff;opacity:1;transition:opacity .55s ease;--neon:#ff3158;--neon-rgb:255,49,88}
-#cabot-site-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(var(--neon-rgb),.1),transparent 45%),radial-gradient(ellipse at center,transparent 15%,#0009 100%)}
+#cabot-site-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;cursor:pointer;user-select:none;touch-action:manipulation;background:#020307;color:#fff;opacity:1;transition:opacity .55s ease;--neon:#ff3158;--neon-rgb:255,49,88}
+#cabot-site-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 54%,rgba(var(--neon-rgb),.12),transparent 44%),radial-gradient(ellipse at center,transparent 25%,#000b 100%)}
 #cabot-site-intro[hidden]{display:none}#cabot-site-intro.is-leaving{opacity:0;pointer-events:none}
-#cabot-site-intro .csi-scene{position:relative;z-index:1;width:min(860px,94vw);height:min(520px,76vh);min-height:260px;display:grid;place-items:center;perspective:1000px}
-#cabot-site-intro .csi-sign{position:relative;width:min(680px,83vw);min-height:clamp(150px,27vw,235px);display:grid;place-items:center;padding:clamp(20px,4vw,40px);border:1px solid rgba(180,195,220,.25);border-radius:8px;background:linear-gradient(145deg,rgba(30,35,47,.26),rgba(8,10,16,.16));box-shadow:0 0 0 1px #0008,inset 0 0 18px #aab8d00b,0 24px 70px #0009;backdrop-filter:blur(1px);transform:rotate(-6deg) translateY(12px) scale(.94);opacity:0;animation:csi-sign-reveal 1.15s cubic-bezier(.16,.78,.2,1) .18s forwards;transform-origin:center}
-#cabot-site-intro .csi-sign:before{content:"";position:absolute;inset:5px;border:1px solid rgba(210,220,238,.1);border-radius:5px;pointer-events:none}
-#cabot-site-intro .csi-chain{position:absolute;top:-35%;width:30px;height:53%;z-index:3;opacity:.88;background:repeating-linear-gradient(180deg,transparent 0 4px,#171b23 4px 7px,transparent 7px 10px);filter:drop-shadow(1px 1px 1px #000) drop-shadow(0 0 1px #8a93a3)}
-#cabot-site-intro .csi-chain:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at center,transparent 0 4px,#454c59 4.5px 6px,transparent 6.5px 10px);background-size:22px 14px}
-#cabot-site-intro .csi-chain-left{left:10%;transform:rotate(5deg)}#cabot-site-intro .csi-chain-right{right:10%;transform:rotate(-5deg)}
-#cabot-site-intro .csi-hook{position:absolute;top:-7px;width:13px;height:13px;border:2px solid #515967;border-radius:50%;background:#151923;box-shadow:0 1px 4px #000;z-index:4}
-#cabot-site-intro .csi-hook-left{left:10%}#cabot-site-intro .csi-hook-right{right:10%}
-#cabot-site-intro .csi-word{display:flex;align-items:center;justify-content:center;gap:clamp(0px,.5vw,5px);white-space:nowrap;font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;font-size:clamp(54px,13vw,120px);font-weight:800;line-height:1;letter-spacing:.015em}
-#cabot-site-intro .csi-letter{display:inline-block;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:clamp(3px,.48vw,5px) var(--neon);paint-order:stroke fill;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 13px var(--neon)) drop-shadow(0 0 27px var(--neon));animation:csi-whole-flicker 6.8s steps(1,end) infinite}
+#cabot-site-intro .csi-scene{position:relative;z-index:1;width:min(900px,96vw);height:min(570px,82vh);min-height:290px;display:grid;place-items:center;perspective:900px}
+#cabot-site-intro .csi-sign{position:relative;width:min(720px,88vw);min-height:clamp(150px,27vw,245px);display:grid;place-items:center;padding:clamp(20px,4vw,40px);border:1px solid rgba(180,200,225,.12);border-radius:3px;background:linear-gradient(145deg,rgba(20,27,38,.14),rgba(4,7,12,.07));box-shadow:inset 0 0 18px #aab8d00a,0 22px 65px #0008;backdrop-filter:blur(1px);transform:translateY(12px) scale(.94);opacity:0;animation:csi-sign-reveal 1.15s cubic-bezier(.16,.78,.2,1) .18s forwards,csi-swing 5.6s ease-in-out 1.5s infinite;transform-origin:50% -150px}
+#cabot-site-intro .csi-sign:before{content:"";position:absolute;inset:3px;border:1px solid rgba(210,225,245,.055);border-radius:2px;pointer-events:none}
+#cabot-site-intro .csi-chain{position:absolute;top:-100vh;height:calc(100vh + 3px);width:22px;z-index:3;opacity:.95;background:repeating-linear-gradient(180deg,transparent 0 7px,#141922 7px 10px,transparent 10px 14px);filter:drop-shadow(1px 1px 1px #000) drop-shadow(0 0 1px #8b97a8)}
+#cabot-site-intro .csi-chain:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at center,transparent 0 3.8px,#59616e 4px 5.6px,transparent 5.8px 10px);background-size:18px 14px}
+#cabot-site-intro .csi-chain-left{left:7%;transform:rotate(1deg);transform-origin:bottom center}
+#cabot-site-intro .csi-chain-right{right:7%;transform:rotate(-1deg);transform-origin:bottom center}
+#cabot-site-intro .csi-hook{position:absolute;top:-7px;width:17px;height:17px;border:3px solid #59616e;border-radius:50%;background:#151923;box-shadow:0 0 0 2px #090b10,0 1px 5px #000;z-index:4}
+#cabot-site-intro .csi-hook-left{left:7%;transform:translateX(-1px)}#cabot-site-intro .csi-hook-right{right:7%;transform:translateX(1px)}
+#cabot-site-intro .csi-word{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(-5px,-.45vw,-2px);white-space:nowrap;font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;font-size:clamp(62px,14vw,132px);font-weight:900;line-height:1;letter-spacing:-.045em;filter:drop-shadow(0 0 4px var(--neon)) drop-shadow(0 0 13px var(--neon)) drop-shadow(0 0 30px var(--neon))}
+#cabot-site-intro .csi-letter{position:relative;display:inline-block;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:clamp(5px,.8vw,9px) var(--neon);paint-order:stroke fill;text-shadow:0 0 2px #fff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 15px var(--neon));animation:csi-whole-flicker 7.1s steps(1,end) infinite}
+#cabot-site-intro .csi-letter:before{content:"";position:absolute;inset:0;border-radius:20%;background:transparent;pointer-events:none}
 #cabot-site-intro .csi-letter.is-broken{animation:csi-broken-tube 5.7s steps(1,end) infinite}
-#cabot-site-intro .csi-letter.is-broken:after{content:"";position:absolute}
-#cabot-site-intro .csi-hint{position:absolute;bottom:3px;left:0;right:0;text-align:center;color:rgba(220,225,238,.4);font:500 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;animation:csi-hint-breathe 3s ease-in-out infinite}
-#cabot-site-intro .csi-reflection{position:absolute;left:18%;right:18%;bottom:5%;height:28%;background:radial-gradient(ellipse,rgba(var(--neon-rgb),.2),transparent 70%);filter:blur(26px);transform:perspective(220px) rotateX(62deg);opacity:.65;pointer-events:none}
-@keyframes csi-sign-reveal{to{transform:rotate(-6deg) translateY(0) scale(1);opacity:1}}
-@keyframes csi-whole-flicker{0%,4%,5%,31%,32%,78%,79%,100%{opacity:1}4.5%,31.5%,78.5%{opacity:.82}}
-@keyframes csi-broken-tube{0%,8%,10%,19%,20%,47%,49%,72%,73%,100%{opacity:1}8.5%,19.5%,47.5%{opacity:.08;filter:none}48%{opacity:.35}72.5%{opacity:.18;filter:drop-shadow(0 0 1px var(--neon))}}
+#cabot-site-intro .csi-hint{position:absolute;bottom:3px;left:0;right:0;text-align:center;color:rgba(220,225,238,.4);font:500 10px/1.4 system-ui,sans-serif;letter-spacing:.13em;animation:csi-hint-breathe 3s ease-in-out infinite}
+#cabot-site-intro .csi-reflection{position:absolute;left:10%;right:10%;bottom:-12%;height:42%;background:radial-gradient(ellipse,rgba(var(--neon-rgb),.24),transparent 70%);filter:blur(30px);transform:perspective(220px) rotateX(62deg);opacity:.72;pointer-events:none}
+#cabot-site-intro .csi-sign:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.09) 40%,rgba(255,255,255,.02) 44%,transparent 55%);background-size:240% 100%;animation:csi-glint 5.8s ease-in-out infinite}
+@keyframes csi-sign-reveal{to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes csi-swing{0%,100%{rotate:-1.4deg}50%{rotate:1.4deg}}
+@keyframes csi-glint{0%,20%{background-position:140% 0;opacity:0}42%{opacity:.65}65%,100%{background-position:-140% 0;opacity:0}}
+@keyframes csi-whole-flicker{0%,4%,5%,31%,32%,78%,79%,100%{opacity:1}4.5%,31.5%,78.5%{opacity:.88}}
+@keyframes csi-broken-tube{0%,8%,10%,19%,20%,47%,49%,72%,73%,100%{opacity:1}8.5%,19.5%,47.5%{opacity:.06;filter:none}48%{opacity:.35}72.5%{opacity:.18;filter:drop-shadow(0 0 1px var(--neon))}}
 @keyframes csi-hint-breathe{0%,100%{opacity:.3}50%{opacity:.65}}
-@media(max-width:520px){#cabot-site-intro .csi-sign{width:85vw;min-height:145px;padding:24px 10px}#cabot-site-intro .csi-word{font-size:clamp(47px,13vw,78px);gap:0}#cabot-site-intro .csi-chain-left{left:8%}#cabot-site-intro .csi-chain-right{right:8%}#cabot-site-intro .csi-scene{height:58vh}}
-@media(prefers-reduced-motion:reduce){#cabot-site-intro *,#cabot-site-intro:before{animation:none!important;transition:none!important}#cabot-site-intro .csi-sign{transform:rotate(-6deg);opacity:1}}
+@media(max-width:520px){#cabot-site-intro .csi-sign{width:88vw;min-height:145px;padding:24px 10px}#cabot-site-intro .csi-word{font-size:clamp(54px,14vw,95px);gap:0}#cabot-site-intro .csi-chain{width:18px}}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-sign,#cabot-site-intro .csi-letter,#cabot-site-intro .csi-hint,#cabot-site-intro .csi-sign:after{animation:none!important}#cabot-site-intro .csi-sign{opacity:1;transform:none}}
 </style>
 <div id="cabot-site-intro" hidden aria-label="Cabot — нажмите в любом месте, чтобы пропустить" role="button" tabindex="0">
  <div class="csi-scene" aria-hidden="true">
