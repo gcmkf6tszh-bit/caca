@@ -4411,6 +4411,15 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 @keyframes csiLampPulse{0%,100%{opacity:.82}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp,#cabot-site-intro .bulb-glass,#cabot-site-intro .lamp-halo{animation:none!important}}
 </style>
+<style id="cabot-garland-visibility-fix">
+/* Keep the widened viewBox from making the SVG hundreds of pixels tall. */
+#cabot-site-intro .csi-garland{
+ width:100vw!important;
+ height:clamp(130px,38vw,190px)!important;
+ max-width:none!important;
+ preserveAspectRatio:none;
+}
+</style>
 <style id="cabot-garland-rgb-motion">
 #cabot-site-intro .csi-garland{overflow:visible}
 #cabot-site-intro .csi-real-lamp{opacity:1;animation:csiRealStartup 1.8s ease-out var(--startup-delay,0s) 1 both!important}
@@ -4419,7 +4428,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp{animation:none!important;opacity:1!important}}
 </style>
 <script id="cabot-garland-realistic-upgrade-script">
-(()=>{const svg=document.querySelector("#cabot-site-intro .csi-garland");if(!svg||svg.dataset.realistic==="8")return;svg.dataset.realistic="8";svg.setAttribute("viewBox","0 0 500 190");svg.replaceChildren();
+(()=>{const svg=document.querySelector("#cabot-site-intro .csi-garland");if(!svg||svg.dataset.realistic==="8")return;svg.dataset.realistic="8";svg.setAttribute("viewBox","0 0 500 190");svg.setAttribute("preserveAspectRatio","none");svg.replaceChildren();
 const ns="http://www.w3.org/2000/svg",el=(t,a,p)=>{const n=document.createElementNS(ns,t);Object.entries(a||{}).forEach(([k,v])=>n.setAttribute(k,v));p.appendChild(n);return n};
 let seed=38271;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const colors=["#ff382f","#ff922e","#ffd34a","#b8ed50","#35d69a","#28d4c7","#36bafa","#557aff","#a477ff","#e65ed0","#ff6390"];
@@ -4430,8 +4439,8 @@ const near=el("filter",{id:"csiNearV8",x:"-300%",y:"-300%",width:"700%",height:"
 const wireGroup=el("g",{},svg);
 function wire(d){el("path",{d,fill:"none",stroke:"#050a11","stroke-width":"2.2","stroke-opacity":".78","stroke-linecap":"round"},wireGroup);el("path",{d,fill:"none",stroke:"#56616e","stroke-width":".65","stroke-opacity":".48","stroke-linecap":"round",transform:"translate(0 -.65)"},wireGroup)}
 // Both cables have endpoints higher than their middle: gravity pulls the centre down.
-wire("M3 9 C125 42 365 42 497 8");
-wire("M3 31 C135 76 350 120 497 18");
+wire("M3 9 Q250 142 497 8");
+wire("M3 31 Q250 160 497 18");
 const lamps=el("g",{},svg);
 function pathFor(x,y,s,shape){if(shape===0)return `M${x-2.7*s} ${y} C${x-4*s} ${y+3*s} ${x-2.1*s} ${y+8*s} ${x} ${y+10*s} C${x+2.1*s} ${y+8*s} ${x+4*s} ${y+3*s} ${x+2.7*s} ${y} Q${x} ${y-2*s} ${x-2.7*s} ${y}`;if(shape===1)return `M${x-2.5*s} ${y+1*s} Q${x-3*s} ${y-2*s} ${x} ${y-2*s} Q${x+3*s} ${y-2*s} ${x+2.5*s} ${y+1*s} L${x+1.6*s} ${y+8*s} Q${x} ${y+11*s} ${x-1.6*s} ${y+8*s} Z`;return `M${x-2.5*s} ${y} Q${x-3.5*s} ${y+6*s} ${x} ${y+10*s} Q${x+3.5*s} ${y+6*s} ${x+2.5*s} ${y} Q${x} ${y-2*s} ${x-2.5*s} ${y}`}
 function strand(count,curve,idx){for(let i=0;i<count;i++){const t=.025+i*.95/(count-1),x=3+494*t,y=(1-t)*(1-t)*curve[0]+2*(1-t)*t*curve[1]+t*t*curve[2],s=.78+rnd()*.42,col=colors[Math.floor(rnd()*colors.length)],shape=Math.floor(rnd()*3),g=el("g",{class:"csi-real-lamp",style:"--startup-delay:"+(rnd()*.7).toFixed(2)+"s"},lamps);
