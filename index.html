@@ -4319,7 +4319,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 #cabot-site-intro .csi-tree{position:absolute;left:50%;top:calc(50% - 420px);width:min(300px,42vw);height:auto;overflow:visible;transform:translateX(-50%);pointer-events:none}
 #cabot-site-intro .csi-tree .csi-tube{stroke-width:6.5;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--neon)) drop-shadow(0 0 24px var(--neon)) drop-shadow(0 0 34px rgba(var(--neon-rgb),.82)) drop-shadow(0 0 52px rgba(var(--neon-rgb),.48))}
 #cabot-site-intro .csi-tree .csi-core{stroke-width:1.7;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px var(--neon)) drop-shadow(0 0 27px var(--neon))}
-#cabot-site-intro .csi-garland{position:absolute;top:calc(50% - 166px);left:50%;width:100vw;max-width:none;height:auto;transform:translateX(-50%);overflow:visible;pointer-events:none}
+#cabot-site-intro .csi-garland{position:absolute;top:calc(50% - 105px);left:50%;width:100vw;max-width:none;height:190px;transform:translateX(-50%);overflow:visible;pointer-events:none}
 #cabot-site-intro .csi-wire{fill:none;stroke:#8793a5;stroke-opacity:.9;stroke-width:1.8;stroke-linecap:round}
 #cabot-site-intro .csi-socket{fill:#4b5565;stroke:#aab6c8;stroke-width:.8}
 #cabot-site-intro .csi-garland g{animation:csiLampSpectrum 8s linear infinite;animation-delay:var(--spectrum-delay,0s);transform-box:fill-box;transform-origin:center}\n@keyframes csiLampSpectrum{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}\n#cabot-site-intro .csi-lamp-halo{opacity:.85;transform-box:fill-box;transform-origin:center;animation:csiHaloPulse var(--twinkle-speed,2s) ease-in-out infinite}
@@ -4327,7 +4327,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 #cabot-site-intro .csi-bulb-highlight{fill:#fff;opacity:.92;pointer-events:none}
 @keyframes csiColorTwinkle{0%,100%{opacity:.82}42%{opacity:1}68%{opacity:.9}}
 @keyframes csiHaloPulse{0%,100%{opacity:.58}45%{opacity:1}72%{opacity:.78}}
-@media(max-width:520px){#cabot-site-intro .csi-tree{top:calc(50% - 300px);width:min(190px,48vw)}#cabot-site-intro .csi-garland{top:calc(50% - 142px);width:100vw}}
+@media(max-width:520px){#cabot-site-intro .csi-tree{top:calc(50% - 300px);width:min(190px,48vw)}#cabot-site-intro .csi-garland{top:calc(50% - 85px);width:100vw;height:170px}}
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-garland,#cabot-site-intro .csi-bulb,#cabot-site-intro .csi-garland g{animation:none!important;filter:none!important}}
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-garland{animation:none!important}}
 
@@ -4415,8 +4415,9 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 /* Keep the widened viewBox from making the SVG hundreds of pixels tall. */
 #cabot-site-intro .csi-garland{
  width:100vw!important;
- height:clamp(130px,38vw,190px)!important;
+ height:190px!important;
  max-width:none!important;
+ top:calc(50% - 105px)!important;
  preserveAspectRatio:none;
 }
 </style>
