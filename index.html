@@ -4405,34 +4405,34 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 </script>
 
 <style id="cabot-garland-realistic-upgrade">
-#cabot-site-intro .csi-garland{overflow:visible;filter:drop-shadow(0 0 7px rgba(255,255,255,.12))}
-#cabot-site-intro .csi-garland .csi-real-wire{fill:none;stroke:#18212b;stroke-width:3.4;stroke-linecap:round;filter:drop-shadow(0 1px 1px #000)}
-#cabot-site-intro .csi-garland .csi-wire-highlight{fill:none;stroke:#9ba9bb;stroke-width:.85;stroke-opacity:.72}
-#cabot-site-intro .csi-real-lamp{transform-box:fill-box;transform-origin:center;animation:csiRealLampGlow 2.8s ease-in-out infinite}
-#cabot-site-intro .csi-real-lamp .bulb-glass{stroke:rgba(255,255,255,.88);stroke-width:1.05;filter:drop-shadow(0 0 2px #fff)}
-#cabot-site-intro .csi-real-lamp .bulb-highlight{fill:#fff;opacity:.88}
-#cabot-site-intro .csi-real-lamp .lamp-halo{opacity:.68;filter:blur(1px)}
-#cabot-site-intro .csi-real-lamp .lamp-socket{fill:url(#csiSocketMetal);stroke:#111923;stroke-width:.8}
-#cabot-site-intro .csi-real-lamp .lamp-rim{fill:#25303b;stroke:#aab8c8;stroke-width:.65}
-#cabot-site-intro .csi-real-lamp .bulb-glass,#cabot-site-intro .csi-real-lamp .lamp-halo{animation:csiLampColorFlow 11s linear infinite}
-#cabot-site-intro .csi-real-lamp:nth-of-type(3n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-of-type(3n) .lamp-halo{animation-duration:8.7s;animation-delay:-2.3s}
-#cabot-site-intro .csi-real-lamp:nth-of-type(4n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-of-type(4n) .lamp-halo{animation-duration:13s;animation-delay:-5.2s}
-@keyframes csiLampColorFlow{0%{filter:hue-rotate(0deg) saturate(1.35)}100%{filter:hue-rotate(360deg) saturate(1.35)}}
-@keyframes csiRealLampGlow{0%,100%{opacity:.84}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp .bulb-glass,#cabot-site-intro .csi-real-lamp .lamp-halo,#cabot-site-intro .csi-real-lamp{animation:none!important}}
+#cabot-site-intro .csi-garland{overflow:visible}
+#cabot-site-intro .csi-real-wire{fill:none;stroke:#101923;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#cabot-site-intro .csi-wire-highlight{fill:none;stroke:#66717e;stroke-width:.45;stroke-opacity:.55}
+#cabot-site-intro .lamp-drop-wire{fill:none;stroke:#111a23;stroke-width:1.35;stroke-linecap:round}
+#cabot-site-intro .lamp-socket{fill:url(#csiSocketMetal);stroke:#101720;stroke-width:.55}
+#cabot-site-intro .lamp-rim{fill:#202b36;stroke:#718091;stroke-width:.5}
+#cabot-site-intro .lamp-halo{opacity:.42;filter:blur(2.2px);animation:csiLampHue 9s linear infinite}
+#cabot-site-intro .bulb-glass{stroke:rgba(255,255,255,.55);stroke-width:.55;filter:drop-shadow(0 0 1px currentColor);animation:csiLampHue 9s linear infinite}
+#cabot-site-intro .bulb-highlight{fill:#fff;opacity:.72}
+#cabot-site-intro .csi-real-lamp{animation:csiLampPulse 3.1s ease-in-out infinite}
+#cabot-site-intro .csi-real-lamp:nth-child(3n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-child(3n) .lamp-halo{animation-duration:7.6s}
+#cabot-site-intro .csi-real-lamp:nth-child(4n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-child(4n) .lamp-halo{animation-duration:11.2s}
+@keyframes csiLampHue{to{filter:hue-rotate(360deg) saturate(1.7)}}
+@keyframes csiLampPulse{0%,100%{opacity:.82}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp,#cabot-site-intro .bulb-glass,#cabot-site-intro .lamp-halo{animation:none!important}}
 </style>
 <script id="cabot-garland-realistic-upgrade-script">
-(()=>{const svg=document.querySelector("#cabot-site-intro .csi-garland");if(!svg||svg.dataset.realistic==="1")return;svg.dataset.realistic="1";const ns="http://www.w3.org/2000/svg";
-const el=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n;};
-const defs=el("defs",{},svg);const metal=el("linearGradient",{id:"csiSocketMetal",x1:"0",y1:"0",x2:"1",y2:"1"},defs);el("stop",{offset:"0","stop-color":"#667586"},metal);el("stop",{offset:".45","stop-color":"#202a36"},metal);el("stop",{offset:"1","stop-color":"#8190a1"},metal);
-const wire=el("g",{},svg);el("path",{class:"csi-real-wire",d:"M10 10 C115 48 170 82 250 83 C330 82 385 48 490 10"},wire);el("path",{class:"csi-wire-highlight",d:"M10 8 C115 46 170 80 250 81 C330 80 385 46 490 8"},wire);
+(()=>{const svg=document.querySelector("#cabot-site-intro .csi-garland");if(!svg||svg.dataset.realistic==="2")return;svg.dataset.realistic="2";svg.querySelectorAll(".csi-real-wire,.csi-wire-highlight,.csi-real-lamp,.csi-socket-defs").forEach(n=>n.remove());const ns="http://www.w3.org/2000/svg";const el=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n;};
+const defs=el("defs",{class:"csi-socket-defs"},svg);const metal=el("linearGradient",{id:"csiSocketMetal",x1:"0",y1:"0",x2:"1",y2:"1"},defs);el("stop",{offset:"0","stop-color":"#8794a2"},metal);el("stop",{offset:".45","stop-color":"#27323d"},metal);el("stop",{offset:"1","stop-color":"#596776"},metal);
+const wire=el("g",{},svg);const d="M8 13 C95 46 165 78 250 78 C335 78 405 46 492 13";el("path",{class:"csi-real-wire",d},wire);el("path",{class:"csi-wire-highlight",d:"M8 12 C95 45 165 77 250 77 C335 77 405 45 492 12"},wire);
 const lamps=el("g",{},svg);
-for(let i=0;i<25;i++){const x=18+i*19.35;const y=12+70*Math.sin(Math.PI*x/500);const g=el("g",{class:"csi-real-lamp",style:"animation-delay:-"+(Math.random()*2.8).toFixed(2)+"s"},lamps);
-el("path",{class:"lamp-socket",d:"M"+(x-3.1)+" "+(y+1)+" l6 0 l-1.1 5 l-3.8 0 z"},g);
-el("ellipse",{class:"lamp-rim",cx:x,cy:y+1.5,rx:3.5,ry:1.8},g);
-el("circle",{class:"lamp-halo",cx:x,cy:y+9,r:16,fill:"#ff4ac8",opacity:".65"},g);
-el("path",{class:"bulb-glass",d:"M"+(x-4.2)+" "+(y+3)+" C"+(x-5.8)+" "+(y+9)+" "+(x-2.5)+" "+(y+13)+" "+x+" "+(y+14)+" C"+(x+2.5)+" "+(y+13)+" "+(x+5.8)+" "+(y+9)+" "+(x+4.2)+" "+(y+3)+" Q"+x+" "+(y-1)+" "+(x-4.2)+" "+(y+3),fill:"#ff4ac8"},g);
-el("ellipse",{class:"bulb-highlight",cx:x-1.8,cy:y+5.2,rx:1.15,ry:2.1},g);
+for(let i=0;i<21;i++){const x=20+i*23;const y=13+65*Math.sin(Math.PI*x/500);const g=el("g",{class:"csi-real-lamp",style:"animation-delay:-"+(i*.17)+"s"},lamps);
+el("path",{class:"lamp-drop-wire",d:"M"+x+" "+(y-2)+" q1 3 0 6"},g);
+el("path",{class:"lamp-socket",d:"M"+(x-2.7)+" "+(y+3)+" l5.4 0 l-.8 4.2 l-3.8 0 z"},g);
+el("ellipse",{class:"lamp-rim",cx:x,cy:y+3.1,rx:3,ry:1.3},g);
+el("circle",{class:"lamp-halo",cx:x,cy:y+9,r:6.5,fill:"#ff4ac8"},g);
+el("path",{class:"bulb-glass",fill:"#ff4ac8",d:"M"+(x-3.1)+" "+(y+4)+" C"+(x-4.3)+" "+(y+7)+" "+(x-2.1)+" "+(y+12)+" "+x+" "+(y+13)+" C"+(x+2.1)+" "+(y+12)+" "+(x+4.3)+" "+(y+7)+" "+(x+3.1)+" "+(y+4)+" Q"+x+" "+(y+1)+" "+(x-3.1)+" "+(y+4),style:"filter:hue-rotate("+(i*17)+"deg)"},g);
+el("ellipse",{class:"bulb-highlight",cx:x-1.25,cy:y+6.2,rx:.75,ry:1.5},g);
 }
 })();
 </script>
