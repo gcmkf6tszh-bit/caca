@@ -4376,6 +4376,33 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 <script id="cabot-site-intro-script">
 (()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;const colors=[["#ff3158","255,49,88"],["#258cff","37,140,255"],["#36ff78","54,255,120"],["#ff42c8","255,66,200"],["#a45bff","164,91,255"],["#ff8b24","255,139,36"]];const chosen=colors[Math.floor(Math.random()*colors.length)];intro.style.setProperty("--neon",chosen[0]);intro.style.setProperty("--neon-rgb",chosen[1]);intro.querySelectorAll(".csi-garland g").forEach((group,index)=>{const palette=["#ff3158","#ffc928","#39dfff","#6dff79","#d879ff","#ff9b38","#ff4fc8","#65a4ff"];const color=palette[Math.floor(Math.random()*palette.length)];const gradient=document.getElementById(`csiGlow${index}`);if(gradient)gradient.querySelectorAll("stop").forEach(stop=>stop.setAttribute("stop-color",color));group.style.setProperty("--bulb-color",color);group.style.setProperty("--twinkle-speed",`${1.45+Math.random()*1.1}s`);group.style.setProperty("--spectrum-delay",`${-Math.random()*8}s`);group.querySelectorAll(".csi-bulb,.csi-lamp-halo").forEach(el=>{el.style.setProperty("--bulb-color",color);el.style.animationDelay=`-${Math.random()*2}s`;});});const close=()=>{intro.hidden=true};intro.addEventListener("pointerdown",close,{once:true});intro.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "||event.key==="Escape"){event.preventDefault();close()}});intro.hidden=false})();
 </script>
+
+<style id="cabot-intro-neon-finish">
+/* Richer neon bloom with a short energetic startup, then a calm steady glow. */
+#cabot-site-intro .csi-tube{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon)) drop-shadow(0 0 32px rgba(var(--neon-rgb),.9)) drop-shadow(0 0 58px rgba(var(--neon-rgb),.42))}
+#cabot-site-intro .csi-core{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--neon)) drop-shadow(0 0 20px var(--neon))}
+#cabot-site-intro .csi-tree{filter:drop-shadow(0 0 9px rgba(var(--neon-rgb),.3))}
+#cabot-site-intro .csi-word{filter:drop-shadow(0 0 12px rgba(var(--neon-rgb),.18))}
+#cabot-site-intro.csi-startup .csi-tube,#cabot-site-intro.csi-startup .csi-core{animation:csiNeonSurge 1.65s ease-out both}
+#cabot-site-intro.csi-startup .csi-tree{animation:csiTreeSurge 1.65s ease-out both}
+#cabot-site-intro.csi-startup .csi-letter{animation:csiLetterSurge 1.65s ease-out both}
+#cabot-site-intro.csi-startup .csi-letter:nth-child(1){animation-delay:.02s}
+#cabot-site-intro.csi-startup .csi-letter:nth-child(2){animation-delay:.14s}
+#cabot-site-intro.csi-startup .csi-letter:nth-child(3){animation-delay:.27s}
+#cabot-site-intro.csi-startup .csi-letter:nth-child(4){animation-delay:.41s}
+#cabot-site-intro.csi-startup .csi-letter:nth-child(5){animation-delay:.55s}
+@keyframes csiNeonSurge{0%,12%,28%,43%{opacity:.18;filter:none}7%,20%,35%,55%{opacity:1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px var(--neon)) drop-shadow(0 0 55px var(--neon))}70%,100%{opacity:1}}
+@keyframes csiTreeSurge{0%,14%,31%,46%{opacity:.15;filter:none}8%,23%,38%,58%{opacity:1;filter:drop-shadow(0 0 18px var(--neon)) drop-shadow(0 0 42px rgba(var(--neon-rgb),.9))}72%,100%{opacity:1}}
+@keyframes csiLetterSurge{0%,18%,34%,49%{opacity:.12;filter:none}10%,26%,42%,61%{opacity:1;filter:drop-shadow(0 0 16px #fff) drop-shadow(0 0 32px var(--neon))}74%,100%{opacity:1}}
+#cabot-site-intro.csi-steady .csi-tube{animation:csiSteadyGlow 3.2s ease-in-out infinite}
+#cabot-site-intro.csi-steady .csi-core{animation:csiCoreGlow 3.2s ease-in-out infinite}
+@keyframes csiSteadyGlow{0%,100%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--neon)) drop-shadow(0 0 23px var(--neon)) drop-shadow(0 0 42px rgba(var(--neon-rgb),.55))}50%{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--neon)) drop-shadow(0 0 29px var(--neon)) drop-shadow(0 0 52px rgba(var(--neon-rgb),.72))}}
+@keyframes csiCoreGlow{0%,100%{opacity:.88}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro.csi-startup .csi-tube,#cabot-site-intro.csi-startup .csi-core,#cabot-site-intro.csi-startup .csi-tree,#cabot-site-intro.csi-startup .csi-letter,#cabot-site-intro.csi-steady .csi-tube,#cabot-site-intro.csi-steady .csi-core{animation:none!important}}
+</style>
+<script id="cabot-intro-neon-finish-script">
+(()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;const letters=[...intro.querySelectorAll(".csi-letter")];intro.classList.add("csi-startup");letters.forEach(letter=>{letter.style.animationDuration=(1.25+Math.random()*.55)+"s";letter.style.animationDelay=(Math.random()*.42)+"s";});window.setTimeout(()=>{if(!intro.isConnected||intro.hidden)return;intro.classList.remove("csi-startup");intro.classList.add("csi-steady");letters.forEach(letter=>{letter.style.animation="";letter.style.opacity="";});},2300);})();
+</script>
 </body>
 </html>
 <style id="cabot-comments-folders">
