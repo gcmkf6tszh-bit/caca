@@ -4749,3 +4749,29 @@ body[data-theme="light"]::after{opacity:.24!important}
  #cabot-site-intro.csi-steady .csi-letter{animation:none!important}
 }
 </style>
+
+<style id="cabot-intro-realistic-neon-glow">
+/* Keep the lettering itself steady; animate only the realistic neon halo. */
+#cabot-site-intro.csi-steady .csi-letter{
+ opacity:1!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px var(--neon))!important;
+ animation:csiNeonHalo 6.2s ease-in-out infinite!important;
+}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(2),
+#cabot-site-intro.csi-steady .csi-letter:nth-child(4){
+ animation:csiNeonAccentHalo 7.1s ease-in-out infinite!important;
+}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(2){animation-delay:1.4s!important}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(4){animation-delay:3.8s!important}
+@keyframes csiNeonHalo{
+  0%,100%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px var(--neon))}
+  42%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px var(--neon)) drop-shadow(0 0 17px var(--neon)) drop-shadow(0 0 25px rgba(var(--neon-rgb),.35))}
+  53%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px var(--neon))}
+}
+@keyframes csiNeonAccentHalo{
+  0%,100%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px var(--neon))}
+  40%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 19px var(--neon))}
+  49%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--neon)) drop-shadow(0 0 24px var(--neon)) drop-shadow(0 0 36px rgba(var(--neon-rgb),.48))}
+  59%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px var(--neon)) drop-shadow(0 0 17px var(--neon))}
+}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro.csi-steady .csi-letter{animation:none!important}}
+</style>
