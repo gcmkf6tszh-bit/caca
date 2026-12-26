@@ -4672,3 +4672,33 @@ body[data-theme="light"]::after{opacity:.24!important}
 .schedule-help-icon{font-size:20px;line-height:1.3}.schedule-help-row b{font-size:12px}.schedule-help-row p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.55}.schedule-help-contact{display:inline-block;margin-top:7px;color:var(--accent,#a88bff);font-size:14px;font-weight:850;text-decoration:underline;text-underline-offset:3px}.schedule-help-row .schedule-help-note{font-size:10px;margin-top:3px}.schedule-help-close{width:100%;margin-top:14px}
 @media(prefers-reduced-motion:no-preference){.schedule-help-panel{animation:cabotScheduleHelpIn .18s ease-out}@keyframes cabotScheduleHelpIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}}
 </style>
+
+<style id="cabot-intro-gentle-shimmer">
+/* Gentle breathing light with an occasional brighter neon glint. */
+#cabot-site-intro.csi-steady .csi-tree{
+ animation:csiTreeShimmer 6.8s ease-in-out infinite;
+}
+#cabot-site-intro.csi-steady .csi-letter{
+ animation:csiWordShimmer 7.6s ease-in-out infinite;
+}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(2){animation-delay:1.1s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(3){animation-delay:2.2s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(4){animation-delay:3.3s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(5){animation-delay:4.4s}
+@keyframes csiTreeShimmer{
+  0%,100%{opacity:.94;filter:drop-shadow(0 0 7px rgba(var(--neon-rgb),.24)) brightness(1)}
+  43%{opacity:1;filter:drop-shadow(0 0 11px rgba(var(--neon-rgb),.38)) brightness(1.06)}
+  49%{opacity:1;filter:drop-shadow(0 0 20px #fff) drop-shadow(0 0 38px var(--neon)) brightness(1.3)}
+  54%{opacity:.98;filter:drop-shadow(0 0 10px rgba(var(--neon-rgb),.32)) brightness(1.04)}
+}
+@keyframes csiWordShimmer{
+  0%,100%{opacity:.94;filter:drop-shadow(0 0 9px rgba(var(--neon-rgb),.15)) brightness(1)}
+  38%{opacity:1;filter:drop-shadow(0 0 12px rgba(var(--neon-rgb),.3)) brightness(1.07)}
+  44%{opacity:1;filter:drop-shadow(0 0 19px #fff) drop-shadow(0 0 34px var(--neon)) brightness(1.28)}
+  50%{opacity:.98;filter:drop-shadow(0 0 10px rgba(var(--neon-rgb),.2)) brightness(1.03)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cabot-site-intro.csi-steady .csi-tree,
+ #cabot-site-intro.csi-steady .csi-letter{animation:none!important}
+}
+</style>
