@@ -4319,7 +4319,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 #cabot-site-intro .csi-garland{position:absolute;top:calc(50% - 166px);left:50%;width:min(82vw,560px);height:auto;transform:translateX(-50%);overflow:visible;pointer-events:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.38))}
 #cabot-site-intro .csi-wire{fill:none;stroke:#7e899b;stroke-opacity:.9;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}\n#cabot-site-intro .csi-socket{fill:#4b5565;stroke:#aab6c8;stroke-width:.8}\n#cabot-site-intro .csi-highlight{fill:#fff;opacity:.82;pointer-events:none}
 #cabot-site-intro .csi-socket{fill:#b8c2d1;stroke:#eaf1ff;stroke-width:.7}
-#cabot-site-intro .csi-bulb{stroke:rgba(255,255,255,.95);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:csiColorTwinkle 1.8s ease-in-out infinite alternate;overflow:visible}\n#cabot-site-intro .csi-garland{filter:drop-shadow(0 0 16px rgba(255,255,255,.12)) drop-shadow(0 0 30px rgba(255,255,255,.1))}\n#cabot-site-intro .csi-garland g{overflow:visible}
+#cabot-site-intro .csi-halo{fill:var(--bulb-color,#ff3158);opacity:.72;filter:blur(11px);animation:csiHaloPulse 1.5s ease-in-out infinite alternate}\n#cabot-site-intro .csi-bulb{fill:var(--bulb-color,#ff3158);stroke:#fff;stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:csiColorTwinkle 1.2s ease-in-out infinite alternate;overflow:visible;filter:drop-shadow(0 0 3px #fff)}\n#cabot-site-intro .csi-garland{filter:drop-shadow(0 0 16px rgba(255,255,255,.12)) drop-shadow(0 0 30px rgba(255,255,255,.1))}\n#cabot-site-intro .csi-garland g{overflow:visible}
 
 
 
@@ -4328,7 +4328,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 
 
 
-@keyframes csiBulbGlow{0%{opacity:.78;transform:scale(.94)}100%{opacity:1;transform:scale(1.08)}}\n@keyframes csiColorTwinkle{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes csiBulbGlow{0%{opacity:.78;transform:scale(.94)}100%{opacity:1;transform:scale(1.08)}}\n@keyframes csiColorTwinkle{0%,100%{opacity:.72}50%{opacity:1}}\n@keyframes csiHaloPulse{0%{opacity:.45; r:16}100%{opacity:.9; r:25}}
 @media(max-width:520px){#cabot-site-intro .csi-garland{top:calc(50% - 142px);width:92vw}}
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-garland,#cabot-site-intro .csi-bulb{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-garland{animation:none!important}}
@@ -4353,14 +4353,14 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
   </div>
   <svg class="csi-garland" viewBox="0 0 500 90" role="presentation">
    <path class="csi-wire" d="M12 12 Q250 112 488 12"/>
-   <g><path class="csi-wire" d="M48 22v10"/><circle class="csi-bulb" cx="48" cy="38" r="6"/></g>
-   <g><path class="csi-wire" d="M105 40v10"/><circle class="csi-bulb" cx="105" cy="58" r="6"/></g>
-   <g><path class="csi-wire" d="M162 54v10"/><circle class="csi-bulb" cx="162" cy="72" r="6"/></g>
-   <g><path class="csi-wire" d="M220 63v10"/><circle class="csi-bulb" cx="220" cy="81" r="6"/></g>
-   <g><path class="csi-wire" d="M280 63v10"/><circle class="csi-bulb" cx="280" cy="81" r="6"/></g>
-   <g><path class="csi-wire" d="M338 54v10"/><circle class="csi-bulb" cx="338" cy="72" r="6"/></g>
-   <g><path class="csi-wire" d="M395 40v10"/><circle class="csi-bulb" cx="395" cy="58" r="6"/></g>
-   <g><path class="csi-wire" d="M452 22v10"/><circle class="csi-bulb" cx="452" cy="38" r="6"/></g>
+   <g><path class="csi-wire" d="M48 22v10"/><circle class="csi-halo" cx="48" cy="38" r="20"/><circle class="csi-bulb" cx="48" cy="38" r="6"/></g>
+   <g><path class="csi-wire" d="M105 40v10"/><circle class="csi-halo" cx="105" cy="58" r="20"/><circle class="csi-bulb" cx="105" cy="58" r="6"/></g>
+   <g><path class="csi-wire" d="M162 54v10"/><circle class="csi-halo" cx="162" cy="72" r="20"/><circle class="csi-bulb" cx="162" cy="72" r="6"/></g>
+   <g><path class="csi-wire" d="M220 63v10"/><circle class="csi-halo" cx="220" cy="81" r="20"/><circle class="csi-bulb" cx="220" cy="81" r="6"/></g>
+   <g><path class="csi-wire" d="M280 63v10"/><circle class="csi-halo" cx="280" cy="81" r="20"/><circle class="csi-bulb" cx="280" cy="81" r="6"/></g>
+   <g><path class="csi-wire" d="M338 54v10"/><circle class="csi-halo" cx="338" cy="72" r="20"/><circle class="csi-bulb" cx="338" cy="72" r="6"/></g>
+   <g><path class="csi-wire" d="M395 40v10"/><circle class="csi-halo" cx="395" cy="58" r="20"/><circle class="csi-bulb" cx="395" cy="58" r="6"/></g>
+   <g><path class="csi-wire" d="M452 22v10"/><circle class="csi-halo" cx="452" cy="38" r="20"/><circle class="csi-bulb" cx="452" cy="38" r="6"/></g>
   </svg>
   <svg class="csi-word" viewBox="0 0 500 145" role="presentation">
    <g class="csi-letter"><path class="csi-tube" d="M91 43 C76 25 43 29 31 54 C16 86 37 117 67 114 C78 113 86 107 92 98"/><path class="csi-core" d="M91 43 C76 25 43 29 31 54 C16 86 37 117 67 114 C78 113 86 107 92 98"/></g>
@@ -4373,7 +4373,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
  </div>
 </div>
 <script id="cabot-site-intro-script">
-(()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;const colors=[["#ff3158","255,49,88"],["#258cff","37,140,255"],["#36ff78","54,255,120"],["#ff42c8","255,66,200"],["#a45bff","164,91,255"],["#ff8b24","255,139,36"]];const chosen=colors[Math.floor(Math.random()*colors.length)];intro.style.setProperty("--neon",chosen[0]);intro.style.setProperty("--neon-rgb",chosen[1]);intro.querySelectorAll(".csi-bulb").forEach((bulb,index)=>{const palette=["#ff3158","#ffc928","#39eaff","#6dff79","#d879ff","#ff9b38","#ff4fc8","#65a4ff"];const color=palette[Math.floor(Math.random()*palette.length)];bulb.style.fill=color;bulb.style.filter=`drop-shadow(0 0 4px ${color}) drop-shadow(0 0 10px ${color}) drop-shadow(0 0 20px ${color}) drop-shadow(0 0 35px ${color}) drop-shadow(0 0 55px ${color})`;bulb.style.animationDelay=`-${Math.random()*1.8}s`;bulb.style.animationDuration=`${1.1+Math.random()*1.4}s`;});const close=()=>{intro.hidden=true};intro.addEventListener("pointerdown",close,{once:true});intro.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "||event.key==="Escape"){event.preventDefault();close()}});intro.hidden=false})();
+(()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;const colors=[["#ff3158","255,49,88"],["#258cff","37,140,255"],["#36ff78","54,255,120"],["#ff42c8","255,66,200"],["#a45bff","164,91,255"],["#ff8b24","255,139,36"]];const chosen=colors[Math.floor(Math.random()*colors.length)];intro.style.setProperty("--neon",chosen[0]);intro.style.setProperty("--neon-rgb",chosen[1]);intro.querySelectorAll(".csi-garland g").forEach((group,index)=>{const palette=["#ff3158","#ffc928","#39eaff","#6dff79","#d879ff","#ff9b38","#ff4fc8","#65a4ff"];const color=palette[Math.floor(Math.random()*palette.length)];group.style.setProperty("--bulb-color",color);group.querySelectorAll(".csi-bulb,.csi-halo").forEach(el=>{el.style.setProperty("--bulb-color",color);el.style.animationDelay=`-${Math.random()*1.5}s`;});});const close=()=>{intro.hidden=true};intro.addEventListener("pointerdown",close,{once:true});intro.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "||event.key==="Escape"){event.preventDefault();close()}});intro.hidden=false})();
 </script>
 </body>
 </html>
