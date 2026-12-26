@@ -4427,7 +4427,7 @@ let seed=918273;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/42
 const wireGroup=el("g",{"aria-hidden":"true"},svg);
 const wire=(d)=>{el("path",{d,fill:"none",stroke:"#111923","stroke-width":"2.2","stroke-linecap":"round","stroke-opacity":".92"},wireGroup);el("path",{d,fill:"none",stroke:"#cbd4df","stroke-width":".48","stroke-linecap":"round","stroke-opacity":".8"},wireGroup);el("path",{d,fill:"none",stroke:"#fff","stroke-width":".35","stroke-linecap":"round","stroke-opacity":".38",transform:"translate(0 -.65)"},wireGroup)};
 wire("M5 10 C112 42 160 50 250 42 C345 34 398 8 495 17");
-wire("M5 112 C110 86 165 67 250 78 C340 91 405 119 495 105");
+wire("M5 100 C120 125 300 -15 495 4");
 const defs=el("defs",{},svg);const metal=el("linearGradient",{id:"csiMetalV5",x1:"0",y1:"0",x2:"1",y2:"1"},defs);el("stop",{offset:"0","stop-color":"#f2f5f8"},metal);el("stop",{offset:".3","stop-color":"#8996a5"},metal);el("stop",{offset:".62","stop-color":"#303b49"},metal);el("stop",{offset:"1","stop-color":"#c3ccd5"},metal);
 const lamps=el("g",{},svg);
 function strand(count,fn,offset){for(let i=0;i<count;i++){const x=10+i*(480/(count-1));const y=fn(x);const color=palette[Math.floor(rnd()*palette.length)];const size=.82+rnd()*.48;const delay=(rnd()*.85).toFixed(2)+"s";const g=el("g",{class:"csi-real-lamp",style:`--startup-delay:${delay}`},lamps);
@@ -4446,7 +4446,7 @@ const colors=[color,...Array.from({length:5},()=>palette[Math.floor(rnd()*palett
 el("animate",{...attrs, keyTimes:"0;.16;.32;.5;.68;.84;1"},bulb);el("animate",{...attrs,keyTimes:"0;.16;.32;.5;.68;.84;1"},halo);el("animate",{...attrs,keyTimes:"0;.16;.32;.5;.68;.84;1"},g.querySelector(".lamp-glow-core"));
 }}
 strand(23,x=>10+38*Math.sin(Math.PI*x/500)+7*Math.sin(Math.PI*x/245),0);
-strand(21,x=>109-28*Math.sin(Math.PI*x/500)+5*Math.sin(Math.PI*x/190),1);
+strand(21,x=>100-96*x/500+14*Math.sin(Math.PI*x/500),1);
 })();
 </script>
 </body>
