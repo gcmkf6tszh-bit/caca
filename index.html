@@ -4403,6 +4403,39 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 <script id="cabot-intro-neon-finish-script">
 (()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;const letters=[...intro.querySelectorAll(".csi-letter")];intro.classList.add("csi-startup");letters.forEach(letter=>{letter.style.animationDuration=(1.25+Math.random()*.55)+"s";letter.style.animationDelay=(Math.random()*.42)+"s";});window.setTimeout(()=>{if(!intro.isConnected||intro.hidden)return;intro.classList.remove("csi-startup");intro.classList.add("csi-steady");letters.forEach(letter=>{letter.style.animation="";letter.style.opacity="";});},2300);})();
 </script>
+
+<style id="cabot-garland-realistic-upgrade">
+#cabot-site-intro .csi-garland{overflow:visible;filter:drop-shadow(0 0 7px rgba(255,255,255,.12))}
+#cabot-site-intro .csi-garland .csi-real-wire{fill:none;stroke:#18212b;stroke-width:3.4;stroke-linecap:round;filter:drop-shadow(0 1px 1px #000)}
+#cabot-site-intro .csi-garland .csi-wire-highlight{fill:none;stroke:#9ba9bb;stroke-width:.85;stroke-opacity:.72}
+#cabot-site-intro .csi-real-lamp{transform-box:fill-box;transform-origin:center;animation:csiRealLampGlow 2.8s ease-in-out infinite}
+#cabot-site-intro .csi-real-lamp .bulb-glass{stroke:rgba(255,255,255,.88);stroke-width:1.05;filter:drop-shadow(0 0 2px #fff)}
+#cabot-site-intro .csi-real-lamp .bulb-highlight{fill:#fff;opacity:.88}
+#cabot-site-intro .csi-real-lamp .lamp-halo{opacity:.68;filter:blur(1px)}
+#cabot-site-intro .csi-real-lamp .lamp-socket{fill:url(#csiSocketMetal);stroke:#111923;stroke-width:.8}
+#cabot-site-intro .csi-real-lamp .lamp-rim{fill:#25303b;stroke:#aab8c8;stroke-width:.65}
+#cabot-site-intro .csi-real-lamp .bulb-glass,#cabot-site-intro .csi-real-lamp .lamp-halo{animation:csiLampColorFlow 11s linear infinite}
+#cabot-site-intro .csi-real-lamp:nth-of-type(3n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-of-type(3n) .lamp-halo{animation-duration:8.7s;animation-delay:-2.3s}
+#cabot-site-intro .csi-real-lamp:nth-of-type(4n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-of-type(4n) .lamp-halo{animation-duration:13s;animation-delay:-5.2s}
+@keyframes csiLampColorFlow{0%{filter:hue-rotate(0deg) saturate(1.35)}100%{filter:hue-rotate(360deg) saturate(1.35)}}
+@keyframes csiRealLampGlow{0%,100%{opacity:.84}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp .bulb-glass,#cabot-site-intro .csi-real-lamp .lamp-halo,#cabot-site-intro .csi-real-lamp{animation:none!important}}
+</style>
+<script id="cabot-garland-realistic-upgrade-script">
+(()=>{const svg=document.querySelector("#cabot-site-intro .csi-garland");if(!svg||svg.dataset.realistic==="1")return;svg.dataset.realistic="1";const ns="http://www.w3.org/2000/svg";
+const el=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n;};
+const defs=el("defs",{},svg);const metal=el("linearGradient",{id:"csiSocketMetal",x1:"0",y1:"0",x2:"1",y2:"1"},defs);el("stop",{offset:"0","stop-color":"#667586"},metal);el("stop",{offset:".45","stop-color":"#202a36"},metal);el("stop",{offset:"1","stop-color":"#8190a1"},metal);
+const wire=el("g",{},svg);el("path",{class:"csi-real-wire",d:"M10 10 C115 48 170 82 250 83 C330 82 385 48 490 10"},wire);el("path",{class:"csi-wire-highlight",d:"M10 8 C115 46 170 80 250 81 C330 80 385 46 490 8"},wire);
+const lamps=el("g",{},svg);
+for(let i=0;i<25;i++){const x=18+i*19.35;const y=12+70*Math.sin(Math.PI*x/500);const g=el("g",{class:"csi-real-lamp",style:"animation-delay:-"+(Math.random()*2.8).toFixed(2)+"s"},lamps);
+el("path",{class:"lamp-socket",d:"M"+(x-3.1)+" "+(y+1)+" l6 0 l-1.1 5 l-3.8 0 z"},g);
+el("ellipse",{class:"lamp-rim",cx:x,cy:y+1.5,rx:3.5,ry:1.8},g);
+el("circle",{class:"lamp-halo",cx:x,cy:y+9,r:16,fill:"#ff4ac8",opacity:".65"},g);
+el("path",{class:"bulb-glass",d:"M"+(x-4.2)+" "+(y+3)+" C"+(x-5.8)+" "+(y+9)+" "+(x-2.5)+" "+(y+13)+" "+x+" "+(y+14)+" C"+(x+2.5)+" "+(y+13)+" "+(x+5.8)+" "+(y+9)+" "+(x+4.2)+" "+(y+3)+" Q"+x+" "+(y-1)+" "+(x-4.2)+" "+(y+3),fill:"#ff4ac8"},g);
+el("ellipse",{class:"bulb-highlight",cx:x-1.8,cy:y+5.2,rx:1.15,ry:2.1},g);
+}
+})();
+</script>
 </body>
 </html>
 <style id="cabot-comments-folders">
