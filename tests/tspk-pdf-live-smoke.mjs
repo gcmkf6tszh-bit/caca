@@ -22,7 +22,14 @@ if (previewBase) {
   const groupsUrl = new URL("/api/tspk/schedule/groups", previewUrl);
   const groupsResponse = await fetch(groupsUrl, { signal: AbortSignal.timeout(30000) });
   if (!groupsResponse.ok) {
-    throw new Error(`Preview TSPK groups API returned HTTP ${groupsResponse.status}: ${(await groupsResponse.text()).slice(0, 1200)}`);
+    const errorBody = await groupsResponse.text();
+    let apiError = "";
+    try { apiError = JSON.parse(errorBody).error || ""; } catch {}
+    if (groupsResponse.status === 422 && apiError === "tspk_timetable_document_not_found") {
+      console.log("Skipping live TSPK PDF smoke test: the official timetable currently has no published PDF.");
+      process.exit(0);
+    }
+    throw new Error(`Preview TSPK groups API returned HTTP ${groupsResponse.status}: ${errorBody.slice(0, 1200)}`);
   }
   const groupData = await groupsResponse.json();
   assert.ok(Array.isArray(groupData.groups) && groupData.groups.some(group => /508[-‐‑–—]?ИН/iu.test(group)),
