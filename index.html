@@ -4702,3 +4702,50 @@ body[data-theme="light"]::after{opacity:.24!important}
  #cabot-site-intro.csi-steady .csi-letter{animation:none!important}
 }
 </style>
+
+<style id="cabot-intro-shimmer-refinement">
+/* More frequent, softer light waves; selected letters get a longer bright shimmer. */
+#cabot-site-intro.csi-steady .csi-tree{
+ animation:csiTreeShimmer 4.9s ease-in-out infinite;
+}
+#cabot-site-intro.csi-steady .csi-letter{
+ animation:csiWordShimmer 5.3s ease-in-out infinite;
+}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(2){animation-delay:.75s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(3){animation-delay:1.5s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(4){animation-delay:2.25s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(5){animation-delay:3s}
+#cabot-site-intro.csi-steady .csi-letter:nth-child(2),
+#cabot-site-intro.csi-steady .csi-letter:nth-child(4){
+ animation-name:csiLetterAccentShimmer;
+ animation-duration:5.7s;
+}
+@keyframes csiTreeShimmer{
+  0%,100%{opacity:.94;filter:drop-shadow(0 0 7px rgba(var(--neon-rgb),.24)) brightness(1)}
+  34%{opacity:.98;filter:drop-shadow(0 0 10px rgba(var(--neon-rgb),.34)) brightness(1.04)}
+  43%{opacity:1;filter:drop-shadow(0 0 14px rgba(var(--neon-rgb),.42)) brightness(1.12)}
+  50%{opacity:1;filter:drop-shadow(0 0 19px #fff) drop-shadow(0 0 36px var(--neon)) brightness(1.25)}
+  59%{opacity:.99;filter:drop-shadow(0 0 13px rgba(var(--neon-rgb),.38)) brightness(1.1)}
+  68%{opacity:.96;filter:drop-shadow(0 0 9px rgba(var(--neon-rgb),.28)) brightness(1.03)}
+}
+@keyframes csiWordShimmer{
+  0%,100%{opacity:.94;filter:drop-shadow(0 0 8px rgba(var(--neon-rgb),.15)) brightness(1)}
+  31%{opacity:.97;filter:drop-shadow(0 0 10px rgba(var(--neon-rgb),.24)) brightness(1.03)}
+  40%{opacity:1;filter:drop-shadow(0 0 13px rgba(var(--neon-rgb),.32)) brightness(1.1)}
+  48%{opacity:1;filter:drop-shadow(0 0 17px #fff) drop-shadow(0 0 30px var(--neon)) brightness(1.2)}
+  57%{opacity:.99;filter:drop-shadow(0 0 12px rgba(var(--neon-rgb),.28)) brightness(1.08)}
+  66%{opacity:.96;filter:drop-shadow(0 0 9px rgba(var(--neon-rgb),.19)) brightness(1.02)}
+}
+@keyframes csiLetterAccentShimmer{
+  0%,100%{opacity:.94;filter:drop-shadow(0 0 8px rgba(var(--neon-rgb),.16)) brightness(1)}
+  30%{opacity:.97;filter:drop-shadow(0 0 11px rgba(var(--neon-rgb),.25)) brightness(1.04)}
+  40%{opacity:1;filter:drop-shadow(0 0 16px rgba(var(--neon-rgb),.4)) brightness(1.15)}
+  49%{opacity:1;filter:drop-shadow(0 0 21px #fff) drop-shadow(0 0 39px var(--neon)) brightness(1.34)}
+  58%{opacity:1;filter:drop-shadow(0 0 16px rgba(var(--neon-rgb),.38)) brightness(1.16)}
+  69%{opacity:.96;filter:drop-shadow(0 0 9px rgba(var(--neon-rgb),.2)) brightness(1.02)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cabot-site-intro.csi-steady .csi-tree,
+ #cabot-site-intro.csi-steady .csi-letter{animation:none!important}
+}
+</style>
