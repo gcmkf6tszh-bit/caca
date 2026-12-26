@@ -4775,3 +4775,46 @@ body[data-theme="light"]::after{opacity:.24!important}
 }
 @media(prefers-reduced-motion:reduce){#cabot-site-intro.csi-steady .csi-letter{animation:none!important}}
 </style>
+
+<style id="cabot-intro-svg-neon-halo-fix">
+/* Animate the actual SVG neon strokes, not the enclosing letter groups. */
+#cabot-site-intro .csi-word .csi-letter .csi-tube{
+ stroke:var(--neon)!important;opacity:1!important;
+ filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon)) drop-shadow(0 0 32px rgba(var(--neon-rgb),.85))!important;
+ animation:csiTubeHaloPulse 5.8s ease-in-out infinite!important;
+}
+#cabot-site-intro .csi-word .csi-letter .csi-core{
+ stroke:#fff!important;opacity:1!important;
+ filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon))!important;
+ animation:csiTubeCorePulse 5.8s ease-in-out infinite!important;
+}
+#cabot-site-intro .csi-word .csi-letter:nth-child(2) .csi-tube,
+#cabot-site-intro .csi-word .csi-letter:nth-child(4) .csi-tube{
+ animation-name:csiTubeAccentPulse!important;animation-duration:6.7s!important;
+}
+#cabot-site-intro .csi-word .csi-letter:nth-child(2) .csi-core,
+#cabot-site-intro .csi-word .csi-letter:nth-child(4) .csi-core{
+ animation-name:csiTubeAccentCorePulse!important;animation-duration:6.7s!important;
+}
+#cabot-site-intro .csi-word .csi-letter:nth-child(2){animation-delay:1.2s!important}
+#cabot-site-intro .csi-word .csi-letter:nth-child(4){animation-delay:3.4s!important}
+@keyframes csiTubeHaloPulse{
+  0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon)) drop-shadow(0 0 32px rgba(var(--neon-rgb),.85))}
+  45%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px var(--neon)) drop-shadow(0 0 27px var(--neon)) drop-shadow(0 0 45px rgba(var(--neon-rgb),.95))}
+  56%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon)) drop-shadow(0 0 32px rgba(var(--neon-rgb),.85))}
+}
+@keyframes csiTubeCorePulse{
+  0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon))}
+  48%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px var(--neon)) drop-shadow(0 0 25px var(--neon))}
+}
+@keyframes csiTubeAccentPulse{
+  0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon)) drop-shadow(0 0 32px rgba(var(--neon-rgb),.85))}
+  47%{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 15px var(--neon)) drop-shadow(0 0 34px var(--neon)) drop-shadow(0 0 55px rgba(var(--neon-rgb),1))}
+  58%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--neon)) drop-shadow(0 0 23px var(--neon))}
+}
+@keyframes csiTubeAccentCorePulse{
+  0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 18px var(--neon))}
+  49%{filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 16px var(--neon)) drop-shadow(0 0 33px var(--neon))}
+}
+@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-word .csi-letter .csi-tube,#cabot-site-intro .csi-word .csi-letter .csi-core{animation:none!important}}
+</style>
