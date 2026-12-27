@@ -3491,8 +3491,7 @@ document.addEventListener("DOMContentLoaded",()=>{
      caveHazardCooldown=68+Math.random()*48;
     }
    }
-   // Slow cave hazards separately so the rocks feel fairer and easier to time.
-  caveHazards.forEach(o=>o.x-=speed*.68*gameDt);
+   caveHazards.forEach(o=>o.x-=speed*gameDt);
    caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
