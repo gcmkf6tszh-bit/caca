@@ -3168,7 +3168,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(caveMode&&caveSceneArt&&canvasTop>0){
    const bgOffset=caveBackgroundScroll%960;
    g.save();g.beginPath();g.rect(0,0,logicalWidth,canvasTop);g.clip();
-   // One upright scene tile meets the top edge of the game canvas; never stack it vertically.
+   // Flip the extension vertically to show the correct upper part of the cave artwork.
+   g.translate(0,2*canvasTop-420);g.scale(1,-1);
    g.drawImage(caveSceneArt,-bgOffset,canvasTop-420,960,420);
    g.drawImage(caveSceneArt,960-bgOffset,canvasTop-420,960,420);
    g.restore();
@@ -3333,7 +3334,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
-   const caveGroundY=ground+20;const y=caveGroundY-h+430;
+   const caveGroundY=ground+20;const y=caveGroundY-h;
    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
    const paint=px=>{if(px+w>0&&px<960)caveDecorLayerCtx.drawImage(silhouette,px,y,w,h)};
    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
@@ -3380,8 +3381,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   if(caveMode&&caveSceneArt){
    const bgOffset=caveBackgroundScroll%960;
+   ctx.save();ctx.translate(0,420);ctx.scale(1,-1);
    ctx.drawImage(caveSceneArt,-bgOffset,0,960,420);
    ctx.drawImage(caveSceneArt,960-bgOffset,0,960,420);
+   ctx.restore();
   }else{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
@@ -4337,7 +4340,7 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
   <svg class="csi-tree" viewBox="0 0 220 205" role="presentation" aria-hidden="true">
    <g transform="translate(19.8 -16.65) scale(.82 1.18)"><path class="csi-tube" d="M110 7 L151 47 Q156 54 148 54 L137 54 Q129 54 135 62 L174 99 Q180 106 170 106 L157 106 Q149 106 155 114 L199 150 Q205 157 194 157 L120 157 L120 173 Q120 178 115 178 L105 178 Q100 178 100 173 L100 157 L26 157 Q15 157 21 150 L65 114 Q71 106 63 106 L50 106 Q40 106 46 99 L85 62 Q91 54 83 54 L72 54 Q64 54 69 47 Z"/><path class="csi-core" d="M110 7 L151 47 Q156 54 148 54 L137 54 Q129 54 135 62 L174 99 Q180 106 170 106 L157 106 Q149 106 155 114 L199 150 Q205 157 194 157 L120 157 L120 173 Q120 178 115 178 L105 178 Q100 178 100 173 L100 157 L26 157 Q15 157 21 150 L65 114 Q71 106 63 106 L50 106 Q40 106 46 99 L85 62 Q91 54 83 54 L72 54 Q64 54 69 47 Z"/></g>
   </svg>
-  <svg class="csi-garland" viewBox="0 0 500 90" role="presentation"></svg>
+  
   <svg class="csi-word" viewBox="0 0 500 145" role="presentation">
    <g class="csi-letter"><path class="csi-tube" d="M91 43 C76 25 43 29 31 54 C16 86 37 117 67 114 C78 113 86 107 92 98"/><path class="csi-core" d="M91 43 C76 25 43 29 31 54 C16 86 37 117 67 114 C78 113 86 107 92 98"/></g>
    <g class="csi-letter"><path class="csi-tube" d="M177 48 C158 27 124 31 113 58 C101 88 122 116 151 113 C170 111 181 94 181 72 L181 112"/><path class="csi-core" d="M177 48 C158 27 124 31 113 58 C101 88 122 116 151 113 C170 111 181 94 181 72 L181 112"/></g>
@@ -4379,73 +4382,10 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 (()=>{const intro=document.getElementById("cabot-site-intro");if(!intro)return;const letters=[...intro.querySelectorAll(".csi-letter")];intro.classList.add("csi-startup");letters.forEach(letter=>{letter.style.animationDuration=(1.25+Math.random()*.55)+"s";letter.style.animationDelay=(Math.random()*.42)+"s";});window.setTimeout(()=>{if(!intro.isConnected||intro.hidden)return;intro.classList.remove("csi-startup");intro.classList.add("csi-steady");letters.forEach(letter=>{letter.style.animation="";letter.style.opacity="";});},2300);})();
 </script>
 
-<style id="cabot-garland-realistic-upgrade">
-#cabot-site-intro .csi-garland{overflow:visible}
-#cabot-site-intro .csi-real-wire{fill:none;stroke:#101923;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-#cabot-site-intro .csi-wire-highlight{fill:none;stroke:#66717e;stroke-width:.45;stroke-opacity:.55}
-#cabot-site-intro .lamp-drop-wire{fill:none;stroke:#111a23;stroke-width:1.35;stroke-linecap:round}
-#cabot-site-intro .lamp-socket{fill:url(#csiSocketMetal);stroke:#101720;stroke-width:.55}
-#cabot-site-intro .lamp-rim{fill:#202b36;stroke:#718091;stroke-width:.5}
-#cabot-site-intro .lamp-halo{opacity:.42;filter:blur(2.2px);animation:csiLampHue 9s linear infinite}
-#cabot-site-intro .bulb-glass{stroke:rgba(255,255,255,.55);stroke-width:.55;filter:drop-shadow(0 0 1px currentColor);animation:csiLampHue 9s linear infinite}
-#cabot-site-intro .bulb-highlight{fill:#fff;opacity:.72}
-#cabot-site-intro .csi-real-lamp{animation:csiLampPulse 3.1s ease-in-out infinite}
-#cabot-site-intro .csi-real-lamp:nth-child(3n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-child(3n) .lamp-halo{animation-duration:7.6s}
-#cabot-site-intro .csi-real-lamp:nth-child(4n) .bulb-glass,#cabot-site-intro .csi-real-lamp:nth-child(4n) .lamp-halo{animation-duration:11.2s}
-@keyframes csiLampHue{to{filter:hue-rotate(360deg) saturate(1.7)}}
-@keyframes csiLampPulse{0%,100%{opacity:.82}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp,#cabot-site-intro .bulb-glass,#cabot-site-intro .lamp-halo{animation:none!important}}
-</style>
-<style id="cabot-garland-visibility-fix">
-/* Keep the widened viewBox from making the SVG hundreds of pixels tall. */
-#cabot-site-intro .csi-garland{
- width:100vw!important;
- height:190px!important;
- max-width:none!important;
- top:calc(50% - 105px)!important;
- preserveAspectRatio:none;
-}
-</style>
-<style id="cabot-garland-rgb-motion">
-#cabot-site-intro .csi-garland{overflow:visible}
-#cabot-site-intro .csi-real-lamp{opacity:1;animation:csiRealStartup 1.8s ease-out var(--startup-delay,0s) 1 both!important}
-#cabot-site-intro .csi-real-lamp .bulb-glass{stroke:rgba(255,255,255,.9);stroke-width:.7}
-@keyframes csiRealStartup{0%{opacity:.08}12%{opacity:1}25%{opacity:.18}42%{opacity:1}58%{opacity:.3}76%,100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-real-lamp{animation:none!important;opacity:1!important}}
-</style>
-<script id="cabot-garland-realistic-upgrade-script">
-(()=>{const svg=document.querySelector("#cabot-site-intro .csi-garland");if(!svg||svg.dataset.realistic==="8")return;svg.dataset.realistic="8";svg.setAttribute("viewBox","0 0 500 190");svg.setAttribute("preserveAspectRatio","none");svg.replaceChildren();
-const ns="http://www.w3.org/2000/svg",el=(t,a,p)=>{const n=document.createElementNS(ns,t);Object.entries(a||{}).forEach(([k,v])=>n.setAttribute(k,v));p.appendChild(n);return n};
-let seed=38271;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-const colors=["#ff382f","#ff922e","#ffd34a","#b8ed50","#35d69a","#28d4c7","#36bafa","#557aff","#a477ff","#e65ed0","#ff6390"];
-const defs=el("defs",{},svg);
-const metal=el("linearGradient",{id:"csiMetalV8",x1:"0",y1:"0",x2:"1",y2:"1"},defs);[["0","#b9c3cf"],[".35","#26313d"],[".65","#687583"],["1","#151d27"]].forEach(([o,v])=>el("stop",{offset:o,"stop-color":v},metal));
-const bloom=el("filter",{id:"csiBloomV8",x:"-400%",y:"-400%",width:"900%",height:"900%",colorInterpolationFilters:"sRGB"},defs);el("feGaussianBlur",{stdDeviation:"7"},bloom);
-const near=el("filter",{id:"csiNearV8",x:"-300%",y:"-300%",width:"700%",height:"700%",colorInterpolationFilters:"sRGB"},defs);el("feGaussianBlur",{stdDeviation:"2.2"},near);
-const wireGroup=el("g",{},svg);
-function wire(d){el("path",{d,fill:"none",stroke:"#050a11","stroke-width":"2.2","stroke-opacity":".78","stroke-linecap":"round"},wireGroup);el("path",{d,fill:"none",stroke:"#56616e","stroke-width":".65","stroke-opacity":".48","stroke-linecap":"round",transform:"translate(0 -.65)"},wireGroup)}
-// Both cables have endpoints higher than their middle: gravity pulls the centre down.
-wire("M3 9 Q250 142 497 8");
-wire("M3 31 Q250 160 497 18");
-const lamps=el("g",{},svg);
-function pathFor(x,y,s,shape){if(shape===0)return `M${x-2.7*s} ${y} C${x-4*s} ${y+3*s} ${x-2.1*s} ${y+8*s} ${x} ${y+10*s} C${x+2.1*s} ${y+8*s} ${x+4*s} ${y+3*s} ${x+2.7*s} ${y} Q${x} ${y-2*s} ${x-2.7*s} ${y}`;if(shape===1)return `M${x-2.5*s} ${y+1*s} Q${x-3*s} ${y-2*s} ${x} ${y-2*s} Q${x+3*s} ${y-2*s} ${x+2.5*s} ${y+1*s} L${x+1.6*s} ${y+8*s} Q${x} ${y+11*s} ${x-1.6*s} ${y+8*s} Z`;return `M${x-2.5*s} ${y} Q${x-3.5*s} ${y+6*s} ${x} ${y+10*s} Q${x+3.5*s} ${y+6*s} ${x+2.5*s} ${y} Q${x} ${y-2*s} ${x-2.5*s} ${y}`}
-function strand(count,curve,idx){for(let i=0;i<count;i++){const t=.025+i*.95/(count-1),x=3+494*t,y=(1-t)*(1-t)*curve[0]+2*(1-t)*t*curve[1]+t*t*curve[2],s=.78+rnd()*.42,col=colors[Math.floor(rnd()*colors.length)],shape=Math.floor(rnd()*3),g=el("g",{class:"csi-real-lamp",style:"--startup-delay:"+(rnd()*.7).toFixed(2)+"s"},lamps);
-const drop=3.5,by=y+drop+5*s,d=pathFor(x,by,s,shape),seq=[col,...Array.from({length:7},()=>colors[Math.floor(rnd()*colors.length)])],dur=(3.8+rnd()*8).toFixed(2),begin=(-(rnd()*Number(dur))).toFixed(2);
-const animate=(node,attr="fill")=>el("animate",{attributeName:attr,values:seq.join(";"),keyTimes:"0;.13;.27;.4;.55;.69;.84;1",dur:dur+"s",begin:begin+"s",repeatCount:"indefinite",calcMode:"linear"},node);
-el("path",{d:`M${x} ${y-1} v${drop}`,stroke:"#111923","stroke-width":"1.15","stroke-opacity":".8","stroke-linecap":"round"},g);
-const sy=y+drop;el("path",{d:`M${x-2.5*s} ${sy} h${5*s} l-.5 4 h-4 z`,fill:"url(#csiMetalV8)",stroke:"#9aa5b2","stroke-opacity":".7","stroke-width":".45"},g);
-el("path",{d:`M${x-1.7*s} ${sy+1} h${3.4*s}`,stroke:"#e5edf6","stroke-opacity":".45","stroke-width":".45"},g);
-const radial=el("radialGradient",{id:"csiRadV8_"+idx+"_"+i,cx:"50%",cy:"48%",r:"50%"},defs);el("stop",{offset:"0","stop-color":col,"stop-opacity":".66"},radial);el("stop",{offset:".22","stop-color":col,"stop-opacity":".34"},radial);el("stop",{offset:".62","stop-color":col,"stop-opacity":".09"},radial);el("stop",{offset:"1","stop-color":col,"stop-opacity":"0"},radial);
-const glow=el("ellipse",{cx:x,cy:by+5*s,rx:17*s,ry:13*s,fill:"url(#csiRadV8_"+idx+"_"+i+")",filter:"url(#csiBloomV8)",opacity:".95"},g);
-const coreGlow=el("ellipse",{cx:x,cy:by+4*s,rx:5*s,ry:7*s,fill:col,filter:"url(#csiNearV8)",opacity:".75"},g);animate(coreGlow);
-const shell=el("path",{d,fill:col,stroke:"rgba(255,255,255,.82)","stroke-width":".65"},g);animate(shell);
-el("path",{d:`M${x-1.15*s} ${by+1.2*s} Q${x-2*s} ${by+4*s} ${x-.65*s} ${by+5.4*s}`,fill:"none",stroke:"#fff","stroke-width":".7","stroke-opacity":".85","stroke-linecap":"round"},g);
-animate(shell);animate(coreGlow);
-const glowSeq=seq.map((_,n)=>colors[(Math.floor(rnd()*colors.length)+n)%colors.length]);el("animate",{attributeName:"stop-color",values:glowSeq.join(";"),dur:dur+"s",begin:begin+"s",repeatCount:"indefinite"},radial.children[0]);el("animate",{attributeName:"stop-color",values:glowSeq.join(";"),dur:dur+"s",begin:begin+"s",repeatCount:"indefinite"},radial.children[1]);
-}}
-strand(23,[9,142,9],0);strand(21,[31,160,18],1);
-})();
-</script>
+
+
+
+
 </body>
 </html>
 <style id="cabot-comments-folders">
