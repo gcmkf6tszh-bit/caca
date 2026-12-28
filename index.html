@@ -3168,9 +3168,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(caveMode&&caveSceneArt&&canvasTop>0){
    const bgOffset=caveBackgroundScroll%960;
    g.save();g.beginPath();g.rect(0,0,logicalWidth,canvasTop);g.clip();
-   // Keep the artwork upright; extend it 2 px under the playfield to avoid a hairline seam.
-   g.drawImage(caveSceneArt,-bgOffset,canvasTop-420,960,422);
-   g.drawImage(caveSceneArt,960-bgOffset,canvasTop-420,960,422);
+   // Swap the artwork's upper/lower halves while keeping the tile continuous.
+   const halfH=caveSceneArt.naturalHeight/2;
+   const tile=(x)=>{
+    g.drawImage(caveSceneArt,0,halfH,caveSceneArt.naturalWidth,halfH,x,canvasTop-420,960,211);
+    g.drawImage(caveSceneArt,0,0,caveSceneArt.naturalWidth,halfH,x,canvasTop-209,960,211);
+   };
+   tile(-bgOffset);tile(960-bgOffset);
    g.restore();
   }
   if(!caveMode){
@@ -3333,7 +3337,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
-   const caveGroundY=ground+20;const y=caveGroundY-h+100;
+   const caveGroundY=ground+20;const y=caveGroundY-h+170;
    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
    const paint=px=>{if(px+w>0&&px<960)caveDecorLayerCtx.drawImage(silhouette,px,y,w,h)};
    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
@@ -3380,8 +3384,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
   if(caveMode&&caveSceneArt){
    const bgOffset=caveBackgroundScroll%960;
-   ctx.drawImage(caveSceneArt,-bgOffset,0,960,420);
-   ctx.drawImage(caveSceneArt,960-bgOffset,0,960,420);
+   const halfH=caveSceneArt.naturalHeight/2;
+   const tile=(x)=>{
+    ctx.drawImage(caveSceneArt,0,halfH,caveSceneArt.naturalWidth,halfH,x,0,960,210);
+    ctx.drawImage(caveSceneArt,0,0,caveSceneArt.naturalWidth,halfH,x,210,960,210);
+   };
+   tile(-bgOffset);tile(960-bgOffset);
   }else{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
