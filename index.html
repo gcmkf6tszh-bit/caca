@@ -3222,6 +3222,20 @@ document.addEventListener("DOMContentLoaded",()=>{
     const paint=px=>{if(px+w>0&&px<logicalWidth)g.drawImage(silhouette,px,y,w,h)};
     paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
    });
+   // Redraw cave hazards on the upper decor layer with a soft icy outline,
+   // so their silhouettes remain readable even when dark cave decor crosses them.
+   caveHazards.forEach(o=>{
+    const art=caveHazardArt[o.image];
+    if(!art||!art.naturalWidth)return;
+    g.save();
+    g.shadowColor="rgba(218,244,255,.96)";
+    g.shadowBlur=13;
+    g.drawImage(art,o.x,canvasTop+o.y,o.w,o.h);
+    g.shadowColor="rgba(190,232,255,.9)";
+    g.shadowBlur=5;
+    g.drawImage(art,o.x,canvasTop+o.y,o.w,o.h);
+    g.restore();
+   });
    // The extension layer sits above the game canvas. Clear only a tight,
    // feathered pocket around the player so silhouettes stay in front elsewhere.
    const px=player.x+player.w/2,py=canvasTop+player.y+player.h/2;
