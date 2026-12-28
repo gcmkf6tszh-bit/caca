@@ -3150,6 +3150,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  const gameExtensionResizeObserver=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>measureGameExtension()):null;
  gameExtensionResizeObserver?.observe(canvas.parentElement);gameExtensionResizeObserver?.observe(canvas);
+ const caveHazardOverlayCanvas=document.createElement("canvas");
+ const caveDecorMaskCanvas=document.createElement("canvas");
  function updateCloudExtension(){
   // Geometry is measured only on start/resize, never inside the 60fps game loop.
   if(!launch.classList.contains("game-active")){if(cloudExtension.style.display!=="none")cloudExtension.style.display="none";return}
@@ -3224,16 +3226,18 @@ document.addEventListener("DOMContentLoaded",()=>{
    });
    // Show only a dim hazard silhouette where a black decor silhouette covers it.
    // Hazards outside the decor remain exactly as rendered by the game canvas.
-   const hazardLayer=document.createElement("canvas");
-   hazardLayer.width=pixelWidth;hazardLayer.height=pixelHeight;
-   const hg=hazardLayer.getContext("2d");hg.setTransform(scale,0,0,scale,0,0);
+   const hazardLayer=caveHazardOverlayCanvas,decorMask=caveDecorMaskCanvas;
+   if(hazardLayer.width!==pixelWidth)hazardLayer.width=pixelWidth;
+   if(hazardLayer.height!==pixelHeight)hazardLayer.height=pixelHeight;
+   if(decorMask.width!==pixelWidth)decorMask.width=pixelWidth;
+   if(decorMask.height!==pixelHeight)decorMask.height=pixelHeight;
+   const hg=hazardLayer.getContext("2d"),mg=decorMask.getContext("2d");
+   hg.setTransform(scale,0,0,scale,0,0);hg.clearRect(0,0,logicalWidth,logicalHeight);
    caveHazards.forEach(o=>{
     const art=caveHazardArt[o.image];
     if(art&&art.naturalWidth)hg.drawImage(art,o.x,canvasTop+o.y,o.w,o.h);
    });
-   const decorMask=document.createElement("canvas");
-   decorMask.width=pixelWidth;decorMask.height=pixelHeight;
-   const mg=decorMask.getContext("2d");mg.setTransform(scale,0,0,scale,0,0);
+   mg.setTransform(scale,0,0,scale,0,0);mg.clearRect(0,0,logicalWidth,logicalHeight);
    if(caveDecorArt.length){
     const count=caveDecorArt.length,spacing=1040,loopWidth=count*spacing;
     caveDecorArt.forEach((art,n)=>{
