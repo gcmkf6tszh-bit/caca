@@ -3216,8 +3216,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveDecorArt.forEach((art,n)=>{
     if(!art||!art.naturalWidth)return;
     const x=((n*decorSpacing-groundScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
-    const decorScale=2.35+(n%4)*.25,w=art.naturalWidth*decorScale,h=art.naturalHeight*decorScale;
-    const y=canvasTop+(ground+20-h+240);
+    const decorScale=2.8+(n%4)*.3,w=art.naturalWidth*decorScale,h=art.naturalHeight*decorScale;
+    const y=canvasTop+(ground+20-h+300);
     const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
     const paint=px=>{if(px+w>0&&px<logicalWidth)g.drawImage(silhouette,px,y,w,h)};
     paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
@@ -3346,10 +3346,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   caveDecorArt.forEach((art,n)=>{
    if(!art||!art.naturalWidth)return;
    const x=((n*decorSpacing-groundScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
-   const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+   const scale=2.8+(n%4)*.3,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
-   const caveGroundY=ground+20;const y=caveGroundY-h+240;
+   const caveGroundY=ground+20;const y=caveGroundY-h+300;
    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
    const paint=px=>{if(px+w>0&&px<960)caveDecorLayerCtx.drawImage(silhouette,px,y,w,h)};
    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
