@@ -3232,7 +3232,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(decorMask.width!==pixelWidth)decorMask.width=pixelWidth;
    if(decorMask.height!==pixelHeight)decorMask.height=pixelHeight;
    const hg=hazardLayer.getContext("2d"),mg=decorMask.getContext("2d");
-   hg.setTransform(scale,0,0,scale,0,0);hg.clearRect(0,0,logicalWidth,logicalHeight);
+   hg.setTransform(scale,0,0,scale,0,0);hg.globalCompositeOperation="source-over";hg.globalAlpha=1;hg.clearRect(0,0,logicalWidth,logicalHeight);
    caveHazards.forEach(o=>{
     const art=caveHazardArt[o.image];
     if(art&&art.naturalWidth)hg.drawImage(art,o.x,canvasTop+o.y,o.w,o.h);
