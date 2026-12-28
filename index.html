@@ -3164,15 +3164,15 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Paint the extension background, then restore transparency over the playable canvas.
   // Otherwise this overlay hides the original ground and scene.
   g.fillStyle=caveMode?"#292d38":"#bfe3fa";g.fillRect(0,0,logicalWidth,logicalHeight);
-  g.clearRect(0,canvasTop+2,logicalWidth,Math.max(0,canvasHeight-2));
+  g.clearRect(0,canvasTop+8,logicalWidth,Math.max(0,canvasHeight-8));
   if(caveMode&&caveSceneArt&&canvasTop>0){
    const bgOffset=caveBackgroundScroll%960;
-   g.save();g.beginPath();g.rect(0,0,logicalWidth,canvasTop);g.clip();
-   // Swap the artwork's upper/lower halves while keeping the tile continuous.
+   g.save();g.beginPath();g.rect(0,0,logicalWidth,canvasTop+8);g.clip();
+   // Swap the artwork halves and overlap the playfield edge to hide the hairline seam.
    const halfH=caveSceneArt.naturalHeight/2;
    const tile=(x)=>{
-    g.drawImage(caveSceneArt,0,halfH,caveSceneArt.naturalWidth,halfH,x,canvasTop-420,960,211);
-    g.drawImage(caveSceneArt,0,0,caveSceneArt.naturalWidth,halfH,x,canvasTop-209,960,211);
+    g.drawImage(caveSceneArt,0,halfH,caveSceneArt.naturalWidth,halfH,x,canvasTop-420,960,214);
+    g.drawImage(caveSceneArt,0,0,caveSceneArt.naturalWidth,halfH,x,canvasTop-206,960,214);
    };
    tile(-bgOffset);tile(960-bgOffset);
    g.restore();
@@ -3337,7 +3337,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const scale=2.35+(n%4)*.25,w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    if(x+w<=0&&x+decorLoopWidth+w<=0)return;
    if(x>=960&&x-decorLoopWidth>=960)return;
-   const caveGroundY=ground+20;const y=caveGroundY-h+170;
+   const caveGroundY=ground+20;const y=caveGroundY-h+240;
    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
    const paint=px=>{if(px+w>0&&px<960)caveDecorLayerCtx.drawImage(silhouette,px,y,w,h)};
    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
