@@ -3210,8 +3210,20 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    g.restore();
   }
+  // Draw cave silhouettes in the full extension coordinate space, above the floor and game canvas.
+  if(caveMode&&caveDecorArt.length){
+   const decorCount=caveDecorArt.length,decorSpacing=1040,decorLoopWidth=decorCount*decorSpacing;
+   caveDecorArt.forEach((art,n)=>{
+    if(!art||!art.naturalWidth)return;
+    const x=((n*decorSpacing-groundScroll)%decorLoopWidth+decorLoopWidth)%decorLoopWidth-220;
+    const decorScale=2.35+(n%4)*.25,w=art.naturalWidth*decorScale,h=art.naturalHeight*decorScale;
+    const y=canvasTop+(ground+20-h+240);
+    const silhouette=getBlackCaveDecor(art);if(!silhouette)return;
+    const paint=px=>{if(px+w>0&&px<logicalWidth)g.drawImage(silhouette,px,y,w,h)};
+    paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
+   });
+  }
    // Clear the overlay over the playable canvas first, then redraw only the
-   // edge-crossing silhouettes on top so their contours remain continuous.
    
   // Cave silhouettes stay inside the playable canvas so they cannot appear beneath the floor.
   // The extension canvas sits above the game canvas so edge-crossing
@@ -3854,7 +3866,7 @@ body[data-theme="dark"][data-mood="bad"] .nav-btn.active{background:#383838!impo
  max-height:100%!important;position:absolute!important;left:0!important;right:0!important;top:50%!important;
  transform:translateY(-50%)!important;object-fit:contain!important;
 }
-.game-launch-card.game-active .game-cloud-extension{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;pointer-events:none!important}
+.game-launch-card.game-active .game-cloud-extension{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:3!important;pointer-events:none!important}
 @media(max-width:600px){.game-launch-card.game-active .game-launch-art{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;max-height:88vw!important}}
 
 </style>
