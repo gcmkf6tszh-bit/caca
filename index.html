@@ -3222,13 +3222,18 @@ document.addEventListener("DOMContentLoaded",()=>{
     const paint=px=>{if(px+w>0&&px<logicalWidth)g.drawImage(silhouette,px,y,w,h)};
     paint(x);paint(x-decorLoopWidth);paint(x+decorLoopWidth);
    });
+   // The extension layer sits above the game canvas. Clear only a tight,
+   // feathered pocket around the player so silhouettes stay in front elsewhere.
+   const px=player.x+player.w/2,py=canvasTop+player.y+player.h/2;
+   const rx=player.w*.72,ry=player.h*.72;
+   const visibility=g.createRadialGradient(px,py,Math.min(rx,ry)*.38,px,py,Math.max(rx,ry));
+   visibility.addColorStop(0,"rgba(0,0,0,1)");
+   visibility.addColorStop(.72,"rgba(0,0,0,.92)");
+   visibility.addColorStop(1,"rgba(0,0,0,0)");
+   g.save();g.globalCompositeOperation="destination-out";
+   g.fillStyle=visibility;g.beginPath();g.ellipse(px,py,rx,ry,0,0,Math.PI*2);g.fill();
+   g.restore();
   }
-   // Clear the overlay over the playable canvas first, then redraw only the
-   
-  // Cave silhouettes stay inside the playable canvas so they cannot appear beneath the floor.
-  // The extension canvas sits above the game canvas so edge-crossing
-  // silhouettes join cleanly. Keep its entire playfield transparent:
-  // the original game canvas remains responsible for all playable pixels.
  }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],caveHazards=[],caveRecentHazards=[],caveHazardCooldown=0,last=0,animTick=0,walkFrame=0;
@@ -3406,7 +3411,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);
    drawClouds();
   }
-  drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawPlayer();objects.forEach(drawCactus);drawCaveDecorations();
+  drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawCaveDecorations();drawPlayer();objects.forEach(drawCactus);
   ctx.fillStyle=caveMode?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){
