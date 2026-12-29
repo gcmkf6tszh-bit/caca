@@ -3120,7 +3120,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  // Decorative clouds load separately and never hold up the playable scene.
  Promise.all(urls.clouds.map(url=>load(url))).then(clouds=>{cloudArt=clouds;draw();});
  Promise.all(urls.caveHazards.map(url=>load(url))).then(images=>{caveHazardArt=images;const missing=urls.caveHazards.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave sprite load failed:",missing);else console.info("Cabot Run cave sprites loaded:",images.length,"/",images.length);draw();});
- let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
+ let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
@@ -3428,7 +3428,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function draw(){
   updateCloudExtension();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
-  if(caveMode&&caveSceneArt){
+  if(flightMode){ctx.fillStyle="#080b13";ctx.fillRect(0,0,960,420);const wallShift=caveBackgroundScroll%240;for(let y=-240+wallShift;y<520;y+=240){ctx.fillStyle="#242b38";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(115,y+55);ctx.lineTo(85,y+130);ctx.lineTo(145,y+205);ctx.lineTo(0,y+240);ctx.closePath();ctx.fill();ctx.fillStyle="#30394a";ctx.beginPath();ctx.moveTo(960,y+18);ctx.lineTo(835,y+75);ctx.lineTo(875,y+145);ctx.lineTo(815,y+210);ctx.lineTo(960,y+240);ctx.closePath();ctx.fill();}}else if(caveMode&&caveSceneArt){
    const bgOffset=caveBackgroundScroll%960;
    const halfH=caveSceneArt.naturalHeight/2;
    const tile=(x)=>{
@@ -3505,7 +3505,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const gameDt=dt*ownerGameSpeed;
   player.y+=player.vy*gameDt;player.vy+=.68*gameDt;
   const activeGround=ground+(caveMode?20:0);
-  if(player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
+  if(!flightMode&&caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
   if(caveMode){
@@ -3546,15 +3546,21 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
-  if(score>=1950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;
+  if(score>=1950&&objects.length===0&&caveTransitionPhase===0)caveTransitionPhase=1;\n  if(score>=5800&&caveTransitionPhase===3){caveHazards=[];caveTransitionPhase=4;player.vy=2.5;player.jump=true;}
   if(caveTransitionPhase===1){
    caveFade=Math.min(1,caveFade+gameDt/120);
    if(caveFade>=1){caveMode=true;caveTransitionPhase=2;caveRockActive=false;}
   }else if(caveTransitionPhase===2){
    caveFade=Math.max(0,caveFade-gameDt/120);
    if(caveFade===0)caveTransitionPhase=3;
+  }else if(caveTransitionPhase===4){
+   caveFade=Math.min(1,caveFade+gameDt/150);
+   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;caveHazards=[];player.y=ground+80;player.vy=3.5;}
+  }else if(caveTransitionPhase===5){
+   caveFade=Math.max(0,caveFade-gameDt/150);
+   if(caveFade===0)caveTransitionPhase=6;
   }
-  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
+  if(flightMode){player.vy=Math.min(10,player.vy+.18*gameDt);player.y+=player.vy*gameDt;player.x=120+Math.sin(scoreProgress*.045)*35;}\n  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
   if(!ownerCactusPass&&caveMode){
    for(const o of caveHazards){
     const left=o.x+o.w*.32,right=o.x+o.w*.68,top=o.y+o.h*.35,bottom=o.y+o.h*.88;
@@ -3588,7 +3594,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   start.disabled=false;
   launch.classList.add("game-active");
   measureGameExtension();
-  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
+  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;flightMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;
   player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы и опасности в шахте.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
