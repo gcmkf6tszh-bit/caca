@@ -3275,7 +3275,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  ];
  function drawGround(){
   const terrainWidth=960,offset=groundScroll%terrainWidth;
-  if(caveMode&&caveFloorArt){
+  if(flightMode){return;}else if(caveMode&&caveFloorArt){
    const caveGroundY=ground+20,caveSourceHeight=caveFloorArt.naturalHeight,caveTileWidth=960,caveTileHeight=caveTileWidth*caveSourceHeight/caveFloorArt.naturalWidth,caveOffset=groundScroll%caveTileWidth;
    ctx.fillStyle="#292d38";ctx.fillRect(0,caveGroundY,960,420-caveGroundY);
    ctx.save();ctx.beginPath();ctx.rect(0,caveGroundY,960,420-caveGroundY);ctx.clip();
@@ -3370,7 +3370,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  caveDecorLayer.width=960;caveDecorLayer.height=420;
  const caveDecorLayerCtx=caveDecorLayer.getContext("2d");
  function drawCaveDecorations(){
-  if(!caveMode)return;
+  if(!caveMode||flightMode)return;
   // Render silhouettes separately so the visibility pocket affects decor only,
   // never the player, hazards, floor, or cave background.
   caveDecorLayerCtx.clearRect(0,0,960,420);
@@ -3498,7 +3498,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  });
  let gameGlowTimer=0,gameGlowFrame=0;
  function pulseGameGlow(){launch.classList.remove("game-glow-pulse");cancelAnimationFrame(gameGlowFrame);gameGlowFrame=requestAnimationFrame(()=>launch.classList.add("game-glow-pulse"));clearTimeout(gameGlowTimer);gameGlowTimer=setTimeout(()=>launch.classList.remove("game-glow-pulse"),720)}
- function jump(){if(paused)return;if(!running){startGame();return}pulseGameGlow();if(!player.jump){player.vy=-14.8;player.jump=true}}
+ function jump(){if(paused)return;if(!running){startGame();return}pulseGameGlow();if(flightMode){player.vy=-5.2;player.jump=true;return}if(!player.jump){player.vy=-14.8;player.jump=true}}
  function frame(t){
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
@@ -3560,7 +3560,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-gameDt/150);
    if(caveFade===0)caveTransitionPhase=6;
   }
-  if(flightMode){player.vy=Math.min(10,player.vy+.18*gameDt);player.y+=player.vy*gameDt;player.x=120+Math.sin(scoreProgress*.045)*35;}\n  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
+  if(flightMode){player.vy=Math.min(10,player.vy+.18*gameDt);player.y+=player.vy*gameDt;}\n  speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
   if(!ownerCactusPass&&caveMode){
    for(const o of caveHazards){
     const left=o.x+o.w*.32,right=o.x+o.w*.68,top=o.y+o.h*.35,bottom=o.y+o.h*.88;
@@ -3631,7 +3631,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  gameArt?.addEventListener("pointerdown",e=>{if(e.target===start)return;e.preventDefault();jump()});
  start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
- window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
+ window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}if(flightMode&&(e.code==="ArrowLeft"||e.code==="ArrowRight")){e.preventDefault();player.x=Math.max(95,Math.min(770,player.x+(e.code==="ArrowLeft"?-55:55)));draw()}});
  draw();
 });
 })();
