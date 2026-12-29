@@ -3171,6 +3171,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    g.fillStyle="#080d18";g.fillRect(0,0,logicalWidth,logicalHeight);
    g.strokeStyle="rgba(123,170,210,.16)";g.lineWidth=2;const ribOffset=flightScroll%150;
    for(let x=-150+ribOffset;x<logicalWidth+150;x+=150){g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x+42,logicalHeight*.5,x,logicalHeight);g.stroke();}
+   if(caveFade>0){g.fillStyle="rgba(0,0,0,"+caveFade+")";g.fillRect(0,0,logicalWidth,logicalHeight);}
    return;
   }
   // Paint the extension background, then restore transparency over the playable canvas.
@@ -3273,6 +3274,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    g.fillStyle=visibility;g.beginPath();g.ellipse(px,py,rx,ry,0,0,Math.PI*2);g.fill();
    g.restore();
   }
+  if(caveFade>0){g.save();g.fillStyle="rgba(0,0,0,"+caveFade+")";g.fillRect(0,0,logicalWidth,logicalHeight);g.restore();}
  }
  const player={x:120,y:8,w:70,h:72,vy:0,jump:false};
  let objects=[],caveHazards=[],caveRecentHazards=[],caveHazardCooldown=0,last=0,animTick=0,walkFrame=0;
