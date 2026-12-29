@@ -3628,7 +3628,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }catch(error){console.debug("Telegram viewport pause event unavailable",error)}
  launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&!paused&&start.style.display!=="none")startGame()});
  const gameArt=launch.querySelector(".game-launch-art");
- gameArt?.addEventListener("pointerdown",e=>{if(e.target===start)return;e.preventDefault();jump()});
+ gameArt?.addEventListener("pointerdown",e=>{if(e.target===start)return;e.preventDefault();if(flightMode){const rect=gameArt.getBoundingClientRect();player.x=Math.max(95,Math.min(770,player.x+(e.clientX<rect.left+rect.width/2?-55:55)));draw()}jump()});
  start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
  window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}if(flightMode&&(e.code==="ArrowLeft"||e.code==="ArrowRight")){e.preventDefault();player.x=Math.max(95,Math.min(770,player.x+(e.code==="ArrowLeft"?-55:55)));draw()}});
