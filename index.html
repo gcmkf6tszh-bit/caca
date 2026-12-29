@@ -3428,7 +3428,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function draw(){
   updateCloudExtension();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,420);
-  if(flightMode){ctx.fillStyle="#080b13";ctx.fillRect(0,0,960,420);const wallShift=caveBackgroundScroll%240;for(let y=-240+wallShift;y<520;y+=240){ctx.fillStyle="#242b38";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(115,y+55);ctx.lineTo(85,y+130);ctx.lineTo(145,y+205);ctx.lineTo(0,y+240);ctx.closePath();ctx.fill();ctx.fillStyle="#30394a";ctx.beginPath();ctx.moveTo(960,y+18);ctx.lineTo(835,y+75);ctx.lineTo(875,y+145);ctx.lineTo(815,y+210);ctx.lineTo(960,y+240);ctx.closePath();ctx.fill();}}else if(caveMode&&caveSceneArt){
+  if(flightMode){ctx.fillStyle="#080b13";ctx.fillRect(0,0,960,420);const wallShift=caveBackgroundScroll%240;for(let y=-240+wallShift;y<520;y+=240){ctx.fillStyle="#242b38";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(115,y+55);ctx.lineTo(85,y+130);ctx.lineTo(145,y+205);ctx.lineTo(0,y+240);ctx.closePath();ctx.fill();ctx.fillStyle="#30394a";ctx.beginPath();ctx.moveTo(960,y+18);ctx.lineTo(835,y+75);ctx.lineTo(875,y+145);ctx.lineTo(815,y+210);ctx.lineTo(960,y+240);ctx.closePath();ctx.fill();ctx.fillStyle="#596477";ctx.beginPath();ctx.moveTo(105,y+80);ctx.lineTo(205,y+108);ctx.lineTo(105,y+132);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(850,y+145);ctx.lineTo(750,y+174);ctx.lineTo(850,y+198);ctx.closePath();ctx.fill();}}else if(caveMode&&caveSceneArt){
    const bgOffset=caveBackgroundScroll%960;
    const halfH=caveSceneArt.naturalHeight/2;
    const tile=(x)=>{
