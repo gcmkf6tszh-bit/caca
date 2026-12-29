@@ -3649,7 +3649,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   launch.classList.add("game-active");
   measureGameExtension();
   paused=false;running=true;start.style.display="none";
-  hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы.";
+  hint.textContent=flightMode?"Полётный тоннель: веди персонажа пальцем или используй стрелки, чтобы обходить выступы.":"Тапай, чтобы прыгать! Перепрыгивай кактусы и опасности в шахте.";
   last=performance.now();raf=requestAnimationFrame(frame);
  }
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pauseGame()});
@@ -3671,7 +3671,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();if(flightMode){setFlightPointerTarget(e);try{canvas.setPointerCapture(e.pointerId)}catch{}}else jump()});
  canvas.addEventListener("pointermove",e=>{if(flightMode&&e.buttons)setFlightPointerTarget(e)});
- canvas.addEventListener("pointerup",()=>{});canvas.addEventListener("pointercancel",()=>{flightPointerActive=false});
+ canvas.addEventListener("pointercancel",()=>{flightPointerActive=false});
  window.addEventListener("keydown",e=>{if(!document.getElementById("game-launch-card"))return;if(flightMode){if(e.code==="ArrowLeft"||e.code==="KeyA")flightKeys.left=true;if(e.code==="ArrowRight"||e.code==="KeyD")flightKeys.right=true;if(e.code==="ArrowUp"||e.code==="KeyW")flightKeys.up=true;if(e.code==="ArrowDown"||e.code==="KeyS")flightKeys.down=true;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code))e.preventDefault();}else if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
  window.addEventListener("keyup",e=>{if(e.code==="ArrowLeft"||e.code==="KeyA")flightKeys.left=false;if(e.code==="ArrowRight"||e.code==="KeyD")flightKeys.right=false;if(e.code==="ArrowUp"||e.code==="KeyW")flightKeys.up=false;if(e.code==="ArrowDown"||e.code==="KeyS")flightKeys.down=false});
  draw();
