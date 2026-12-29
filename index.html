@@ -3612,7 +3612,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   if(!ownerCactusPass&&flightMode&&caveTransitionPhase===6){
-   for(const o of flightObstacles){const hitX=o.side==="left"?player.x+player.w-8>o.w-16:player.x+8<960-o.w+16;const hitY=player.y+player.h-10>o.y+8&&player.y+10<o.y+o.h-8;if(hitX&&hitY){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ тоннеля. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}}
+   for(const o of flightObstacles){const hitX=o.side==="left"?player.x<o.w-16:player.x+player.w>960-o.w+16;const hitY=player.y+player.h-10>o.y+8&&player.y+10<o.y+o.h-8;if(hitX&&hitY){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ тоннеля. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}}
   }
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
