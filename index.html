@@ -3570,7 +3570,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
    }
   }
-  if(!ownerCactusPass)for(const o of objects){
+  if(!ownerCactusPass&&flightMode){const shift=caveBackgroundScroll%240;for(let y=-240+shift;y<520;y+=240){const leftSpike={x:105,y:y+80,w:100,h:52},rightSpike={x:750,y:y+145,w:100,h:53};for(const spike of [leftSpike,rightSpike]){if(player.x+player.w>spike.x&&player.x<spike.x+spike.w&&player.y+player.h>spike.y&&player.y<spike.y+spike.h){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ стены в полёте. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return}}}\n  if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
    const hitboxes=[
     {left:.35,right:.35,top:.20,bottom:.06},
