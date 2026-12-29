@@ -3122,7 +3122,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  Promise.all(urls.caveHazards.map(url=>load(url))).then(images=>{caveHazardArt=images;const missing=urls.caveHazards.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave sprite load failed:",missing);else console.info("Cabot Run cave sprites loaded:",images.length,"/",images.length);draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
- let flightScroll=0,flightObstacles=[],flightPointerActive=false,flightTargetX=180,flightTargetY=174;
+ let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightPointerActive=false,flightTargetX=180,flightTargetY=174;
+ const flightGapPattern=[104,148,178,122,162,94,136,172];
+ const flightBounds={left:140,right:750,top:28,bottom:320};
  const flightKeys={left:false,right:false,up:false,down:false};
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
@@ -3534,8 +3536,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   const gameDt=dt*ownerGameSpeed;
-  if(flightMode){if(caveTransitionPhase===6){if(flightPointerActive){player.x+=(flightTargetX-player.x)*Math.min(1,.24*gameDt);player.y+=(flightTargetY-player.y)*Math.min(1,.24*gameDt);if(Math.abs(flightTargetX-player.x)<3&&Math.abs(flightTargetY-player.y)<3)flightPointerActive=false;}else{player.x+=(flightKeys.right-flightKeys.left)*6.2*gameDt;player.y+=(flightKeys.down-flightKeys.up)*6.2*gameDt;}player.x=Math.max(92,Math.min(798,player.x));player.y=Math.max(28,Math.min(320,player.y));}}
-  else{player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.15:.68)*gameDt;const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
+  if(flightMode){if(caveTransitionPhase===6){if(flightPointerActive){player.x+=(flightTargetX-player.x)*Math.min(1,.22*gameDt);player.y+=(flightTargetY-player.y)*Math.min(1,.22*gameDt);if(Math.abs(flightTargetX-player.x)<3&&Math.abs(flightTargetY-player.y)<3)flightPointerActive=false;}else{player.x+=(flightKeys.right-flightKeys.left)*5.8*gameDt;player.y+=(flightKeys.down-flightKeys.up)*5.8*gameDt;}player.x=Math.max(flightBounds.left,Math.min(flightBounds.right,player.x));player.y=Math.max(flightBounds.top,Math.min(flightBounds.bottom,player.y));}}
+  else{player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
   if(caveMode){
@@ -3562,7 +3564,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
-  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.25*gameDt;flightObstacles.forEach(o=>o.x-=speed*1.25*gameDt);flightObstacles=flightObstacles.filter(o=>o.x+94>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].x<610){const pattern=[92,142,172,112,158,128,178,102];const gapY=pattern[Math.floor(flightScroll/300)%pattern.length];flightObstacles.push({x:990,gapY,gapH:174});}}
+  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.x-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.x+94>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].x<590){const gapY=flightGapPattern[flightObstacleIndex%flightGapPattern.length];flightObstacleIndex++;flightObstacles.push({x:990,gapY,gapH:184});}}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
    const variant=Math.floor(Math.random()*cactusRects.length);
@@ -3585,12 +3587,12 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-gameDt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }else if(caveTransitionPhase===3&&score>=5800){
-   caveHazards=[];caveTransitionPhase=4;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;
+   caveHazards=[];caveTransitionPhase=4;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   }else if(caveTransitionPhase===4){
-   caveFade=Math.min(1,caveFade+gameDt/50);
-   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=150;player.y=174;player.vy=0;player.jump=false;flightScroll=0;flightObstacles=[{x:990,gapY:118,gapH:174}];flightPointerActive=false;flightTargetX=player.x;flightTargetY=player.y;hint.textContent="Полётный тоннель: веди персонажа пальцем или используй стрелки, чтобы обходить выступы.";}
+   caveFade=Math.min(1,caveFade+gameDt/82);
+   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=false;flightScroll=0;flightObstacleIndex=0;flightObstacles=[{x:990,gapY:118,gapH:184}];flightPointerActive=false;flightTargetX=player.x;flightTargetY=player.y;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;hint.textContent="Полётный тоннель: веди персонажа пальцем или используй стрелки, чтобы обходить выступы.";}
   }else if(caveTransitionPhase===5){
-   caveFade=Math.max(0,caveFade-gameDt/105);if(caveFade===0)caveTransitionPhase=6;
+   caveFade=Math.max(0,caveFade-gameDt/92);if(caveFade===0)caveTransitionPhase=6;
   }
   speed=Math.min(11.5,5.5+Math.floor(Math.min(score,2000)/1000));scoreLabel.textContent=score;
 
@@ -3605,7 +3607,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   if(!ownerCactusPass&&flightMode&&caveTransitionPhase===6){
-   for(const o of flightObstacles){const overlapX=player.x+player.w-12>o.x+10&&player.x+12<o.x+84;const safeTop=o.gapY+24,safeBottom=o.gapY+o.gapH-24;if(overlapX&&(player.y+10<safeTop||player.y+player.h-10>safeBottom)){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ тоннеля. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}}
+   for(const o of flightObstacles){const overlapX=player.x+player.w-14>o.x+10&&player.x+14<o.x+84;const safeTop=o.gapY+22,safeBottom=o.gapY+o.gapH-22;if(overlapX&&(player.y+10<safeTop||player.y+player.h-10>safeBottom)){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ тоннеля. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}}
   }
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
@@ -3631,7 +3633,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   start.disabled=false;
   launch.classList.add("game-active");
   measureGameExtension();
-  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;flightMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;flightScroll=0;flightObstacles=[];flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
+  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;flightMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;flightScroll=0;flightObstacles=[];flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   player.x=120;player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы и опасности в шахте.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
@@ -3666,7 +3668,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }catch(error){console.debug("Telegram viewport pause event unavailable",error)}
  launch.addEventListener("click",e=>{if(e.target===start)return;if(!running&&!paused&&start.style.display!=="none")startGame()});
  const gameArt=launch.querySelector(".game-launch-art");
- function setFlightPointerTarget(e){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;flightTargetX=Math.max(92,Math.min(798,(e.clientX-rect.left)/rect.width*960));flightTargetY=Math.max(28,Math.min(320,(e.clientY-rect.top)/rect.height*420));flightPointerActive=true;}
+ function setFlightPointerTarget(e){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;flightTargetX=Math.max(flightBounds.left,Math.min(flightBounds.right,(e.clientX-rect.left)/rect.width*960));flightTargetY=Math.max(flightBounds.top,Math.min(flightBounds.bottom,(e.clientY-rect.top)/rect.height*420));flightPointerActive=true;}
  gameArt?.addEventListener("pointerdown",e=>{if(e.target===start)return;e.preventDefault();if(flightMode)setFlightPointerTarget(e);else jump()});
  start.addEventListener("click",e=>{e.stopPropagation();if(paused)resumeGame();else startGame()});
  canvas.addEventListener("pointerdown",e=>{e.preventDefault();if(flightMode){setFlightPointerTarget(e);try{canvas.setPointerCapture(e.pointerId)}catch{}}else jump()});
