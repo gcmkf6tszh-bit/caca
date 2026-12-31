@@ -3500,8 +3500,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    const bgW=sceneW*.78;
    const tileH=bgW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
    const offset=flightScroll%tileH;
-   // Extension canvas uses page-relative coordinates, so keep the same world tile phase.
-   let startY=-offset;
+   // Align this canvas segment to its page-space vertical origin. The extension
+   // uses originY=canvasTop; the playfield uses the same canvasTop so the
+   // three stacked visual regions continue one uninterrupted background.
+   let startY=-originY-offset;
    while(startY>0)startY-=tileH;
    for(let x=0;x<width;x+=sceneW){
     for(let y=startY;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x+(sceneW-bgW)/2,y,bgW,tileH);
@@ -3517,8 +3519,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   const drawWall=(art,x)=>{
    if(!art||!art.width||!art.height)return;
    const tileH=wallWidth*art.height/art.width,offset=flightScroll%tileH;
-   // Walls and background share one continuous vertical world coordinate.
-   let startY=-offset;
+   // Walls and background share the same page-space vertical phase.
+   let startY=-originY-offset;
    while(startY>0)startY-=tileH;
    for(let y=startY;y<height;y+=tileH)target.drawImage(art,x,y,wallWidth,tileH);
   };
@@ -3591,7 +3593,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
  }
  function drawFlightTunnel(){
-  drawFlightBackdrop(ctx,960,420);
+  drawFlightBackdrop(ctx,960,420,gameExtensionMetrics?.canvasTop||0);
   drawFlightObstacles(ctx);
   ctx.fillStyle="rgba(210,231,247,.7)";
   for(let i=0;i<24;i++){const x=(i*173-flightScroll*.72%1050+1050)%1050,y=(i*83)%390+15;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillRect(x,y,2,2);}
