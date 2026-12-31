@@ -3534,7 +3534,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
     // Keep the green root cluster upright; crystal and thorn obstacle share a slightly reduced large size.
-    const inset=220,scale=(o.spriteIndex===0||o.spriteIndex===2)?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
+    const inset=220,scale=(o.spriteIndex===0||o.spriteIndex===2)?.72:.42,drawW=art.width*scale,drawH=art.height*scale*(o.spriteIndex===3?.88:1);
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
     target.shadowBlur=8;
@@ -3669,8 +3669,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
-  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<175){
-   const side=flightObstacleIndex%2===0?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
+  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<105){
+   const side=Math.random()<.5?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
    // Compact horizontal obstacles; keep the collision footprint close to their visible size.
    const sizeFactor=(spriteIndex===0||spriteIndex===2)?2:1.5;
