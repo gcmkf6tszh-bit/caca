@@ -3204,7 +3204,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    // Draw tunnel continuation only outside the playable canvas. The extension
    // canvas sits above the game canvas in the page stack, so its center must
    // stay transparent or it hides the player and the obstacles.
-   drawFlightBackdrop(g,logicalWidth,logicalHeight);
+   drawFlightBackdrop(g,logicalWidth,logicalHeight,canvasTop);
    if(caveFade>0){g.fillStyle="rgba(0,0,0,"+caveFade+")";g.fillRect(0,0,logicalWidth,logicalHeight);}
    // Keep the main game canvas visible; it draws its own synchronized fade.
    g.clearRect(0,canvasTop+8,logicalWidth,Math.max(0,canvasHeight-8));
@@ -3490,7 +3490,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    return c;
   });
  }
- function drawFlightBackdrop(target,width,height){
+ function drawFlightBackdrop(target,width,height,originY=0){
   // Keep the tunnel artwork on the same 960px coordinate grid in both the
   // game canvas and the outside extension, so the center never appears to lag.
   const sceneW=960;
@@ -3499,8 +3499,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    const bgW=sceneW*.78;
    const tileH=bgW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
    const offset=flightScroll%tileH;
+   let startY=originY-offset;
+   while(startY>0)startY-=tileH;
    for(let x=0;x<width;x+=sceneW){
-    for(let y=-offset;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x+(sceneW-bgW)/2,y,bgW,tileH);
+    for(let y=startY;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x+(sceneW-bgW)/2,y,bgW,tileH);
    }
   }else{
    const bg=target.createLinearGradient(0,0,0,height);bg.addColorStop(0,"#101a2b");bg.addColorStop(.48,"#17283a");bg.addColorStop(1,"#0a111f");
@@ -3509,11 +3511,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   target.save();target.fillStyle="rgba(4,9,18,.13)";target.fillRect(0,0,width,height);target.restore();
   // Much thicker cave walls frame the falling corridor and stay fixed to the
   // same edges in the canvas and its extension.
-  const wallWidth=460;
+  const wallWidth=520;
   const drawWall=(art,x)=>{
    if(!art||!art.width||!art.height)return;
    const tileH=wallWidth*art.height/art.width,offset=flightScroll%tileH;
-   for(let y=-offset;y<height;y+=tileH)target.drawImage(art,x,y,wallWidth,tileH);
+   let startY=originY-offset;
+   while(startY>0)startY-=tileH;
+   for(let y=startY;y<height;y+=tileH)target.drawImage(art,x,y,wallWidth,tileH);
   };
   drawWall(flightWallLeftArt,-wallWidth*.18);
   drawWall(flightWallRightArt,sceneW-wallWidth*.82);
