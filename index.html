@@ -3675,7 +3675,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    // Compact horizontal obstacles; keep the collision footprint close to their visible size.
    const w=art?150+Math.random()*25:150+Math.random()*35;
    const h=art?64+Math.random()*10:58+Math.random()*18;
-   flightObstacles.push({side,y:440,w,h,spriteIndex});
+   flightObstacles.push({side,y:640,w,h,spriteIndex});
   }}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
