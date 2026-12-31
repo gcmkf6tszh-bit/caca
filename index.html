@@ -3530,10 +3530,19 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
-    // Pull the spikes away from the outer wall and further into the playable corridor.
+    // Rotate every sprite so it forms a horizontal ledge protruding from its side wall.
     const inset=125;
-    if(o.side==="left")ctx.drawImage(art,inset,o.y,o.w,o.h);
-    else{ctx.save();ctx.translate(960,0);ctx.scale(-1,1);ctx.drawImage(art,inset,o.y,o.w,o.h);ctx.restore();}
+    ctx.save();
+    if(o.side==="left"){
+     ctx.translate(inset,o.y+o.h/2);
+     ctx.rotate(Math.PI/2);
+    }else{
+     ctx.translate(960-inset,o.y+o.h/2);
+     ctx.scale(-1,1);
+     ctx.rotate(Math.PI/2);
+    }
+    ctx.drawImage(art,-o.h/2,-o.w,o.h,o.w);
+    ctx.restore();
    }else{
     const rock=ctx.createLinearGradient(0,o.y,0,o.y+o.h);rock.addColorStop(0,"#536174");rock.addColorStop(.45,"#273548");rock.addColorStop(1,"#111c2c");ctx.fillStyle=rock;
     ctx.beginPath();
@@ -3648,8 +3657,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+o.h>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<245){
    const side=flightObstacleIndex%2===0?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
-   const art=flightObstacleSprites[spriteIndex],h=art?112+Math.random()*86:82+Math.random()*38;
-   const aspect=art&&art.height?art.width/art.height:1.35,w=art?Math.max(76,Math.min(224,h*aspect)):125+Math.random()*65;
+   const art=flightObstacleSprites[spriteIndex];
+   // Long horizontal obstacles with a thinner vertical profile.
+   const w=art?165+Math.random()*75:145+Math.random()*65;
+   const h=art?66+Math.random()*24:58+Math.random()*22;
    flightObstacles.push({side,y:440,w,h,spriteIndex});
   }}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
