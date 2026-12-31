@@ -3482,9 +3482,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   const keyed=keyImage(im,"blackEdge");
   const regions=[
    {x:24,y:285,w:350,h:590},       // purple crystal cluster
-   {x:390,y:0,w:620,h:790},        // branching cave roots
-   {x:1024,y:125,w:225,h:850},     // tall thorny stone
-   {x:255,y:790,w:760,h:455}       // spreading root cluster
+   {x:390,y:0,w:620,h:790},        // upright branching cave roots
+   {x:1024,y:125,w:225,h:850}      // tall thorny stone
   ];
   return regions.map(r=>{
    const c=document.createElement("canvas");c.width=r.w;c.height=r.h;
@@ -3529,18 +3528,39 @@ document.addEventListener("DOMContentLoaded",()=>{
   glow.addColorStop(0,"rgba(95,157,196,.13)");glow.addColorStop(1,"rgba(4,9,18,0)");
   target.fillStyle=glow;target.fillRect(0,0,width,height);
  }
+ function getFlightObstacleHitbox(o){
+  const inset=220;
+  const art=flightObstacleSprites[o.spriteIndex];
+  if(art&&art.width&&art.height){
+   const scale=o.spriteIndex===1?.58:(o.spriteIndex===0||o.spriteIndex===2)?.72:.42;
+   const drawW=art.width*scale,drawH=art.height*scale;
+   let left,right,top,bottom;
+   if(o.spriteIndex===1){
+    left=o.side==="left"?inset-drawW/2:960-inset-drawW/2;
+    right=left+drawW;top=o.y-drawH;bottom=o.y;
+   }else{
+    left=o.side==="left"?inset:960-inset-drawH;
+    right=left+drawH;top=o.y-drawW/2;bottom=o.y+drawW/2;
+   }
+   const padX=(right-left)*.08,padY=(bottom-top)*.08;
+   return {left:left+padX,right:right-padX,top:top+padY,bottom:bottom-padY};
+  }
+  return o.side==="left"
+   ?{left:0,right:inset+o.w,top:o.y,bottom:o.y+o.h}
+   :{left:960-inset-o.w,right:960,top:o.y,bottom:o.y+o.h};
+ }
  function drawFlightObstacles(target,yOffset=0){
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
     // Keep the green root cluster upright; crystal and thorn obstacle share a slightly reduced large size.
-    const inset=220,scale=(o.spriteIndex===0||o.spriteIndex===2)?.72:.42,drawW=art.width*scale,drawH=art.height*scale*(o.spriteIndex===3?.88:1);
+    const inset=220,scale=o.spriteIndex===1?.58:(o.spriteIndex===0||o.spriteIndex===2)?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
     target.shadowBlur=8;
     if(o.side==="left"){
      target.translate(inset,o.y+yOffset);
-     if(o.spriteIndex!==3)target.rotate(Math.PI/2);
+     if(o.spriteIndex!==1)target.rotate(Math.PI/2);
      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }else{
      target.translate(960-inset,o.y+yOffset);
@@ -3670,7 +3690,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
   if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<105){
-   const side=Math.random()<.5?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
+   const side=Math.random()<.5?"left":"right",spriteIndex=flightObstacleIndex%3;flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
    // Compact horizontal obstacles; keep the collision footprint close to their visible size.
    const sizeFactor=(spriteIndex===0||spriteIndex===2)?2:1.5;
@@ -3720,7 +3740,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   if(!ownerCactusPass&&flightMode&&caveTransitionPhase===6){
-   for(const o of flightObstacles){const hitX=o.side==="left"?player.x<o.w-16:player.x+player.w>960-o.w+16;const hitY=player.y+player.h-10>o.y+8&&player.y+10<o.y+o.h-8;if(hitX&&hitY){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ тоннеля. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}}
+   for(const o of flightObstacles){const hb=getFlightObstacleHitbox(o);const hitX=player.x+player.w>hb.left&&player.x<hb.right;const hitY=player.y+player.h>hb.top&&player.y<hb.bottom;if(hitX&&hitY){running=false;launch.classList.remove("game-active");hint.textContent="Игра окончена! Ты задел выступ тоннеля. Очки: "+score+" · Нажми «Ещё раз», чтобы попробовать снова.";saveCabotScore(score);start.textContent="↻ Ещё раз";start.style.display="block";draw();return;}}
   }
   if(!ownerCactusPass)for(const o of objects){
    // Зоны столкновения уже краёв текстур: длинные сужены сильнее, короткие — слегка.
