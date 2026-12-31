@@ -3205,8 +3205,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    // canvas sits above the game canvas in the page stack, so its center must
    // stay transparent or it hides the player and the obstacles.
    drawFlightBackdrop(g,logicalWidth,logicalHeight,canvasTop);
+   // Continue obstacle positions into the upper/lower panels so they are visible before entering the playfield.
+   drawFlightObstacles(g,canvasTop);
    if(caveFade>0){g.fillStyle="rgba(0,0,0,"+caveFade+")";g.fillRect(0,0,logicalWidth,logicalHeight);}
-   // Keep the main game canvas visible; it draws its own synchronized fade.
+   // Keep the main game canvas visible; it draws its own synchronized obstacles and fade.
    g.clearRect(0,canvasTop+8,logicalWidth,Math.max(0,canvasHeight-8));
    return;
   }
@@ -3499,7 +3501,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    const bgW=sceneW*.78;
    const tileH=bgW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
    const offset=flightScroll%tileH;
-   let startY=-originY-offset;
+   // Extension canvas uses page-relative coordinates, so keep the same world tile phase.
+   let startY=-offset;
    while(startY>0)startY-=tileH;
    for(let x=0;x<width;x+=sceneW){
     for(let y=startY;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x+(sceneW-bgW)/2,y,bgW,tileH);
@@ -3515,7 +3518,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   const drawWall=(art,x)=>{
    if(!art||!art.width||!art.height)return;
    const tileH=wallWidth*art.height/art.width,offset=flightScroll%tileH;
-   let startY=originY-offset;
+   // Walls and background share one continuous vertical world coordinate.
+   let startY=-offset;
    while(startY>0)startY-=tileH;
    for(let y=startY;y<height;y+=tileH)target.drawImage(art,x,y,wallWidth,tileH);
   };
@@ -3525,38 +3529,42 @@ document.addEventListener("DOMContentLoaded",()=>{
   glow.addColorStop(0,"rgba(95,157,196,.13)");glow.addColorStop(1,"rgba(4,9,18,0)");
   target.fillStyle=glow;target.fillRect(0,0,width,height);
  }
- function drawFlightTunnel(){
-  drawFlightBackdrop(ctx,960,420);
+ function drawFlightObstacles(target,yOffset=0){
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
-    // Keep each rock's original proportions; enlarge uniformly and let it project farther inward.
-    const inset=190,scale=1.35,drawW=art.width*scale,drawH=art.height*scale;
-    ctx.save();
-    ctx.shadowColor="rgba(115,210,255,.95)";
-    ctx.shadowBlur=22;
+    // Smaller natural-proportion rocks, positioned farther inward from the walls.
+    const inset=230,scale=.92,drawW=art.width*scale,drawH=art.height*scale;
+    target.save();
+    target.shadowColor="rgba(115,210,255,.82)";
+    target.shadowBlur=15;
     if(o.side==="left"){
-     ctx.translate(inset,o.y);
-     ctx.rotate(Math.PI/2);
-     ctx.drawImage(art,-drawW/2,-drawH,drawW,drawH);
+     target.translate(inset,o.y+yOffset);
+     target.rotate(Math.PI/2);
+     target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }else{
-     ctx.translate(960-inset,o.y);
-     ctx.scale(-1,1);
-     ctx.rotate(Math.PI/2);
-     ctx.drawImage(art,-drawW/2,-drawH,drawW,drawH);
+     target.translate(960-inset,o.y+yOffset);
+     target.scale(-1,1);
+     target.rotate(Math.PI/2);
+     target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }
-    ctx.restore();
+    target.restore();
    }else{
-    const inset=190,w=o.w*1.3,h=o.h*1.3,y=o.y-h*.15;
-    const rock=ctx.createLinearGradient(0,y,0,y+h);rock.addColorStop(0,"#a4d8f2");rock.addColorStop(.28,"#536f89");rock.addColorStop(.65,"#273548");rock.addColorStop(1,"#111c2c");ctx.fillStyle=rock;
-    ctx.shadowColor="rgba(115,210,255,.9)";ctx.shadowBlur=20;
-    ctx.beginPath();
-    if(o.side==="left"){ctx.moveTo(0,y);ctx.lineTo(inset+w-22,y);ctx.lineTo(inset+w,y+h*.28);ctx.lineTo(inset+w-18,y+h*.52);ctx.lineTo(inset+w+8,y+h*.76);ctx.lineTo(inset+w-10,y+h);ctx.lineTo(0,y+h);}
-    else{ctx.moveTo(960,y);ctx.lineTo(960-inset-w+22,y);ctx.lineTo(960-inset-w,y+h*.28);ctx.lineTo(960-inset-w+18,y+h*.52);ctx.lineTo(960-inset-w-8,y+h*.76);ctx.lineTo(960-inset-w+10,y+h);ctx.lineTo(960,y+h);}
-    ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(190,232,255,.85)";ctx.lineWidth=3;ctx.stroke();
+    const inset=230,w=o.w,h=o.h,y=o.y+yOffset;
+    const rock=target.createLinearGradient(0,y,0,y+h);
+    rock.addColorStop(0,"#8abbd4");rock.addColorStop(.3,"#536f89");rock.addColorStop(.7,"#273548");rock.addColorStop(1,"#111c2c");
+    target.fillStyle=rock;target.shadowColor="rgba(115,210,255,.75)";target.shadowBlur=14;
+    target.beginPath();
+    if(o.side==="left"){target.moveTo(0,y);target.lineTo(inset+w-22,y);target.lineTo(inset+w,y+h*.28);target.lineTo(inset+w-18,y+h*.52);target.lineTo(inset+w+8,y+h*.76);target.lineTo(inset+w-10,y+h);target.lineTo(0,y+h);}
+    else{target.moveTo(960,y);target.lineTo(960-inset-w+22,y);target.lineTo(960-inset-w,y+h*.28);target.lineTo(960-inset-w+18,y+h*.52);target.lineTo(960-inset-w-8,y+h*.76);target.lineTo(960-inset-w+10,y+h);target.lineTo(960,y+h);}
+    target.closePath();target.fill();target.shadowBlur=0;target.strokeStyle="rgba(190,232,255,.75)";target.lineWidth=2;target.stroke();
    }
-   ctx.shadowBlur=0;
+   target.shadowBlur=0;
   }
+ }
+ function drawFlightTunnel(){
+  drawFlightBackdrop(ctx,960,420);
+  drawFlightObstacles(ctx);
   ctx.fillStyle="rgba(210,231,247,.7)";
   for(let i=0;i<24;i++){const x=(i*173-flightScroll*.72%1050+1050)%1050,y=(i*83)%390+15;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillRect(x,y,2,2);}
   ctx.globalAlpha=1;
@@ -3661,12 +3669,12 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
-  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+o.h>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<245){
+  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<245){
    const side=flightObstacleIndex%2===0?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
-   // Larger collision silhouettes for the fallback rocks; image sprites keep their natural proportions.
-   const w=art?190+Math.random()*35:190+Math.random()*55;
-   const h=art?82+Math.random()*12:76+Math.random()*24;
+   // Compact horizontal obstacles; keep the collision footprint close to their visible size.
+   const w=art?150+Math.random()*25:150+Math.random()*35;
+   const h=art?64+Math.random()*10:58+Math.random()*18;
    flightObstacles.push({side,y:440,w,h,spriteIndex});
   }}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
