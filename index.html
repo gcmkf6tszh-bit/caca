@@ -3533,24 +3533,24 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
-    // Smaller natural-proportion rocks, positioned farther inward from the walls.
-    const inset=230,scale=.28,drawW=art.width*scale,drawH=art.height*scale;
+    // Slightly larger rocks, with the grass-like cluster kept upright.
+    const inset=220,scale=o.spriteIndex===3?.56:.42,drawW=art.width*scale,drawH=art.height*scale;
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
     target.shadowBlur=8;
     if(o.side==="left"){
      target.translate(inset,o.y+yOffset);
-     target.rotate(Math.PI/2);
+     if(o.spriteIndex!==3)target.rotate(Math.PI/2);
      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }else{
      target.translate(960-inset,o.y+yOffset);
      target.scale(-1,1);
-     target.rotate(Math.PI/2);
+     if(o.spriteIndex!==3)target.rotate(Math.PI/2);
      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }
     target.restore();
    }else{
-    const inset=230,w=o.w,h=o.h,y=o.y+yOffset;
+    const inset=220,w=o.w,h=o.h,y=o.y+yOffset;
     const rock=target.createLinearGradient(0,y,0,y+h);
     rock.addColorStop(0,"#8abbd4");rock.addColorStop(.3,"#536f89");rock.addColorStop(.7,"#273548");rock.addColorStop(1,"#111c2c");
     target.fillStyle=rock;target.shadowColor="rgba(115,210,255,.75)";target.shadowBlur=14;
@@ -3673,8 +3673,9 @@ document.addEventListener("DOMContentLoaded",()=>{
    const side=flightObstacleIndex%2===0?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
    // Compact horizontal obstacles; keep the collision footprint close to their visible size.
-   const w=art?150+Math.random()*25:150+Math.random()*35;
-   const h=art?64+Math.random()*10:58+Math.random()*18;
+   const sizeFactor=spriteIndex===3?2:1.5;
+   const w=(art?150+Math.random()*25:150+Math.random()*35)*sizeFactor;
+   const h=(art?64+Math.random()*10:58+Math.random()*18)*sizeFactor;
    flightObstacles.push({side,y:640,w,h,spriteIndex});
   }}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
