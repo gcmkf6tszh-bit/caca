@@ -3534,10 +3534,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
     // Smaller natural-proportion rocks, positioned farther inward from the walls.
-    const inset=230,scale=.92,drawW=art.width*scale,drawH=art.height*scale;
+    const inset=230,scale=.28,drawW=art.width*scale,drawH=art.height*scale;
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
-    target.shadowBlur=15;
+    target.shadowBlur=8;
     if(o.side==="left"){
      target.translate(inset,o.y+yOffset);
      target.rotate(Math.PI/2);
