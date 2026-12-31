@@ -3705,10 +3705,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   else{player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
   objects.forEach(o=>o.x-=speed*gameDt);
-  // Keep the ground and cave backdrop perfectly still during the well-entry animation.
-  if(caveTransitionPhase!==4){groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;}
+  // Keep scenery moving while the well approaches; freeze it only once the runner reaches the well.
+  const freezeWellScenery=caveTransitionPhase===4&&wellJumpStarted;
+  if(!freezeWellScenery){groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;}
   if(caveMode){
-   if(caveTransitionPhase!==4)caveBackgroundScroll+=speed*.22*gameDt;
+   if(!freezeWellScenery)caveBackgroundScroll+=speed*.22*gameDt;
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
