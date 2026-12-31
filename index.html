@@ -3639,7 +3639,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(wellJumpStarted)drawWellIntroPlayer();
    else drawPlayer();
    drawWellLayer(ctx,wellFrontArt,wellObstacleX,320);
-  }else if(!flightMode)drawPlayer();
+  }else drawPlayer();
   ctx.fillStyle=(caveMode||flightMode)?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){ctx.fillStyle="rgba(0,0,0,"+caveFade+")";ctx.fillRect(0,0,960,420);}
