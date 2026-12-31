@@ -3532,16 +3532,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   const inset=220;
   const art=flightObstacleSprites[o.spriteIndex];
   if(art&&art.width&&art.height){
-   const scale=o.spriteIndex===1?.58:(o.spriteIndex===0||o.spriteIndex===2)?.72:.42;
+   const scale=o.spriteIndex===1?.45:o.spriteIndex===2?.25:o.spriteIndex===0?.72:.42;
    const drawW=art.width*scale,drawH=art.height*scale;
-   let left,right,top,bottom;
-   if(o.spriteIndex===1){
-    left=o.side==="left"?inset-drawW/2:960-inset-drawW/2;
-    right=left+drawW;top=o.y-drawH;bottom=o.y;
-   }else{
-    left=o.side==="left"?inset:960-inset-drawH;
-    right=left+drawH;top=o.y-drawW/2;bottom=o.y+drawW/2;
-   }
+   // Every obstacle is rotated sideways and grows inward from the wall.
+   const left=o.side==="left"?inset:960-inset-drawH;
+   const right=left+drawH,top=o.y-drawW/2,bottom=o.y+drawW/2;
    const padX=(right-left)*.08,padY=(bottom-top)*.08;
    return {left:left+padX,right:right-padX,top:top+padY,bottom:bottom-padY};
   }
@@ -3553,19 +3548,20 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
-    // Keep the green root cluster upright; crystal and thorn obstacle share a slightly reduced large size.
-    const inset=220,scale=o.spriteIndex===1?.58:(o.spriteIndex===0||o.spriteIndex===2)?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
+    // All sprites are mounted flat-side-first against the wall and extend inward.
+    // The thorn strip is deliberately narrow so it never seals the corridor.
+    const inset=220,scale=o.spriteIndex===1?.45:o.spriteIndex===2?.25:o.spriteIndex===0?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
     target.shadowBlur=8;
     if(o.side==="left"){
      target.translate(inset,o.y+yOffset);
-     if(o.spriteIndex!==1)target.rotate(Math.PI/2);
+     target.rotate(Math.PI/2);
      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }else{
      target.translate(960-inset,o.y+yOffset);
      target.scale(-1,1);
-     if(o.spriteIndex!==3)target.rotate(Math.PI/2);
+     target.rotate(Math.PI/2);
      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }
     target.restore();
