@@ -3491,24 +3491,31 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
  }
  function drawFlightBackdrop(target,width,height){
+  // Keep the tunnel artwork on the same 960px coordinate grid in both the
+  // game canvas and the outside extension, so the center never appears to lag.
+  const sceneW=960;
   if(flightBackgroundArt&&flightBackgroundArt.naturalWidth){
-   const tileH=width*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
+   const tileH=sceneW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
    const offset=flightScroll%tileH;
-   for(let y=-offset;y<height;y+=tileH)target.drawImage(flightBackgroundArt,0,y,width,tileH);
+   for(let x=0;x<width;x+=sceneW){
+    for(let y=-offset;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x,y,sceneW,tileH);
+   }
   }else{
    const bg=target.createLinearGradient(0,0,0,height);bg.addColorStop(0,"#101a2b");bg.addColorStop(.48,"#17283a");bg.addColorStop(1,"#0a111f");
    target.fillStyle=bg;target.fillRect(0,0,width,height);
   }
   target.save();target.fillStyle="rgba(4,9,18,.13)";target.fillRect(0,0,width,height);target.restore();
-  const wallWidth=Math.min(270,Math.max(205,width*.255));
+  // Much thicker cave walls frame the falling corridor and stay fixed to the
+  // same edges in the canvas and its extension.
+  const wallWidth=390;
   const drawWall=(art,x)=>{
    if(!art||!art.width||!art.height)return;
    const tileH=wallWidth*art.height/art.width,offset=flightScroll%tileH;
    for(let y=-offset;y<height;y+=tileH)target.drawImage(art,x,y,wallWidth,tileH);
   };
-  drawWall(flightWallLeftArt,-wallWidth*.27);
-  drawWall(flightWallRightArt,width-wallWidth*.73);
-  const glow=target.createRadialGradient(width*.51,height*.48,12,width*.51,height*.48,width*.58);
+  drawWall(flightWallLeftArt,-wallWidth*.18);
+  drawWall(flightWallRightArt,sceneW-wallWidth*.82);
+  const glow=target.createRadialGradient(sceneW*.51,height*.48,12,sceneW*.51,height*.48,sceneW*.58);
   glow.addColorStop(0,"rgba(95,157,196,.13)");glow.addColorStop(1,"rgba(4,9,18,0)");
   target.fillStyle=glow;target.fillRect(0,0,width,height);
  }
