@@ -3563,8 +3563,13 @@ document.addEventListener("DOMContentLoaded",()=>{
    const left=o.side==="left"?inset:960-inset-(root?drawW:drawH);
    const right=left+(root?drawW:drawH);
    const top=o.y-(root?drawH:drawW)/2,bottom=o.y+(root?drawH:drawW)/2;
-   const padX=(right-left)*.08,padY=(bottom-top)*.08;
-   return {left:left+padX,right:right-padX,top:top+padY,bottom:bottom-padY};
+   // The sprite canvases contain substantial transparent padding and irregular
+   // branches. A full bounding rectangle caused unfair hits after a clean dodge.
+   // Use a compact core hitbox, narrower for the branching green roots.
+   const hitboxScale=o.spriteIndex===1?.34:.46;
+   const hitW=(right-left)*hitboxScale,hitH=(bottom-top)*hitboxScale;
+   const centerX=(left+right)/2,centerY=(top+bottom)/2;
+   return {left:centerX-hitW/2,right:centerX+hitW/2,top:centerY-hitH/2,bottom:centerY+hitH/2};
   }
   return o.side==="left"
    ?{left:0,right:inset+o.w,top:o.y,bottom:o.y+o.h}
