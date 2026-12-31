@@ -3041,8 +3041,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   flightWallLeft:"./assets/IMG_4629.png",
   flightWallRight:"./assets/IMG_4628.png",
   flightObstacleSheet:"./assets/IMG_4627.png",
-  wellBack:"./assets/D960F535-5A2F-4FC4-B9AF-DE3E5300F4AE.png",
-  wellFront:"./assets/4D0B6489-ED7F-461A-B2E4-2EF5D6C69F36.png",
+  wellBack:"./assets/4D0B6489-ED7F-461A-B2E4-2EF5D6C69F36.png",
+  wellFront:"./assets/D960F535-5A2F-4FC4-B9AF-DE3E5300F4AE.png",
   caveDecorations:[
    "./assets/IMG_4235.png","./assets/IMG_4234.png","./assets/IMG_4237.png","./assets/IMG_4238.png","./assets/IMG_4236.png",
    "./assets/IMG_4233.png","./assets/IMG_4210.png","./assets/IMG_4207.png","./assets/IMG_4208.png","./assets/IMG_4209.png",
@@ -3704,9 +3704,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   else if(!flightMode){player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   else{player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
-  objects.forEach(o=>o.x-=speed*gameDt);groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;
+  objects.forEach(o=>o.x-=speed*gameDt);
+  // Keep the ground and cave backdrop perfectly still during the well-entry animation.
+  if(caveTransitionPhase!==4){groundScroll+=speed*gameDt;cloudScroll=(cloudScroll+speed*.12*gameDt)%1100;}
   if(caveMode){
-   caveBackgroundScroll+=speed*.22*gameDt;
+   if(caveTransitionPhase!==4)caveBackgroundScroll+=speed*.22*gameDt;
    if(caveTransitionPhase===3){
     caveHazardCooldown-=gameDt;
     if(caveHazardCooldown<=0){
