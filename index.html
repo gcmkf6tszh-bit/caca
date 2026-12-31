@@ -3532,7 +3532,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const inset=220;
   const art=flightObstacleSprites[o.spriteIndex];
   if(art&&art.width&&art.height){
-   const scale=o.spriteIndex===1?.45:o.spriteIndex===2?.25:o.spriteIndex===0?.72:.42;
+   const scale=o.spriteIndex===1?.45:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42;
    const drawW=art.width*scale,drawH=art.height*scale;
    // Every obstacle is rotated sideways and grows inward from the wall.
    const left=o.side==="left"?inset:960-inset-drawH;
@@ -3550,19 +3550,30 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(art&&art.width&&art.height){
     // All sprites are mounted flat-side-first against the wall and extend inward.
     // The thorn strip is deliberately narrow so it never seals the corridor.
-    const inset=220,scale=o.spriteIndex===1?.45:o.spriteIndex===2?.25:o.spriteIndex===0?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
+    const inset=220,scale=o.spriteIndex===1?.45:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
     target.shadowBlur=8;
     if(o.side==="left"){
      target.translate(inset,o.y+yOffset);
-     target.rotate(Math.PI/2);
-     target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
+     if(o.spriteIndex===1){
+      // Roots mount by their flat top edge and extend inward from the side wall.
+      target.rotate(-Math.PI/2);
+      target.drawImage(art,-drawW/2,0,drawW,drawH);
+     }else{
+      target.rotate(Math.PI/2);
+      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
+     }
     }else{
      target.translate(960-inset,o.y+yOffset);
      target.scale(-1,1);
-     target.rotate(Math.PI/2);
-     target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
+     if(o.spriteIndex===1){
+      target.rotate(-Math.PI/2);
+      target.drawImage(art,-drawW/2,0,drawW,drawH);
+     }else{
+      target.rotate(Math.PI/2);
+      target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
+     }
     }
     target.restore();
    }else{
@@ -3685,7 +3696,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
-  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<105){
+  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y< -40){
    const side=Math.random()<.5?"left":"right",spriteIndex=flightObstacleIndex%3;flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
    // Compact horizontal obstacles; keep the collision footprint close to their visible size.
