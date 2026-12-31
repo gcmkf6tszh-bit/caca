@@ -3526,8 +3526,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
-    if(o.side==="left")ctx.drawImage(art,-3,o.y,o.w,o.h);
-    else{ctx.save();ctx.translate(960,0);ctx.scale(-1,1);ctx.drawImage(art,0,o.y,o.w,o.h);ctx.restore();}
+    // Pull the spikes away from the outer wall and further into the playable corridor.
+    const inset=125;
+    if(o.side==="left")ctx.drawImage(art,inset,o.y,o.w,o.h);
+    else{ctx.save();ctx.translate(960,0);ctx.scale(-1,1);ctx.drawImage(art,inset,o.y,o.w,o.h);ctx.restore();}
    }else{
     const rock=ctx.createLinearGradient(0,o.y,0,o.y+o.h);rock.addColorStop(0,"#536174");rock.addColorStop(.45,"#273548");rock.addColorStop(1,"#111c2c");ctx.fillStyle=rock;
     ctx.beginPath();
