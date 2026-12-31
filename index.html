@@ -3519,8 +3519,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    while(startY>0)startY-=tileH;
    for(let y=startY;y<height;y+=tileH)target.drawImage(art,x,y,wallWidth,tileH);
   };
-  drawWall(flightWallLeftArt,-wallWidth*.18);
-  drawWall(flightWallRightArt,sceneW-wallWidth*.82);
+  drawWall(flightWallLeftArt,-wallWidth*.34);
+  drawWall(flightWallRightArt,sceneW-wallWidth*.66);
   const glow=target.createRadialGradient(sceneW*.51,height*.48,12,sceneW*.51,height*.48,sceneW*.58);
   glow.addColorStop(0,"rgba(95,157,196,.13)");glow.addColorStop(1,"rgba(4,9,18,0)");
   target.fillStyle=glow;target.fillRect(0,0,width,height);
