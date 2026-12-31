@@ -12,6 +12,12 @@ try {
   const response = await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.ok(response?.ok(), "Cabot page failed to load: HTTP " + response?.status());
 
+  // This smoke test targets the navigation UI, not the subscription flow.
+  // Reveal the already-rendered shell only inside this isolated browser context;
+  // production authentication code and the real subscription gate stay untouched.
+  await page.locator(".shell").evaluate(el => el.classList.add("authed"));
+  await page.locator("#nav-system").waitFor({ state: "visible" });
+
   // The primary row contains Schedule, Moment and Profile; the side tongue
   // must open the secondary row on a narrow mobile viewport.
   const scheduleNav = page.locator('.bottom-nav .nav-btn[data-page="schedule"]');
