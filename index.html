@@ -3156,7 +3156,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.flightObstacleSheet).then(im=>{flightObstacleSprites=createFlightObstacleSprites(im);draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
- let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightPointerActive=false,flightPointerDirection=0;
+ let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightStartGrace=0,flightPointerActive=false,flightPointerDirection=0;
  const flightBounds={left:220,right:780,top:174,bottom:174};
  const flightKeys={left:false,right:false};
  const cloudLayout=[
@@ -3699,8 +3699,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
-  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);const lastFlightObstacle=flightObstacles[flightObstacles.length-1];
-  if(!lastFlightObstacle||lastFlightObstacle.y<-(lastFlightObstacle.nextGap||120)){
+  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightStartGrace+=gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);const lastFlightObstacle=flightObstacles[flightObstacles.length-1];
+  if(flightStartGrace>=150&&(!lastFlightObstacle||lastFlightObstacle.y<-(lastFlightObstacle.nextGap||120))){
    // Pick obstacle types independently instead of cycling through a predictable sequence.
    let spriteIndex=Math.floor(Math.random()*3);
    if(lastFlightObstacle&&spriteIndex===lastFlightObstacle.spriteIndex)spriteIndex=(spriteIndex+1+Math.floor(Math.random()*2))%3;
@@ -3741,7 +3741,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveHazards=[];caveTransitionPhase=4;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   }else if(caveTransitionPhase===4){
    caveFade=Math.min(1,caveFade+gameDt/82);
-   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=true;flightScroll=0;flightObstacleIndex=0;flightObstacles=[];flightPointerActive=false;flightPointerDirection=0;flightKeys.left=flightKeys.right=false;hint.textContent="Падение в тоннеле: удерживай левую или правую сторону экрана, чтобы уклоняться от выступов.";}
+   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=true;flightScroll=0;flightObstacleIndex=0;flightStartGrace=0;flightObstacles=[];flightPointerActive=false;flightPointerDirection=0;flightKeys.left=flightKeys.right=false;hint.textContent="Падение в тоннеле: удерживай левую или правую сторону экрана, чтобы уклоняться от выступов.";}
   }else if(caveTransitionPhase===5){
    caveFade=Math.max(0,caveFade-gameDt/92);if(caveFade===0)caveTransitionPhase=6;
   }
