@@ -3495,10 +3495,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   // game canvas and the outside extension, so the center never appears to lag.
   const sceneW=960;
   if(flightBackgroundArt&&flightBackgroundArt.naturalWidth){
-   const tileH=sceneW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
+   // Slightly reduce the backdrop artwork while keeping the same shared scene grid.
+   const bgW=sceneW*.78;
+   const tileH=bgW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
    const offset=flightScroll%tileH;
    for(let x=0;x<width;x+=sceneW){
-    for(let y=-offset;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x,y,sceneW,tileH);
+    for(let y=-offset;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x+(sceneW-bgW)/2,y,bgW,tileH);
    }
   }else{
    const bg=target.createLinearGradient(0,0,0,height);bg.addColorStop(0,"#101a2b");bg.addColorStop(.48,"#17283a");bg.addColorStop(1,"#0a111f");
