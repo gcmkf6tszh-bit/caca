@@ -3534,9 +3534,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(art&&art.width&&art.height){
    const scale=o.spriteIndex===1?.45:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42;
    const drawW=art.width*scale,drawH=art.height*scale;
-   // Every obstacle is rotated sideways and grows inward from the wall.
-   const left=o.side==="left"?inset:960-inset-drawH;
-   const right=left+drawH,top=o.y-drawW/2,bottom=o.y+drawW/2;
+   // Roots keep their original orientation: the flat trunk edge mounts to the wall.
+   const root=o.spriteIndex===1;
+   const left=o.side==="left"?inset:960-inset-(root?drawW:drawH);
+   const right=left+(root?drawW:drawH);
+   const top=o.y-(root?drawH:drawW)/2,bottom=o.y+(root?drawH:drawW)/2;
    const padX=(right-left)*.08,padY=(bottom-top)*.08;
    return {left:left+padX,right:right-padX,top:top+padY,bottom:bottom-padY};
   }
@@ -3557,9 +3559,9 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(o.side==="left"){
      target.translate(inset,o.y+yOffset);
      if(o.spriteIndex===1){
-      // Roots mount by their flat top edge and extend inward from the side wall.
-      target.rotate(-Math.PI/2);
-      target.drawImage(art,-drawW/2,0,drawW,drawH);
+      // The roots artwork is already oriented correctly: flat trunk against wall,
+      // branches extending horizontally into the tunnel.
+      target.drawImage(art,0,-drawH/2,drawW,drawH);
      }else{
       target.rotate(Math.PI/2);
       target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
@@ -3568,8 +3570,7 @@ document.addEventListener("DOMContentLoaded",()=>{
      target.translate(960-inset,o.y+yOffset);
      target.scale(-1,1);
      if(o.spriteIndex===1){
-      target.rotate(-Math.PI/2);
-      target.drawImage(art,-drawW/2,0,drawW,drawH);
+      target.drawImage(art,0,-drawH/2,drawW,drawH);
      }else{
       target.rotate(Math.PI/2);
       target.drawImage(art,-drawW/2,-drawH,drawW,drawH);
