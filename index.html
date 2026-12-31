@@ -3530,26 +3530,32 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const o of flightObstacles){
    const art=flightObstacleSprites[o.spriteIndex%Math.max(1,flightObstacleSprites.length)];
    if(art&&art.width&&art.height){
-    // Rotate every sprite so it forms a horizontal ledge protruding from its side wall.
-    const inset=125;
+    // Keep each rock's original proportions; enlarge uniformly and let it project farther inward.
+    const inset=190,scale=1.35,drawW=art.width*scale,drawH=art.height*scale;
     ctx.save();
+    ctx.shadowColor="rgba(115,210,255,.95)";
+    ctx.shadowBlur=22;
     if(o.side==="left"){
-     ctx.translate(inset,o.y+o.h/2);
+     ctx.translate(inset,o.y);
      ctx.rotate(Math.PI/2);
+     ctx.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }else{
-     ctx.translate(960-inset,o.y+o.h/2);
+     ctx.translate(960-inset,o.y);
      ctx.scale(-1,1);
      ctx.rotate(Math.PI/2);
+     ctx.drawImage(art,-drawW/2,-drawH,drawW,drawH);
     }
-    ctx.drawImage(art,-o.h/2,-o.w,o.h,o.w);
     ctx.restore();
    }else{
-    const rock=ctx.createLinearGradient(0,o.y,0,o.y+o.h);rock.addColorStop(0,"#536174");rock.addColorStop(.45,"#273548");rock.addColorStop(1,"#111c2c");ctx.fillStyle=rock;
+    const inset=190,w=o.w*1.3,h=o.h*1.3,y=o.y-h*.15;
+    const rock=ctx.createLinearGradient(0,y,0,y+h);rock.addColorStop(0,"#a4d8f2");rock.addColorStop(.28,"#536f89");rock.addColorStop(.65,"#273548");rock.addColorStop(1,"#111c2c");ctx.fillStyle=rock;
+    ctx.shadowColor="rgba(115,210,255,.9)";ctx.shadowBlur=20;
     ctx.beginPath();
-    if(o.side==="left"){ctx.moveTo(0,o.y);ctx.lineTo(o.w-22,o.y);ctx.lineTo(o.w,o.y+o.h*.28);ctx.lineTo(o.w-18,o.y+o.h*.52);ctx.lineTo(o.w+8,o.y+o.h*.76);ctx.lineTo(o.w-10,o.y+o.h);ctx.lineTo(0,o.y+o.h);}
-    else{ctx.moveTo(960,o.y);ctx.lineTo(960-o.w+22,o.y);ctx.lineTo(960-o.w,o.y+o.h*.28);ctx.lineTo(960-o.w+18,o.y+o.h*.52);ctx.lineTo(960-o.w-8,o.y+o.h*.76);ctx.lineTo(960-o.w+10,o.y+o.h);ctx.lineTo(960,o.y+o.h);}
-    ctx.closePath();ctx.fill();ctx.strokeStyle="rgba(186,210,231,.3)";ctx.lineWidth=2;ctx.stroke();
+    if(o.side==="left"){ctx.moveTo(0,y);ctx.lineTo(inset+w-22,y);ctx.lineTo(inset+w,y+h*.28);ctx.lineTo(inset+w-18,y+h*.52);ctx.lineTo(inset+w+8,y+h*.76);ctx.lineTo(inset+w-10,y+h);ctx.lineTo(0,y+h);}
+    else{ctx.moveTo(960,y);ctx.lineTo(960-inset-w+22,y);ctx.lineTo(960-inset-w,y+h*.28);ctx.lineTo(960-inset-w+18,y+h*.52);ctx.lineTo(960-inset-w-8,y+h*.76);ctx.lineTo(960-inset-w+10,y+h);ctx.lineTo(960,y+h);}
+    ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(190,232,255,.85)";ctx.lineWidth=3;ctx.stroke();
    }
+   ctx.shadowBlur=0;
   }
   ctx.fillStyle="rgba(210,231,247,.7)";
   for(let i=0;i<24;i++){const x=(i*173-flightScroll*.72%1050+1050)%1050,y=(i*83)%390+15;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillRect(x,y,2,2);}
@@ -3658,9 +3664,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+o.h>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y<245){
    const side=flightObstacleIndex%2===0?"left":"right",spriteIndex=flightObstacleIndex%Math.max(1,flightObstacleSprites.length);flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
-   // Long horizontal obstacles with a thinner vertical profile.
-   const w=art?165+Math.random()*75:145+Math.random()*65;
-   const h=art?66+Math.random()*24:58+Math.random()*22;
+   // Larger collision silhouettes for the fallback rocks; image sprites keep their natural proportions.
+   const w=art?190+Math.random()*35:190+Math.random()*55;
+   const h=art?82+Math.random()*12:76+Math.random()*24;
    flightObstacles.push({side,y:440,w,h,spriteIndex});
   }}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
