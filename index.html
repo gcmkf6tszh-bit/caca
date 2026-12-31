@@ -3160,7 +3160,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.wellFront).then(im=>{wellFrontArt=im;draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
- let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightStartGrace=0,flightPointerActive=false,flightPointerDirection=0,wellIntroTime=0;
+ let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightStartGrace=0,flightPointerActive=false,flightPointerDirection=0,wellIntroTime=0,wellObstacleX=990,wellJumpStarted=false;
  const flightBounds={left:220,right:780,top:174,bottom:174};
  const flightKeys={left:false,right:false};
  const cloudLayout=[
@@ -3462,18 +3462,19 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!art||!art.naturalWidth)return;
   ctx.drawImage(art,o.x,o.y,o.w,o.h);
  }
- function drawWellLayer(target,art){
+ function drawWellLayer(target,art,x=200,w=320){
   if(!art||!art.naturalWidth)return;
-  const w=560,h=w*art.naturalHeight/art.naturalWidth;
-  target.drawImage(art,200,210-h/2,w,h);
+  const h=w*art.naturalHeight/art.naturalWidth;
+  target.drawImage(art,x,210-h/2,w,h);
  }
  function drawWellIntroPlayer(){
   // Scripted jump: the character runs toward the well, leaps, then sinks into it.
   const t=Math.min(1,wellIntroTime/190);
   const approach=Math.min(1,t/.68);
   const sink=Math.max(0,(t-.68)/.32);
-  const x=120+(480-120)*approach-player.w*(1-.82*sink)/2;
-  const arc=Math.sin(Math.min(1,approach)*Math.PI)*112;
+  const targetX=wellObstacleX+160;
+  const x=120+(targetX-120)*approach-player.w*(1-.82*sink)/2;
+  const arc=Math.sin(Math.min(1,approach)*Math.PI)*92;
   const scale=1-.82*sink;
   const y=198-arc+sink*34-player.h*scale/2;
   if(playerArt){const frame=approach<.68?12:12;const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,x,y,player.w*scale,player.h*scale);}
@@ -3629,8 +3630,9 @@ document.addEventListener("DOMContentLoaded",()=>{
    const tile=(x)=>{ctx.drawImage(caveSceneArt,0,halfH,caveSceneArt.naturalWidth,halfH,x,0,960,210);ctx.drawImage(caveSceneArt,0,0,caveSceneArt.naturalWidth,halfH,x,210,960,210);};
    tile(-bgOffset);tile(960-bgOffset);
   }else{ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);drawClouds();}
-  if(caveTransitionPhase===4){drawWellLayer(ctx,wellBackArt);drawWellIntroPlayer();drawWellLayer(ctx,wellFrontArt);}
-  else{if(!flightMode){drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawCaveDecorations();objects.forEach(drawCactus);}drawPlayer();}
+  if(!flightMode){drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawCaveDecorations();objects.forEach(drawCactus);}
+  if(caveTransitionPhase===4){drawWellLayer(ctx,wellBackArt,wellObstacleX,320);if(wellJumpStarted)drawWellIntroPlayer();else drawPlayer();drawWellLayer(ctx,wellFrontArt,wellObstacleX,320);}
+  else if(!flightMode)drawPlayer();
   ctx.fillStyle=(caveMode||flightMode)?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){ctx.fillStyle="rgba(0,0,0,"+caveFade+")";ctx.fillRect(0,0,960,420);}
@@ -3759,11 +3761,13 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-gameDt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }else if(caveTransitionPhase===3&&score>=5800){
-   caveHazards=[];caveTransitionPhase=4;wellIntroTime=0;caveFade=0;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
+   caveHazards=[];caveTransitionPhase=4;wellIntroTime=0;wellObstacleX=990;wellJumpStarted=false;caveFade=0;player.vy=0;player.jump=false;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   }else if(caveTransitionPhase===4){
-   wellIntroTime+=gameDt;player.x=120;player.y=198;player.jump=true;
-   if(wellIntroTime>190)caveFade=Math.min(1,(wellIntroTime-190)/30);
-   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=true;flightScroll=0;flightObstacleIndex=0;flightStartGrace=0;flightObstacles=[];flightPointerActive=false;flightPointerDirection=0;flightKeys.left=flightKeys.right=false;hint.textContent="Падение в тоннеле: удерживай левую или правую сторону экрана, чтобы уклоняться от выступов.";}
+   player.x=120;player.y=ground+20-player.h+24;
+   if(!wellJumpStarted){wellObstacleX-=speed*gameDt;if(wellObstacleX<=100){wellObstacleX=100;wellJumpStarted=true;wellIntroTime=0;player.jump=true;}}
+   else{wellIntroTime+=gameDt;player.jump=true;}
+   if(wellJumpStarted&&wellIntroTime>190)caveFade=Math.min(1,(wellIntroTime-190)/30);
+   if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=true;flightScroll=0;flightObstacleIndex=0;flightStartGrace=0;flightObstacles=[];wellJumpStarted=false;flightPointerActive=false;flightPointerDirection=0;flightKeys.left=flightKeys.right=false;hint.textContent="Падение в тоннеле: удерживай левую или правую сторону экрана, чтобы уклоняться от выступов.";}
   }else if(caveTransitionPhase===5){
    caveFade=Math.max(0,caveFade-gameDt/92);if(caveFade===0)caveTransitionPhase=6;
   }
