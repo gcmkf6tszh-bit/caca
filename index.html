@@ -3631,8 +3631,15 @@ document.addEventListener("DOMContentLoaded",()=>{
    tile(-bgOffset);tile(960-bgOffset);
   }else{ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);drawClouds();}
   if(!flightMode){drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawCaveDecorations();objects.forEach(drawCactus);}
-  if(caveTransitionPhase===4){drawWellLayer(ctx,wellBackArt,wellObstacleX,320);if(wellJumpStarted)drawWellIntroPlayer();else drawPlayer();drawWellLayer(ctx,wellFrontArt,wellObstacleX,320);}
-  else if(!flightMode)drawPlayer();
+  if(caveTransitionPhase===4){
+   // The well is one obstacle made from two depth layers. Keep the rear rim
+   // behind the runner and the front rim above the runner so the jump reads
+   // as entering the opening rather than passing behind a flat picture.
+   drawWellLayer(ctx,wellBackArt,wellObstacleX,320);
+   if(wellJumpStarted)drawWellIntroPlayer();
+   else drawPlayer();
+   drawWellLayer(ctx,wellFrontArt,wellObstacleX,320);
+  }else if(!flightMode)drawPlayer();
   ctx.fillStyle=(caveMode||flightMode)?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){ctx.fillStyle="rgba(0,0,0,"+caveFade+")";ctx.fillRect(0,0,960,420);}
