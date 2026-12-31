@@ -3468,13 +3468,15 @@ document.addEventListener("DOMContentLoaded",()=>{
   target.drawImage(art,200,210-h/2,w,h);
  }
  function drawWellIntroPlayer(){
-  const t=Math.min(1,wellIntroTime/148);
-  const jump=Math.sin(Math.min(1,t*1.35)*Math.PI)*38;
-  const descend=Math.max(0,(t-.42)/.58);
-  const scale=1-.78*descend;
-  const x=480-player.w*scale/2;
-  const y=206-jump+descend*44-player.h*scale/2;
-  if(playerArt){const sx=(12%4)*spriteW,sy=Math.floor(12/4)*spriteH;ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,x,y,player.w*scale,player.h*scale);}
+  // Scripted jump: the character runs toward the well, leaps, then sinks into it.
+  const t=Math.min(1,wellIntroTime/190);
+  const approach=Math.min(1,t/.68);
+  const sink=Math.max(0,(t-.68)/.32);
+  const x=120+(480-120)*approach-player.w*(1-.82*sink)/2;
+  const arc=Math.sin(Math.min(1,approach)*Math.PI)*112;
+  const scale=1-.82*sink;
+  const y=198-arc+sink*34-player.h*scale/2;
+  if(playerArt){const frame=approach<.68?12:12;const sx=(frame%4)*spriteW,sy=Math.floor(frame/4)*spriteH;ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,x,y,player.w*scale,player.h*scale);}
   else{ctx.fillStyle="#3c5140";ctx.fillRect(x,y,player.w*scale,player.h*scale)}
  }
  function drawPlayer(){
@@ -3759,8 +3761,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   }else if(caveTransitionPhase===3&&score>=5800){
    caveHazards=[];caveTransitionPhase=4;wellIntroTime=0;caveFade=0;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   }else if(caveTransitionPhase===4){
-   wellIntroTime+=gameDt;player.x=480-player.w/2;player.y=206;player.jump=true;
-   if(wellIntroTime>148)caveFade=Math.min(1,(wellIntroTime-148)/30);
+   wellIntroTime+=gameDt;player.x=120;player.y=198;player.jump=true;
+   if(wellIntroTime>190)caveFade=Math.min(1,(wellIntroTime-190)/30);
    if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=true;flightScroll=0;flightObstacleIndex=0;flightStartGrace=0;flightObstacles=[];flightPointerActive=false;flightPointerDirection=0;flightKeys.left=flightKeys.right=false;hint.textContent="Падение в тоннеле: удерживай левую или правую сторону экрана, чтобы уклоняться от выступов.";}
   }else if(caveTransitionPhase===5){
    caveFade=Math.max(0,caveFade-gameDt/92);if(caveFade===0)caveTransitionPhase=6;
