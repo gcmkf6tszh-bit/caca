@@ -3157,7 +3157,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightPointerActive=false,flightPointerDirection=0;
- const flightBounds={left:105,right:855,top:174,bottom:174};
+ const flightBounds={left:404,right:556,top:174,bottom:174};
  const flightKeys={left:false,right:false};
  const cloudLayout=[
   {x:45,y:52,scale:2.35,image:0},
@@ -3617,7 +3617,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   const gameDt=dt*ownerGameSpeed;
-  if(flightMode&&caveTransitionPhase===6){player.jump=true;player.y=174;player.x+=(flightKeys.right-flightKeys.left+flightPointerDirection)*7.2*gameDt;player.x=Math.max(flightBounds.left,Math.min(flightBounds.right,player.x));}
+  if(flightMode&&caveTransitionPhase===6){player.jump=true;player.y=174;player.x+=(flightKeys.right-flightKeys.left+flightPointerDirection)*7.2*gameDt;player.x=Math.max(flightBounds.left,Math.min(flightBounds.right-player.w,player.x));}
   else if(!flightMode){player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   else{player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
