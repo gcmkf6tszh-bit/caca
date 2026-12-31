@@ -3534,7 +3534,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const inset=220;
   const art=flightObstacleSprites[o.spriteIndex];
   if(art&&art.width&&art.height){
-   const scale=o.spriteIndex===1?.45:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42;
+   const scale=o.spriteIndex===1?.72:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42;
    const drawW=art.width*scale,drawH=art.height*scale;
    // Roots keep their original orientation: the flat trunk edge mounts to the wall.
    const root=o.spriteIndex===1;
@@ -3554,7 +3554,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(art&&art.width&&art.height){
     // All sprites are mounted flat-side-first against the wall and extend inward.
     // The thorn strip is deliberately narrow so it never seals the corridor.
-    const inset=220,scale=o.spriteIndex===1?.45:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
+    const inset=220,scale=o.spriteIndex===1?.72:o.spriteIndex===2?.34:o.spriteIndex===0?.72:.42,drawW=art.width*scale,drawH=art.height*scale;
     target.save();
     target.shadowColor="rgba(115,210,255,.82)";
     target.shadowBlur=8;
@@ -3699,14 +3699,22 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    caveHazards.forEach(o=>o.x-=speed*gameDt);caveHazards=caveHazards.filter(o=>o.x+o.w>-10);
   }
-  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);if(!flightObstacles.length||flightObstacles[flightObstacles.length-1].y< -40){
-   const side=Math.random()<.5?"left":"right",spriteIndex=flightObstacleIndex%3;flightObstacleIndex++;
+  if(flightMode&&caveTransitionPhase===6){flightScroll+=speed*1.2*gameDt;flightObstacles.forEach(o=>o.y-=speed*1.2*gameDt);flightObstacles=flightObstacles.filter(o=>o.y+(gameExtensionMetrics?.canvasTop||0)+390>-20);const lastFlightObstacle=flightObstacles[flightObstacles.length-1];
+  if(!lastFlightObstacle||lastFlightObstacle.y<-(lastFlightObstacle.nextGap||120)){
+   // Pick obstacle types independently instead of cycling through a predictable sequence.
+   let spriteIndex=Math.floor(Math.random()*3);
+   if(lastFlightObstacle&&spriteIndex===lastFlightObstacle.spriteIndex)spriteIndex=(spriteIndex+1+Math.floor(Math.random()*2))%3;
+   // Avoid long runs on one side while keeping the side choice varied.
+   let side=Math.random()<.5?"left":"right";
+   if(flightObstacles.length>=2&&flightObstacles.slice(-2).every(o=>o.side===side))side=side==="left"?"right":"left";
+   flightObstacleIndex++;
    const art=flightObstacleSprites[spriteIndex];
-   // Compact horizontal obstacles; keep the collision footprint close to their visible size.
    const sizeFactor=(spriteIndex===0||spriteIndex===2)?2:1.5;
    const w=(art?150+Math.random()*25:150+Math.random()*35)*sizeFactor;
    const h=(art?64+Math.random()*10:58+Math.random()*18)*sizeFactor;
-   flightObstacles.push({side,y:640,w,h,spriteIndex});
+   // Vary the gap from obstacle to obstacle to break the fixed rhythm.
+   const nextGap=90+Math.random()*230;
+   flightObstacles.push({side,y:640,w,h,spriteIndex,nextGap});
   }}
   // At 1950 stop spawning. Let every cactus already on screen pass completely.
   if(score<1950&&(!objects.length||objects[objects.length-1].x<590)){
