@@ -3670,7 +3670,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!running)return;
   const dt=Math.min(2,(t-last)/16.67||1);last=t;
   const gameDt=dt*ownerGameSpeed;
-  if(flightMode&&caveTransitionPhase===6){player.jump=true;player.y=174;player.x+=(flightKeys.right-flightKeys.left+flightPointerDirection)*7.2*gameDt;player.x=Math.max(flightBounds.left,Math.min(flightBounds.right-player.w,player.x));}
+  if(flightMode&&caveTransitionPhase===6){player.jump=true;player.y=174;player.x+=(flightKeys.right-flightKeys.left+flightPointerDirection)*10.5*gameDt;player.x=Math.max(flightBounds.left,Math.min(flightBounds.right-player.w,player.x));}
   else if(!flightMode){player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   else{player.y+=player.vy*gameDt;player.vy+=(caveTransitionPhase===4?.12:.68)*gameDt;if(caveTransitionPhase===4)player.vy=Math.min(9,player.vy);const activeGround=ground+(caveMode?20:0);if(caveTransitionPhase<4&&player.y>=activeGround-player.h+24){player.y=activeGround-player.h+24;player.vy=0;player.jump=false}}
   animTick+=gameDt;if(animTick>=7){animTick=0;walkFrame=(walkFrame+1)%4}
