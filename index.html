@@ -3499,7 +3499,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const bgW=sceneW*.78;
    const tileH=bgW*flightBackgroundArt.naturalHeight/flightBackgroundArt.naturalWidth;
    const offset=flightScroll%tileH;
-   let startY=originY-offset;
+   let startY=-originY-offset;
    while(startY>0)startY-=tileH;
    for(let x=0;x<width;x+=sceneW){
     for(let y=startY;y<height;y+=tileH)target.drawImage(flightBackgroundArt,x+(sceneW-bgW)/2,y,bgW,tileH);
@@ -3511,7 +3511,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   target.save();target.fillStyle="rgba(4,9,18,.13)";target.fillRect(0,0,width,height);target.restore();
   // Much thicker cave walls frame the falling corridor and stay fixed to the
   // same edges in the canvas and its extension.
-  const wallWidth=520;
+  const wallWidth=600;
   const drawWall=(art,x)=>{
    if(!art||!art.width||!art.height)return;
    const tileH=wallWidth*art.height/art.width,offset=flightScroll%tileH;
