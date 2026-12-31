@@ -3041,6 +3041,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   flightWallLeft:"./assets/IMG_4629.png",
   flightWallRight:"./assets/IMG_4628.png",
   flightObstacleSheet:"./assets/IMG_4627.png",
+  wellBack:"./assets/D960F535-5A2F-4FC4-B9AF-DE3E5300F4AE.png",
+  wellFront:"./assets/4D0B6489-ED7F-461A-B2E4-2EF5D6C69F36.png",
   caveDecorations:[
    "./assets/IMG_4235.png","./assets/IMG_4234.png","./assets/IMG_4237.png","./assets/IMG_4238.png","./assets/IMG_4236.png",
    "./assets/IMG_4233.png","./assets/IMG_4210.png","./assets/IMG_4207.png","./assets/IMG_4208.png","./assets/IMG_4209.png",
@@ -3137,7 +3139,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(e){console.warn("Cabot Run: фон не удалось обработать, используем исходное изображение",e);return im}
  }
  let groundArt=null,caveWallArt=null,caveFloorArt=null,caveSceneArt=null,cactusArt=null,playerArt=null,cloudArt=[],caveHazardArt=[],caveDecorArt=[];
- let flightBackgroundArt=null,flightWallLeftArt=null,flightWallRightArt=null,flightObstacleSprites=[];
+ let flightBackgroundArt=null,flightWallLeftArt=null,flightWallRightArt=null,flightObstacleSprites=[],wellBackArt=null,wellFrontArt=null;
 
  Promise.all(urls.caveDecorations.map(url=>load(url))).then(images=>{caveDecorArt=images;const missing=urls.caveDecorations.filter((url,i)=>!images[i]||!images[i].naturalWidth);if(missing.length)console.warn("Cabot Run cave decor load failed:",missing);else console.info("Cabot Run cave decor loaded:",images.length);draw();});
  // Load every visual independently: a slow remote player sprite must not delay local ground/cave textures.
@@ -3154,9 +3156,11 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.flightWallLeft).then(im=>{flightWallLeftArt=keyImage(im,"blackEdge");draw();});
  load(urls.flightWallRight).then(im=>{flightWallRightArt=keyImage(im,"blackEdge");draw();});
  load(urls.flightObstacleSheet).then(im=>{flightObstacleSprites=createFlightObstacleSprites(im);draw();});
+ load(urls.wellBack).then(im=>{wellBackArt=im;draw();});
+ load(urls.wellFront).then(im=>{wellFrontArt=im;draw();});
  let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
- let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightStartGrace=0,flightPointerActive=false,flightPointerDirection=0;
+ let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightStartGrace=0,flightPointerActive=false,flightPointerDirection=0,wellIntroTime=0;
  const flightBounds={left:220,right:780,top:174,bottom:174};
  const flightKeys={left:false,right:false};
  const cloudLayout=[
@@ -3458,6 +3462,21 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!art||!art.naturalWidth)return;
   ctx.drawImage(art,o.x,o.y,o.w,o.h);
  }
+ function drawWellLayer(target,art){
+  if(!art||!art.naturalWidth)return;
+  const w=560,h=w*art.naturalHeight/art.naturalWidth;
+  target.drawImage(art,200,210-h/2,w,h);
+ }
+ function drawWellIntroPlayer(){
+  const t=Math.min(1,wellIntroTime/148);
+  const jump=Math.sin(Math.min(1,t*1.35)*Math.PI)*38;
+  const descend=Math.max(0,(t-.42)/.58);
+  const scale=1-.78*descend;
+  const x=480-player.w*scale/2;
+  const y=206-jump+descend*44-player.h*scale/2;
+  if(playerArt){const sx=(12%4)*spriteW,sy=Math.floor(12/4)*spriteH;ctx.drawImage(playerArt,sx,sy,spriteW,spriteH,x,y,player.w*scale,player.h*scale);}
+  else{ctx.fillStyle="#3c5140";ctx.fillRect(x,y,player.w*scale,player.h*scale)}
+ }
  function drawPlayer(){
   if(playerArt){
    const frame=player.jump?12:running?(8+(walkFrame%4)):0;
@@ -3608,8 +3627,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    const tile=(x)=>{ctx.drawImage(caveSceneArt,0,halfH,caveSceneArt.naturalWidth,halfH,x,0,960,210);ctx.drawImage(caveSceneArt,0,0,caveSceneArt.naturalWidth,halfH,x,210,960,210);};
    tile(-bgOffset);tile(960-bgOffset);
   }else{ctx.fillStyle="#bfe3fa";ctx.fillRect(0,0,960,420);drawClouds();}
-  if(!flightMode){drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawCaveDecorations();objects.forEach(drawCactus);}
-  drawPlayer();
+  if(caveTransitionPhase===4){drawWellLayer(ctx,wellBackArt);drawWellIntroPlayer();drawWellLayer(ctx,wellFrontArt);}
+  else{if(!flightMode){drawGround();drawGrassFront();caveHazards.forEach(drawCaveHazard);drawCaveDecorations();objects.forEach(drawCactus);}drawPlayer();}
   ctx.fillStyle=(caveMode||flightMode)?"#e0e5f2":"#253525";ctx.font="bold 24px system-ui";ctx.fillText("CABOT RUN",24,38);
   ctx.font="bold 22px system-ui";ctx.fillText("Очки: "+score,790,38);
   if(caveFade>0){ctx.fillStyle="rgba(0,0,0,"+caveFade+")";ctx.fillRect(0,0,960,420);}
@@ -3738,9 +3757,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    caveFade=Math.max(0,caveFade-gameDt/120);
    if(caveFade===0)caveTransitionPhase=3;
   }else if(caveTransitionPhase===3&&score>=5800){
-   caveHazards=[];caveTransitionPhase=4;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
+   caveHazards=[];caveTransitionPhase=4;wellIntroTime=0;caveFade=0;player.vy=1.1;player.jump=true;flightObstacles=[];flightScroll=0;flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   }else if(caveTransitionPhase===4){
-   caveFade=Math.min(1,caveFade+gameDt/82);
+   wellIntroTime+=gameDt;player.x=480-player.w/2;player.y=206;player.jump=true;
+   if(wellIntroTime>148)caveFade=Math.min(1,(wellIntroTime-148)/30);
    if(caveFade>=1){flightMode=true;caveTransitionPhase=5;player.x=430;player.y=174;player.vy=0;player.jump=true;flightScroll=0;flightObstacleIndex=0;flightStartGrace=0;flightObstacles=[];flightPointerActive=false;flightPointerDirection=0;flightKeys.left=flightKeys.right=false;hint.textContent="Падение в тоннеле: удерживай левую или правую сторону экрана, чтобы уклоняться от выступов.";}
   }else if(caveTransitionPhase===5){
    caveFade=Math.max(0,caveFade-gameDt/92);if(caveFade===0)caveTransitionPhase=6;
