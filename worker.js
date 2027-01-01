@@ -1744,7 +1744,18 @@ async function handleApi(request, env) {
   if (path === "/api/ideas" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS idea_likes (idea_id TEXT NOT NULL, telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (idea_id, telegram_id))").run();
     const rows = await env.DB.prepare("SELECT i.id, i.text, i.created_at, COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),NULLIF(trim(p.first_name || ' ' || p.last_name),''),'Участник') AS author, p.username, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM ideas i LEFT JOIN profiles p ON p.telegram_id=i.author_telegram_id LEFT JOIN idea_likes l ON l.idea_id=i.id LEFT JOIN idea_likes mine ON mine.idea_id=i.id AND mine.telegram_id=? WHERE i.status='published' GROUP BY i.id ORDER BY i.created_at DESC LIMIT 200").bind(uid).all();
-    return json({ ideas: rows.results || [] });
+    const ideas = (rows.results || []).map(row => {
+      let title = row.text || "", description = "";
+      try {
+        const parsed = JSON.parse(row.text || "");
+        if (parsed && typeof parsed === "object" && typeof parsed.title === "string") {
+          title = parsed.title;
+          description = typeof parsed.description === "string" ? parsed.description : "";
+        }
+      } catch {}
+      return { ...row, title, description };
+    });
+    return json({ ideas });
   }
   const ideaLikeMatch = path.match(/^\/api\/ideas\/([a-zA-Z0-9-]+)\/like$/);
   if (ideaLikeMatch && request.method === "POST") {
@@ -1768,8 +1779,12 @@ async function handleApi(request, env) {
   }
   if (path === "/api/ideas" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-    const text = typeof body.text === "string" ? body.text.trim() : "";
-    if (!text || text.length > 400) return json({ error: "invalid_idea" }, 400);
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const description = typeof body.description === "string" ? body.description.trim() : "";
+    if (title.length < 3 || title.length > 90 || description.length < 10 || description.length > 2500) {
+      return json({ error: "invalid_idea", message: "title_3_90_description_10_2500" }, 400);
+    }
+    const text = JSON.stringify({ title, description });
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO ideas (id, author_telegram_id, text, status, created_at) VALUES (?, ?, ?, 'published', ?)").bind(id, uid, text, Math.floor(Date.now()/1000)).run();
     return json({ ok: true, id }, 201);
