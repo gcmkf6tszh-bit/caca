@@ -2991,12 +2991,12 @@ async function authenticate(){
   }
   authWatchdog=window.setTimeout(()=>{
    if(attempt!==authAttemptId||gate.dataset.state!=="loading")return;
-   setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил вовремя. Проверь соединение и нажми «Повторить проверку».","Тайм-аут проверки · 12 секунд");
+   setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил вовремя. Проверь соединение и нажми «Повторить проверку».","Тайм-аут проверки · 17 секунд");
    retry.style.display="inline-block";
    controller.abort();
-  },12000);
+  },17000);
   try{
-    const {response,data:result}=await fetchJsonWithTimeout("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal},11000);
+    const {response,data:result}=await fetchJsonWithTimeout("https://cabot-ip.gcmkf6tszh.workers.dev/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg.initData}),signal:controller.signal},16000);
     if(attempt!==authAttemptId)return;
     if(!response.ok){
       if(response.status===503 && result?.error==="maintenance_mode"){
@@ -3036,7 +3036,7 @@ function startPresenceHeartbeat(){
     if(attempt!==authAttemptId)return;
     if(gate.dataset.state==="failed"&&controller.signal.aborted)return;
     if(error?.message==="request_timeout"){
-      setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил вовремя. Проверь соединение и нажми «Повторить проверку».","Тайм-аут запроса · 11 секунд");
+      setAuthState("failed","Проверка заняла слишком много времени","Сервер не ответил вовремя. Проверь соединение и нажми «Повторить проверку».","Тайм-аут запроса · 16 секунд");
     }else{
       setAuthState("offline","Похоже, интернет тормозит","Связь с Cabot нестабильная. Проверь подключение и нажми «Повторить проверку».","СЛАБЫЙ СИГНАЛ · CABOT");
     }
