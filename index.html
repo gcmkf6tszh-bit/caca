@@ -2686,15 +2686,17 @@ function renderMood(){
 }
 const cabotPaletteColors={red:"#d95763",orange:"#df8748",amber:"#c99a35",lime:"#91ad45",green:"#4eaa78",teal:"#39a99e",cyan:"#4aaecb",blue:"#527fce",indigo:"#666bc9",violet:"#9168d6",purple:"#b15dbb",pink:"#d66f9c",rose:"#bc7880",slate:"#71869b"};
 const cabotPaletteNames={red:"Красный",orange:"Оранжевый",amber:"Янтарный",lime:"Лаймовый",green:"Зелёный",teal:"Бирюзовый",cyan:"Голубой",blue:"Синий",indigo:"Индиго",violet:"Фиолетовый",purple:"Пурпурный",pink:"Розовый",rose:"Пудровый",slate:"Серо-синий"};
-function applyCabotPalette(){
+function applyCabotPalette(activate=false){
  let choice="violet";try{const saved=localStorage.getItem("cabot-color-palette");if(saved&&Object.prototype.hasOwnProperty.call(cabotPaletteColors,saved))choice=saved;}catch{}
  const body=document.body;body.dataset.palette=choice;body.style.setProperty("--cabot-palette-color",cabotPaletteColors[choice]);
+ if(activate){body.dataset.appearance="palette";try{localStorage.setItem("cabot-active-appearance","palette")}catch{}}
+ else if(!body.dataset.appearance){let active="palette";try{active=localStorage.getItem("cabot-active-appearance")||((state.moods&&state.moods.length)||state.mood?"mood":"palette")}catch{}body.dataset.appearance=active==="mood"?"mood":"palette";}
  document.querySelectorAll("[data-palette-choice]").forEach(button=>{const active=button.dataset.paletteChoice===choice;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
  const label=document.getElementById("cabot-palette-current");if(label)label.textContent="Выбрано: "+cabotPaletteNames[choice];
 }
 function initCabotPalette(){
  const grid=document.getElementById("cabot-palette-grid");if(!grid)return;
- grid.addEventListener("click",event=>{const button=event.target.closest("[data-palette-choice]");if(!button)return;const choice=button.dataset.paletteChoice;if(!Object.prototype.hasOwnProperty.call(cabotPaletteColors,choice))return;try{localStorage.setItem("cabot-color-palette",choice)}catch{toast("Не удалось сохранить цвет на этом устройстве");return}applyCabotPalette();toast("Цвет оформления изменён");});
+ grid.addEventListener("click",event=>{const button=event.target.closest("[data-palette-choice]");if(!button)return;const choice=button.dataset.paletteChoice;if(!Object.prototype.hasOwnProperty.call(cabotPaletteColors,choice))return;try{localStorage.setItem("cabot-color-palette",choice)}catch{toast("Не удалось сохранить цвет на этом устройстве");return}applyCabotPalette(true);toast("Цвет оформления изменён");});
  applyCabotPalette();
 }
 function renderTheme(){let theme="light";try{theme=localStorage.getItem("cabot-theme")||"light"}catch{}if(theme!=="dark")theme="light";document.body.dataset.theme=theme;applyCabotPalette();document.querySelectorAll("[data-theme-choice]").forEach(b=>{b.classList.toggle("selected",b.dataset.themeChoice===theme);b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme));});document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#090b10":"#f3f0e8");}
@@ -2707,6 +2709,7 @@ $("mood-grid").addEventListener("click",e=>{
  if(index>=0)moods.splice(index,1);else moods.push(button.dataset.mood);
  state.moods=moods;
  state.mood=moods[0]||"";
+ document.body.dataset.appearance="mood";try{localStorage.setItem("cabot-active-appearance","mood")}catch{}
  save();renderMood();syncProfileAppearance();
  toast(moods.length>1?"Настроения сочетаются":"Настроение обновлено");
 });
@@ -4903,14 +4906,14 @@ body{background-color:color-mix(in srgb,color-mix(in srgb,var(--bg),black var(--
 .cabot-palette-swatch:active{transform:scale(.97)}
 .cabot-palette-current{margin-top:11px;color:var(--muted);font-size:11px}
 @media(max-width:360px){.cabot-palette-grid{gap:7px}.cabot-palette-swatch{font-size:9px}}
-body[data-palette]{
+body[data-appearance="palette"][data-palette]{
  --accent:var(--cabot-palette-color)!important;
  --cyan:color-mix(in srgb,var(--cabot-palette-color) 66%,#8bdde8)!important;
  --mood-deep:var(--cabot-palette-color)!important;
  --mood-highlight:color-mix(in srgb,var(--cabot-palette-color) 72%,white)!important;
  --ui-accent:var(--cabot-palette-color)!important;
 }
-body[data-palette][data-theme="light"]{
+body[data-appearance="palette"][data-palette][data-theme="light"]{
  --bg:color-mix(in srgb,var(--cabot-palette-color) 7%,#f7f5f2)!important;
  --panel:color-mix(in srgb,var(--cabot-palette-color) 5%,#fffdfa)!important;
  --panel2:color-mix(in srgb,var(--cabot-palette-color) 13%,#f1efed)!important;
@@ -4927,7 +4930,7 @@ body[data-palette][data-theme="light"]{
  background:radial-gradient(ellipse at 82% -8%,color-mix(in srgb,var(--cabot-palette-color) 21%,transparent),transparent 47%),linear-gradient(145deg,var(--bg),var(--panel) 60%,var(--bg))!important;
  background-color:var(--bg)!important;color:var(--text)!important;
 }
-body[data-palette][data-theme="dark"]{
+body[data-appearance="palette"][data-palette][data-theme="dark"]{
  color-scheme:dark!important;
  --bg:color-mix(in srgb,var(--cabot-palette-color) 13%,#0d111a)!important;
  --panel:color-mix(in srgb,var(--cabot-palette-color) 16%,#171b27)!important;
@@ -4945,37 +4948,37 @@ body[data-palette][data-theme="dark"]{
  background:radial-gradient(ellipse at 84% 0%,color-mix(in srgb,var(--cabot-palette-color) 25%,transparent),transparent 48%),linear-gradient(145deg,var(--bg),var(--panel) 58%,var(--bg))!important;
  background-color:var(--bg)!important;color:var(--text)!important;
 }
-body[data-palette] .top,body[data-palette] .bottom-nav,body[data-palette] .card,body[data-palette] .moment-question,body[data-palette] .auth-gate,body[data-palette] .theme-switch-card,body[data-palette] .profile-popover-card{
+body[data-appearance="palette"][data-palette] .top,body[data-appearance="palette"][data-palette] .bottom-nav,body[data-appearance="palette"][data-palette] .card,body[data-appearance="palette"][data-palette] .moment-question,body[data-appearance="palette"][data-palette] .auth-gate,body[data-appearance="palette"][data-palette] .theme-switch-card,body[data-appearance="palette"][data-palette] .profile-popover-card{
  background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important;
 }
-body[data-palette] .hero,body[data-palette] .moment-hero,body[data-palette] .poll-result,body[data-palette] .demo{
+body[data-appearance="palette"][data-palette] .hero,body[data-appearance="palette"][data-palette] .moment-hero,body[data-appearance="palette"][data-palette] .poll-result,body[data-appearance="palette"][data-palette] .demo{
  background:var(--panel2)!important;border-color:var(--line)!important;color:var(--text)!important;
 }
-body[data-palette] .soft-btn,body[data-palette] .poll-option,body[data-palette] .mood-choice,body[data-palette] .thread-reply,body[data-palette] .reply-text,body[data-palette] input,body[data-palette] textarea,body[data-palette] select{
+body[data-appearance="palette"][data-palette] .soft-btn,body[data-appearance="palette"][data-palette] .poll-option,body[data-appearance="palette"][data-palette] .mood-choice,body[data-appearance="palette"][data-palette] .thread-reply,body[data-appearance="palette"][data-palette] .reply-text,body[data-appearance="palette"][data-palette] input,body[data-appearance="palette"][data-palette] textarea,body[data-appearance="palette"][data-palette] select{
  background:var(--panel2)!important;border-color:var(--line)!important;color:var(--text)!important;
 }
-body[data-palette] .primary-btn,body[data-palette] .logo,body[data-palette] .toast,body[data-palette] .poll-result span,body[data-palette] .member-follow.following{
+body[data-appearance="palette"][data-palette] .primary-btn,body[data-appearance="palette"][data-palette] .logo,body[data-appearance="palette"][data-palette] .toast,body[data-appearance="palette"][data-palette] .poll-result span,body[data-appearance="palette"][data-palette] .member-follow.following{
  background:var(--mood-deep)!important;border-color:var(--mood-deep)!important;color:#fff!important;
 }
-body[data-palette] .nav-btn.active{background:color-mix(in srgb,var(--cabot-palette-color) 24%,var(--panel2))!important;color:var(--text)!important}
-body[data-palette] .brand-name,body[data-palette] .section-head h2,body[data-palette] h1,body[data-palette] .post-title,body[data-palette] .field label,body[data-palette] .member-name{color:var(--text)!important}
-body[data-palette] .brand-sub,body[data-palette] .hint,body[data-palette] .muted,body[data-palette] .time,body[data-palette] .notice,body[data-palette] .post-copy,body[data-palette] .member-meta{color:var(--muted)!important}
-body[data-palette] .eyebrow,body[data-palette] .moment-kicker,body[data-palette] .reply-label,body[data-palette] .moment-mark{color:var(--accent)!important}
-body[data-palette] .card,body[data-palette] .hero,body[data-palette] .top,body[data-palette] .bottom-nav,body[data-palette] .mood-choice,body[data-palette] .soft-btn{border-color:var(--line)!important}
-body[data-palette] .game-launch-card.game-active{box-shadow:0 0 0 1px color-mix(in srgb,var(--cabot-palette-color) 58%,transparent),0 0 12px color-mix(in srgb,var(--cabot-palette-color) 42%,transparent),0 0 25px color-mix(in srgb,var(--cabot-palette-color) 25%,transparent)!important}
+body[data-appearance="palette"][data-palette] .nav-btn.active{background:color-mix(in srgb,var(--cabot-palette-color) 24%,var(--panel2))!important;color:var(--text)!important}
+body[data-appearance="palette"][data-palette] .brand-name,body[data-appearance="palette"][data-palette] .section-head h2,body[data-appearance="palette"][data-palette] h1,body[data-appearance="palette"][data-palette] .post-title,body[data-appearance="palette"][data-palette] .field label,body[data-appearance="palette"][data-palette] .member-name{color:var(--text)!important}
+body[data-appearance="palette"][data-palette] .brand-sub,body[data-appearance="palette"][data-palette] .hint,body[data-appearance="palette"][data-palette] .muted,body[data-appearance="palette"][data-palette] .time,body[data-appearance="palette"][data-palette] .notice,body[data-appearance="palette"][data-palette] .post-copy,body[data-appearance="palette"][data-palette] .member-meta{color:var(--muted)!important}
+body[data-appearance="palette"][data-palette] .eyebrow,body[data-appearance="palette"][data-palette] .moment-kicker,body[data-appearance="palette"][data-palette] .reply-label,body[data-appearance="palette"][data-palette] .moment-mark{color:var(--accent)!important}
+body[data-appearance="palette"][data-palette] .card,body[data-appearance="palette"][data-palette] .hero,body[data-appearance="palette"][data-palette] .top,body[data-appearance="palette"][data-palette] .bottom-nav,body[data-appearance="palette"][data-palette] .mood-choice,body[data-appearance="palette"][data-palette] .soft-btn{border-color:var(--line)!important}
+body[data-appearance="palette"][data-palette] .game-launch-card.game-active{box-shadow:0 0 0 1px color-mix(in srgb,var(--cabot-palette-color) 58%,transparent),0 0 12px color-mix(in srgb,var(--cabot-palette-color) 42%,transparent),0 0 25px color-mix(in srgb,var(--cabot-palette-color) 25%,transparent)!important}
 @media(prefers-reduced-motion:reduce){.cabot-palette-swatch{transition:none!important}}
 </style>
 
 <style id="cabot-palette-mood-priority">
 /* The chosen settings palette stays dominant even after selecting a mood in Moment. */
-body[data-palette][data-mood]{
+body[data-appearance="palette"][data-palette][data-mood]{
  --accent:var(--cabot-palette-color)!important;
  --cyan:color-mix(in srgb,var(--cabot-palette-color) 76%,white)!important;
  --mood-deep:var(--cabot-palette-color)!important;
  --mood-highlight:color-mix(in srgb,var(--cabot-palette-color) 58%,white)!important;
  --ui-accent:var(--cabot-palette-color)!important;
 }
-body[data-palette][data-mood][data-theme="light"]{
+body[data-appearance="palette"][data-palette][data-mood][data-theme="light"]{
  --bg:color-mix(in srgb,var(--cabot-palette-color) 17%,#f7f5f2)!important;
  --panel:color-mix(in srgb,var(--cabot-palette-color) 12%,#fffdfa)!important;
  --panel2:color-mix(in srgb,var(--cabot-palette-color) 25%,#f1efed)!important;
@@ -4999,7 +5002,7 @@ body[data-palette][data-mood][data-theme="light"]{
  background:radial-gradient(ellipse at 82% -8%,color-mix(in srgb,var(--cabot-palette-color) 38%,transparent),transparent 48%),linear-gradient(145deg,var(--bg),var(--panel) 60%,var(--bg))!important;
  background-color:var(--bg)!important;
 }
-body[data-palette][data-mood][data-theme="dark"]{
+body[data-appearance="palette"][data-palette][data-mood][data-theme="dark"]{
  --bg:color-mix(in srgb,var(--cabot-palette-color) 25%,#0d111a)!important;
  --panel:color-mix(in srgb,var(--cabot-palette-color) 27%,#171b27)!important;
  --panel2:color-mix(in srgb,var(--cabot-palette-color) 37%,#202532)!important;
@@ -5023,20 +5026,20 @@ body[data-palette][data-mood][data-theme="dark"]{
  background-color:var(--bg)!important;
 }
 /* All cards, including the Moment mood panels, use a visible tint of the selected color. */
-body[data-palette][data-mood] .shell :is(.card,.moment-question,.moment-hero,.hero,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.photo-post,.photo-compose-card,.member-row,.question-tab-panel,.question-tabs,.schedule-launch-option){
+body[data-appearance="palette"][data-palette][data-mood] .shell :is(.card,.moment-question,.moment-hero,.hero,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.photo-post,.photo-compose-card,.member-row,.question-tab-panel,.question-tabs,.schedule-launch-option){
  background-color:var(--ui-surface)!important;border-color:var(--ui-border)!important;
 }
-body[data-palette][data-mood] .shell :is(.soft-btn,.mood-choice,.poll-option,.thread-reply,.reply-text,input,textarea,select,.nav-btn.active){
+body[data-appearance="palette"][data-palette][data-mood] .shell :is(.soft-btn,.mood-choice,.poll-option,.thread-reply,.reply-text,input,textarea,select,.nav-btn.active){
  background-color:var(--ui-soft)!important;border-color:var(--ui-border)!important;
 }
-body[data-palette][data-mood] .shell :is(.primary-btn,.logo,.toast,.nav-btn.active,.poll-result span,.theme-switch button.selected){
+body[data-appearance="palette"][data-palette][data-mood] .shell :is(.primary-btn,.logo,.toast,.nav-btn.active,.poll-result span,.theme-switch button.selected){
  background-color:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:#fff!important;
 }
-body[data-palette][data-mood] .shell :is(.card,.moment-question,.moment-hero,.hero,.auth-gate,.theme-switch-card,.profile-panel,.photo-post,.photo-compose-card){
+body[data-appearance="palette"][data-palette][data-mood] .shell :is(.card,.moment-question,.moment-hero,.hero,.auth-gate,.theme-switch-card,.profile-panel,.photo-post,.photo-compose-card){
  box-shadow:0 5px 18px color-mix(in srgb,var(--cabot-palette-color) 15%,transparent)!important;
 }
-body[data-palette][data-mood] .shell :is(h1,h2,h3,h4,.brand-name,.post-title,.section-head h2,.field label,.member-name,.moment-question h2){color:var(--ui-ink)!important}
-body[data-palette][data-mood] .shell :is(.brand-sub,.hint,.muted,.time,.notice,.post-copy,.member-meta,.empty,.swipe-hint){color:var(--ui-muted)!important}
+body[data-appearance="palette"][data-palette][data-mood] .shell :is(h1,h2,h3,h4,.brand-name,.post-title,.section-head h2,.field label,.member-name,.moment-question h2){color:var(--ui-ink)!important}
+body[data-appearance="palette"][data-palette][data-mood] .shell :is(.brand-sub,.hint,.muted,.time,.notice,.post-copy,.member-meta,.empty,.swipe-hint){color:var(--ui-muted)!important}
 .cabot-palette-swatch{border-color:color-mix(in srgb,var(--swatch) 70%,var(--line))!important;background:color-mix(in srgb,var(--swatch) 24%,var(--panel))!important}
 .cabot-palette-swatch:before{width:24px;height:24px;flex-basis:24px;box-shadow:0 2px 10px color-mix(in srgb,var(--swatch) 55%,transparent)}
 .cabot-palette-swatch.selected{background:color-mix(in srgb,var(--swatch) 36%,var(--panel))!important}
