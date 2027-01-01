@@ -1199,6 +1199,7 @@ html[data-cabot-motion="off"] .nav-system .nav-btn,html[data-cabot-motion="off"]
    <h3 id="idea-detail-title"></h3>
    <div class="idea-detail-description" id="idea-detail-description"></div>
    <div class="notice" id="idea-detail-meta"></div>
+   <div class="idea-detail-reaction" id="idea-detail-reaction"></div>
    <div class="actions" id="idea-detail-actions"></div>
   </div>
  </div>
@@ -3006,14 +3007,17 @@ function renderIdeasPage(){
  if(totalPages===0){target.innerHTML='<div class="card empty ideas-empty">Пока никто не предложил идеи. Можно стать первым!</div>';pages.innerHTML="";cabotIdeasPage=0;return;}
  cabotIdeasPage=Math.max(0,Math.min(cabotIdeasPage,totalPages-1));
  const visible=cabotIdeasCache.slice(cabotIdeasPage*cabotIdeasPerPage,(cabotIdeasPage+1)*cabotIdeasPerPage);
- target.innerHTML=visible.map(item=>'<button class="idea-tile" type="button" data-idea-open="'+escapeHtml(item.id)+'"><span class="idea-tile-title">'+escapeHtml(item.title||"Идея без заголовка")+'</span></button>').join("");
+ target.innerHTML=visible.map(item=>'<div class="idea-tile"><button class="idea-tile-open" type="button" data-idea-open="'+escapeHtml(item.id)+'"><span class="idea-tile-title">'+escapeHtml(item.title||"Идея без заголовка")+'</span></button><button class="idea-star-btn" type="button" data-idea-star="'+escapeHtml(item.id)+'" aria-pressed="'+(Number(item.liked)===1?'true':'false')+'" aria-label="Поставить звезду"><span class="idea-star-symbol">★</span><span>'+Number(item.likes||0)+'</span></button></div>').join("");
  pages.innerHTML=Array.from({length:totalPages},(_,i)=>'<button class="ideas-page-dot" type="button" data-ideas-page="'+i+'" aria-label="Страница '+(i+1)+' из '+totalPages+'" '+(i===cabotIdeasPage?'aria-current="page"':'')+'></button>').join("");
 }
 async function loadIdeas(){const target=$("ideas-list");if(!target)return;target.innerHTML='<div class="card empty ideas-empty">Загружаем идеи…</div>';try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas",{headers:{"x-telegram-init-data":telegramInitData}});const data=await response.json();if(!response.ok)throw new Error(data.error||"ideas_http_"+response.status);cabotIdeasCache=Array.isArray(data.ideas)?data.ideas:[];cabotIdeasPage=0;renderIdeasPage();}catch(error){target.innerHTML='<div class="card empty ideas-empty">Не удалось загрузить: '+escapeHtml(error.message)+'</div>';const pages=$("ideas-pages");if(pages)pages.innerHTML="";}}
 function closeIdeaDetail(){const modal=$("idea-detail");if(modal)modal.hidden=true;}
-function openIdeaDetail(id){const item=cabotIdeasCache.find(x=>x.id===id);if(!item)return; $("idea-detail-title").textContent=item.title||"Идея участника";$("idea-detail-description").textContent=item.description||"Описание не добавлено."; $("idea-detail-meta").textContent="От: "+(item.author||"Участник")+(item.username?" · @"+item.username:"")+" · "+new Date(item.created_at*1000).toLocaleString("ru-RU");const actions=$("idea-detail-actions");actions.innerHTML=authenticatedUser?.isOwner?'<button class="soft-btn" type="button" data-idea-delete="'+escapeHtml(item.id)+'" style="color:var(--danger,#e36b75)">Удалить идею</button>':"";$("idea-detail").hidden=false;}
+function ideaStarButton(item){return '<button class="idea-star-btn" type="button" data-idea-star="'+escapeHtml(item.id)+'" aria-pressed="'+(Number(item.liked)===1?'true':'false')+'"><span class="idea-star-symbol">★</span><span>'+(Number(item.likes)||0)+'</span><span>звёзд</span></button>';}
+function openIdeaDetail(id){const item=cabotIdeasCache.find(x=>x.id===id);if(!item)return; $("idea-detail-title").textContent=item.title||"Идея участника";$("idea-detail-description").textContent=item.description||"Описание не добавлено."; $("idea-detail-meta").textContent="От: "+(item.author||"Участник")+(item.username?" · @"+item.username:"")+" · "+new Date(item.created_at*1000).toLocaleString("ru-RU");$("idea-detail-reaction").innerHTML=ideaStarButton(item);const actions=$("idea-detail-actions");actions.innerHTML=authenticatedUser?.isOwner?'<button class="soft-btn" type="button" data-idea-delete="'+escapeHtml(item.id)+'" style="color:var(--danger,#e36b75)">Удалить идею</button>':"";$("idea-detail").hidden=false;}
+async function toggleIdeaStar(id,button){const item=cabotIdeasCache.find(x=>x.id===id);if(!item||button.disabled)return;button.disabled=true;try{const response=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/ideas/"+encodeURIComponent(id)+"/like",{method:"POST",headers:{"x-telegram-init-data":telegramInitData}});const result=await response.json();if(!response.ok)throw new Error(result.error||"idea_star_failed");item.liked=result.liked?1:0;item.likes=Number(result.likes)||0;renderIdeasPage();if(!$("idea-detail").hidden&&$("idea-detail-title").textContent===(item.title||"Идея участника"))$("idea-detail-reaction").innerHTML=ideaStarButton(item);}catch(error){toast("Не удалось поставить звезду: "+error.message);}finally{button.disabled=false;}}
 $("help-idea-toggle")?.addEventListener("click",()=>{const form=$("help-idea-form");if(!form)return;const open=form.hidden;form.hidden=!open;$("help-idea-toggle").setAttribute("aria-expanded",String(open));if(open)$("idea-title")?.focus();});
-$("ideas-list")?.addEventListener("click",e=>{const tile=e.target.closest("[data-idea-open]");if(tile)openIdeaDetail(tile.dataset.ideaOpen);});
+$("ideas-list")?.addEventListener("click",e=>{const star=e.target.closest("[data-idea-star]");if(star){e.preventDefault();e.stopPropagation();toggleIdeaStar(star.dataset.ideaStar,star);return;}const tile=e.target.closest("[data-idea-open]");if(tile)openIdeaDetail(tile.dataset.ideaOpen);});
+$("idea-detail-reaction")?.addEventListener("click",e=>{const star=e.target.closest("[data-idea-star]");if(star)toggleIdeaStar(star.dataset.ideaStar,star);});
 $("ideas-pages")?.addEventListener("click",e=>{const dot=e.target.closest("[data-ideas-page]");if(!dot)return;const next=Number(dot.dataset.ideasPage);if(!Number.isInteger(next)||next===cabotIdeasPage)return;cabotIdeasPage=next;renderIdeasPage();});
 (()=>{
  const board=$("ideas-board");if(!board)return;let startX=0,startY=0;
@@ -5730,10 +5734,15 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 .ideas-layout{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:14px}
 .ideas-board{min-width:0;min-height:390px;padding:16px;border-radius:22px;touch-action:pan-y}
 .ideas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(100px,1fr));gap:10px;min-height:330px}
-.idea-tile{min-width:0;min-height:100px;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel2,var(--panel));color:var(--text);text-align:left;cursor:pointer;overflow:hidden}
-.idea-tile-mark{font-size:17px;color:var(--accent,#a88bff)}
+.idea-tile{min-width:0;min-height:100px;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--panel2,var(--panel));color:var(--text);overflow:hidden}
+.idea-tile-open{display:flex;flex:1;min-width:0;align-items:center;padding:2px;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .idea-tile-title{font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
-.idea-tile-arrow{position:absolute;right:11px;top:10px;color:var(--muted);font-size:14px}
+.idea-star-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.idea-star-btn[aria-pressed=true]{color:#eab308;border-color:#eab30888;background:#eab30814}
+.idea-star-symbol{font-size:15px;line-height:1}
+.idea-detail-reaction{margin:8px 0 12px}
+.idea-detail-reaction .idea-star-btn{padding:8px 13px;font-size:13px}
+.idea-detail-reaction .idea-star-symbol{font-size:18px}
 .ideas-pages{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;min-height:100px}
 .ideas-page-dot{width:8px;height:8px;min-width:8px;padding:0;border:0;border-radius:50%;background:var(--muted);opacity:.38;cursor:pointer;transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease,background .2s ease}
 .ideas-page-dot[aria-current="page"]{background:var(--accent,#a88bff);opacity:1;transform:scale(1.35);box-shadow:0 0 7px 2px color-mix(in srgb,var(--accent,#a88bff) 65%,transparent),0 0 16px color-mix(in srgb,var(--accent,#a88bff) 55%,transparent)}
