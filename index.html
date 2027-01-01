@@ -782,14 +782,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 </style>
 
 
-<style id="cabot-personalization-controls">
-body[data-density="compact"] .shell :is(.card,.hero,.stat,.list-row,.member-row,.photo-post,.profile-panel){padding:11px!important}
-body[data-density="spacious"] .shell :is(.card,.hero,.stat,.list-row,.member-row,.photo-post,.profile-panel){padding:21px!important}
-body[data-text-contrast="high"]{--muted:color-mix(in srgb,var(--text) 82%,var(--bg))!important}
-body[data-content-width="narrow"] .shell{max-width:560px!important}
-body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{animation-duration:calc(26s / var(--cabot-motion-speed,1))!important}
-body::after{animation-duration:calc(5.8s / var(--cabot-motion-speed,1))!important}
-</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -4811,6 +4803,14 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check();});
 })();
 </script>
+<style id="cabot-personalization-controls">
+body[data-density="compact"] .shell :is(.card,.hero,.stat,.list-row,.member-row,.photo-post,.profile-panel){padding:11px!important}
+body[data-density="spacious"] .shell :is(.card,.hero,.stat,.list-row,.member-row,.photo-post,.profile-panel){padding:21px!important}
+body[data-text-contrast="high"]{--muted:color-mix(in srgb,var(--text) 82%,var(--bg))!important}
+body[data-content-width="narrow"] .shell{max-width:560px!important}
+body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{animation-duration:calc(26s / var(--cabot-motion-speed,1))!important}
+body::after{animation-duration:calc(5.8s / var(--cabot-motion-speed,1))!important}
+</style>
 </body>
 </html>
 <style id="cabot-comments-folders">
