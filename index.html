@@ -1593,6 +1593,7 @@ function switchPage(name){
  const sameTarget=active===target&&!active.classList.contains("page-leaving");
  if(sameTarget&&!cabotPendingPage)return;
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"||name==="pppk"?"schedule":name)));
+ updateCabotNavSliders();
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  if(name==="info")loadIdeas();
@@ -1630,6 +1631,35 @@ function openScheduleLaunchMenu(){
  if(willOpen){scheduleLaunchMenu.classList.add("open");scheduleLaunchMenu.setAttribute("aria-hidden","false");}
 }
 const navSystem=$("nav-system"),navLayerToggle=$("nav-layer-toggle"),navLayerTwo=$("nav-layer-two");
+const cabotNavSliderEntries=[];
+function initCabotNavSliders(){
+ document.querySelectorAll(".nav-system .nav-inner").forEach(inner=>{
+  if(inner.querySelector(".nav-active-slider"))return;
+  const slider=document.createElement("span");
+  slider.className="nav-active-slider";
+  slider.setAttribute("aria-hidden","true");
+  inner.prepend(slider);
+  cabotNavSliderEntries.push({inner,slider});
+ });
+ updateCabotNavSliders(true);
+}
+function updateCabotNavSliders(instant=false){
+ cabotNavSliderEntries.forEach(({inner,slider})=>{
+  const active=inner.querySelector(".nav-btn.active");
+  if(!active){slider.style.opacity="0";return;}
+  const parent=inner.getBoundingClientRect(),target=active.getBoundingClientRect();
+  if(!parent.width||!target.width){slider.style.opacity="0";return;}
+  if(instant)slider.style.transition="none";
+  slider.style.width=target.width+"px";
+  slider.style.height=target.height+"px";
+  slider.style.transform="translate3d("+(target.left-parent.left)+"px,"+(target.top-parent.top)+"px,0)";
+  slider.style.opacity="1";
+  if(instant){void slider.offsetWidth;slider.style.removeProperty("transition");}
+ });
+}
+initCabotNavSliders();
+window.addEventListener("resize",()=>updateCabotNavSliders(true),{passive:true});
+
 function setNavLayer(open){navSystem?.classList.toggle("is-open",open);navLayerToggle?.setAttribute("aria-expanded",String(open));navLayerToggle?.setAttribute("aria-label",open?"Закрыть дополнительные разделы":"Открыть дополнительные разделы");navLayerTwo?.setAttribute("aria-hidden",String(!open));}
 navLayerToggle?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setNavLayer(!navSystem?.classList.contains("is-open"));});
 document.querySelectorAll("button[data-page]").forEach(button=>{
@@ -5501,6 +5531,17 @@ body[data-theme="light"]::after{opacity:.24!important}
   49%{filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 16px var(--neon)) drop-shadow(0 0 33px var(--neon))}
 }
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-word .csi-letter .csi-tube,#cabot-site-intro .csi-word .csi-letter .csi-core{animation:none!important}}
+</style>
+
+<style id="cabot-sliding-nav-highlight">
+.nav-system .nav-inner{position:relative;isolation:isolate}
+.nav-system .nav-active-slider{position:absolute;z-index:0;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;border-radius:13px;background:linear-gradient(135deg,rgba(168,139,255,.28),rgba(112,202,225,.15));box-shadow:inset 0 0 0 1px rgba(205,190,255,.34),0 0 19px rgba(150,124,255,.2),0 0 34px rgba(122,189,224,.09);transform:translate3d(0,0,0);transition:transform .48s cubic-bezier(.2,.85,.25,1),width .48s cubic-bezier(.2,.85,.25,1),height .48s cubic-bezier(.2,.85,.25,1),opacity .16s ease}
+.nav-system .nav-inner>.nav-btn{position:relative;z-index:1;background:transparent!important}
+.nav-system .nav-inner>.nav-btn.active{background:transparent!important;box-shadow:none!important}
+.nav-layer-two .nav-inner-secondary>.nav-active-slider{border:1px solid color-mix(in srgb,var(--accent,#a88bff) 62%,var(--line));border-radius:13px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#a88bff) 23%,transparent),color-mix(in srgb,var(--cyan,#70cae1) 13%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#a88bff) 9%,transparent),0 5px 16px rgba(80,60,150,.13)}
+.nav-system .nav-btn.active{color:#fff;text-shadow:0 0 12px rgba(194,174,255,.45)}
+@media(prefers-reduced-motion:reduce){.nav-system .nav-active-slider{transition:none!important}}
+html[data-cabot-motion="off"] .nav-system .nav-active-slider{transition:none!important}
 </style>
 
 <!-- pages-retry-2026-12-31 -->
