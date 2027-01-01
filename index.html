@@ -1544,7 +1544,7 @@ function initSurfaceBrightness(){
  if(!bg||!bgLabel||!cards||!cardLabel||!bgColor||!cardColor)return;
  function load(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
  function loadNumber(key){const n=Number(load(key,"0"));return Number.isFinite(n)&&n>=-100&&n<=100?n:0;}
- function toHex(value,fallback){if(/^#[0-9a-f]{6}$/i.test(value))return value;const m=String(value).match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);return m?"#"+m.slice(1,4).map(v=>Math.max(0,Math.min(255,Number(v))).toString(16).padStart(2,"0")).join(""):fallback;}
+ function toHex(value,fallback){if(/^#[0-9a-f]{6}$/i.test(value))return value;const m=String(value).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);return m?"#"+m.slice(1,4).map(v=>Math.max(0,Math.min(255,Number(v))).toString(16).padStart(2,"0")).join(""):fallback;}
  function currentColor(variable,fallback){return toHex(getComputedStyle(document.body).getPropertyValue(variable).trim(),fallback);}
  const savedBg=load("cabot-background-hue",""),savedCard=load("cabot-card-hue","");
  bgColor.value=toHex(savedBg,currentColor("--bg","#f3f0e8"));cardColor.value=toHex(savedCard,currentColor("--mood-panel",currentColor("--panel","#fffdf8")));
