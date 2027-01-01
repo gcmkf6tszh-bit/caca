@@ -4843,9 +4843,15 @@ body::after{animation-duration:calc(5.8s / var(--cabot-motion-speed,1))!importan
 #page-settings .card select{font-size:12px;padding:8px 10px}
 #page-settings .card{border-radius:17px}
 #page-settings .settings-mini-card{box-shadow:inset 0 0 0 999px rgba(0,0,0,var(--cabot-surface-dark,0)),inset 0 0 0 999px rgba(255,255,255,var(--cabot-surface-light,0)),0 8px 24px #0002}
-body{background-color:color-mix(in srgb,color-mix(in srgb,var(--bg),black var(--cabot-bg-dark-adjust,0%)),white var(--cabot-bg-adjust,0%))}\n.shell .card{filter:brightness(calc(1 + var(--cabot-card-brightness,0)))}
+body{background-color:color-mix(in srgb,color-mix(in srgb,var(--bg),black var(--cabot-bg-dark-adjust,0%)),white var(--cabot-bg-adjust,0%))}\n.shell{filter:brightness(calc(1 + var(--cabot-card-brightness,0)))}
 </style>
 </body>
+
+<style id="cabot-global-surface-brightness-fix">
+/* Яркость применяется ко всему интерфейсу, а не только к карточкам. */
+.shell{filter:brightness(calc(1 + var(--cabot-card-brightness,0)))}
+body{background-color:color-mix(in srgb,color-mix(in srgb,var(--bg),black var(--cabot-bg-dark-adjust,0%)),white var(--cabot-bg-adjust,0%))!important}
+</style>
 </html>
 <style id="cabot-comments-folders">
 #question-tab-loved{padding-top:4px}\n#question-tab-loved .loved-feed-heading{margin:4px 2px 13px}
