@@ -1300,10 +1300,12 @@ async function loadMembers(){
    const hasRainbowHeart=String(m.username||"").replace(/^@/,"").toLowerCase()==="kaneshnabezzapivki";
    const hasPatriot=String(m.username||"").replace(/^@/,"").toLowerCase()==="gat1kk";
    const isOwner=mine&&!!authenticatedUser?.isOwner;
-    const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasFlagCross?' <span class="member-flag-cross" title="Флаг США" aria-label="Крестик с флагом США"></span>':(hasRainbowHeart?' <span class="member-heart member-heart-shimmer" title="Сияющее сердце" aria-label="Сияющее сердце">♥</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':'')));
+   const gameScore=Math.max(0,Number(m.best_score||0));
+   const rank=gameScore>=6000?{name:"Корона",svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 15 15 23 23 8 31 23 42 14 38 36H10Z M10 40H38" /></svg>'}:gameScore>=5000?{name:"Череп",svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7C13 7 8 15 8 24c0 7 4 11 9 13v5h14v-5c5-2 9-6 9-13C40 15 35 7 24 7Z M17 23a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM31 23a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM24 25l-3 6h6Z M18 36v-4m6 4v-4m6 4v-4"/></svg>'}:gameScore>=4000?{name:"Молния",svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 4 10 27h12l-2 17 18-25H26Z"/></svg>'}:gameScore>=3000?{name:"Огонь",svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 4c2 10-7 12-5 20 3-2 5-5 6-8 9 7 13 14 9 22-3 6-9 8-15 6C8 40 8 29 16 19c0 7 3 9 5 10C18 18 29 14 26 4Z M24 31c-5 5-4 11 1 13 5-2 6-8 1-13Z"/></svg>'}:gameScore>=2000?{name:"Кристалл",svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m17 5 14 0 12 13-19 26L5 18Z M5 18h38M17 5l7 39 7-39M17 5l-2 13m16-13 2 13"/></svg>'}:gameScore>=1000?{name:"Кактус",svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M21 43V12a5 5 0 0 1 10 0v9h4a4 4 0 0 0 4-4v-3a4 4 0 0 1 8 0v5a10 10 0 0 1-10 10h-6v14M21 25h-5a4 4 0 0 1-4-4v-4a4 4 0 0 0-8 0v6a10 10 0 0 0 10 10h7"/></svg>'}:null;
+   const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasFlagCross?' <span class="member-flag-cross" title="Флаг США" aria-label="Крестик с флагом США"></span>':(hasRainbowHeart?' <span class="member-heart member-heart-shimmer" title="Сияющее сердце" aria-label="Сияющее сердце">♥</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':'')));
    const memberExtra=(hasAdidas?' <span class="member-adidas" title="Adidas" aria-label="Adidas"><svg viewBox="0 0 32 24" role="img" aria-hidden="true"><path fill="#111" d="M2 19 8 15 13 22H5zM10 12 17 7 27 22H18zM18 3 25 0 32 22H27z"/></svg></span>':'')+(hasComet?' <span class="member-comet" title="Сияющая комета" aria-label="Сияющая комета"></span>':'');
    const patriotBadge=hasPatriot?' <span class="member-patriot">патриот</span>':'';
-   return '<div class="member-row"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
+   return '<div class="member-row"><div class="member-main"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div><div class="member-game-card" aria-label="Очки в игре: '+gameScore+(rank?', достижение: '+rank.name:'')+'">'+(rank?'<span class="member-game-rank">'+rank.svg+'</span>':'<span class="member-game-empty"></span>')+'<strong>'+gameScore+'</strong><small>ОЧКОВ</small></div></div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
 }
@@ -4721,6 +4723,22 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 
 
 
+
+<style id="member-game-score-cards">
+#members-panel #members-list{display:grid;gap:9px}
+#members-panel .member-row{display:grid!important;grid-template-columns:minmax(0,1fr) 68px;align-items:stretch;gap:8px;width:100%;margin:5px 0!important;padding:7px!important}
+#members-panel .member-main{display:flex;align-items:center;gap:8px;min-width:0}
+#members-panel .member-main .member-info{flex:1;min-width:0}
+#members-panel .member-main .member-name{overflow-wrap:anywhere}
+#members-panel .member-main .member-meta{overflow-wrap:anywhere}
+#members-panel .member-game-card{width:68px;aspect-ratio:1/1;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--accent) 9%,var(--panel2));font-variant-numeric:tabular-nums;overflow:hidden}
+#members-panel .member-game-rank{width:31px;height:31px;display:grid;place-items:center;color:var(--accent)}
+#members-panel .member-game-rank svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#members-panel .member-game-card strong{font-size:13px;line-height:1;font-weight:900;color:var(--text)}
+#members-panel .member-game-card small{font-size:7px;line-height:1.1;letter-spacing:.7px;color:var(--muted);font-weight:800}
+#members-panel .member-game-empty{height:31px;width:31px}
+@media(max-width:380px){#members-panel .member-row{grid-template-columns:minmax(0,1fr) 60px;gap:6px}#members-panel .member-game-card{width:60px}#members-panel .member-main{gap:6px}#members-panel .member-main .member-meta{font-size:9px}}
+</style>
 </body>
 </html>
 <style id="cabot-comments-folders">
