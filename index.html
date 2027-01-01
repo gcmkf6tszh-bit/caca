@@ -753,24 +753,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 }
 @media(prefers-reduced-motion:reduce){#members-panel .member-row{transition:none}}
 </style>
-<style id="members-winged-cactus">
-/* Scatter several differently sized copies of the original game cactus artwork. */
-#members-panel .member-row.has-winged-cactus{isolation:isolate;overflow:hidden;min-height:86px}
-#members-panel .member-row.has-winged-cactus:before{
- content:"";position:absolute;z-index:0;inset:-12px;border-radius:inherit;
- background-image:url("./assets/cactus.jpg?v=4"),url("./assets/cactus.jpg?v=4"),url("./assets/cactus.jpg?v=4");
- background-repeat:repeat,repeat,repeat;
- background-size:79px 68px,113px 97px,151px 130px;
- background-position:7px 13px,43px 39px,19px -11px;
- opacity:.46;mix-blend-mode:screen;pointer-events:none;
- transform:rotate(-3deg) scale(1.04);transform-origin:center;
-}
-#members-panel .member-row.has-winged-cactus:after{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(18,22,37,.38),rgba(18,22,37,.16));pointer-events:none}
-#members-panel .member-row.has-winged-cactus .member-profile-open,#members-panel .member-row.has-winged-cactus .member-info,#members-panel .member-row.has-winged-cactus .member-follow{position:relative;z-index:1}
-@media(max-width:420px){
- #members-panel .member-row.has-winged-cactus:before{background-size:67px 58px,96px 82px,127px 109px;background-position:3px 17px,31px 43px,13px -7px;opacity:.4}
-}
-</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -1306,14 +1288,6 @@ async function loadMembers(){
    const avatar=m.photo_url?'<img class="member-avatar" src="'+escapeHtml(m.photo_url)+'" alt="">':'<div class="member-avatar" style="display:grid;place-items:center">'+escapeHtml((name||"У")[0].toUpperCase())+'</div>';
    const mine=String(m.telegram_id)===String(authenticatedUser?.id);
    const online=Number(m.is_online)===1;
-   const leaderboardEntry=serverLeaderboard.find(row=>{
-    const rowName=String(row.name||"").trim().toLowerCase();
-    const memberNames=[name,m.username?"@"+m.username:""].map(value=>String(value).trim().toLowerCase());
-    return row.telegram_id!=null&&String(row.telegram_id)===String(m.telegram_id)||rowName&&memberNames.includes(rowName);
-   });
-   const scoreValue=m.best_score??m.game_best_score??m.personal_best??m.high_score??leaderboardEntry?.best_score;
-   const memberBestScore=Number(scoreValue);
-   const hasWingedCactus=scoreValue!=null&&Number.isFinite(memberBestScore)&&memberBestScore>=1000&&memberBestScore<=1999;
    const hasAdidas=String(m.username||"").replace(/^@/,"").toLowerCase()==="kitty_meow618";
    const hasComet=String(m.username||"").replace(/^@/,"").toLowerCase()==="dezerr_rt";
    const hasFlagCross=String(name).trim()===".";
@@ -1324,8 +1298,7 @@ async function loadMembers(){
     const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasFlagCross?' <span class="member-flag-cross" title="Флаг США" aria-label="Крестик с флагом США"></span>':(hasRainbowHeart?' <span class="member-heart member-heart-shimmer" title="Сияющее сердце" aria-label="Сияющее сердце">♥</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':'')));
    const memberExtra=(hasAdidas?' <span class="member-adidas" title="Adidas" aria-label="Adidas"><svg viewBox="0 0 32 24" role="img" aria-hidden="true"><path fill="#111" d="M2 19 8 15 13 22H5zM10 12 17 7 27 22H18zM18 3 25 0 32 22H27z"/></svg></span>':'')+(hasComet?' <span class="member-comet" title="Сияющая комета" aria-label="Сияющая комета"></span>':'');
    const patriotBadge=hasPatriot?' <span class="member-patriot">патриот</span>':'';
-   const cactusDecoration=hasWingedCactus?'<span class="member-cactus-decoration" title="CABOT RUN: '+memberBestScore+' очков" aria-label="Карточка украшена кактусами из игры"></span>':'';
-   return '<div class="member-row'+(hasWingedCactus?' has-winged-cactus':'')+'"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+cactusDecoration+'</div>';
+   return '<div class="member-row"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
 }
