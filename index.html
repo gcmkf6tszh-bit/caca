@@ -5125,29 +5125,30 @@ body[data-theme="light"]::after{opacity:.24!important}
 </style>
 
 <style id="cabot-card-transparency-multi-mood-fix">
-/* OFF means genuinely opaque surfaces, including when several moods are selected. */
+/* Disabled = plain, solid, single-colour surfaces. Keep all controls clickable. */
 body[data-card-transparency="off"] .shell :is(
- .top,.bottom-nav,.hero,.card,[class*="-card"],[class*="-panel"],
- .auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,
- .modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,
- .question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,
- .poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,
- .member-row,.profile-subtabs,.profile-panel
- ):not(.moment-question):not(.moment-hero),
-body[data-card-transparency="off"] :is(.profile-popover,.profile-popover-card,.modal,.dialog){
- background-color:var(--mood-panel,var(--panel))!important;
+ .top,.bottom-nav,.hero,.card,.moment-question,.moment-hero,
+ [class*="-card"],[class*="-panel"],.auth-gate,.theme-switch-card,
+ .profile-popover-card,.profile-popover,.modal,.dialog,.game-window,
+ .game-launch-card,.schedule-launch-option,.schedule-launch-menu,
+ .question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,
+ .reply-text,.poll-option,.datebox,.chip,.theme-switch,
+ .photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel
+ ){
+ background:var(--panel)!important;
+ background-color:var(--panel)!important;
  background-image:none!important;
- background:var(--mood-panel,var(--panel))!important;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
- box-shadow:0 8px 22px rgba(0,0,0,.12)!important;
+ box-shadow:none!important;
+ filter:none!important;
 }
-/* Inputs and controls also lose the translucent multi-mood glass layer. */
 body[data-card-transparency="off"] .shell :is(
  input,textarea,select,.soft-btn,.question-tab,.mood-choice,
  .nav-btn:not(.active),.schedule-launch-option
  ){
- background:var(--mood-panel2,var(--panel2))!important;
+ background:var(--panel2)!important;
+ background-color:var(--panel2)!important;
  background-image:none!important;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
