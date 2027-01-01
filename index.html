@@ -933,7 +933,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div class="nav-system" id="nav-system"><nav class="bottom-nav" aria-label="Основная навигация"><div class="nav-inner">
 <button class="nav-btn" data-page="schedule"><span class="ico" aria-hidden="true">▤</span>Расписание</button><button class="nav-btn active" data-page="activity"><span class="ico" aria-hidden="true">✦</span>Момент</button><button class="nav-btn" data-page="profile"><span class="ico" aria-hidden="true">◉</span>Профиль</button>
 </div></nav><button class="nav-layer-toggle" id="nav-layer-toggle" type="button" aria-expanded="false" aria-controls="nav-layer-two" aria-label="Открыть дополнительные разделы"><span class="nav-tongue-mark"></span></button><span class="nav-gum-bridge" aria-hidden="true"></span><nav class="nav-layer-two" id="nav-layer-two" aria-label="Дополнительные разделы" aria-hidden="true"><div class="nav-inner nav-inner-secondary">
-<button class="nav-btn" data-page="settings"><span class="ico">⚙</span>Настройки</button><button class="nav-btn" data-page="feed"><span class="ico">▧</span>Лента</button><button class="nav-btn" data-page="questions"><span class="ico">◌</span>Анон</button><button class="nav-btn" data-page="games"><span class="ico">▶</span>Игры</button>
+<button class="nav-btn" data-page="settings"><span class="ico">⚙</span>Настройки</button><button class="nav-btn" data-page="feed"><span class="ico">▧</span>Лента</button><button class="nav-btn" data-page="questions"><span class="ico">◌</span>Анон</button><button class="nav-btn" data-page="games"><span class="ico">▶</span>Игры</button><button class="nav-btn nav-help-btn" data-page="info" type="button"><span class="ico">?</span>Помощь</button>
 </div></nav></div>
 <main>
 <section class="page" id="page-questions">
@@ -5088,3 +5088,9 @@ body[data-theme="light"]::after{opacity:.24!important}
 </style>
 
 <!-- pages-retry-2026-12-31 -->
+
+<style id="cabot-secondary-nav-help">
+.nav-layer-two .nav-inner-secondary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.nav-layer-two .nav-inner-secondary .nav-help-btn{grid-column:1/-1;width:100%;min-height:44px;justify-content:center}
+.nav-system.is-open .nav-layer-two{max-height:154px}
+</style>
