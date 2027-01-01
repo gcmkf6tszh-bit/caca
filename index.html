@@ -754,12 +754,22 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 @media(prefers-reduced-motion:reduce){#members-panel .member-row{transition:none}}
 </style>
 <style id="members-winged-cactus">
-/* Reuse the exact cactus artwork loaded by CABOT RUN; keep the game asset in place. */
+/* Scatter several differently sized copies of the original game cactus artwork. */
 #members-panel .member-row.has-winged-cactus{isolation:isolate;overflow:hidden;min-height:86px}
-#members-panel .member-row.has-winged-cactus:before{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;background-image:url("./assets/cactus.jpg?v=4");background-repeat:repeat;background-size:68px 58px;background-position:8px 4px;opacity:.48;mix-blend-mode:screen;pointer-events:none}
-#members-panel .member-row.has-winged-cactus:after{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(18,22,37,.32),rgba(18,22,37,.12));pointer-events:none}
+#members-panel .member-row.has-winged-cactus:before{
+ content:"";position:absolute;z-index:0;inset:-12px;border-radius:inherit;
+ background-image:url("./assets/cactus.jpg?v=4"),url("./assets/cactus.jpg?v=4"),url("./assets/cactus.jpg?v=4");
+ background-repeat:repeat,repeat,repeat;
+ background-size:79px 68px,113px 97px,151px 130px;
+ background-position:7px 13px,43px 39px,19px -11px;
+ opacity:.46;mix-blend-mode:screen;pointer-events:none;
+ transform:rotate(-3deg) scale(1.04);transform-origin:center;
+}
+#members-panel .member-row.has-winged-cactus:after{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(18,22,37,.38),rgba(18,22,37,.16));pointer-events:none}
 #members-panel .member-row.has-winged-cactus .member-profile-open,#members-panel .member-row.has-winged-cactus .member-info,#members-panel .member-row.has-winged-cactus .member-follow{position:relative;z-index:1}
-@media(max-width:420px){#members-panel .member-row.has-winged-cactus:before{background-size:58px 50px;opacity:.42}}
+@media(max-width:420px){
+ #members-panel .member-row.has-winged-cactus:before{background-size:67px 58px,96px 82px,127px 109px;background-position:3px 17px,31px 43px,13px -7px;opacity:.4}
+}
 </style>
 </head>
 <body>
