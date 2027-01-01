@@ -1287,7 +1287,7 @@ let membersLoading=false;
 async function loadMembers(silent=false){
  const host=$("members-list");if(!host||membersLoading)return;membersLoading=true;if(!silent)host.innerHTML='<div class="empty">Загружаем участников…</div>';
  try{
-  const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/members",{headers:{"x-telegram-init-data":telegramInitData}});
+  const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/members",{cache:"no-store",headers:{"x-telegram-init-data":telegramInitData}});
   if(!r.ok)throw new Error("members_http_"+r.status);
   const d=await r.json();const members=Array.isArray(d.members)?d.members:[];
   host.innerHTML=members.length?members.map(m=>{
@@ -1313,12 +1313,12 @@ async function loadMembers(silent=false){
 }
 function initProfileTabs(){
  const page=$("page-profile");if(!page||page.dataset.profileTabsReady==="1")return;page.dataset.profileTabsReady="1";
- page.querySelectorAll("[data-profile-tab-button]").forEach(button=>button.addEventListener("click",()=>{
+ page.querySelectorAll("[data-profile-tab-button]").forEach(button=>button.addEventListener("click",async()=>{
   const tab=button.dataset.profileTabButton;page.dataset.profileTab=tab;
   page.querySelectorAll("[data-profile-tab-button]").forEach(b=>b.classList.toggle("active",b===button));
   const panel=$("members-panel");if(panel)panel.hidden=tab!=="members";
   if(window.cabotMembersRefreshTimer){clearInterval(window.cabotMembersRefreshTimer);window.cabotMembersRefreshTimer=null;}
-  if(tab==="members"){loadMembers();window.cabotMembersRefreshTimer=setInterval(()=>{if(!panel?.hidden&&document.visibilityState==="visible")loadMembers(true);},10000);}
+  if(tab==="members"){if(typeof window.cabotSaveCurrentGameScore==="function")await window.cabotSaveCurrentGameScore();await loadMembers(true);window.cabotMembersRefreshTimer=setInterval(()=>{if(!panel?.hidden&&document.visibilityState==="visible")loadMembers(true);},10000);}
  }));
  $("members-list")?.addEventListener("click",async e=>{
   const profileButton=e.target.closest("[data-member-profile]");if(profileButton){openPhotoProfile(profileButton.dataset.memberProfile);return;}const button=e.target.closest("[data-member-follow]");if(!button)return;
@@ -3076,6 +3076,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    await window.loadCabotLeaderboard();
   }catch(error){console.warn("Cabot Run score save failed",error)}
  }
+ window.cabotSaveCurrentGameScore=async()=>{if(!ownerCactusPassUsed&&score>0)await saveCabotScore(score);};
  const urls={
   ground:"./assets/ground.png",
   caveWall:"./assets/IMG_4179.png",
