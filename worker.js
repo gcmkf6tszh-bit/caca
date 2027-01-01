@@ -1728,6 +1728,19 @@ async function handleApi(request, env) {
     const prior=await env.DB.prepare("SELECT telegram_id FROM idea_likes WHERE idea_id=? AND telegram_id=?").bind(ideaId,uid).first();if(prior)await env.DB.prepare("DELETE FROM idea_likes WHERE idea_id=? AND telegram_id=?").bind(ideaId,uid).run();else await env.DB.prepare("INSERT INTO idea_likes (idea_id,telegram_id,created_at) VALUES (?,?,?)").bind(ideaId,uid,Math.floor(Date.now()/1000)).run();
     const count=await env.DB.prepare("SELECT COUNT(*) AS likes FROM idea_likes WHERE idea_id=?").bind(ideaId).first();return json({ok:true,liked:!prior,likes:count?.likes||0});
   }
+  const ideaDeleteMatch = path.match(/^\/api\/ideas\/([a-zA-Z0-9-]+)$/);
+  if (ideaDeleteMatch && request.method === "DELETE") {
+    let member;
+    try { member = await getChannelMember(user.id, env.BOT_TOKEN); }
+    catch (error) { return json({ error: "admin_check_failed", diagnostic: String(error?.message || "unknown").slice(0,120) }, 502); }
+    if (member.status !== "creator") return json({ error: "owner_required", telegram_status: member.status || "unknown" }, 403);
+    const ideaId = ideaDeleteMatch[1];
+    const idea = await env.DB.prepare("SELECT id FROM ideas WHERE id=? AND status='published'").bind(ideaId).first();
+    if (!idea) return json({ error: "idea_not_found" }, 404);
+    await env.DB.prepare("DELETE FROM idea_likes WHERE idea_id=?").bind(ideaId).run();
+    await env.DB.prepare("UPDATE ideas SET status='deleted' WHERE id=?").bind(ideaId).run();
+    return json({ ok: true, id: ideaId });
+  }
   if (path === "/api/ideas" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const text = typeof body.text === "string" ? body.text.trim() : "";
