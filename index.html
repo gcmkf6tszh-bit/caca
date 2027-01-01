@@ -1614,7 +1614,7 @@ function switchPage(name){
    target.classList.add("page-entering");
    cabotPendingPage="";
    window.setTimeout(()=>{if(transitionId===cabotPageTransitionId)target.classList.remove("page-entering")},390);
-  },145);
+  },185);
  }
  window.scrollTo({top:0,behavior:motionOff?"auto":"smooth"})
 }
@@ -5532,6 +5532,32 @@ body[data-theme="light"]::after{opacity:.24!important}
 @keyframes cabotPageArrival{from{opacity:0;transform:translateX(16px) scale(.992);filter:blur(2px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){
  .page.page-leaving,.page.page-entering{animation:none!important}
+}
+</style>
+
+<style id="cabot-page-transition-no-flicker">
+/* One coordinated page transition: avoid competing active-page entrance animations. */
+.page.active:not(.page-entering):not(.page-leaving){animation:none!important}
+.page.page-leaving{
+ display:block!important;
+ pointer-events:none;
+ animation:cabotPageExit .18s cubic-bezier(.4,0,.8,.25) both!important;
+}
+.page.active.page-entering{
+ animation:cabotPageArrival .44s cubic-bezier(.18,.72,.2,1) both!important;
+}
+@keyframes cabotPageExit{
+ from{opacity:1;transform:translate3d(0,0,0) scale(1)}
+ to{opacity:0;transform:translate3d(-9px,0,0) scale(.996)}
+}
+@keyframes cabotPageArrival{
+ from{opacity:0;transform:translate3d(13px,0,0) scale(.996)}
+ 65%{opacity:1}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .page.active:not(.page-entering):not(.page-leaving),
+ .page.page-leaving,.page.active.page-entering{animation:none!important}
 }
 </style>
 
