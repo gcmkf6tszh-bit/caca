@@ -1283,8 +1283,9 @@ async function renderPoll(){
     console.warn("Cabot poll load failed",error);
   }
 }
-async function loadMembers(){
- const host=$("members-list");if(!host)return;host.innerHTML='<div class="empty">Загружаем участников…</div>';
+let membersLoading=false;
+async function loadMembers(silent=false){
+ const host=$("members-list");if(!host||membersLoading)return;membersLoading=true;if(!silent)host.innerHTML='<div class="empty">Загружаем участников…</div>';
  try{
   const r=await fetch("https://cabot-ip.gcmkf6tszh.workers.dev/api/members",{headers:{"x-telegram-init-data":telegramInitData}});
   if(!r.ok)throw new Error("members_http_"+r.status);
@@ -1308,7 +1309,7 @@ async function loadMembers(){
    const patriotBadge=hasPatriot?' <span class="member-patriot">патриот</span>':'';
    return '<div class="member-row"><div class="member-main"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div><div class="member-game-card" aria-label="Очки в игре: '+gameScore+(rank?', достижение: '+rank.name:'')+'">'+(rank?'<span class="member-game-rank" style="--rank-color:'+rank.color+'">'+rank.svg+'</span>':'<span class="member-game-empty"></span>')+'<strong>'+gameScore+'</strong><small>ОЧКОВ</small></div></div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
- }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
+ }catch(error){if(!silent)host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}finally{membersLoading=false;}
 }
 function initProfileTabs(){
  const page=$("page-profile");if(!page||page.dataset.profileTabsReady==="1")return;page.dataset.profileTabsReady="1";
@@ -1316,7 +1317,8 @@ function initProfileTabs(){
   const tab=button.dataset.profileTabButton;page.dataset.profileTab=tab;
   page.querySelectorAll("[data-profile-tab-button]").forEach(b=>b.classList.toggle("active",b===button));
   const panel=$("members-panel");if(panel)panel.hidden=tab!=="members";
-  if(tab==="members")loadMembers();
+  if(window.cabotMembersRefreshTimer){clearInterval(window.cabotMembersRefreshTimer);window.cabotMembersRefreshTimer=null;}
+  if(tab==="members"){loadMembers();window.cabotMembersRefreshTimer=setInterval(()=>{if(!panel?.hidden&&document.visibilityState==="visible")loadMembers(true);},10000);}
  }));
  $("members-list")?.addEventListener("click",async e=>{
   const profileButton=e.target.closest("[data-member-profile]");if(profileButton){openPhotoProfile(profileButton.dataset.memberProfile);return;}const button=e.target.closest("[data-member-follow]");if(!button)return;
