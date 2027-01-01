@@ -753,6 +753,13 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 }
 @media(prefers-reduced-motion:reduce){#members-panel .member-row{transition:none}}
 </style>
+<style id="members-winged-cactus">
+#members-panel .member-winged-cactus{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:53px;height:35px;margin-left:7px;border:1px solid #65b96b88;border-radius:11px;background:linear-gradient(145deg,#173b2b,#24583a);box-shadow:0 2px 9px #35b86b33;overflow:hidden}
+#members-panel .member-winged-cactus svg{width:49px;height:31px;display:block;overflow:visible}
+#members-panel .member-winged-cactus .cactus-wing{fill:#d9f3ff;stroke:#8bc9e8;stroke-width:1.5;stroke-linejoin:round}
+#members-panel .member-winged-cactus .cactus-body{fill:#36a95c;stroke:#b0ef9b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#members-panel .member-winged-cactus .cactus-detail{fill:none;stroke:#e7ffd9;stroke-width:1.8;stroke-linecap:round}
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -1288,6 +1295,8 @@ async function loadMembers(){
    const avatar=m.photo_url?'<img class="member-avatar" src="'+escapeHtml(m.photo_url)+'" alt="">':'<div class="member-avatar" style="display:grid;place-items:center">'+escapeHtml((name||"У")[0].toUpperCase())+'</div>';
    const mine=String(m.telegram_id)===String(authenticatedUser?.id);
    const online=Number(m.is_online)===1;
+   const memberBestScore=Number(m.best_score??m.game_best_score??m.personal_best??m.high_score??0);
+   const hasWingedCactus=Number.isFinite(memberBestScore)&&memberBestScore>=1000&&memberBestScore<=1999;
    const hasAdidas=String(m.username||"").replace(/^@/,"").toLowerCase()==="kitty_meow618";
    const hasComet=String(m.username||"").replace(/^@/,"").toLowerCase()==="dezerr_rt";
    const hasFlagCross=String(name).trim()===".";
@@ -1298,7 +1307,8 @@ async function loadMembers(){
     const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasFlagCross?' <span class="member-flag-cross" title="Флаг США" aria-label="Крестик с флагом США"></span>':(hasRainbowHeart?' <span class="member-heart member-heart-shimmer" title="Сияющее сердце" aria-label="Сияющее сердце">♥</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':'')));
    const memberExtra=(hasAdidas?' <span class="member-adidas" title="Adidas" aria-label="Adidas"><svg viewBox="0 0 32 24" role="img" aria-hidden="true"><path fill="#111" d="M2 19 8 15 13 22H5zM10 12 17 7 27 22H18zM18 3 25 0 32 22H27z"/></svg></span>':'')+(hasComet?' <span class="member-comet" title="Сияющая комета" aria-label="Сияющая комета"></span>':'');
    const patriotBadge=hasPatriot?' <span class="member-patriot">патриот</span>':'';
-   return '<div class="member-row"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
+   const cactusBadge=hasWingedCactus?' <span class="member-winged-cactus" title="CABOT RUN: '+memberBestScore+' очков" aria-label="Кактус с крыльями — '+memberBestScore+' очков"><svg viewBox="0 0 76 48" role="img" aria-hidden="true"><path class="cactus-wing" d="M25 25C16 12 7 12 3 19c7 0 9 5 10 11-5-3-9-2-10 3 9 0 15-1 22-4M51 25c9-13 18-13 22-6-7 0-9 5-10 11 5-3 9-2 10 3-9 0-15-1-22-4"/><path class="cactus-body" d="M30 41V17c0-7 3-11 8-11s8 4 8 11v24zM30 28H23c-3 0-5-2-5-5v-5M46 25h7c3 0 5-2 5-5v-5"/><path class="cactus-detail" d="M35 14v4m7-4v4M23 18v4m30-4v4M35 27h.1m7 0h.1"/></svg></span>':'';
+   return '<div class="member-row"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+cactusBadge+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+'</div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
 }
