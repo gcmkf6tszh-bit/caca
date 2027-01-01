@@ -135,6 +135,7 @@ async function ensurePhotoTables(db) {
     FOREIGN KEY(telegram_id) REFERENCES profiles(telegram_id)
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_reactions_photo ON photo_reactions(photo_id)").run();
+  await db.prepare("INSERT OR IGNORE INTO photo_reactions (photo_id, telegram_id, emoji, created_at) SELECT photo_id, telegram_id, '❤️', created_at FROM photo_likes").run();
 }
 async function extractPdfText(buffer, expectedGroup = "") {
  const bytes=new Uint8Array(buffer);let raw="";
@@ -1574,7 +1575,7 @@ async function handleApi(request, env) {
   }
   if (path === "/api/photos" && request.method === "GET") {
     await ensurePhotoTables(env.DB);
-    const rows = await env.DB.prepare(`SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
+    const rows = await env.DB.prepare(`SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, SUM(CASE WHEN r.emoji='❤️' THEN 1 ELSE 0 END) AS likes, MAX(CASE WHEN mine.emoji='❤️' THEN 1 ELSE 0 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_reactions r ON r.photo_id=ph.id LEFT JOIN photo_reactions mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
     const photos=rows.results||[];
     if(photos.length){
       const ids=photos.map(p=>p.id),marks=ids.map(()=>"?").join(",");
@@ -1640,13 +1641,15 @@ async function handleApi(request, env) {
   }
   const photoLikeMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/like$/i);
   if (photoLikeMatch && request.method === "POST") {
-    const photoId = photoLikeMatch[1]; const exists = await env.DB.prepare("SELECT id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
+    await ensurePhotoTables(env.DB);
+    const photoId = photoLikeMatch[1];
+    const exists = await env.DB.prepare("SELECT id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
     if (!exists) return json({ error: "photo_not_found" }, 404);
-    const prior = await env.DB.prepare("SELECT telegram_id FROM photo_likes WHERE photo_id=? AND telegram_id=?").bind(photoId, uid).first();
-    if (prior) await env.DB.prepare("DELETE FROM photo_likes WHERE photo_id=? AND telegram_id=?").bind(photoId, uid).run();
-    else await env.DB.prepare("INSERT INTO photo_likes (photo_id, telegram_id, created_at) VALUES (?, ?, ?)").bind(photoId, uid, Math.floor(Date.now()/1000)).run();
-    const count = await env.DB.prepare("SELECT COUNT(*) AS likes FROM photo_likes WHERE photo_id=?").bind(photoId).first();
-    return json({ ok: true, liked: !prior, likes: count?.likes || 0 });
+    const prior = await env.DB.prepare("SELECT emoji FROM photo_reactions WHERE photo_id=? AND telegram_id=?").bind(photoId, uid).first();
+    if (prior?.emoji === "❤️") await env.DB.prepare("DELETE FROM photo_reactions WHERE photo_id=? AND telegram_id=?").bind(photoId, uid).run();
+    else await env.DB.prepare("INSERT INTO photo_reactions (photo_id,telegram_id,emoji,created_at) VALUES (?,?,?,?) ON CONFLICT(photo_id,telegram_id) DO UPDATE SET emoji=excluded.emoji,created_at=excluded.created_at").bind(photoId, uid, "❤️", Math.floor(Date.now()/1000)).run();
+    const count = await env.DB.prepare("SELECT COUNT(*) AS likes FROM photo_reactions WHERE photo_id=? AND emoji='❤️'").bind(photoId).first();
+    return json({ ok: true, liked: prior?.emoji !== "❤️", likes: Number(count?.likes || 0) });
   }
   const ownerPhotoDeleteMatch = path.match(/^\/api\/admin\/photos\/([a-f0-9-]+)\/delete$/i);
   if (ownerPhotoDeleteMatch && request.method === "DELETE") {
