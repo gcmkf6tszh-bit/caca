@@ -753,31 +753,6 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 }
 @media(prefers-reduced-motion:reduce){#members-panel .member-row{transition:none}}
 </style>
-<style id="cabot-card-transparency-setting">
-/* The setting overrides every glass-card layer, including multi-mood combinations. */
-body[data-card-transparency="off"] .shell :is(
- .top,.bottom-nav,.hero,.card,[class*="-card"],[class*="-panel"],
- .profile-popover-card,.profile-popover,.modal,.dialog,.auth-gate,
- .game-window,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,
- .question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,
- .poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,
- .member-row,.profile-subtabs,.profile-panel
-):not(.moment-question):not(.moment-hero){
- background:var(--mood-panel,var(--panel))!important;background-image:none!important;
- -webkit-backdrop-filter:none!important;
- backdrop-filter:none!important;
- box-shadow:0 8px 22px rgba(0,0,0,.12)!important;
-}
-body[data-card-transparency="off"] .shell :is(
- .top,.bottom-nav,.hero,.card,[class*="-card"],[class*="-panel"],
- .profile-popover-card,.modal,.dialog,.auth-gate,.game-launch-card,
- .question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,
- .poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,
- .member-row,.profile-subtabs,.profile-panel
-):not(.moment-question):not(.moment-hero){
- border-color:var(--ui-border,var(--mood-line,var(--line)))!important;
-}
-</style>
 <style id="photo-feed-improvements">
 .photo-post{padding:11px;gap:9px}
 .photo-post-image{aspect-ratio:4/3;height:auto;max-height:260px;object-fit:cover}
@@ -1161,7 +1136,7 @@ body[data-card-transparency="off"] .shell :is(
 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
 </div>
 <button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
-</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="card" style="margin-top:10px"><div class="post-title">Прозрачность карточек</div><p class="post-copy">Включает или отключает стеклянную прозрачность карточек. Если выключить, карточки будут обычными и непрозрачными независимо от количества выбранных цветов настроения.</p><label for="cabot-card-transparency" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-card-transparency" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent)"><span>Включить прозрачность карточек</span></label></div><div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
+</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="card" style="margin-top:10px"><div class="post-title">Прозрачность карточек</div><p class="post-copy">Включает или отключает стеклянную прозрачность карточек. Если выключить, карточки будут обычными и непрозрачными независимо от количества выбранных цветов настроения.</p></div><div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
 <div class="section-head"><div><h2>Информация</h2><div class="hint">Коротко о разделах Cabot</div></div></div>
 <div class="card" style="margin-top:10px">
 <div class="post-title">Расписание</div>
@@ -1533,18 +1508,6 @@ function initSimpleMode(){
  apply(enabled,false);
 }
 initSimpleMode();
-function initCardTransparencyMode(){
- const toggle=$("cabot-card-transparency");if(!toggle)return;
- let enabled=true;try{enabled=localStorage.getItem("cabot-card-transparency")!=="0"}catch{}
- function apply(value,persist){
-  document.body.dataset.cardTransparency=value?"on":"off";
-  toggle.checked=value;
-  if(persist){try{localStorage.setItem("cabot-card-transparency",value?"1":"0")}catch{}}
- }
- toggle.addEventListener("change",()=>{apply(toggle.checked,true);toast(toggle.checked?"Прозрачность карточек включена":"Карточки теперь непрозрачные");});
- apply(enabled,false);
-}
-initCardTransparencyMode();
 function initFontSizeControl(){
  const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
  if(!slider||!label||!reset)return;
@@ -5124,34 +5087,4 @@ body[data-theme="light"]::after{opacity:.24!important}
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-word .csi-letter .csi-tube,#cabot-site-intro .csi-word .csi-letter .csi-core{animation:none!important}}
 </style>
 
-<style id="cabot-card-transparency-multi-mood-fix">
-/* Disabled = plain, solid, single-colour surfaces. Keep all controls clickable. */
-body[data-card-transparency="off"] .shell :is(
- .top,.bottom-nav,.hero,.card,.moment-question,.moment-hero,
- [class*="-card"],[class*="-panel"],.auth-gate,.theme-switch-card,
- .profile-popover-card,.profile-popover,.modal,.dialog,.game-window,
- .game-launch-card,.schedule-launch-option,.schedule-launch-menu,
- .question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,
- .reply-text,.poll-option,.datebox,.chip,.theme-switch,
- .photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel
- ){
- background:var(--panel)!important;
- background-color:var(--panel)!important;
- background-image:none!important;
- -webkit-backdrop-filter:none!important;
- backdrop-filter:none!important;
- box-shadow:none!important;
- filter:none!important;
-}
-body[data-card-transparency="off"] .shell :is(
- input,textarea,select,.soft-btn,.question-tab,.mood-choice,
- .nav-btn:not(.active),.schedule-launch-option
- ){
- background:var(--panel2)!important;
- background-color:var(--panel2)!important;
- background-image:none!important;
- -webkit-backdrop-filter:none!important;
- backdrop-filter:none!important;
-}
-</style>
 <!-- pages-retry-2026-12-31 -->
