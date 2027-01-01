@@ -4451,7 +4451,7 @@ body[data-theme="dark"][data-mood-count="8"]{
   --cabot-glass-border:rgba(220,230,255,.19);
   --cabot-glass-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.09);
 }
-body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
+body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
   .top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,
   .profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,
   .schedule-launch-option,.schedule-launch-menu,.question-tabs,
@@ -4468,7 +4468,7 @@ body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"
   -webkit-backdrop-filter:blur(var(--cabot-glass-blur,24px)) saturate(165%)!important;
   backdrop-filter:blur(var(--cabot-glass-blur,24px)) saturate(165%)!important;
 }
-body:not([data-glass-enabled="false"]):data-theme="dark"][data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
+body:not([data-glass-enabled="false"])[data-theme="dark"][data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
   .top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,
   .profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,
   .schedule-launch-option,.schedule-launch-menu,.question-tabs,
@@ -4482,7 +4482,7 @@ body:not([data-glass-enabled="false"]):data-theme="dark"][data-mood-count]:not([
     var(--cabot-glass-bg)!important;
   box-shadow:var(--cabot-glass-shadow),inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06)!important;
 }
-body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
+body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
   input,textarea,select,.soft-btn,.poll-option,.question-tab,.mood-choice,
   .nav-btn:not(.active),.schedule-launch-option
 ){
@@ -4492,7 +4492,7 @@ body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"
   backdrop-filter:blur(calc(var(--cabot-glass-blur,24px) * .67)) saturate(145%)!important;
 }
 @media(prefers-reduced-transparency:reduce){
-  body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
+  body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
     .top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,
     .profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row
   ){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -4545,7 +4545,7 @@ body[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) #pag
 
 <style id="cabot-mood-card-color-glints">
 /* Slow, gentle colored reflections drift across glass cards in multi-mood mode. */
-body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
+body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(
   .top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,
   .profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,
   .schedule-launch-option,.schedule-launch-menu,.question-tabs,
@@ -4568,12 +4568,12 @@ body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"
   100%{background-position:35% 100%,center}
 }
 @media(max-width:600px){
- body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row){
+ body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row){
   animation-duration:30s;
  }
 }
 @media(prefers-reduced-motion:reduce){
- body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row){
+ body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.modal,.dialog,.game-launch-card,.stat,.list-row){
   animation:none!important;background-blend-mode:normal!important;
  }
 }
@@ -4907,7 +4907,7 @@ body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mo
  50%{background-position:35% 45%,70% 20%,20% 75%,65% 58%}
  100%{background-position:100% 100%,15% 80%,85% 10%,0% 12%}
 }
-body:not([data-glass-enabled="false"]):data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,.question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel){animation:none!important}
+body:not([data-glass-enabled="false"])[data-mood-count]:not([data-mood-count="0"]):not([data-mood-count="1"]) .shell :is(.top,.bottom-nav,.hero,.card,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,.modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,.question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,.member-row,.profile-subtabs,.profile-panel){animation:none!important}
 body::after{will-change:opacity}
 body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{will-change:background-position}
 @media(prefers-reduced-motion:reduce){body[data-mood-count]::before,body::after{animation:none!important;will-change:auto!important}}
