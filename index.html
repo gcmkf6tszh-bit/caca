@@ -3205,7 +3205,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  load(urls.flightObstacleSheet).then(im=>{flightObstacleSprites=createFlightObstacleSprites(im);draw();});
  load(urls.wellBack).then(im=>{wellBackArt=im;draw();});
  load(urls.wellFront).then(im=>{wellFrontArt=im;draw();});
- let running=false,paused=false,raf=0,score=0,scoreProgress=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
+ let running=false,paused=false,raf=0,score=0,scoreProgress=0,lastScoreCheckpoint=0,speed=5.5,ground=220,groundScroll=0,cloudScroll=0,caveBackgroundScroll=0,caveMode=false,flightMode=false,caveTransitionPhase=0,caveFade=0,ownerCactusPass=false,ownerCactusPassUsed=false,ownerGameSpeed=1;
  let caveRockActive=false,caveRockX=820,caveRockY=0;
  let flightScroll=0,flightObstacles=[],flightObstacleIndex=0,flightStartGrace=0,flightPointerActive=false,flightPointerDirection=0,wellIntroTime=0,wellObstacleX=990,wellJumpStarted=false;
  const flightBounds={left:220,right:780,top:174,bottom:174};
@@ -3811,6 +3811,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   objects=objects.filter(o=>o.x+o.w>-5);
   scoreProgress+=gameDt;score=Math.floor(scoreProgress);
+   if(!ownerCactusPassUsed&&score>=lastScoreCheckpoint+250){lastScoreCheckpoint=Math.floor(score/250)*250;saveCabotScore(lastScoreCheckpoint);}
   // Remove every remaining cactus immediately when the score reaches 1950.
   if(score>=1950)objects=[];
   // Start the gradual transition as soon as the screen is clear.
@@ -3872,7 +3873,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   start.disabled=false;
   launch.classList.add("game-active");
   measureGameExtension();
-  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;flightMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;flightScroll=0;flightObstacles=[];flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
+  cancelAnimationFrame(raf);paused=false;score=0;scoreProgress=0;lastScoreCheckpoint=0;ownerCactusPassUsed=false;speed=5.5;groundScroll=0;cloudScroll=0;caveBackgroundScroll=0;objects=[];caveHazards=[];caveRecentHazards=[];caveHazardCooldown=70;animTick=0;walkFrame=0;caveMode=false;flightMode=false;caveTransitionPhase=0;caveFade=0;caveRockActive=false;caveRockX=820;flightScroll=0;flightObstacles=[];flightObstacleIndex=0;flightPointerActive=false;flightKeys.left=flightKeys.right=flightKeys.up=flightKeys.down=false;
   player.x=120;player.y=ground-player.h+24;player.vy=0;player.jump=false;running=true;
   start.textContent="▶ Играть";start.style.display="none";hint.textContent="Тапай, чтобы прыгать! Перепрыгивай кактусы и опасности в шахте.";
   last=performance.now();draw();raf=requestAnimationFrame(frame);
