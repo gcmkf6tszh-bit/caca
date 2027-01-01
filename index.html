@@ -754,14 +754,12 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 @media(prefers-reduced-motion:reduce){#members-panel .member-row{transition:none}}
 </style>
 <style id="members-winged-cactus">
-#members-panel .member-row.has-winged-cactus{isolation:isolate;overflow:hidden}
-#members-panel .member-cactus-decoration{position:absolute;z-index:0;right:72px;top:50%;transform:translateY(-50%);width:74px;height:48px;display:grid;place-items:center;opacity:.34;pointer-events:none;filter:drop-shadow(0 2px 5px #35b86b55)}
-#members-panel .member-cactus-decoration svg{width:74px;height:48px;display:block}
-#members-panel .member-cactus-decoration .cactus-wing{fill:#d9f3ff;stroke:#8bc9e8;stroke-width:1.5;stroke-linejoin:round}
-#members-panel .member-cactus-decoration .cactus-body{fill:#36a95c;stroke:#b0ef9b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#members-panel .member-cactus-decoration .cactus-detail{fill:none;stroke:#e7ffd9;stroke-width:1.8;stroke-linecap:round}
+/* Reuse the exact cactus artwork loaded by CABOT RUN; keep the game asset in place. */
+#members-panel .member-row.has-winged-cactus{isolation:isolate;overflow:hidden;min-height:86px}
+#members-panel .member-row.has-winged-cactus:before{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;background-image:url("./assets/cactus.jpg?v=4");background-repeat:repeat;background-size:68px 58px;background-position:8px 4px;opacity:.48;mix-blend-mode:screen;pointer-events:none}
+#members-panel .member-row.has-winged-cactus:after{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(18,22,37,.32),rgba(18,22,37,.12));pointer-events:none}
 #members-panel .member-row.has-winged-cactus .member-profile-open,#members-panel .member-row.has-winged-cactus .member-info,#members-panel .member-row.has-winged-cactus .member-follow{position:relative;z-index:1}
-@media(max-width:420px){#members-panel .member-cactus-decoration{right:64px;width:58px;height:38px;opacity:.25}}
+@media(max-width:420px){#members-panel .member-row.has-winged-cactus:before{background-size:58px 50px;opacity:.42}}
 </style>
 </head>
 <body>
@@ -1316,7 +1314,7 @@ async function loadMembers(){
     const mark=isOwner?' <span class="member-verified" title="Администратор" aria-label="Администратор">✓</span>':(hasFlagCross?' <span class="member-flag-cross" title="Флаг США" aria-label="Крестик с флагом США"></span>':(hasRainbowHeart?' <span class="member-heart member-heart-shimmer" title="Сияющее сердце" aria-label="Сияющее сердце">♥</span>':(hasHeart?' <span class="member-heart" title="Сердечко" aria-label="Сердечко">♥</span>':'')));
    const memberExtra=(hasAdidas?' <span class="member-adidas" title="Adidas" aria-label="Adidas"><svg viewBox="0 0 32 24" role="img" aria-hidden="true"><path fill="#111" d="M2 19 8 15 13 22H5zM10 12 17 7 27 22H18zM18 3 25 0 32 22H27z"/></svg></span>':'')+(hasComet?' <span class="member-comet" title="Сияющая комета" aria-label="Сияющая комета"></span>':'');
    const patriotBadge=hasPatriot?' <span class="member-patriot">патриот</span>':'';
-   const cactusDecoration=hasWingedCactus?'<span class="member-cactus-decoration" title="CABOT RUN: '+memberBestScore+' очков" aria-label="Оформление кактус с крыльями"><svg viewBox="0 0 76 48" role="img" aria-hidden="true"><path class="cactus-wing" d="M25 25C16 12 7 12 3 19c7 0 9 5 10 11-5-3-9-2-10 3 9 0 15-1 22-4M51 25c9-13 18-13 22-6-7 0-9 5-10 11 5-3 9-2 10 3-9 0-15-1-22-4"/><path class="cactus-body" d="M30 41V17c0-7 3-11 8-11s8 4 8 11v24zM30 28H23c-3 0-5-2-5-5v-5M46 25h7c3 0 5-2 5-5v-5"/><path class="cactus-detail" d="M35 14v4m7-4v4M23 18v4m30-4v4M35 27h.1m7 0h.1"/></svg></span>':'';
+   const cactusDecoration=hasWingedCactus?'<span class="member-cactus-decoration" title="CABOT RUN: '+memberBestScore+' очков" aria-label="Карточка украшена кактусами из игры"></span>':'';
    return '<div class="member-row'+(hasWingedCactus?' has-winged-cactus':'')+'"><button type="button" class="member-profile-open" data-member-profile="'+escapeHtml(m.telegram_id)+'" aria-label="Открыть профиль '+escapeHtml(name)+'"><div class="member-avatar-wrap">'+avatar+'<span class="member-presence-dot '+(online?'online':'offline')+'" title="'+(online?'В сети':'Не в сети')+'" aria-label="'+(online?'В сети':'Не в сети')+'"></span></div></button><div class="member-info"><div class="member-name">'+escapeHtml(name)+mark+memberExtra+patriotBadge+(mine?' · вы':'')+'</div><div class="member-meta">'+(m.username?'@'+escapeHtml(m.username)+' · ':'')+'Подписчики: '+Number(m.followers_count||0)+' · Подписки: '+Number(m.following_count||0)+'</div></div>'+(mine?'':'<button type="button" class="member-follow '+(Number(m.is_following)===1?'following':'')+'" data-member-follow="'+escapeHtml(m.telegram_id)+'">'+(Number(m.is_following)===1?'Вы подписаны':'Подписаться')+'</button>')+cactusDecoration+'</div>';
   }).join(""):'<div class="empty">Пока никто не зарегистрировался.</div>';
  }catch(error){host.innerHTML='<div class="empty">Не удалось загрузить участников. Попробуй позже.</div>';console.warn("Cabot members load failed",error);}
