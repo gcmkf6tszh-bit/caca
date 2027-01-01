@@ -5123,4 +5123,22 @@ body[data-theme="light"]::after{opacity:.24!important}
 }
 @media(prefers-reduced-motion:reduce){#cabot-site-intro .csi-word .csi-letter .csi-tube,#cabot-site-intro .csi-word .csi-letter .csi-core{animation:none!important}}
 </style>
+
+<style id="cabot-card-transparency-multi-mood-fix">
+/* The transparency switch must win over the multi-mood glass theme. */
+body[data-card-transparency="off"][data-mood-count]:not([data-mood-count="0"]) .shell :is(
+ .top,.bottom-nav,.hero,.card,[class*="-card"],[class*="-panel"],
+ .auth-gate,.theme-switch-card,.profile-popover-card,.profile-popover,
+ .modal,.dialog,.game-launch-card,.schedule-launch-option,.schedule-launch-menu,
+ .question-tabs,.question-tab-panel,.stat,.list-row,.thread-reply,.reply-text,
+ .poll-option,.datebox,.chip,.theme-switch,.photo-compose-card,.photo-post,
+ .member-row,.profile-subtabs,.profile-panel
+ ):not(.moment-question):not(.moment-hero){
+ background:var(--mood-panel,var(--panel))!important;
+ background-image:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.12)!important;
+}
+</style>
 <!-- pages-retry-2026-12-31 -->
