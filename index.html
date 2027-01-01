@@ -5638,3 +5638,34 @@ html[data-cabot-motion="off"] *,html[data-cabot-motion="off"] *::before,html[dat
 /* Preserve the original theme surfaces; only retain the independent high-contrast option. */
 body[data-text-contrast="high"]{--muted:color-mix(in srgb,var(--text) 88%,var(--bg))!important;--ui-muted:color-mix(in srgb,var(--ui-ink,var(--text)) 88%,var(--ui-surface,var(--bg)))!important}
 </style>
+
+
+<style id="cabot-nav-wave-and-page-stagger">
+/* A soft wave blooms inside the selected tab itself; no separate sliding indicator. */
+.nav-system .nav-btn.cabot-nav-selected{position:relative;isolation:isolate;overflow:hidden}
+.nav-system .nav-btn.cabot-nav-selected::after{
+ content:"";position:absolute;inset:-55%;z-index:0;pointer-events:none;border-radius:50%;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent,#a88bff) 34%,transparent) 0%,color-mix(in srgb,var(--accent,#a88bff) 16%,transparent) 34%,transparent 70%);
+ opacity:0;transform:scale(.28);animation:cabotNavWave .72s cubic-bezier(.16,.7,.25,1) both
+}
+.nav-system .nav-btn.cabot-nav-selected>*{position:relative;z-index:1}
+@keyframes cabotNavWave{0%{opacity:0;transform:scale(.28)}22%{opacity:.9}72%{opacity:.42}100%{opacity:0;transform:scale(1.12)}}
+/* Stagger the visible page's own top-level content after the page transition. */
+.page.page-entering>*{animation:cabotContentStagger .38s cubic-bezier(.2,.72,.2,1) both}
+.page.page-entering>*:nth-child(1){animation-delay:.025s}
+.page.page-entering>*:nth-child(2){animation-delay:.065s}
+.page.page-entering>*:nth-child(3){animation-delay:.105s}
+.page.page-entering>*:nth-child(4){animation-delay:.145s}
+.page.page-entering>*:nth-child(5){animation-delay:.185s}
+.page.page-entering>*:nth-child(6){animation-delay:.225s}
+.page.page-entering>*:nth-child(n+7){animation-delay:.265s}
+@keyframes cabotContentStagger{
+ from{opacity:0;transform:translate3d(0,9px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .nav-system .nav-btn.cabot-nav-selected::after,.page.page-entering>*{animation:none!important}
+}
+html[data-cabot-motion="off"] .nav-system .nav-btn.cabot-nav-selected::after,
+html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
+</style>
