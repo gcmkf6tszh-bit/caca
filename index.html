@@ -1150,7 +1150,7 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
 </div>
 <button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
-</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="settings-group-title">ВНЕШНИЙ ВИД</div><div class="card" style="margin-top:10px" id="glass-settings-card"><div class="post-title">Эффект стекла</div><p class="post-copy">Управляй стеклянным оформлением карточек при выборе двух и более настроений.</p><label for="cabot-glass-enabled" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-glass-enabled" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent)"><span>Включить эффект стекла</span></label><div id="cabot-glass-strength-wrap" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label for="cabot-glass-strength">Размытие стекла</label><strong id="cabot-glass-strength-value" style="font-size:12px;color:var(--cyan)">24 px</strong></div><input id="cabot-glass-strength" type="range" min="0" max="36" step="2" value="24" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Прозрачнее</span><span>Сильнее размыто</span></div></div></div><div class="card settings-mini-card" id="surface-brightness-card"><div class="post-title">Цвет фона</div><div class="settings-control-line"><label for="cabot-surface-brightness">Яркость относительно исходного цвета</label><strong id="cabot-surface-brightness-value">0% · Исходный</strong></div><div class="settings-color-pick"><label for="cabot-background-hue">Оттенок фона</label><input id="cabot-background-hue" type="color" value="#f3f0e8"><button id="cabot-background-hue-reset" type="button" class="soft-btn">Сбросить</button></div><input id="cabot-surface-brightness" type="range" min="-100" max="100" step="5" value="0" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div class="settings-range-ends"><span>Темнее</span><span>Исходный цвет — по центру</span><span>Светлее</span></div></div><div class="card settings-mini-card" id="card-brightness-card"><div class="post-title">Цвет карточек</div><div class="settings-control-line"><label for="cabot-card-brightness">Яркость относительно исходного цвета</label><strong id="cabot-card-brightness-value">0% · Исходный</strong></div><div class="settings-color-pick"><label for="cabot-card-hue">Оттенок карточек</label><input id="cabot-card-hue" type="color" value="#fffdf8"><button id="cabot-card-hue-reset" type="button" class="soft-btn">Сбросить</button></div><input id="cabot-card-brightness" type="range" min="-100" max="100" step="5" value="0" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div class="settings-range-ends"><span>Темнее</span><span>Исходный цвет — по центру</span><span>Светлее</span></div></div><div class="settings-group-title">РАЗМЕРЫ И ДВИЖЕНИЕ</div><div class="card" style="margin-top:10px" id="layout-density-card"><div class="post-title">Плотность интерфейса</div><p class="post-copy">Выбери, сколько пространства занимают карточки и блоки.</p><label for="cabot-density" style="display:block;margin-top:12px">Размер карточек</label><select id="cabot-density" style="width:100%;margin-top:7px"><option value="comfortable">Обычный</option><option value="compact">Компактный</option><option value="spacious">Просторный</option></select></div>
+</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="settings-group-title">ВНЕШНИЙ ВИД</div><div class="card" style="margin-top:10px" id="glass-settings-card"><div class="post-title">Эффект стекла</div><p class="post-copy">Управляй стеклянным оформлением карточек при выборе двух и более настроений.</p><label for="cabot-glass-enabled" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-glass-enabled" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent)"><span>Включить эффект стекла</span></label><div id="cabot-glass-strength-wrap" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label for="cabot-glass-strength">Размытие стекла</label><strong id="cabot-glass-strength-value" style="font-size:12px;color:var(--cyan)">24 px</strong></div><input id="cabot-glass-strength" type="range" min="0" max="36" step="2" value="24" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Прозрачнее</span><span>Сильнее размыто</span></div></div></div><div class="card settings-mini-card" id="surface-brightness-card"><div class="post-title">Цвет фона</div><div class="cabot-wheel-wrap"><div class="cabot-color-wheel" id="cabot-background-wheel" role="slider" tabindex="0" aria-label="Выбор цвета фона"><span class="cabot-wheel-center"></span></div><div class="cabot-wheel-meta"><span>Выбери оттенок фона</span><strong id="cabot-background-color-value">Цвет выбран</strong><button id="cabot-background-hue-reset" type="button" class="soft-btn">Сбросить</button></div></div></div><div class="card settings-mini-card" id="card-brightness-card"><div class="post-title">Цвет карточек</div><div class="cabot-wheel-wrap"><div class="cabot-color-wheel" id="cabot-card-wheel" role="slider" tabindex="0" aria-label="Выбор цвета карточек"><span class="cabot-wheel-center"></span></div><div class="cabot-wheel-meta"><span>Выбери оттенок карточек</span><strong id="cabot-card-color-value">Цвет выбран</strong><button id="cabot-card-hue-reset" type="button" class="soft-btn">Сбросить</button></div></div></div><div class="settings-group-title">РАЗМЕРЫ И ДВИЖЕНИЕ</div><div class="card" style="margin-top:10px" id="layout-density-card"><div class="post-title">Плотность интерфейса</div><p class="post-copy">Выбери, сколько пространства занимают карточки и блоки.</p><label for="cabot-density" style="display:block;margin-top:12px">Размер карточек</label><select id="cabot-density" style="width:100%;margin-top:7px"><option value="comfortable">Обычный</option><option value="compact">Компактный</option><option value="spacious">Просторный</option></select></div>
 <div class="card" style="margin-top:10px" id="motion-speed-card"><div class="post-title">Скорость анимаций</div><p class="post-copy">Настрой скорость движения цветовой атмосферы и световых эффектов.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px"><label for="cabot-motion-speed">Скорость</label><strong id="cabot-motion-speed-value" style="font-size:12px;color:var(--cyan)">100%</strong></div><input id="cabot-motion-speed" type="range" min="50" max="150" step="10" value="100" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Медленнее</span><span>Быстрее</span></div></div>
 <div class="settings-group-title">ЧИТАЕМОСТЬ</div><div class="card settings-mini-card" id="text-tone-card"><div class="post-title">Цвет текста</div><p class="post-copy">Автоматически подстраивается под тему или выбери оттенок вручную.</p><label for="cabot-text-tone" style="display:block;margin-top:10px">Режим текста</label><select id="cabot-text-tone" style="width:100%;margin-top:7px"><option value="auto">Автоматически по теме</option><option value="dark">Тёмный текст</option><option value="light">Светлый текст</option></select></div><div class="card" style="margin-top:10px" id="text-contrast-card"><div class="post-title">Контраст текста</div><p class="post-copy">Сделай подписи и второстепенный текст заметнее для более комфортного чтения.</p><label for="cabot-high-contrast" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-high-contrast" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Повышенный контраст</span></label></div>
 <div class="card" style="margin-top:10px" id="reading-width-card"><div class="post-title">Ширина содержимого</div><p class="post-copy">На широких экранах можно сделать ленту и карточки уже, чтобы строки текста было легче читать.</p><label for="cabot-reading-width" style="display:block;margin-top:12px">Ширина сайта</label><select id="cabot-reading-width" style="width:100%;margin-top:7px"><option value="wide">Обычная</option><option value="narrow">Узкая</option></select></div>
@@ -1540,28 +1540,47 @@ function initPersonalizationControls(){
 }
 initPersonalizationControls();
 function initSurfaceBrightness(){
- const bg=$("cabot-surface-brightness"),bgLabel=$("cabot-surface-brightness-value"),cards=$("cabot-card-brightness"),cardLabel=$("cabot-card-brightness-value"),bgColor=$("cabot-background-hue"),cardColor=$("cabot-card-hue"),bgReset=$("cabot-background-hue-reset"),cardReset=$("cabot-card-hue-reset");
- if(!bg||!bgLabel||!cards||!cardLabel||!bgColor||!cardColor)return;
- function load(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
- function loadNumber(key){const n=Number(load(key,"0"));return Number.isFinite(n)&&n>=-100&&n<=100?n:0;}
- function toHex(value,fallback){if(/^#[0-9a-f]{6}$/i.test(value))return value;const m=String(value).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);return m?"#"+m.slice(1,4).map(v=>Math.max(0,Math.min(255,Number(v))).toString(16).padStart(2,"0")).join(""):fallback;}
- function currentColor(variable,fallback){return toHex(getComputedStyle(document.body).getPropertyValue(variable).trim(),fallback);}
- const savedBg=load("cabot-background-hue",""),savedCard=load("cabot-card-hue","");
- bgColor.value=toHex(savedBg,currentColor("--bg","#f3f0e8"));cardColor.value=toHex(savedCard,currentColor("--mood-panel",currentColor("--panel","#fffdf8")));
- if(/^#[0-9a-f]{6}$/i.test(savedBg))document.body.style.setProperty("--cabot-background-base",savedBg);
- if(/^#[0-9a-f]{6}$/i.test(savedCard))document.body.style.setProperty("--cabot-card-base",savedCard);
- /* The slider changes OKLCH lightness only; hue/chroma stay intact. Center = exact selected/theme color. */
- function tone(base,value){const n=Math.max(-100,Math.min(100,Number(value)||0));if(!n)return `var(${base})`;const p=(Math.abs(n)/100).toFixed(3);return n<0?`oklch(from var(${base}) calc(l * (1 - ${p} * .88)) c h)`:`oklch(from var(${base}) calc(l + (1 - l) * ${p} * .88) c h)`;}
- function label(value){return value===0?"0% · Исходный":(value>0?"+":"")+value+"%";}
- function applyBg(save){const n=Math.max(-100,Math.min(100,Number(bg.value)||0));const value=tone("--cabot-background-base",n);document.body.style.setProperty("--cabot-background-tint",value);document.body.style.setProperty("--cabot-bg-tint",value);bgLabel.textContent=label(n);if(save)try{localStorage.setItem("cabot-background-color",String(n));}catch{}}
- function applyCards(save){const n=Math.max(-100,Math.min(100,Number(cards.value)||0));document.body.style.setProperty("--cabot-card-tint",tone("--cabot-card-base",n));document.body.style.setProperty("--cabot-card-tint-2",tone("--cabot-card-base-2",n));cardLabel.textContent=label(n);if(save)try{localStorage.setItem("cabot-card-color",String(n));}catch{}}
- bg.value=String(loadNumber("cabot-background-color"));cards.value=String(loadNumber("cabot-card-color"));
- bg.addEventListener("input",()=>applyBg(true));cards.addEventListener("input",()=>applyCards(true));
- bgColor.addEventListener("input",()=>{document.body.style.setProperty("--cabot-background-base",bgColor.value);try{localStorage.setItem("cabot-background-hue",bgColor.value)}catch{}applyBg(true)});
- cardColor.addEventListener("input",()=>{document.body.style.setProperty("--cabot-card-base",cardColor.value);try{localStorage.setItem("cabot-card-hue",cardColor.value)}catch{}applyCards(true)});
- bgReset?.addEventListener("click",()=>{document.body.style.removeProperty("--cabot-background-base");try{localStorage.removeItem("cabot-background-hue")}catch{}bgColor.value=currentColor("--bg","#f3f0e8");applyBg(true)});
- cardReset?.addEventListener("click",()=>{document.body.style.removeProperty("--cabot-card-base");try{localStorage.removeItem("cabot-card-hue")}catch{}cardColor.value=currentColor("--mood-panel",currentColor("--panel","#fffdf8"));applyCards(true)});
- applyBg(false);applyCards(false);
+ const specs=[
+  {id:"background",wheel:$("cabot-background-wheel"),label:$("cabot-background-color-value"),reset:$("cabot-background-hue-reset"),base:"--cabot-background-base",tint:"--cabot-background-tint",fallbackVar:"--bg",fallback:"#f3f0e8",store:"cabot-background-hue"},
+  {id:"card",wheel:$("cabot-card-wheel"),label:$("cabot-card-color-value"),reset:$("cabot-card-hue-reset"),base:"--cabot-card-base",tint:"--cabot-card-tint",fallbackVar:"--mood-panel",fallback:"#fffdf8",store:"cabot-card-hue"}
+ ];
+ function read(key){try{return localStorage.getItem(key)||""}catch{return ""}}
+ function write(key,value){try{localStorage.setItem(key,value)}catch{}}
+ function hexToHsl(hex){
+  const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0, l=(max+min)/2, sat=0;
+  if(d){sat=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d+(g<b?6:0))*60;break;case g:h=((b-r)/d+2)*60;break;default:h=((r-g)/d+4)*60;}}
+  return {h,s:sat,l};
+ }
+ function hslToHex(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return "#"+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");}
+ function cssHex(value,fallback){const m=String(value).match(/^#([0-9a-f]{6})$/i);if(m)return "#"+m[1];const rgb=String(value).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);return rgb?"#"+rgb.slice(1,4).map(v=>Number(v).toString(16).padStart(2,"0")).join(""):fallback;}
+ specs.forEach(spec=>{
+  if(!spec.wheel||!spec.label)return;
+  const current=cssHex(getComputedStyle(document.body).getPropertyValue(spec.fallbackVar).trim(),spec.fallback);
+  let color=cssHex(read(spec.store),current);
+  function paint(save){
+   document.body.style.setProperty(spec.base,color);
+   document.body.style.setProperty(spec.tint,color);
+   if(spec.id==="card")document.body.style.setProperty("--cabot-card-tint-2",color);
+   spec.wheel.style.setProperty("--wheel-selected",color);
+   spec.label.textContent=color.toUpperCase();
+   if(save)write(spec.store,color);
+  }
+  function choose(event){
+   const rect=spec.wheel.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+   const dx=event.clientX-cx,dy=event.clientY-cy,r=Math.min(rect.width,rect.height)/2;
+   const dist=Math.min(1,Math.hypot(dx,dy)/r),h=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
+   color=hslToHex(h,dist,.5);paint(true);
+  }
+  let dragging=false;
+  spec.wheel.addEventListener("pointerdown",e=>{dragging=true;spec.wheel.setPointerCapture?.(e.pointerId);choose(e)});
+  spec.wheel.addEventListener("pointermove",e=>{if(dragging)choose(e)});
+  spec.wheel.addEventListener("pointerup",()=>dragging=false);
+  spec.wheel.addEventListener("pointercancel",()=>dragging=false);
+  spec.wheel.addEventListener("keydown",e=>{if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();const p=hexToHsl(color);p.h=(p.h+(e.key==="ArrowRight"||e.key==="ArrowUp"?5:355))%360;color=hslToHex(p.h,Math.max(.18,p.s),.5);paint(true)});
+  spec.reset?.addEventListener("click",()=>{color=current;try{localStorage.removeItem(spec.store)}catch{}document.body.style.removeProperty(spec.base);paint(false)});
+  paint(!!read(spec.store));
+ });
 }
 initSurfaceBrightness();
 function initTextTone(){
@@ -4885,6 +4904,16 @@ body[data-text-tone="dark"]{--text:#171717!important;--muted:#3f3f3f!important}
 body[data-text-tone="dark"] :is(p,span,label,strong,b,small,h1,h2,h3,h4,.post-title,.post-copy,.section-head,.notice){color:#171717!important}
 body[data-text-tone="light"]{--text:#fff!important;--muted:#e5e5e5!important}
 body[data-text-tone="light"] :is(p,span,label,strong,b,small,h1,h2,h3,h4,.post-title,.post-copy,.section-head,.notice){color:#fff!important}
+</style>
+<style id="cabot-circular-color-palettes">
+#page-settings .cabot-wheel-wrap{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+#page-settings .cabot-color-wheel{position:relative;width: min( min(54vw, 190px), 190px);height:min(min(54vw,190px),190px);flex:0 0 min( min(54vw, 190px), 190px);border-radius:50%;background:radial-gradient(circle,white 0%,rgba(255,255,255,0) 72%),conic-gradient(#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);box-shadow:0 5px 18px #0002,inset 0 0 0 1px #ffffff30;touch-action:none;cursor:crosshair;outline:none}
+#page-settings .cabot-color-wheel:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 5px 18px #0002}
+#page-settings .cabot-wheel-center{position:absolute;width:25%;height:25%;left:37.5%;top:37.5%;border-radius:50%;background:var(--wheel-selected,#fff);border:3px solid #fff;box-shadow:0 1px 7px #0005}
+#page-settings .cabot-wheel-meta{display:grid;gap:8px;min-width:110px;flex:1;font-size:11px;color:var(--muted)}
+#page-settings .cabot-wheel-meta strong{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+#page-settings .cabot-wheel-meta .soft-btn{justify-self:start;padding:7px 11px;font-size:11px}
+@media(max-width:360px){#page-settings .cabot-wheel-wrap{gap:12px}#page-settings .cabot-color-wheel{width: min(48vw,160px);height:min(48vw,160px);flex-basis:min(48vw,160px)}}
 </style>
 </html>
 <style id="cabot-comments-folders">
