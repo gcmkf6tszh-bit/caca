@@ -779,6 +779,17 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 #members-panel .member-meta{font-size:9px;line-height:1.2;margin-top:2px}
 #members-panel .member-follow{padding:5px 8px;font-size:10px;white-space:nowrap}
 </style>
+
+<style id="members-shorter-rows">
+/* Reduce the height of each participant profile row further. */
+#members-panel .member-row{min-height:0;margin:3px 0;padding:4px 7px;gap:7px;border-radius:10px}
+#members-panel .member-avatar-wrap{width:28px;height:28px;flex-basis:28px}
+#members-panel .member-avatar-wrap .member-avatar{width:28px;height:28px}
+#members-panel .member-presence-dot{width:8px;height:8px;border-width:1.5px}
+#members-panel .member-name{font-size:11px;line-height:1.1}
+#members-panel .member-meta{font-size:8px;line-height:1.1;margin-top:1px}
+#members-panel .member-follow{padding:4px 7px;font-size:9px;line-height:1.1}
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
