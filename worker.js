@@ -125,6 +125,16 @@ async function ensurePhotoTables(db) {
     FOREIGN KEY(telegram_id) REFERENCES profiles(telegram_id)
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_likes_photo ON photo_likes(photo_id)").run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS photo_reactions (
+    photo_id TEXT NOT NULL,
+    telegram_id TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY(photo_id, telegram_id),
+    FOREIGN KEY(photo_id) REFERENCES photos(id) ON DELETE CASCADE,
+    FOREIGN KEY(telegram_id) REFERENCES profiles(telegram_id)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_reactions_photo ON photo_reactions(photo_id)").run();
 }
 async function extractPdfText(buffer, expectedGroup = "") {
  const bytes=new Uint8Array(buffer);let raw="";
@@ -1563,8 +1573,17 @@ async function handleApi(request, env) {
     return json({ profile: { ...profile, appearance, photo_count: stats.photo_count, stats } });
   }
   if (path === "/api/photos" && request.method === "GET") {
+    await ensurePhotoTables(env.DB);
     const rows = await env.DB.prepare(`SELECT ph.id, ph.author_telegram_id, ph.caption, ph.created_at, p.username, p.first_name, p.last_name, p.display_name, p.photo_url, COUNT(DISTINCT l.telegram_id) AS likes, MAX(CASE WHEN mine.telegram_id IS NULL THEN 0 ELSE 1 END) AS liked FROM photos ph JOIN profiles p ON p.telegram_id=ph.author_telegram_id LEFT JOIN photo_likes l ON l.photo_id=ph.id LEFT JOIN photo_likes mine ON mine.photo_id=ph.id AND mine.telegram_id=? WHERE ph.status='published' GROUP BY ph.id ORDER BY ph.created_at DESC LIMIT 100`).bind(uid).all();
-    return json({ photos: rows.results || [] });
+    const photos=rows.results||[];
+    if(photos.length){
+      const ids=photos.map(p=>p.id),marks=ids.map(()=>"?").join(",");
+      const reactions=await env.DB.prepare(`SELECT photo_id,emoji,COUNT(*) AS count,MAX(CASE WHEN telegram_id=? THEN 1 ELSE 0 END) AS mine FROM photo_reactions WHERE photo_id IN (${marks}) GROUP BY photo_id,emoji`).bind(uid,...ids).all();
+      const byPhoto=new Map();
+      for(const row of reactions.results||[]){if(!byPhoto.has(row.photo_id))byPhoto.set(row.photo_id,[]);byPhoto.get(row.photo_id).push({emoji:row.emoji,count:Number(row.count||0),mine:Number(row.mine)===1});}
+      for(const photo of photos)photo.reactions=byPhoto.get(photo.id)||[];
+    }
+    return json({ photos });
   }
   if (path === "/api/photos" && request.method === "POST") {
     if (!env.BOT_TOKEN || !env.PHOTO_STORAGE_CHAT_ID) return json({ error: "telegram_photo_storage_not_configured" }, 503);
@@ -1603,6 +1622,21 @@ async function handleApi(request, env) {
     await env.DB.prepare("INSERT INTO photo_reports (photo_id, reporter_telegram_id, created_at) VALUES (?, ?, ?)").bind(photoId, uid, Math.floor(Date.now()/1000)).run();
     await env.DB.prepare("UPDATE photos SET status='pending' WHERE id=? AND status='published'").bind(photoId).run();
     return json({ ok: true, reported: true });
+  }
+  const photoReactionMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/reactions$/i);
+  if (photoReactionMatch && request.method === "POST") {
+    await ensurePhotoTables(env.DB);
+    const photoId=photoReactionMatch[1];
+    const exists=await env.DB.prepare("SELECT id FROM photos WHERE id=? AND status='published'").bind(photoId).first();
+    if(!exists)return json({error:"photo_not_found"},404);
+    let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
+    const allowed=["❤️","😂","😮","😢","🔥","👏"];
+    if(!allowed.includes(body?.emoji))return json({error:"invalid_reaction"},400);
+    const prior=await env.DB.prepare("SELECT emoji FROM photo_reactions WHERE photo_id=? AND telegram_id=?").bind(photoId,uid).first();
+    if(prior?.emoji===body.emoji)await env.DB.prepare("DELETE FROM photo_reactions WHERE photo_id=? AND telegram_id=?").bind(photoId,uid).run();
+    else await env.DB.prepare("INSERT INTO photo_reactions (photo_id,telegram_id,emoji,created_at) VALUES (?,?,?,?) ON CONFLICT(photo_id,telegram_id) DO UPDATE SET emoji=excluded.emoji,created_at=excluded.created_at").bind(photoId,uid,body.emoji,Math.floor(Date.now()/1000)).run();
+    const rows=await env.DB.prepare("SELECT emoji,COUNT(*) AS count,MAX(CASE WHEN telegram_id=? THEN 1 ELSE 0 END) AS mine FROM photo_reactions WHERE photo_id=? GROUP BY emoji").bind(uid,photoId).all();
+    return json({ok:true,reactions:(rows.results||[]).map(row=>({emoji:row.emoji,count:Number(row.count||0),mine:Number(row.mine)===1}))});
   }
   const photoLikeMatch = path.match(/^\/api\/photos\/([a-f0-9-]+)\/like$/i);
   if (photoLikeMatch && request.method === "POST") {
