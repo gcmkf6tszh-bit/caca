@@ -135,7 +135,12 @@ async function ensurePhotoTables(db) {
     FOREIGN KEY(telegram_id) REFERENCES profiles(telegram_id)
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_photo_reactions_photo ON photo_reactions(photo_id)").run();
-  await db.prepare("INSERT OR IGNORE INTO photo_reactions (photo_id, telegram_id, emoji, created_at) SELECT photo_id, telegram_id, '❤️', created_at FROM photo_likes").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS app_migrations (key TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)").run();
+  const reactionMigration = await db.prepare("SELECT key FROM app_migrations WHERE key=?").bind("photo_reactions_from_photo_likes_v1").first();
+  if (!reactionMigration) {
+    await db.prepare("INSERT OR IGNORE INTO photo_reactions (photo_id, telegram_id, emoji, created_at) SELECT photo_id, telegram_id, '❤️', created_at FROM photo_likes").run();
+    await db.prepare("INSERT OR IGNORE INTO app_migrations (key, applied_at) VALUES (?, ?)").bind("photo_reactions_from_photo_likes_v1", Math.floor(Date.now()/1000)).run();
+  }
 }
 async function extractPdfText(buffer, expectedGroup = "") {
  const bytes=new Uint8Array(buffer);let raw="";
@@ -1562,7 +1567,7 @@ async function handleApi(request, env) {
     const [photoCount, bestScore, maxPostLikes, followersCount] = await Promise.all([
       env.DB.prepare("SELECT COUNT(*) AS count FROM photos WHERE author_telegram_id=? AND status='published'").bind(targetId).first(),
       env.DB.prepare("SELECT best_score FROM game_records WHERE telegram_id=?").bind(targetId).first(),
-      env.DB.prepare("SELECT COALESCE(MAX(like_count),0) AS count FROM (SELECT COUNT(*) AS like_count FROM photo_likes l JOIN photos ph ON ph.id=l.photo_id WHERE ph.author_telegram_id=? AND ph.status='published' GROUP BY ph.id)").bind(targetId).first(),
+      env.DB.prepare("SELECT COALESCE(MAX(like_count),0) AS count FROM (SELECT COUNT(*) AS like_count FROM photo_reactions l JOIN photos ph ON ph.id=l.photo_id WHERE ph.author_telegram_id=? AND ph.status='published' AND l.emoji='❤️' GROUP BY ph.id)").bind(targetId).first(),
       env.DB.prepare("SELECT COUNT(*) AS count FROM profile_follows WHERE followed_telegram_id=?").bind(targetId).first()
     ]);
     const stats = {
