@@ -93,6 +93,15 @@ async function authenticate(initData, env) {
   }
   return { user: verified.user, member: channelMember };
 }
+async function withTimeout(promise, timeoutMs, code){
+ let timer;
+ try{
+  return await Promise.race([
+   promise,
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(code)),timeoutMs);})
+  ]);
+ }finally{if(timer!==undefined)clearTimeout(timer);}
+}
 async function ensureProfile(db, user) {
   const now = Math.floor(Date.now() / 1000);
   await db.prepare(`INSERT INTO profiles (telegram_id, username, first_name, last_name, photo_url, created_at, updated_at)
@@ -730,14 +739,22 @@ async function handleApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     const auth = await authenticate(body?.initData, env);
     if (auth.response) return auth.response;
-    if (env.DB) await ensureProfile(env.DB, auth.user);
     const isAdmin = ["creator", "administrator"].includes(auth.member.status);
     const isOwner = auth.member.status === "creator";
     let maintenanceEnabled = false;
     if (env.DB) {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)").run();
-      const maintenance = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='maintenance_mode'").first();
-      maintenanceEnabled = maintenance?.setting_value === "on";
+      try {
+        await withTimeout(ensureProfile(env.DB, auth.user), 3500, "profile_sync_timeout");
+        maintenanceEnabled = await withTimeout((async()=>{
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)").run();
+          const maintenance = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='maintenance_mode'").first();
+          return maintenance?.setting_value === "on";
+        })(), 3500, "settings_check_timeout");
+      } catch (error) {
+        const diagnostic = error?.message === "profile_sync_timeout" || error?.message === "settings_check_timeout"
+          ? error.message : "database_unavailable";
+        return json({ error: "auth_backend_unavailable", diagnostic }, 503);
+      }
       if (maintenanceEnabled && !isOwner) return json({ error: "maintenance_mode" }, 503);
     }
     return json({ ok: true, user: {
