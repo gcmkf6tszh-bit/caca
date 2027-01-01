@@ -1498,13 +1498,21 @@ async function handleApi(request, env) {
   if (path === "/api/members" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_follows (follower_telegram_id TEXT NOT NULL, followed_telegram_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (follower_telegram_id, followed_telegram_id))").run();
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_presence (telegram_id TEXT PRIMARY KEY, last_seen_at INTEGER NOT NULL)").run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS game_records (
+      telegram_id TEXT PRIMARY KEY,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (telegram_id) REFERENCES profiles(telegram_id)
+    )`).run();
     const onlineCutoff = Math.floor(Date.now() / 1000) - 300;
     const rows = await env.DB.prepare(`SELECT p.telegram_id, p.username, p.first_name, p.last_name, p.display_name, p.photo_url,
+      COALESCE(game.best_score, 0) AS best_score,
       COUNT(DISTINCT followers.follower_telegram_id) AS followers_count,
       COUNT(DISTINCT following.followed_telegram_id) AS following_count,
       MAX(CASE WHEN mine.follower_telegram_id IS NULL THEN 0 ELSE 1 END) AS is_following,
       CASE WHEN COALESCE(presence.last_seen_at, 0) >= ${onlineCutoff} THEN 1 ELSE 0 END AS is_online
       FROM profiles p
+      LEFT JOIN game_records game ON game.telegram_id=p.telegram_id
       LEFT JOIN profile_follows followers ON followers.followed_telegram_id=p.telegram_id
       LEFT JOIN profile_follows following ON following.follower_telegram_id=p.telegram_id
       LEFT JOIN profile_follows mine ON mine.followed_telegram_id=p.telegram_id AND mine.follower_telegram_id=?
