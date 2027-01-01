@@ -1150,11 +1150,11 @@ body[data-mood="dreamy"]{--bg:#e4e9f5;--panel:#f7f8ff;--panel2:#cbd4ed;--line:#b
 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Меньше</span><span>Стандарт</span><span>Больше</span></div>
 </div>
 <button class="soft-btn" id="font-size-reset" type="button" style="margin-top:12px">Сбросить размер</button>
-</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="card" style="margin-top:10px" id="glass-settings-card"><div class="post-title">Эффект стекла</div><p class="post-copy">Управляй стеклянным оформлением карточек при выборе двух и более настроений.</p><label for="cabot-glass-enabled" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-glass-enabled" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent)"><span>Включить эффект стекла</span></label><div id="cabot-glass-strength-wrap" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label for="cabot-glass-strength">Размытие стекла</label><strong id="cabot-glass-strength-value" style="font-size:12px;color:var(--cyan)">24 px</strong></div><input id="cabot-glass-strength" type="range" min="0" max="36" step="2" value="24" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Прозрачнее</span><span>Сильнее размыто</span></div></div></div><div class="card" style="margin-top:10px" id="layout-density-card"><div class="post-title">Плотность интерфейса</div><p class="post-copy">Выбери, сколько пространства занимают карточки и блоки.</p><label for="cabot-density" style="display:block;margin-top:12px">Размер карточек</label><select id="cabot-density" style="width:100%;margin-top:7px"><option value="comfortable">Обычный</option><option value="compact">Компактный</option><option value="spacious">Просторный</option></select></div>
+</div><div class="card" style="margin-top:10px"><div class="post-title">Упрощённый режим</div><p class="post-copy">Отключает движение фоновой атмосферы и световых эффектов, оставляя выбранные цвета оформления.</p><label for="cabot-simple-mode" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-simple-mode" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Отключить анимацию заднего фона</span></label></div><div class="settings-group-title">ВНЕШНИЙ ВИД</div><div class="card" style="margin-top:10px" id="glass-settings-card"><div class="post-title">Эффект стекла</div><p class="post-copy">Управляй стеклянным оформлением карточек при выборе двух и более настроений.</p><label for="cabot-glass-enabled" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-glass-enabled" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent)"><span>Включить эффект стекла</span></label><div id="cabot-glass-strength-wrap" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label for="cabot-glass-strength">Размытие стекла</label><strong id="cabot-glass-strength-value" style="font-size:12px;color:var(--cyan)">24 px</strong></div><input id="cabot-glass-strength" type="range" min="0" max="36" step="2" value="24" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Прозрачнее</span><span>Сильнее размыто</span></div></div></div><div class="card settings-mini-card" id="surface-brightness-card"><div class="post-title">Яркость оформления</div><div class="settings-control-line"><label for="cabot-surface-brightness">Фон и карточки</label><strong id="cabot-surface-brightness-value">0</strong></div><input id="cabot-surface-brightness" type="range" min="-20" max="20" step="2" value="0" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div class="settings-range-ends"><span>Темнее</span><span>Светлее</span></div></div><div class="settings-group-title">РАЗМЕРЫ И ДВИЖЕНИЕ</div><div class="card" style="margin-top:10px" id="layout-density-card"><div class="post-title">Плотность интерфейса</div><p class="post-copy">Выбери, сколько пространства занимают карточки и блоки.</p><label for="cabot-density" style="display:block;margin-top:12px">Размер карточек</label><select id="cabot-density" style="width:100%;margin-top:7px"><option value="comfortable">Обычный</option><option value="compact">Компактный</option><option value="spacious">Просторный</option></select></div>
 <div class="card" style="margin-top:10px" id="motion-speed-card"><div class="post-title">Скорость анимаций</div><p class="post-copy">Настрой скорость движения цветовой атмосферы и световых эффектов.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px"><label for="cabot-motion-speed">Скорость</label><strong id="cabot-motion-speed-value" style="font-size:12px;color:var(--cyan)">100%</strong></div><input id="cabot-motion-speed" type="range" min="50" max="150" step="10" value="100" style="width:100%;margin-top:8px;padding:0;accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>Медленнее</span><span>Быстрее</span></div></div>
-<div class="card" style="margin-top:10px" id="text-contrast-card"><div class="post-title">Контраст текста</div><p class="post-copy">Сделай подписи и второстепенный текст заметнее для более комфортного чтения.</p><label for="cabot-high-contrast" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-high-contrast" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Повышенный контраст</span></label></div>
+<div class="settings-group-title">ЧИТАЕМОСТЬ</div><div class="card" style="margin-top:10px" id="text-contrast-card"><div class="post-title">Контраст текста</div><p class="post-copy">Сделай подписи и второстепенный текст заметнее для более комфортного чтения.</p><label for="cabot-high-contrast" style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer"><input id="cabot-high-contrast" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)"><span>Повышенный контраст</span></label></div>
 <div class="card" style="margin-top:10px" id="reading-width-card"><div class="post-title">Ширина содержимого</div><p class="post-copy">На широких экранах можно сделать ленту и карточки уже, чтобы строки текста было легче читать.</p><label for="cabot-reading-width" style="display:block;margin-top:12px">Ширина сайта</label><select id="cabot-reading-width" style="width:100%;margin-top:7px"><option value="wide">Обычная</option><option value="narrow">Узкая</option></select></div>
-<div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
+<div class="settings-group-title">ДОПОЛНИТЕЛЬНО</div><div class="card" style="margin-top:10px"><div class="post-title">Информация о Cabot</div><p class="post-copy">История проекта, описание разделов и правила работы сервисов.</p><button class="soft-btn" type="button" data-page="info">Открыть информацию</button></div></section><section class="page" id="page-info">
 <div class="section-head"><div><h2>Помощь</h2></div></div>
 <div class="help-actions">
  <a class="help-action-card" href="https://t.me/caca444k" target="_blank" rel="noopener noreferrer"><span class="help-action-icon">↗</span><b>Сообщить о проблеме</b><small>Ошибка, неудобство или вопрос — напиши мне в Telegram</small></a>
@@ -1539,6 +1539,24 @@ function initPersonalizationControls(){
  applyDensity(get("cabot-density","comfortable"),false);applySpeed(get("cabot-motion-speed","100"),false);applyContrast(get("cabot-high-contrast","0")==="1",false);applyWidth(get("cabot-reading-width","wide"),false);
 }
 initPersonalizationControls();
+function initSurfaceBrightness(){
+ const slider=$("cabot-surface-brightness"),label=$("cabot-surface-brightness-value");
+ if(!slider||!label)return;
+ let value=0;
+ try{const saved=Number(localStorage.getItem("cabot-surface-brightness"));if(Number.isFinite(saved)&&saved>=-20&&saved<=20)value=saved;}catch{}
+ function apply(persist){
+  const n=Math.max(-20,Math.min(20,Number(value)||0));
+  const dark=Math.max(0,-n)/100,light=Math.max(0,n)/100;
+  document.body.style.setProperty("--cabot-surface-dark",String(dark));
+  document.body.style.setProperty("--cabot-surface-light",String(light));
+  document.body.style.setProperty("--cabot-bg-adjust",n>0?"+"+n+"%":n+"%");
+  slider.value=String(n);label.textContent=(n>0?"+":"")+n;
+  if(persist){try{localStorage.setItem("cabot-surface-brightness",String(n));}catch{}}
+ }
+ slider.addEventListener("input",()=>{value=Number(slider.value);apply(true);});
+ apply(false);
+}
+initSurfaceBrightness();
 function initFontSizeControl(){
  const slider=$("font-size-range"),label=$("font-size-value"),reset=$("font-size-reset");
  if(!slider||!label||!reset)return;
@@ -4810,6 +4828,22 @@ body[data-text-contrast="high"]{--muted:color-mix(in srgb,var(--text) 82%,var(--
 body[data-content-width="narrow"] .shell{max-width:560px!important}
 body[data-mood-count="2"]::before,body[data-mood-count="3"]::before,body[data-mood-count="4"]::before,body[data-mood-count="5"]::before,body[data-mood-count="6"]::before,body[data-mood-count="7"]::before,body[data-mood-count="8"]::before{animation-duration:calc(26s / var(--cabot-motion-speed,1))!important}
 body::after{animation-duration:calc(5.8s / var(--cabot-motion-speed,1))!important}
+</style>
+<style id="cabot-settings-compact-and-brightness">
+.settings-group-title{margin:15px 3px 7px;color:var(--accent,#a88bff);font-size:9px;font-weight:850;letter-spacing:1.35px;text-transform:uppercase}
+.settings-mini-card{margin-top:7px;padding:12px!important}
+#page-settings .card[style*="margin-top:10px"]{margin-top:7px!important}
+#page-settings .post-copy{font-size:11px;line-height:1.4;margin:3px 0 7px}
+#page-settings .post-title{font-size:14px;line-height:1.25;margin-bottom:5px}
+#page-settings .settings-control-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:11px}
+#page-settings .settings-control-line strong{font-size:11px;color:var(--cyan)}
+#page-settings .settings-range-ends{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+#page-settings .card input[type="range"]{margin-bottom:0}
+#page-settings .card label{font-size:11px}
+#page-settings .card select{font-size:12px;padding:8px 10px}
+#page-settings .card{border-radius:17px}
+#page-settings .settings-mini-card{box-shadow:inset 0 0 0 999px rgba(0,0,0,var(--cabot-surface-dark,0)),inset 0 0 0 999px rgba(255,255,255,var(--cabot-surface-light,0)),0 8px 24px #0002}
+body{background-color:color-mix(in srgb,var(--bg) calc(100% - max(0%,var(--cabot-bg-adjust,0%))),white max(0%,var(--cabot-bg-adjust,0%)))}
 </style>
 </body>
 </html>
