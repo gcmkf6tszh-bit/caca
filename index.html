@@ -5236,16 +5236,6 @@ body[data-theme="light"]::after{opacity:.24!important}
 </style>
 
 <style id="cabot-settings-system-repair">
-/* One source of truth for personalization: theme and mood remain the base palette. */
-body{--cabot-background-base:var(--bg);--cabot-card-base:var(--mood-panel,var(--panel));--cabot-card-base-2:var(--mood-panel2,var(--panel2));--cabot-background-tint:var(--bg);--cabot-card-tint:var(--cabot-card-base);--cabot-card-tint-2:var(--cabot-card-base-2)}
-body{background:var(--cabot-background-tint,var(--bg))!important;background-image:none!important}
-body[data-mood]{--ui-surface:var(--cabot-card-tint,var(--mood-panel,var(--panel)))!important;--ui-raised:var(--cabot-card-tint-2,var(--mood-panel2,var(--panel2)))!important}
-body[data-mood] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(.card,[class*="-card"],[class*="-panel"],.profile-popover-card,.game-window,.thread-reply,.reply-text,.list-row,.poll-result,.datebox,.stat,.chip,.theme-switch,.schedule-launch-option,.schedule-launch-menu){background:var(--cabot-card-tint,var(--ui-surface))!important}
-body:not([data-mood]) .shell :is(.card,[class*="-card"],[class*="-panel"],.profile-popover-card,.game-window,.thread-reply,.reply-text,.list-row,.poll-result,.datebox,.stat,.chip,.theme-switch,.schedule-launch-option,.schedule-launch-menu){background:var(--cabot-card-tint,var(--panel))!important}
-body[data-text-tone="dark"]{--text:#171717!important;--muted:#454545!important;--ui-ink:#171717!important;--ui-muted:#454545!important}
-body[data-text-tone="light"]{--text:#fff!important;--muted:#ededed!important;--ui-ink:#fff!important;--ui-muted:#ededed!important}
-/* Auto mode inherits the active light/dark theme without forcing a text color. */
+/* Preserve the original theme surfaces; only retain the independent high-contrast option. */
 body[data-text-contrast="high"]{--muted:color-mix(in srgb,var(--text) 88%,var(--bg))!important;--ui-muted:color-mix(in srgb,var(--ui-ink,var(--text)) 88%,var(--ui-surface,var(--bg)))!important}
-body[data-text-tone="dark"] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(h1,h2,h3,h4,.brand-name,.post-title,.section-head h2,.field label,.member-name,.profile-name,.settings-title,.modal-title,.hint,.muted,.time,.notice,.post-copy,.member-meta,.empty,.description,.secondary-text){color:var(--ui-ink,#171717)!important}
-body[data-text-tone="light"] :not(.moment-question):not(.moment-question *):not(.moment-hero):not(.moment-hero *) :is(h1,h2,h3,h4,.brand-name,.post-title,.section-head h2,.field label,.member-name,.profile-name,.settings-title,.modal-title,.hint,.muted,.time,.notice,.post-copy,.member-meta,.empty,.description,.secondary-text){color:var(--ui-ink,#fff)!important}
 </style>
