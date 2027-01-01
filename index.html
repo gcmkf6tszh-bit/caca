@@ -1583,15 +1583,40 @@ function switchMomentTab(name){
  $("moment-tab-feed").hidden=!feed;$("moment-tab-feed").classList.toggle("active",feed);
 }
 document.querySelectorAll("[data-moment-tab]").forEach(b=>b.addEventListener("click",()=>switchMomentTab(b.dataset.momentTab)));
+let cabotPageTransitionId=0;
+let cabotPendingPage="";
 function switchPage(name){
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+ const target=document.getElementById("page-"+name);
+ if(!target)return;
+ const active=document.querySelector(".page.active");
+ const motionOff=document.documentElement.dataset.cabotMotion==="off";
+ const sameTarget=active===target&&!active.classList.contains("page-leaving");
+ if(sameTarget&&!cabotPendingPage)return;
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"||name==="pppk"?"schedule":name)));
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
  if(name==="info")loadIdeas();
  if(name==="schedule")loadScheduleGroups(true);
  if(name==="pppk")loadPppkGroups(true);
- window.scrollTo({top:0,behavior:"smooth"})
+ const transitionId=++cabotPageTransitionId;
+ cabotPendingPage=name;
+ if(motionOff||!active||active===target){
+  document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target)});
+  cabotPendingPage="";
+ }else{
+  document.querySelectorAll(".page.page-leaving").forEach(p=>p.classList.remove("page-leaving"));
+  active.classList.add("page-leaving");
+  target.classList.remove("page-leaving","page-entering");
+  window.setTimeout(()=>{
+   if(transitionId!==cabotPageTransitionId)return;
+   document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target)});
+   void target.offsetWidth;
+   target.classList.add("page-entering");
+   cabotPendingPage="";
+   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId)target.classList.remove("page-entering")},390);
+  },145);
+ }
+ window.scrollTo({top:0,behavior:motionOff?"auto":"smooth"})
 }
 const scheduleLaunchMenu=$("schedule-launch-menu");
 function closeScheduleLaunchMenu(){
@@ -5497,6 +5522,17 @@ body[data-theme="light"]::after{opacity:.24!important}
 .help-idea-form{margin:0 0 16px}.help-idea-form textarea{width:100%;min-height:100px;resize:vertical;border:1px solid var(--line);border-radius:13px;background:var(--panel2,var(--panel));color:var(--text);padding:12px;font:inherit;font-size:13px}
 .help-idea-form[hidden]{display:none!important}.help-ideas-section{margin-top:22px}.help-ideas-section #ideas-list{display:grid;gap:9px}
 @media(max-width:360px){.help-action-card{padding:11px 9px}.help-action-card b{font-size:12px}}
+</style>
+
+<style id="cabot-page-transition-quality">
+.page{position:relative;will-change:opacity,transform}
+.page.page-leaving{display:block!important;pointer-events:none;animation:cabotPageExit .14s cubic-bezier(.4,0,1,1) both!important}
+.page.page-entering{animation:cabotPageArrival .38s cubic-bezier(.2,.72,.22,1) both!important}
+@keyframes cabotPageExit{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(-12px) scale(.992)}}
+@keyframes cabotPageArrival{from{opacity:0;transform:translateX(16px) scale(.992);filter:blur(2px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){
+ .page.page-leaving,.page.page-entering{animation:none!important}
+}
 </style>
 
 <style id="cabot-site-motion-enhancements">
