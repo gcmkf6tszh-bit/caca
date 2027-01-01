@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="cabot-build" content="81d994f">
 <style>
 html,body{touch-action:manipulation}
 input,textarea,select{font-size:16px!important}
@@ -4739,6 +4740,28 @@ $("cabot-widget-download")?.addEventListener("click",()=>{let blob=new Blob([$("
 #members-panel .member-game-empty{height:31px;width:31px}
 @media(max-width:380px){#members-panel .member-row{grid-template-columns:minmax(0,1fr) 60px;gap:6px}#members-panel .member-game-card{width:60px}#members-panel .member-main{gap:6px}#members-panel .member-main .member-meta{font-size:9px}}
 </style>
+
+<script id="cabot-auto-update">
+(()=>{
+ const meta=document.querySelector('meta[name="cabot-build"]');
+ if(!meta)return;
+ const current=meta.content;
+ let checking=false;
+ const check=async()=>{
+  if(checking||document.visibilityState==="hidden")return;
+  checking=true;
+  try{
+   const response=await fetch("./index.html?cabot-check="+Date.now(),{cache:"no-store",credentials:"same-origin"});
+   if(!response.ok)return;
+   const html=await response.text();
+   const match=html.match(/<meta\\s+name=["']cabot-build["']\\s+content=["']([^"']+)["']/i);
+   if(match&&match[1]!==current){location.reload();}
+  }catch(error){}finally{checking=false;}
+ };
+ setInterval(check,30000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check();});
+})();
+</script>
 </body>
 </html>
 <style id="cabot-comments-folders">
