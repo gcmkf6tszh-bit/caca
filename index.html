@@ -1541,45 +1541,46 @@ function initPersonalizationControls(){
 initPersonalizationControls();
 function initSurfaceBrightness(){
  const specs=[
-  {id:"background",wheel:$("cabot-background-wheel"),label:$("cabot-background-color-value"),reset:$("cabot-background-hue-reset"),base:"--cabot-background-base",tint:"--cabot-background-tint",fallbackVar:"--bg",fallback:"#f3f0e8",store:"cabot-background-hue"},
-  {id:"card",wheel:$("cabot-card-wheel"),label:$("cabot-card-color-value"),reset:$("cabot-card-hue-reset"),base:"--cabot-card-base",tint:"--cabot-card-tint",fallbackVar:"--mood-panel",fallback:"#fffdf8",store:"cabot-card-hue"}
+  {id:"background",wheel:$("cabot-background-wheel"),label:$("cabot-background-color-value"),reset:$("cabot-background-hue-reset"),base:"--cabot-background-base",tint:"--cabot-background-tint",extra:["--cabot-bg-tint"],source:"--bg",fallback:"#f3f0e8",store:"cabot-background-hue"},
+  {id:"card",wheel:$("cabot-card-wheel"),label:$("cabot-card-color-value"),reset:$("cabot-card-hue-reset"),base:"--cabot-card-base",tint:"--cabot-card-tint",extra:["--cabot-card-tint-2"],source:"--mood-panel",fallback:"#fffdf8",store:"cabot-card-hue"}
  ];
  function read(key){try{return localStorage.getItem(key)||""}catch{return ""}}
  function write(key,value){try{localStorage.setItem(key,value)}catch{}}
- function hexToHsl(hex){
-  const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;
-  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0, l=(max+min)/2, sat=0;
-  if(d){sat=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d+(g<b?6:0))*60;break;case g:h=((b-r)/d+2)*60;break;default:h=((r-g)/d+4)*60;}}
-  return {h,s:sat,l};
+ function resolved(variable,fallback){
+  const probe=document.createElement("span");
+  probe.style.cssText="position:absolute;visibility:hidden;pointer-events:none;background-color:var("+variable+","+fallback+")";
+  document.body.appendChild(probe);
+  const color=getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const m=color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  return m?"#"+m.slice(1,4).map(v=>Number(v).toString(16).padStart(2,"0")).join(""):fallback;
  }
  function hslToHex(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return "#"+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");}
- function cssHex(value,fallback){const m=String(value).match(/^#([0-9a-f]{6})$/i);if(m)return "#"+m[1];const rgb=String(value).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);return rgb?"#"+rgb.slice(1,4).map(v=>Number(v).toString(16).padStart(2,"0")).join(""):fallback;}
  specs.forEach(spec=>{
   if(!spec.wheel||!spec.label)return;
-  const current=cssHex(getComputedStyle(document.body).getPropertyValue(spec.fallbackVar).trim(),spec.fallback);
-  let color=cssHex(read(spec.store),current);
-  function paint(save){
-   document.body.style.setProperty(spec.base,color);
-   document.body.style.setProperty(spec.tint,color);
-   if(spec.id==="card")document.body.style.setProperty("--cabot-card-tint-2",color);
-   spec.wheel.style.setProperty("--wheel-selected",color);
-   spec.label.textContent=color.toUpperCase();
-   if(save)write(spec.store,color);
-  }
+  let color=/^#[0-9a-f]{6}$/i.test(read(spec.store))?read(spec.store):resolved(spec.source,spec.fallback);
+  function show(){spec.wheel.style.setProperty("--wheel-selected",color);spec.label.textContent=color.toUpperCase();}
+  function apply(save){document.body.style.setProperty(spec.base,color);document.body.style.setProperty(spec.tint,color);spec.extra.forEach(name=>document.body.style.setProperty(name,color));show();if(save)write(spec.store,color);}
   function choose(event){
    const rect=spec.wheel.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
    const dx=event.clientX-cx,dy=event.clientY-cy,r=Math.min(rect.width,rect.height)/2;
-   const dist=Math.min(1,Math.hypot(dx,dy)/r),h=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
-   color=hslToHex(h,dist,.5);paint(true);
+   const sat=Math.min(1,Math.hypot(dx,dy)/r),h=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
+   color=hslToHex(h,sat,.5);apply(true);
   }
   let dragging=false;
   spec.wheel.addEventListener("pointerdown",e=>{dragging=true;spec.wheel.setPointerCapture?.(e.pointerId);choose(e)});
   spec.wheel.addEventListener("pointermove",e=>{if(dragging)choose(e)});
   spec.wheel.addEventListener("pointerup",()=>dragging=false);
   spec.wheel.addEventListener("pointercancel",()=>dragging=false);
-  spec.wheel.addEventListener("keydown",e=>{if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();const p=hexToHsl(color);p.h=(p.h+(e.key==="ArrowRight"||e.key==="ArrowUp"?5:355))%360;color=hslToHex(p.h,Math.max(.18,p.s),.5);paint(true)});
-  spec.reset?.addEventListener("click",()=>{color=current;try{localStorage.removeItem(spec.store)}catch{}document.body.style.removeProperty(spec.base);paint(false)});
-  paint(!!read(spec.store));
+  spec.wheel.addEventListener("keydown",e=>{if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();const step=e.key==="ArrowRight"||e.key==="ArrowUp"?5:355;color=hslToHex(step,1,.5);apply(true)});
+  spec.reset?.addEventListener("click",()=>{
+   try{localStorage.removeItem(spec.store);localStorage.removeItem(spec.id==="card"?"cabot-card-color":"cabot-background-color")}catch{}
+   document.body.style.removeProperty(spec.base);
+   document.body.style.removeProperty(spec.tint);
+   spec.extra.forEach(name=>document.body.style.removeProperty(name));
+   color=resolved(spec.source,spec.fallback);show();
+  });
+  if(read(spec.store))apply(false);else show();
  });
 }
 initSurfaceBrightness();
@@ -4914,6 +4915,19 @@ body[data-text-tone="light"] :is(p,span,label,strong,b,small,h1,h2,h3,h4,.post-t
 #page-settings .cabot-wheel-meta strong{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
 #page-settings .cabot-wheel-meta .soft-btn{justify-self:start;padding:7px 11px;font-size:11px}
 @media(max-width:360px){#page-settings .cabot-wheel-wrap{gap:12px}#page-settings .cabot-color-wheel{width: min(48vw,160px);height:min(48vw,160px);flex-basis:min(48vw,160px)}}
+</style>
+<style id="cabot-theme-aware-color-reset">
+/* Reset returns to the live theme/mood palette instead of a hard-coded light surface. */
+body{background:var(--cabot-background-tint,var(--cabot-bg-tint,var(--bg)))!important}
+.shell .card,.shell .settings-mini-card,.shell .post,.shell .feed-card,.shell .profile-card,
+body[data-theme] .shell [class*="-card"],body[data-theme] .shell [class*="-panel"],
+body[data-theme] .shell .profile-popover-card,body[data-theme] .shell .game-window,
+body[data-theme] .shell .thread-reply,body[data-theme] .shell .reply-text,
+body[data-theme] .shell .list-row,body[data-theme] .shell .poll-result,
+body[data-theme] .shell .datebox,body[data-theme] .shell .stat,body[data-theme] .shell .chip,
+body[data-theme] .shell .theme-switch,body[data-theme] .shell .schedule-launch-option,
+body[data-theme] .shell .schedule-launch-menu{background:var(--cabot-card-tint,var(--mood-panel,var(--panel)))!important}
+.shell .card .card,.shell .post .card{background:var(--cabot-card-tint-2,var(--mood-panel2,var(--panel2,var(--mood-panel,var(--panel)))))!important}
 </style>
 </html>
 <style id="cabot-comments-folders">
