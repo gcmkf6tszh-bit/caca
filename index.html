@@ -5909,11 +5909,25 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 
 
 <style id="cabot-page-transition-signature">
-/* Completely disable all legacy page-level transition and arrival effects. */
+/* Tab changes are instant: suppress every page-content entrance/keyframe effect. */
 .page,.page.active,.page.page-leaving,.page.page-entering{
  animation:none!important;transition:none!important;opacity:1!important;
  transform:none!important;filter:none!important;will-change:auto!important;
 }
-.page.page-entering>*{animation:none!important;animation-delay:0s!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
-.nav-system .nav-btn.cabot-nav-selected::after{animation:none!important;transition:none!important}
+.page *,.page *::before,.page *::after{
+ animation:none!important;animation-delay:0s!important;
+}
+.shell .page.active,.shell .page.active .section-head h2,
+.shell .page.active .card,.shell .page.active .teacher-card,
+.shell .page.active .stat,.shell .page.active .hero,
+.shell .page.active .help-action-card,.shell .page.active .photo-post,
+.shell .page.active .cabot-page-item-in,.shell .page.active .cabot-page-item-out{
+ animation:none!important;transform:none!important;filter:none!important;
+}
+.nav-system .nav-btn.cabot-nav-selected,
+.nav-system .nav-btn.cabot-nav-selected .ico,
+.nav-system .nav-btn.cabot-nav-selected .nav-drawing,
+.nav-system .nav-btn.cabot-nav-selected::after{
+ animation:none!important;transition:none!important;transform:none!important;filter:none!important;
+}
 </style>
