@@ -833,8 +833,8 @@ html[data-cabot-motion="off"] .nav-system .nav-btn,html[data-cabot-motion="off"]
  .page.active.page-entering>*:nth-child(5){animation-delay:265ms!important}
  .page.active.page-entering>*:nth-child(n+6){animation-delay:315ms!important}
  .teacher-card{will-change:opacity,transform}
- .teacher-card-enter{animation:cabotTeacherFromSide .48s cubic-bezier(.18,.72,.2,1) both;animation-delay:calc(var(--teacher-index,0)*38ms)}
- .teacher-card-exit{animation:cabotTeacherToSide .24s cubic-bezier(.4,0,.8,.25) both;animation-delay:calc(var(--teacher-index,0)*14ms)}
+ .teacher-card-enter{animation:cabotTeacherFromSide .48s cubic-bezier(.18,.72,.2,1) both;animation-delay:min(300ms,calc(var(--teacher-index,0)*38ms))}
+ .teacher-card-exit{animation:cabotTeacherToSide .24s cubic-bezier(.4,0,.8,.25) both;animation-delay:min(160ms,calc(var(--teacher-index,0)*14ms))}
  .teacher-card-enter:nth-child(odd){--teacher-from: -42px}
  .teacher-card-enter:nth-child(even){--teacher-from: 42px}
  .teacher-card-exit:nth-child(odd){--teacher-to: 42px}
@@ -1719,7 +1719,7 @@ function switchPage(name){
    void target.offsetWidth;
    target.classList.add("page-entering");
    cabotPendingPage="";
-   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId)target.classList.remove("page-entering")},620);
+   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId)target.classList.remove("page-entering")},900);
   },430);
  }
  window.scrollTo({top:0,behavior:motionOff?"auto":"smooth"})
@@ -2062,7 +2062,7 @@ function renderAllTeachers(){
  const install=()=>{if(version!==teacherRenderVersion)return;host.innerHTML=html;host.querySelectorAll(".teacher-card").forEach((card,index)=>{card.classList.add("teacher-card-enter");card.style.setProperty("--teacher-index",index);});};
  if(!host.querySelector(".teacher-card")){install();return;}
  host.querySelectorAll(".teacher-card").forEach((card,index)=>{card.classList.remove("teacher-card-enter");card.classList.add("teacher-card-exit");card.style.setProperty("--teacher-index",index);});
- window.setTimeout(install,260);
+ window.setTimeout(install,440);
 }
 async function loadAllTeachers(){
  const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
