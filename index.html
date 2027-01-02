@@ -5909,10 +5909,11 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 
 
 <style id="cabot-page-transition-signature">
-/* Tab changes are immediate: no page or navigation transition animation. */
-.page.page-leaving,.page.active.page-entering,.page.page-entering>*{
+/* Completely disable all legacy page-level transition and arrival effects. */
+.page,.page.active,.page.page-leaving,.page.page-entering{
  animation:none!important;transition:none!important;opacity:1!important;
- transform:none!important;filter:none!important;
+ transform:none!important;filter:none!important;will-change:auto!important;
 }
+.page.page-entering>*{animation:none!important;animation-delay:0s!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
 .nav-system .nav-btn.cabot-nav-selected::after{animation:none!important;transition:none!important}
 </style>
