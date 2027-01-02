@@ -5282,6 +5282,13 @@ body[data-appearance="palette"][data-palette][data-mood] .shell :is(.brand-sub,.
 .cabot-palette-dark[data-showing-dark="true"] .cabot-palette-view-dot{background:#fff;border-color:#aaa}
 .cabot-palette-dark:active{transform:scale(.92)}
 </style>
+
+<style id="cabot-teachers-no-card-background">
+/* Teacher entries sit directly on the page background; only the controls keep a card surface. */
+#schedule-tab-teachers #schedule-teachers-content .teacher-cards{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+#schedule-tab-teachers #schedule-teachers-content .teacher-card{background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+#schedule-tab-teachers #schedule-teachers-content .teacher-card:before{display:none!important}
+</style>
 </body>
 
 
