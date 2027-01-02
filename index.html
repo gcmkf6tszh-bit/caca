@@ -2869,7 +2869,7 @@ function renderMood(){
 }
 const cabotPaletteColors={red:"#d95763",orange:"#df8748",amber:"#c99a35",lime:"#91ad45",green:"#4eaa78",teal:"#39a99e",cyan:"#4aaecb",blue:"#527fce",indigo:"#666bc9",violet:"#9168d6",purple:"#b15dbb",pink:"#d66f9c",rose:"#bc7880",slate:"#71869b"};
 const cabotPaletteNames={red:"Красный",orange:"Оранжевый",amber:"Янтарный",lime:"Лаймовый",green:"Зелёный",teal:"Бирюзовый",cyan:"Голубой",blue:"Синий",indigo:"Индиго",violet:"Фиолетовый",purple:"Пурпурный",pink:"Розовый",rose:"Пудровый",slate:"Серо-синий"};
-const cabotPaletteDarkColors={red:"#8f2638",orange:"#a94e1f",amber:"#8b6410",lime:"#536b1d",green:"#176b48",teal:"#126b65",cyan:"#176b8c",blue:"#244f9c",indigo:"#41458f",violet:"#63399b",purple:"#7d347f",pink:"#9b3d6c",rose:"#85434e",slate:"#40576e"};
+const cabotPaletteDarkColors={red:"#7c2948",orange:"#8a3f2b",amber:"#756018",lime:"#465c2c",green:"#1f5944",teal:"#1d5a58",cyan:"#245b70",blue:"#2e477d",indigo:"#454078",violet:"#594078",purple:"#693d68",pink:"#793d5a",rose:"#74464f",slate:"#3d5366"};
 function applyCabotPalette(activate=false){
  let choice="violet",swapped=false,darker=false;try{const saved=localStorage.getItem("cabot-color-palette");if(saved&&Object.prototype.hasOwnProperty.call(cabotPaletteColors,saved))choice=saved;swapped=localStorage.getItem("cabot-palette-swapped")==="1";darker=localStorage.getItem("cabot-palette-darker")==="1";}catch{}
  const body=document.body;body.dataset.palette=choice;body.dataset.paletteSwap=swapped?"true":"false";body.dataset.paletteDark=darker?"true":"false";const activeColor=darker?cabotPaletteDarkColors[choice]:cabotPaletteColors[choice];body.style.setProperty("--cabot-palette-color",activeColor);
@@ -5332,8 +5332,8 @@ body[data-appearance="palette"][data-palette][data-palette-swap="true"][data-the
 body[data-appearance="palette"][data-palette][data-palette-swap="true"] .shell :is(.card,.moment-question,.moment-hero,.hero,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.photo-post,.photo-compose-card,.member-row,.question-tab-panel,.question-tabs,.schedule-launch-option,.top,.bottom-nav){
  background:var(--panel)!important;background-color:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important;
 }
-/* Dark mode for the selected palette: deeper card fills while keeping dark text legible. */
-body[data-appearance="palette"][data-palette][data-palette-dark="true"][data-theme="light"]{--panel:color-mix(in srgb,var(--cabot-palette-color) 62%,#fffdfa)!important;--panel2:color-mix(in srgb,var(--cabot-palette-color) 70%,#f1efed)!important;--mood-panel:var(--panel)!important;--mood-panel2:var(--panel2)!important;--mood-soft:color-mix(in srgb,var(--cabot-palette-color) 54%,#f5f1ef)!important;--mood-chip:color-mix(in srgb,var(--cabot-palette-color) 58%,#f4f0ed)!important;--ui-surface:var(--panel)!important;--ui-raised:var(--panel2)!important;--ui-soft:var(--mood-soft)!important}
+/* Alternate deep palette: each choice switches to its own distinct hue, not a brightness filter. */
+body[data-appearance="palette"][data-palette][data-palette-dark="true"][data-theme="light"]{--panel:color-mix(in srgb,var(--cabot-palette-color) 72%,#fffdfa)!important;--panel2:color-mix(in srgb,var(--cabot-palette-color) 80%,#f1efed)!important;--mood-panel:var(--panel)!important;--mood-panel2:var(--panel2)!important;--mood-soft:color-mix(in srgb,var(--cabot-palette-color) 64%,#f5f1ef)!important;--mood-chip:color-mix(in srgb,var(--cabot-palette-color) 68%,#f4f0ed)!important;--ui-surface:var(--panel)!important;--ui-raised:var(--panel2)!important;--ui-soft:var(--mood-soft)!important}
 @media(prefers-reduced-motion:reduce){.cabot-palette-swap,.cabot-palette-dark{transition:none!important}}
 </style>
 </html>
