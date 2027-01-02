@@ -851,10 +851,7 @@ html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .
  #schedule-teachers-content .teacher-card.teacher-visible{opacity:1;transform:translate3d(0,0,0)}
  #schedule-teachers-content .teacher-card.teacher-exit-left{opacity:0;transform:translate3d(-78px,0,0)}
  #schedule-teachers-content .teacher-card.teacher-exit-right{opacity:0;transform:translate3d(78px,0,0)}
- #schedule-teachers-content .teacher-card:nth-child(even){transform:translate3d(0,12px,0)}
- #schedule-teachers-content .teacher-card.teacher-visible{opacity:1;transform:translate3d(0,0,0)}
- #schedule-teachers-content .teacher-card.teacher-exit-left,
- #schedule-teachers-content .teacher-card.teacher-exit-right{opacity:0;transform:translate3d(0,8px,0)}
+
 }
 @keyframes cabotStablePageOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,10px,0)}}
 @keyframes cabotStablePageIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
@@ -2074,20 +2071,25 @@ function cabotObserveTeacherCards(host){
   host.querySelectorAll(".teacher-card").forEach(card=>card.classList.add("teacher-visible"));
   return;
  }
- let direction=0;
  cabotTeacherObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
    const card=entry.target;
-   if(entry.isIntersecting){
+   const side=card.dataset.motionSide==="right"?"right":"left";
+   if(entry.isIntersecting&&entry.intersectionRatio>=0.06){
     card.classList.remove("teacher-exit-left","teacher-exit-right");
     card.classList.add("teacher-visible");
    }else if(card.classList.contains("teacher-visible")){
     card.classList.remove("teacher-visible");
-    card.classList.add((direction++%2)?"teacher-exit-right":"teacher-exit-left");
+    card.classList.remove("teacher-exit-left","teacher-exit-right");
+    card.classList.add(side==="right"?"teacher-exit-right":"teacher-exit-left");
    }
   });
- },{root:null,rootMargin:"-8% 0px -8% 0px",threshold:0.12});
- host.querySelectorAll(".teacher-card").forEach(card=>cabotTeacherObserver.observe(card));
+ },{root:null,rootMargin:"-4% 0px -4% 0px",threshold:[0,0.06,0.12]});
+ host.querySelectorAll(".teacher-card").forEach((card,index)=>{
+  card.dataset.motionSide=index%2?"right":"left";
+  card.classList.remove("teacher-visible","teacher-exit-left","teacher-exit-right");
+  cabotTeacherObserver.observe(card);
+ });
 }
 function renderAllTeachers(){
  const host=$("schedule-teachers-content"),query=String($("teachers-search")?.value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
