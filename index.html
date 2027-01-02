@@ -843,10 +843,14 @@ html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .
  .page.active.page-entering{animation:cabotStablePageIn .42s cubic-bezier(.2,.72,.2,1) both!important}
  .page .cabot-page-item-in,.page .cabot-page-item-out{animation:none!important}
  #schedule-teachers-content .teacher-card{
-  opacity:0;transform:translate3d(0,12px,0);
-  transition:opacity .32s ease,transform .38s cubic-bezier(.2,.7,.2,1);
-  will-change:auto;
+  opacity:0;transform:translate3d(-72px,0,0);
+  transition:opacity .42s ease,transform .58s cubic-bezier(.18,.72,.2,1);
+  will-change:opacity,transform;
  }
+ #schedule-teachers-content .teacher-card:nth-child(even){transform:translate3d(72px,0,0)}
+ #schedule-teachers-content .teacher-card.teacher-visible{opacity:1;transform:translate3d(0,0,0)}
+ #schedule-teachers-content .teacher-card.teacher-exit-left{opacity:0;transform:translate3d(-78px,0,0)}
+ #schedule-teachers-content .teacher-card.teacher-exit-right{opacity:0;transform:translate3d(78px,0,0)}
  #schedule-teachers-content .teacher-card:nth-child(even){transform:translate3d(0,12px,0)}
  #schedule-teachers-content .teacher-card.teacher-visible{opacity:1;transform:translate3d(0,0,0)}
  #schedule-teachers-content .teacher-card.teacher-exit-left,
