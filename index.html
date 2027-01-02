@@ -1694,18 +1694,24 @@ document.querySelectorAll("[data-moment-tab]").forEach(b=>b.addEventListener("cl
 let cabotPageTransitionId=0;
 let cabotPendingPage="";
 function cabotPageMotionItems(page){
- if(!page)return [];
- return [...page.querySelectorAll(".card,.teacher-card,.idea-tile,.feed-card,.member-card,.post-card,.game-card")].filter(el=>!el.closest(".modal,[hidden]"));
+ if(!page)return {cards:[],texts:[]};
+ const cards=[...page.querySelectorAll(".card,.teacher-card,.idea-tile,.feed-card,.member-card,.post-card,.game-card,.help-action-card,.photo-post,.stat,.hero")].filter(el=>!el.closest(".modal,[hidden]"));
+ const texts=[...page.querySelectorAll(".section-head,h1,h2,h3,h4,p,.field,.notice,.schedule-date,.teacher-name,.idea-tile-title")].filter(el=>!el.closest(".modal,[hidden],.card,.teacher-card,.idea-tile,.feed-card,.member-card,.post-card,.game-card,.help-action-card,.photo-post,.stat,.hero"));
+ return {cards,texts};
 }
 function cabotSetPageItemsMotion(page,mode){
  if(!page)return;
- cabotPageMotionItems(page).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));
+ const items=cabotPageMotionItems(page);
+ [...items.cards,...items.texts].forEach(el=>{el.classList.remove("cabot-page-item-in","cabot-page-item-out","cabot-page-item-card","cabot-page-item-text");el.style.removeProperty("--cabot-motion-delay");});
+ if(mode!=="in"&&mode!=="out")return;
+ items.texts.forEach((el,i)=>{el.classList.add("cabot-page-item-"+mode,"cabot-page-item-text");el.style.setProperty("--cabot-motion-delay",(mode==="in"?i:items.texts.length-1-i)*34+"ms");});
+ items.cards.forEach((el,i)=>{el.classList.add("cabot-page-item-"+mode,"cabot-page-item-card");el.style.setProperty("--cabot-motion-delay",(mode==="in"?i:items.cards.length-1-i)*52+"ms");});
 }
 function switchPage(name){
  const target=document.getElementById("page-"+name);
  if(!target)return;
  const active=document.querySelector(".page.active");
- const motionOff=document.documentElement.dataset.cabotMotion==="off";
+ const motionOff=document.documentElement.dataset.cabotMotion==="off"||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const sameTarget=active===target&&!active.classList.contains("page-leaving");
  if(sameTarget&&!cabotPendingPage)return;
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(name==="tspk"||name==="pppk"?"schedule":name)));
@@ -1719,12 +1725,33 @@ function switchPage(name){
  if(name==="ideas")loadIdeas();
  if(name==="schedule")loadScheduleGroups(true);
  if(name==="pppk")loadPppkGroups(true);
+ const transition=++cabotPageTransitionId;
  document.querySelectorAll(".page").forEach(p=>{
   p.classList.remove("page-leaving","page-entering");
   p.classList.toggle("active",p===target);
-  cabotPageMotionItems(p).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));
+  cabotSetPageItemsMotion(p,null);
  });
  cabotPendingPage="";
+ if(!motionOff&&active&&active!==target){
+  active.classList.remove("active");
+  active.classList.add("page-leaving");
+  active.style.zIndex="3";
+  cabotSetPageItemsMotion(active,"out");
+  target.classList.add("active","page-entering");
+  target.style.zIndex="2";
+  cabotSetPageItemsMotion(target,"in");
+  window.setTimeout(()=>{
+   if(transition!==cabotPageTransitionId)return;
+   active.classList.remove("page-leaving");
+   active.style.removeProperty("z-index");
+   cabotSetPageItemsMotion(active,null);
+   target.classList.remove("page-entering");
+   target.style.removeProperty("z-index");
+   cabotSetPageItemsMotion(target,null);
+  },760);
+ }else{
+  document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.style.removeProperty("z-index");cabotSetPageItemsMotion(p,null);});
+ }
  window.scrollTo({top:0,behavior:"auto"})
 }
 const scheduleLaunchMenu=$("schedule-launch-menu");
@@ -5909,25 +5936,26 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 
 
 <style id="cabot-page-transition-signature">
-/* Tab changes are instant: suppress every page-content entrance/keyframe effect. */
-.page,.page.active,.page.page-leaving,.page.page-entering{
- animation:none!important;transition:none!important;opacity:1!important;
- transform:none!important;filter:none!important;will-change:auto!important;
+/* Directional, staggered content motion: text glides in from the side; cards rise from below. */
+.page{will-change:auto}
+.page.page-leaving{display:block!important;position:absolute!important;inset:0 auto auto 0!important;width:100%!important;pointer-events:none!important;z-index:3!important}
+.page.active.page-entering{position:relative!important;z-index:2!important}
+.page.page-leaving,.page.active.page-entering{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.page .cabot-page-item-in,.page .cabot-page-item-out{
+ animation-duration:.34s!important;animation-timing-function:cubic-bezier(.2,.72,.25,1)!important;
+ animation-delay:var(--cabot-motion-delay,0ms)!important;animation-fill-mode:both!important;
 }
-.page *,.page *::before,.page *::after{
- animation:none!important;animation-delay:0s!important;
+.page .cabot-page-item-text.cabot-page-item-in{animation-name:cabotTextSlideIn!important}
+.page .cabot-page-item-text.cabot-page-item-out{animation-name:cabotTextSlideOut!important}
+.page .cabot-page-item-card.cabot-page-item-in{animation-name:cabotCardRiseIn!important;animation-duration:.42s!important}
+.page .cabot-page-item-card.cabot-page-item-out{animation-name:cabotCardDropOut!important;animation-duration:.34s!important}
+@keyframes cabotTextSlideIn{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cabotTextSlideOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(26px)}}
+@keyframes cabotCardRiseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cabotCardDropOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(26px)}}
+@media(prefers-reduced-motion:reduce){
+ .page .cabot-page-item-in,.page .cabot-page-item-out{animation:none!important}
 }
-.shell .page.active,.shell .page.active .section-head h2,
-.shell .page.active .card,.shell .page.active .teacher-card,
-.shell .page.active .stat,.shell .page.active .hero,
-.shell .page.active .help-action-card,.shell .page.active .photo-post,
-.shell .page.active .cabot-page-item-in,.shell .page.active .cabot-page-item-out{
- animation:none!important;transform:none!important;filter:none!important;
-}
-.nav-system .nav-btn.cabot-nav-selected,
-.nav-system .nav-btn.cabot-nav-selected .ico,
-.nav-system .nav-btn.cabot-nav-selected .nav-drawing,
-.nav-system .nav-btn.cabot-nav-selected::after{
- animation:none!important;transition:none!important;transform:none!important;filter:none!important;
-}
+html[data-cabot-motion="off"] .page .cabot-page-item-in,
+html[data-cabot-motion="off"] .page .cabot-page-item-out{animation:none!important}
 </style>
