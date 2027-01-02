@@ -794,10 +794,12 @@ html[data-cabot-motion="off"] .nav-system .nav-btn,html[data-cabot-motion="off"]
 </style>
 <style id="cabot-teachers-compact">
 #schedule-tab-teachers .teachers-panel{gap:8px!important;margin-top:6px!important}
-#schedule-tab-teachers .teachers-panel>.notice{padding:8px 10px;margin:0}
-#schedule-tab-teachers .teachers-panel>.field{gap:5px}
-#schedule-tab-teachers .teachers-panel>.primary-btn,
-#schedule-tab-teachers .teachers-panel>.schedule-help-trigger{min-height:36px;padding:7px 11px}
+#schedule-tab-teachers .teachers-controls-card{gap:8px!important;padding:13px!important;border-radius:18px!important}
+#schedule-tab-teachers .teachers-controls-card .notice{padding:8px 10px;margin:0}
+#schedule-tab-teachers .teachers-controls-card .field{gap:5px}
+#schedule-tab-teachers .teachers-controls-card .primary-btn,
+#schedule-tab-teachers .teachers-controls-card .schedule-help-trigger{min-height:36px;padding:7px 11px}
+#schedule-tab-teachers .teachers-search-field{gap:5px;margin:2px 0}
 .teacher-cards{gap:8px!important}
 .teacher-card{padding:10px 11px!important;border-radius:14px!important;box-shadow:none!important}
 .teacher-card:before{top:10px!important;bottom:10px!important}
@@ -1059,14 +1061,16 @@ html[data-cabot-motion="off"] .nav-system .nav-btn,html[data-cabot-motion="off"]
  </div>
 </div>
 <div id="schedule-tab-teachers" hidden>
- <div class="teachers-panel" style="display:grid;gap:12px;margin-top:12px">
-  <div class="post-title">Преподаватели БПТ</div>
-  <div class="notice">Общий список по опубликованным расписаниям ПКРиС и ПССЗ. Выбирать или регистрировать группу не нужно.</div>
-  <div class="field"><label for="teachers-date-picker">Дата занятий</label><input id="teachers-date-picker" type="date"></div>
-  <button class="primary-btn" id="teachers-load" type="button">Показать преподавателей</button>
-  <button class="schedule-help-trigger" type="button" data-open-schedule-help aria-haspopup="dialog" aria-controls="cabot-schedule-help-modal">ошибка?</button>
-  <div class="notice" id="teachers-status">Загрузи расписания отделений, чтобы собрать список преподавателей.</div>
-  <div class="field"><label for="teachers-search">Поиск преподавателя или предмета</label><input id="teachers-search" type="search" placeholder="Фамилия или название предмета" autocomplete="off"></div>
+ <div class="teachers-panel" style="display:grid;gap:10px;margin-top:12px">
+  <div class="card teachers-controls-card" style="display:grid;gap:10px">
+   <div class="post-title">Преподаватели БПТ</div>
+   <div class="notice">Общий список по опубликованным расписаниям ПКРиС и ПССЗ. Выбирать или регистрировать группу не нужно.</div>
+   <div class="field"><label for="teachers-date-picker">Дата занятий</label><input id="teachers-date-picker" type="date"></div>
+   <button class="primary-btn" id="teachers-load" type="button">Показать преподавателей</button>
+   <button class="schedule-help-trigger" type="button" data-open-schedule-help aria-haspopup="dialog" aria-controls="cabot-schedule-help-modal">ошибка?</button>
+   <div class="notice" id="teachers-status">Загрузи расписания отделений, чтобы собрать список преподавателей.</div>
+  </div>
+  <div class="field teachers-search-field"><label for="teachers-search">Поиск преподавателя или предмета</label><input id="teachers-search" type="search" placeholder="Фамилия или название предмета" autocomplete="off"></div>
   <div id="schedule-teachers-content"></div>
  </div>
 </div>
