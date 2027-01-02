@@ -5283,8 +5283,6 @@ body[data-appearance="palette"][data-palette][data-mood] .shell :is(.brand-sub,.
 .cabot-palette-swap{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--cabot-palette-color,#9168d6) 65%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--cabot-palette-color,#9168d6) 22%,var(--panel));color:var(--text);font-size:25px;font-weight:800;line-height:1;cursor:pointer;transition:transform .16s ease,background .16s ease}
 .cabot-palette-swap:active{transform:scale(.92)}
 .cabot-palette-swap[aria-pressed="true"]{background:var(--cabot-palette-color);color:#fff;border-color:var(--cabot-palette-color);box-shadow:0 3px 14px color-mix(in srgb,var(--cabot-palette-color) 38%,transparent)}
-/* Dark mode for the selected palette: deeper card fills while keeping dark text legible. */
-body[data-appearance="palette"][data-palette][data-palette-dark="true"][data-theme="light"]{--panel:color-mix(in srgb,var(--cabot-palette-color) 62%,#fffdfa)!important;--panel2:color-mix(in srgb,var(--cabot-palette-color) 70%,#f1efed)!important;--mood-panel:var(--panel)!important;--mood-panel2:var(--panel2)!important;--mood-soft:color-mix(in srgb,var(--cabot-palette-color) 54%,#f5f1ef)!important;--mood-chip:color-mix(in srgb,var(--cabot-palette-color) 58%,#f4f0ed)!important;--ui-surface:var(--panel)!important;--ui-raised:var(--panel2)!important;--ui-soft:var(--mood-soft)!important}
 /* Give every palette choice a clearly visible card tint, not just a colored accent. */
 body[data-appearance="palette"][data-palette][data-theme="light"]{
  --bg:#fff!important;
@@ -5334,6 +5332,8 @@ body[data-appearance="palette"][data-palette][data-palette-swap="true"][data-the
 body[data-appearance="palette"][data-palette][data-palette-swap="true"] .shell :is(.card,.moment-question,.moment-hero,.hero,.auth-gate,.theme-switch-card,.profile-popover-card,.profile-panel,.stat,.list-row,.thread-reply,.reply-text,.poll-option,.datebox,.chip,.photo-post,.photo-compose-card,.member-row,.question-tab-panel,.question-tabs,.schedule-launch-option,.top,.bottom-nav){
  background:var(--panel)!important;background-color:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important;
 }
+/* Dark mode for the selected palette: deeper card fills while keeping dark text legible. */
+body[data-appearance="palette"][data-palette][data-palette-dark="true"][data-theme="light"]{--panel:color-mix(in srgb,var(--cabot-palette-color) 62%,#fffdfa)!important;--panel2:color-mix(in srgb,var(--cabot-palette-color) 70%,#f1efed)!important;--mood-panel:var(--panel)!important;--mood-panel2:var(--panel2)!important;--mood-soft:color-mix(in srgb,var(--cabot-palette-color) 54%,#f5f1ef)!important;--mood-chip:color-mix(in srgb,var(--cabot-palette-color) 58%,#f4f0ed)!important;--ui-surface:var(--panel)!important;--ui-raised:var(--panel2)!important;--ui-soft:var(--mood-soft)!important}
 @media(prefers-reduced-motion:reduce){.cabot-palette-swap,.cabot-palette-dark{transition:none!important}}
 </style>
 </html>
