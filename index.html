@@ -1704,8 +1704,8 @@ function cabotSetPageItemsMotion(page,mode){
  const items=cabotPageMotionItems(page);
  [...items.cards,...items.texts].forEach(el=>{el.classList.remove("cabot-page-item-in","cabot-page-item-out","cabot-page-item-card","cabot-page-item-text");el.style.removeProperty("--cabot-motion-delay");});
  if(mode!=="in"&&mode!=="out")return;
- items.texts.forEach((el,i)=>{el.classList.add("cabot-page-item-"+mode,"cabot-page-item-text");el.style.setProperty("--cabot-motion-delay",(mode==="in"?i:items.texts.length-1-i)*34+"ms");});
- items.cards.forEach((el,i)=>{el.classList.add("cabot-page-item-"+mode,"cabot-page-item-card");el.style.setProperty("--cabot-motion-delay",(mode==="in"?i:items.cards.length-1-i)*52+"ms");});
+ items.texts.forEach((el,i)=>{el.classList.add("cabot-page-item-"+mode,"cabot-page-item-text");const delay=mode==="in"?Math.min(i*24,240):Math.min((items.texts.length-1-i)*8,72);el.style.setProperty("--cabot-motion-delay",delay+"ms");});
+ items.cards.forEach((el,i)=>{el.classList.add("cabot-page-item-"+mode,"cabot-page-item-card");const delay=mode==="in"?Math.min(i*32,256):Math.min((items.cards.length-1-i)*8,72);el.style.setProperty("--cabot-motion-delay",delay+"ms");});
 }
 function switchPage(name){
  const target=document.getElementById("page-"+name);
@@ -5963,4 +5963,19 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 }
 html[data-cabot-motion="off"] .page .cabot-page-item-in,
 html[data-cabot-motion="off"] .page .cabot-page-item-out{animation:none!important}
+</style>
+
+<style id="cabot-page-transition-overlap-fix">
+/* Keep the outgoing page behind the incoming page; never let it cover the destination. */
+.page.page-leaving{z-index:0!important;pointer-events:none!important}
+.page.active.page-entering{position:relative!important;z-index:1!important}
+.page .cabot-page-item-in,.page .cabot-page-item-out{animation-delay:var(--cabot-motion-delay,0ms)!important;animation-fill-mode:both!important;animation-timing-function:cubic-bezier(.22,.72,.18,1)!important}
+.page .cabot-page-item-text.cabot-page-item-in{animation:cabotTextSlideIn .56s cubic-bezier(.22,.72,.18,1) both!important}
+.page .cabot-page-item-text.cabot-page-item-out{animation:cabotTextSlideOut .3s cubic-bezier(.4,0,.2,1) both!important}
+.page .cabot-page-item-card.cabot-page-item-in{animation:cabotCardRiseIn .64s cubic-bezier(.22,.72,.18,1) both!important}
+.page .cabot-page-item-card.cabot-page-item-out{animation:cabotCardDropOut .3s cubic-bezier(.4,0,.2,1) both!important}
+.page.page-leaving{animation:cabotStablePageOut .3s cubic-bezier(.4,0,.2,1) both!important}
+.page.active.page-entering{animation:cabotStablePageIn .56s cubic-bezier(.22,.72,.18,1) both!important}
+@media(prefers-reduced-motion:reduce){.page .cabot-page-item-in,.page .cabot-page-item-out,.page.page-leaving,.page.active.page-entering{animation:none!important}}
+html[data-cabot-motion="off"] .page .cabot-page-item-in,html[data-cabot-motion="off"] .page .cabot-page-item-out,html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .page.active.page-entering{animation:none!important}
 </style>
