@@ -2876,7 +2876,7 @@ function applyCabotPalette(activate=false){
  if(activate){body.dataset.appearance="palette";try{localStorage.setItem("cabot-active-appearance","palette")}catch{}}
  else if(!body.dataset.appearance){let active="palette";try{active=localStorage.getItem("cabot-active-appearance")||((state.moods&&state.moods.length)||state.mood?"mood":"palette")}catch{}body.dataset.appearance=active==="mood"?"mood":"palette";}
  document.querySelectorAll("[data-palette-choice]").forEach(button=>{const active=!darker&&button.dataset.paletteChoice===choice;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));button.style.setProperty("--swatch",cabotPaletteColors[button.dataset.paletteChoice]);});document.querySelectorAll("[data-dark-palette-choice]").forEach(button=>{const active=darker&&button.dataset.darkPaletteChoice===choice;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));button.style.setProperty("--swatch",cabotPaletteDarkColors[button.dataset.darkPaletteChoice]);});
- const label=document.getElementById("cabot-palette-current");if(label)label.textContent="Выбрано: "+cabotPaletteNames[choice];
+ const label=document.getElementById("cabot-palette-current");if(label)label.textContent="Выбрано: "+(darker?({red:"Бордовый",orange:"Терракота",amber:"Тёмный янтарный",lime:"Оливковый",green:"Хвойный",teal:"Тёмная бирюза",cyan:"Океанский",blue:"Тёмно-синий",indigo:"Тёмный индиго",violet:"Тёмно-фиолетовый",purple:"Тёмный пурпурный",pink:"Ягодный",rose:"Винный",slate:"Графитово-синий"}[choice]||cabotPaletteNames[choice]):cabotPaletteNames[choice]);
  const swap=document.getElementById("cabot-palette-swap");if(swap){swap.setAttribute("aria-pressed",String(swapped));swap.title=swapped?"Вернуть обычные цвета фона и карточек":"Поменять местами цвета фона и карточек";swap.setAttribute("aria-label",swap.title);}
  const darkButton=document.getElementById("cabot-palette-dark");const darkGrid=document.getElementById("cabot-palette-dark-grid");if(darkButton){darkButton.setAttribute("aria-expanded",String(!!(darkGrid&&!darkGrid.hidden)));darkButton.textContent="Темнее";}
 }
@@ -5336,6 +5336,32 @@ body[data-appearance="palette"][data-palette][data-palette-swap="true"] .shell :
 }
 /* Alternate deep palette: each choice switches to its own distinct hue, not a brightness filter. */
 body[data-appearance="palette"][data-palette][data-palette-dark="true"][data-theme="light"]{--panel:color-mix(in srgb,var(--cabot-palette-color) 86%,#171b27)!important;--panel2:color-mix(in srgb,var(--cabot-palette-color) 92%,#202532)!important;--mood-panel:var(--panel)!important;--mood-panel2:var(--panel2)!important;--mood-soft:color-mix(in srgb,var(--cabot-palette-color) 72%,#171b27)!important;--mood-chip:color-mix(in srgb,var(--cabot-palette-color) 78%,#202532)!important;--ui-surface:var(--panel)!important;--ui-raised:var(--panel2)!important;--ui-soft:var(--mood-soft)!important;--text:#f7f5f2!important;--ui-ink:#f7f5f2!important;--ui-muted:#d0ccd0!important;--line:color-mix(in srgb,var(--cabot-palette-color) 70%,#697080)!important;color:#f7f5f2!important}
+/* Dark swatches are a pop-open panel, not a second permanently visible palette. */
+#cabot-palette-dark-grid[hidden]{display:none!important}
+#cabot-palette-dark-grid:not([hidden]){display:grid!important}
+/* Deep palette: black page background, chosen dark hue on cards. */
+body[data-appearance="palette"][data-palette][data-palette-dark="true"]{
+ --bg:#000!important;
+ --panel:color-mix(in srgb,var(--cabot-palette-color) 78%,#101010)!important;
+ --panel2:color-mix(in srgb,var(--cabot-palette-color) 86%,#171717)!important;
+ --mood-panel:var(--panel)!important;--mood-panel2:var(--panel2)!important;
+ --mood-soft:color-mix(in srgb,var(--cabot-palette-color) 68%,#151515)!important;
+ --mood-chip:color-mix(in srgb,var(--cabot-palette-color) 72%,#191919)!important;
+ --ui-surface:var(--panel)!important;--ui-raised:var(--panel2)!important;--ui-soft:var(--mood-soft)!important;
+ --text:#f7f5f2!important;--ui-ink:#f7f5f2!important;--ui-muted:#d0ccd0!important;
+ --line:color-mix(in srgb,var(--cabot-palette-color) 55%,#666)!important;
+ color:#f7f5f2!important;background:#000!important;background-image:none!important;
+}
+/* Swap also applies to deep colors: colored background, black cards. */
+body[data-appearance="palette"][data-palette][data-palette-dark="true"][data-palette-swap="true"]{
+ --bg:var(--cabot-palette-color)!important;
+ --panel:#090909!important;--panel2:#151515!important;
+ --mood-panel:#090909!important;--mood-panel2:#151515!important;
+ --mood-soft:#171717!important;--mood-chip:#202020!important;
+ --ui-surface:#090909!important;--ui-raised:#151515!important;--ui-soft:#171717!important;
+ --line:#393939!important;
+ background:var(--cabot-palette-color)!important;background-image:none!important;
+}
 @media(prefers-reduced-motion:reduce){.cabot-palette-swap,.cabot-palette-dark{transition:none!important}}
 </style>
 </html>
