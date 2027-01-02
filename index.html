@@ -1719,27 +1719,12 @@ function switchPage(name){
  if(name==="ideas")loadIdeas();
  if(name==="schedule")loadScheduleGroups(true);
  if(name==="pppk")loadPppkGroups(true);
- const transitionId=++cabotPageTransitionId;
- cabotPendingPage=name;
- if(motionOff||!active||active===target){
-  document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target);cabotPageMotionItems(p).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));});
-  cabotPendingPage="";
- }else{
-  document.querySelectorAll(".page.page-leaving").forEach(p=>p.classList.remove("page-leaving"));
-  cabotSetPageItemsMotion(active,"out");
-  active.classList.add("page-leaving");
-  target.classList.remove("page-leaving","page-entering");
-  target.classList.add("active","page-entering");
-  active.classList.remove("active");
-  cabotSetPageItemsMotion(target,"in");
-  cabotPendingPage="";
-  window.setTimeout(()=>{
-   if(transitionId!==cabotPageTransitionId)return;
-   active.classList.remove("page-leaving");
-   target.classList.remove("page-entering");
-   cabotPageMotionItems(target).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));
-  },440);
- }
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("page-leaving","page-entering");
+  p.classList.toggle("active",p===target);
+  cabotPageMotionItems(p).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));
+ });
+ cabotPendingPage="";
  window.scrollTo({top:0,behavior:"auto"})
 }
 const scheduleLaunchMenu=$("schedule-launch-menu");
@@ -5924,35 +5909,10 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 
 
 <style id="cabot-page-transition-signature">
-/* Soft vertical dissolve: the old page lifts away as the next page rises into place. */
-@media(prefers-reduced-motion:no-preference){
- .shell{position:relative}
- .page.active{animation:none!important}
- .page.page-leaving{
-  display:block!important;position:absolute!important;inset:0 auto auto 0!important;
-  width:100%!important;z-index:3;pointer-events:none;
-  transform-origin:50% 45%;
-  animation:cabotPageLiftOut .28s cubic-bezier(.4,0,.7,.25) both!important;
- }
- .page.active.page-entering{
-  display:block!important;position:relative;z-index:1;
-  transform-origin:50% 55%;
-  animation:cabotPageRiseIn .46s cubic-bezier(.16,1,.3,1) both!important;
- }
- .page.page-entering>*{animation:none!important;animation-delay:0s!important}
+/* Tab changes are immediate: no page or navigation transition animation. */
+.page.page-leaving,.page.active.page-entering,.page.page-entering>*{
+ animation:none!important;transition:none!important;opacity:1!important;
+ transform:none!important;filter:none!important;
 }
-@keyframes cabotPageLiftOut{
- 0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
- 100%{opacity:0;transform:translate3d(0,-18px,0) scale(.985);filter:blur(5px)}
-}
-@keyframes cabotPageRiseIn{
- 0%{opacity:0;transform:translate3d(0,26px,0) scale(.975);filter:blur(7px)}
- 68%{opacity:1;transform:translate3d(0,-2px,0) scale(1.004);filter:blur(0)}
- 100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
-}
-@media(prefers-reduced-motion:reduce){
- .page.page-leaving,.page.active.page-entering{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
-}
-html[data-cabot-motion="off"] .page.page-leaving,
-html[data-cabot-motion="off"] .page.active.page-entering{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.nav-system .nav-btn.cabot-nav-selected::after{animation:none!important;transition:none!important}
 </style>
