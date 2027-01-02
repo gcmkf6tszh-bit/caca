@@ -5938,6 +5938,11 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 <style id="cabot-page-transition-signature">
 /* Directional, staggered content motion: text glides in from the side; cards rise from below. */
 .page{will-change:auto}
+.shell .page.active{animation:none!important}
+.page.page-entering>*{animation:none!important}
+.shell .page.active .section-head h2.cabot-page-item-text.cabot-page-item-in,
+.shell .page.active .section-head h2.cabot-page-item-text.cabot-page-item-out{animation-duration:.34s!important}
+.nav-system .nav-btn.cabot-nav-selected::after{animation:none!important}
 .page.page-leaving{display:block!important;position:absolute!important;inset:0 auto auto 0!important;width:100%!important;pointer-events:none!important;z-index:3!important}
 .page.active.page-entering{position:relative!important;z-index:2!important}
 .page.page-leaving,.page.active.page-entering{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
