@@ -835,6 +835,31 @@ html[data-cabot-motion="off"] .nav-system .nav-btn,html[data-cabot-motion="off"]
 }
 html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .page.active.page-entering,html[data-cabot-motion="off"] .page .cabot-page-item-in,html[data-cabot-motion="off"] .page .cabot-page-item-out,html[data-cabot-motion="off"] #schedule-teachers-content .teacher-card{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
 </style>
+<style id="cabot-stability-motion-final">
+/* One animation owner per surface: no competing page/card keyframes or forced layout flashes. */
+@media(prefers-reduced-motion:no-preference){
+ .shell .page.active{animation:none!important}
+ .page.page-leaving{display:block!important;pointer-events:none;animation:cabotStablePageOut .24s cubic-bezier(.4,0,.2,1) both!important}
+ .page.active.page-entering{animation:cabotStablePageIn .42s cubic-bezier(.2,.72,.2,1) both!important}
+ .page .cabot-page-item-in,.page .cabot-page-item-out{animation:none!important}
+ #schedule-teachers-content .teacher-card{
+  opacity:0;transform:translate3d(0,12px,0);
+  transition:opacity .32s ease,transform .38s cubic-bezier(.2,.7,.2,1);
+  will-change:auto;
+ }
+ #schedule-teachers-content .teacher-card:nth-child(even){transform:translate3d(0,12px,0)}
+ #schedule-teachers-content .teacher-card.teacher-visible{opacity:1;transform:translate3d(0,0,0)}
+ #schedule-teachers-content .teacher-card.teacher-exit-left,
+ #schedule-teachers-content .teacher-card.teacher-exit-right{opacity:0;transform:translate3d(0,8px,0)}
+}
+@keyframes cabotStablePageOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,10px,0)}}
+@keyframes cabotStablePageIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){
+ .page.page-leaving,.page.active.page-entering,#schedule-teachers-content .teacher-card{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+}
+html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .page.active.page-entering,
+html[data-cabot-motion="off"] #schedule-teachers-content .teacher-card{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+</style>
 </head>
 <body>
 <div class="auth-gate auth-check-card" id="auth-gate" data-state="loading" role="status" aria-live="polite">
@@ -1672,11 +1697,8 @@ function cabotPageMotionItems(page){
  return [...page.querySelectorAll(".card,.teacher-card,.idea-tile,.feed-card,.member-card,.post-card,.game-card")].filter(el=>!el.closest(".modal,[hidden]"));
 }
 function cabotSetPageItemsMotion(page,mode){
- cabotPageMotionItems(page).forEach((el,index)=>{
-  el.classList.remove("cabot-page-item-in","cabot-page-item-out");
-  el.style.setProperty("--cabot-page-item-index",Math.min(index,12));
-  el.classList.add(mode==="out"?"cabot-page-item-out":"cabot-page-item-in");
- });
+ if(!page)return;
+ cabotPageMotionItems(page).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));
 }
 function switchPage(name){
  const target=document.getElementById("page-"+name);
@@ -1709,14 +1731,13 @@ function switchPage(name){
   window.setTimeout(()=>{
    if(transitionId!==cabotPageTransitionId)return;
    document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target);});
-   void target.offsetWidth;
    target.classList.add("page-entering");
    cabotSetPageItemsMotion(target,"in");
    cabotPendingPage="";
-   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId){target.classList.remove("page-entering");cabotPageMotionItems(target).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));}},1050);
-  },360);
+   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId){target.classList.remove("page-entering");cabotPageMotionItems(target).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));}},520);
+  },240);
  }
- window.scrollTo({top:0,behavior:motionOff?"auto":"smooth"})
+ window.scrollTo({top:0,behavior:"auto"})
 }
 const scheduleLaunchMenu=$("schedule-launch-menu");
 function closeScheduleLaunchMenu(){
