@@ -1739,7 +1739,7 @@ function switchPage(name){
    cabotSetPageItemsMotion(target,"in");
    cabotPendingPage="";
    window.setTimeout(()=>{if(transitionId===cabotPageTransitionId){target.classList.remove("page-entering");cabotPageMotionItems(target).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));}},520);
-  },240);
+  },190);
  }
  window.scrollTo({top:0,behavior:"auto"})
 }
@@ -5868,4 +5868,36 @@ html[data-cabot-motion="off"] .page.page-entering>*{animation:none!important}
 .idea-detail-description{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:18px}
 .idea-detail-card .notice{border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:360px){.ideas-board{padding:10px}.ideas-grid{gap:6px;grid-template-rows:repeat(3,minmax(78px,1fr));min-height:258px}.idea-tile{padding:8px;min-height:78px}.idea-tile-title{font-size:10px}}
+</style>
+
+
+<style id="cabot-page-transition-signature">
+/* A crisp depth-glide: one compositor-friendly transform per page, no blur or child fade pile-up. */
+@media(prefers-reduced-motion:no-preference){
+ .shell .page.active:not(.page-entering){animation:none!important}
+ .page.page-leaving{
+  display:block!important;pointer-events:none;
+  animation:cabotPageFoldAway .19s cubic-bezier(.45,0,.8,.35) both!important;
+  transform-origin:50% 45%;
+ }
+ .page.active.page-entering{
+  animation:cabotPageDepthGlide .52s cubic-bezier(.16,1,.3,1) both!important;
+  transform-origin:50% 55%;
+ }
+ .page.page-entering>*{animation:none!important;animation-delay:0s!important}
+}
+@keyframes cabotPageFoldAway{
+ 0%{opacity:1;transform:translate3d(0,0,0) scale(1) rotateX(0)}
+ 100%{opacity:0;transform:translate3d(-22px,-7px,0) scale(.975) rotateX(-.7deg)}
+}
+@keyframes cabotPageDepthGlide{
+ 0%{opacity:0;transform:translate3d(34px,10px,0) scale(.972) rotateX(1deg)}
+ 68%{opacity:1;transform:translate3d(-3px,0,0) scale(1.006) rotateX(0)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .page.page-leaving,.page.active.page-entering{animation:none!important;opacity:1!important;transform:none!important}
+}
+html[data-cabot-motion="off"] .page.page-leaving,
+html[data-cabot-motion="off"] .page.active.page-entering{animation:none!important;opacity:1!important;transform:none!important}
 </style>
