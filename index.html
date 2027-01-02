@@ -816,40 +816,24 @@ html[data-cabot-motion="off"] .nav-system .nav-btn,html[data-cabot-motion="off"]
 </style>
 <style id="cabot-directional-stagger-transitions">
 @media(prefers-reduced-motion:no-preference){
- .page.page-leaving{animation:cabotPageDown .42s cubic-bezier(.55,0,.8,.35) both!important}
- .page.active.page-entering{animation:cabotPageUp .58s cubic-bezier(.18,.72,.2,1) both!important}
- .page.page-leaving>*{animation:cabotPageChildOut .25s cubic-bezier(.4,0,.8,.25) both!important}
- .page.page-leaving>*:nth-child(1){animation-delay:0ms!important}
- .page.page-leaving>*:nth-child(2){animation-delay:35ms!important}
- .page.page-leaving>*:nth-child(3){animation-delay:70ms!important}
- .page.page-leaving>*:nth-child(4){animation-delay:105ms!important}
- .page.page-leaving>*:nth-child(5){animation-delay:140ms!important}
- .page.page-leaving>*:nth-child(n+6){animation-delay:175ms!important}
- .page.active.page-entering>*{animation:cabotPageChildIn .42s cubic-bezier(.18,.72,.2,1) both!important}
- .page.active.page-entering>*:nth-child(1){animation-delay:65ms!important}
- .page.active.page-entering>*:nth-child(2){animation-delay:115ms!important}
- .page.active.page-entering>*:nth-child(3){animation-delay:165ms!important}
- .page.active.page-entering>*:nth-child(4){animation-delay:215ms!important}
- .page.active.page-entering>*:nth-child(5){animation-delay:265ms!important}
- .page.active.page-entering>*:nth-child(n+6){animation-delay:315ms!important}
- .teacher-card{will-change:opacity,transform}
- .teacher-card-enter{animation:cabotTeacherFromSide .48s cubic-bezier(.18,.72,.2,1) both;animation-delay:min(300ms,calc(var(--teacher-index,0)*38ms))}
- .teacher-card-exit{animation:cabotTeacherToSide .24s cubic-bezier(.4,0,.8,.25) both;animation-delay:min(160ms,calc(var(--teacher-index,0)*14ms))}
- .teacher-card-enter:nth-child(odd){--teacher-from: -42px}
- .teacher-card-enter:nth-child(even){--teacher-from: 42px}
- .teacher-card-exit:nth-child(odd){--teacher-to: 42px}
- .teacher-card-exit:nth-child(even){--teacher-to: -42px}
+ .page.page-leaving{animation:cabotPageDown .36s cubic-bezier(.55,0,.8,.35) both!important}
+ .page.active.page-entering{animation:cabotPageUp .48s cubic-bezier(.18,.72,.2,1) both!important}
+ .page .cabot-page-item-in{animation:cabotPageItemIn .48s cubic-bezier(.18,.72,.2,1) both!important;animation-delay:calc(var(--cabot-page-item-index,0)*42ms)!important}
+ .page .cabot-page-item-out{animation:cabotPageItemOut .3s cubic-bezier(.4,0,.8,.25) both!important;animation-delay:calc(var(--cabot-page-item-index,0)*24ms)!important}
+ #schedule-teachers-content .teacher-card{opacity:0;transform:translate3d(-54px,8px,0);transition:opacity .48s cubic-bezier(.2,.7,.2,1),transform .58s cubic-bezier(.18,.72,.2,1);will-change:opacity,transform}
+ #schedule-teachers-content .teacher-card:nth-child(even){transform:translate3d(54px,8px,0)}
+ #schedule-teachers-content .teacher-card.teacher-visible{opacity:1;transform:translate3d(0,0,0)}
+ #schedule-teachers-content .teacher-card.teacher-exit-left{opacity:0;transform:translate3d(-64px,0,0)}
+ #schedule-teachers-content .teacher-card.teacher-exit-right{opacity:0;transform:translate3d(64px,0,0)}
 }
-@keyframes cabotPageDown{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,34px,0)}}
-@keyframes cabotPageUp{from{opacity:0;transform:translate3d(0,38px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes cabotPageChildOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,12px,0)}}
-@keyframes cabotPageChildIn{from{opacity:0;transform:translate3d(0,17px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes cabotTeacherFromSide{from{opacity:0;transform:translate3d(var(--teacher-from,0),12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes cabotTeacherToSide{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(var(--teacher-to,0),0,0)}}
+@keyframes cabotPageDown{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,54px,0)}}
+@keyframes cabotPageUp{from{opacity:0;transform:translate3d(0,48px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes cabotPageItemIn{from{opacity:0;transform:translate3d(0,24px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes cabotPageItemOut{from{opacity:1;transform:translate3d(0,0,0) scale(1)}to{opacity:0;transform:translate3d(0,18px,0) scale(.99)}}
 @media(prefers-reduced-motion:reduce){
- .page.page-leaving,.page.active.page-entering,.page.page-leaving>*,.page.active.page-entering>*,.teacher-card-enter,.teacher-card-exit{animation:none!important}
+ .page.page-leaving,.page.active.page-entering,.page .cabot-page-item-in,.page .cabot-page-item-out,#schedule-teachers-content .teacher-card{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
 }
-html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .page.active.page-entering,html[data-cabot-motion="off"] .page.page-leaving>*,html[data-cabot-motion="off"] .page.active.page-entering>*,html[data-cabot-motion="off"] .teacher-card-enter,html[data-cabot-motion="off"] .teacher-card-exit{animation:none!important}
+html[data-cabot-motion="off"] .page.page-leaving,html[data-cabot-motion="off"] .page.active.page-entering,html[data-cabot-motion="off"] .page .cabot-page-item-in,html[data-cabot-motion="off"] .page .cabot-page-item-out,html[data-cabot-motion="off"] #schedule-teachers-content .teacher-card{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
 </style>
 </head>
 <body>
@@ -1683,6 +1667,17 @@ function switchMomentTab(name){
 document.querySelectorAll("[data-moment-tab]").forEach(b=>b.addEventListener("click",()=>switchMomentTab(b.dataset.momentTab)));
 let cabotPageTransitionId=0;
 let cabotPendingPage="";
+function cabotPageMotionItems(page){
+ if(!page)return [];
+ return [...page.querySelectorAll(".card,.teacher-card,.idea-tile,.feed-card,.member-card,.post-card,.game-card")].filter(el=>!el.closest(".modal,[hidden]"));
+}
+function cabotSetPageItemsMotion(page,mode){
+ cabotPageMotionItems(page).forEach((el,index)=>{
+  el.classList.remove("cabot-page-item-in","cabot-page-item-out");
+  el.style.setProperty("--cabot-page-item-index",Math.min(index,12));
+  el.classList.add(mode==="out"?"cabot-page-item-out":"cabot-page-item-in");
+ });
+}
 function switchPage(name){
  const target=document.getElementById("page-"+name);
  if(!target)return;
@@ -1694,10 +1689,7 @@ function switchPage(name){
  const navPage=name==="tspk"||name==="pppk"?"schedule":name;
  document.querySelectorAll(".nav-system .nav-btn").forEach(b=>{
   b.classList.remove("cabot-nav-selected");
-  if(b.dataset.page===navPage&&b.classList.contains("active")){
-   void b.offsetWidth;
-   b.classList.add("cabot-nav-selected");
-  }
+  if(b.dataset.page===navPage&&b.classList.contains("active")){void b.offsetWidth;b.classList.add("cabot-nav-selected");}
  });
  if(name==="questions")switchQuestionTab("anon");
  else {document.querySelector(".shell")?.classList.remove("questions-active","loved-active");}
@@ -1707,20 +1699,22 @@ function switchPage(name){
  const transitionId=++cabotPageTransitionId;
  cabotPendingPage=name;
  if(motionOff||!active||active===target){
-  document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target)});
+  document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target);cabotPageMotionItems(p).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));});
   cabotPendingPage="";
  }else{
   document.querySelectorAll(".page.page-leaving").forEach(p=>p.classList.remove("page-leaving"));
+  cabotSetPageItemsMotion(active,"out");
   active.classList.add("page-leaving");
   target.classList.remove("page-leaving","page-entering");
   window.setTimeout(()=>{
    if(transitionId!==cabotPageTransitionId)return;
-   document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target)});
+   document.querySelectorAll(".page").forEach(p=>{p.classList.remove("page-leaving","page-entering");p.classList.toggle("active",p===target);});
    void target.offsetWidth;
    target.classList.add("page-entering");
+   cabotSetPageItemsMotion(target,"in");
    cabotPendingPage="";
-   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId)target.classList.remove("page-entering")},900);
-  },430);
+   window.setTimeout(()=>{if(transitionId===cabotPageTransitionId){target.classList.remove("page-entering");cabotPageMotionItems(target).forEach(el=>el.classList.remove("cabot-page-item-in","cabot-page-item-out"));}},1050);
+  },360);
  }
  window.scrollTo({top:0,behavior:motionOff?"auto":"smooth"})
 }
@@ -2046,6 +2040,30 @@ function extractTeachersFromTables(sections,dateKey){
 }
 let allTeachersForSearch=[];
 let teacherRenderVersion=0;
+let cabotTeacherObserver=null;
+let cabotTeacherObserverHost=null;
+function cabotObserveTeacherCards(host){
+ if(!host)return;
+ if(cabotTeacherObserver)cabotTeacherObserver.disconnect();
+ if(!("IntersectionObserver" in window)){
+  host.querySelectorAll(".teacher-card").forEach(card=>card.classList.add("teacher-visible"));
+  return;
+ }
+ let direction=0;
+ cabotTeacherObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   const card=entry.target;
+   if(entry.isIntersecting){
+    card.classList.remove("teacher-exit-left","teacher-exit-right");
+    card.classList.add("teacher-visible");
+   }else if(card.classList.contains("teacher-visible")){
+    card.classList.remove("teacher-visible");
+    card.classList.add((direction++%2)?"teacher-exit-right":"teacher-exit-left");
+   }
+  });
+ },{root:null,rootMargin:"-8% 0px -8% 0px",threshold:0.12});
+ host.querySelectorAll(".teacher-card").forEach(card=>cabotTeacherObserver.observe(card));
+}
 function renderAllTeachers(){
  const host=$("schedule-teachers-content"),query=String($("teachers-search")?.value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
  if(!host)return;
@@ -2058,11 +2076,9 @@ function renderAllTeachers(){
   return '<article class="teacher-card"><div class="teacher-card-top"><div class="teacher-avatar">✦</div><div class="teacher-card-name-wrap"><div class="teacher-card-name">'+escapeHtml(item.name)+'</div><div class="teacher-card-sub">'+escapeHtml(item.sections.join(" · "))+'</div></div><span class="teacher-count">'+item.count+' '+(item.count===1?'пара':item.count<5?'пары':'пар')+'</span></div><div class="teacher-summary">'+(item.count?'Начало работы: <b>'+ (item.startTime||('пара '+item.start))+'</b><span> · </span>Конец: <b>'+(item.endTime||('пара '+item.end))+'</b>':'На выбранную дату пар нет')+'</div>'+(active.length?'<div class="teacher-live"><span class="teacher-live-dot"></span>СЕЙЧАС ВЕДЁТ ПАРУ'+(rooms.length?' · КАБИНЕТ '+rooms.map(escapeHtml).join(", "):' · КАБИНЕТ НЕ УКАЗАН')+'</div>':'')+'<div class="teacher-lessons">'+lessonLines+'</div></article>';
  }).join("")+'</div>':allTeachersForSearch.length?'<div class="empty">По запросу ничего не найдено.</div>':'<div class="empty">В опубликованных таблицах не удалось распознать преподавателей.</div>';
  if(host.innerHTML===html)return;
- const version=++teacherRenderVersion;
- const install=()=>{if(version!==teacherRenderVersion)return;host.innerHTML=html;host.querySelectorAll(".teacher-card").forEach((card,index)=>{card.classList.add("teacher-card-enter");card.style.setProperty("--teacher-index",index);});};
- if(!host.querySelector(".teacher-card")){install();return;}
- host.querySelectorAll(".teacher-card").forEach((card,index)=>{card.classList.remove("teacher-card-enter");card.classList.add("teacher-card-exit");card.style.setProperty("--teacher-index",index);});
- window.setTimeout(install,440);
+ teacherRenderVersion++;
+ host.innerHTML=html;
+ cabotObserveTeacherCards(host);
 }
 async function loadAllTeachers(){
  const button=$("teachers-load"),host=$("schedule-teachers-content"),status=$("teachers-status"),picker=$("teachers-date-picker");
